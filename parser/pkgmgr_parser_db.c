@@ -298,7 +298,7 @@ sqlite3 *pkgmgr_cert_db;
 						"indicatordisplay TEXT, " \
 						"operation TEXT, " \
 						"color_depth TEXT NOT NULL DEFAULT '24', " \
-						"PRIMARY KEY(app_id, orientation) " \
+						"PRIMARY KEY(app_id, orientation, operation) " \
 						"FOREIGN KEY(app_id) " \
 						"REFERENCES package_app_info(app_id) " \
 						"ON DELETE CASCADE)"
@@ -1679,11 +1679,13 @@ static int __insert_application_splashscreen_info(manifest_x *mfx)
 			ss = (splashscreen_x *)tmp->data;
 			sqlite3_snprintf(MAX_QUERY_LEN, query,
 					"INSERT INTO package_app_splash_screen" \
-					"(app_id, src, type, orientation, indicatordisplay, operation, color_depth) " \
+					"(app_id, src, type, orientation, indicatordisplay, " \
+					"operation, color_depth) " \
 					"VALUES(%Q, %Q, %Q, %Q, %Q, %Q, %Q)",
 					app->appid, ss->src, ss->type, ss->orientation,
 					ss->indicatordisplay, ss->operation,
 					ss->color_depth);
+
 			ret = __exec_query(query);
 			if (ret == -1) {
 				_LOGD("Package UiApp Splash Screen DB Insert Failed");
