@@ -296,7 +296,7 @@ sqlite3 *pkgmgr_cert_db;
 						"type TEXT NOT NULL, " \
 						"orientation TEXT NOT NULL, " \
 						"indicatordisplay TEXT, " \
-						"operation TEXT, " \
+						"operation TEXT NOT NULL, " \
 						"color_depth TEXT NOT NULL DEFAULT '24', " \
 						"PRIMARY KEY(app_id, orientation, operation) " \
 						"FOREIGN KEY(app_id) " \
