@@ -357,14 +357,14 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 		strncat(query, query_author, MAX_QUERY_LEN - query_len - 1);
 		query_len += strlen(query_author);
 	}
-	if (flag & PMINFO_PKGINFO_GET_ICON) {
-		strncat(query, query_icon, MAX_QUERY_LEN - query_len - 1);
-		query_len += strlen(query_icon);
-		bind_params = g_list_append(bind_params, strdup(locale));
-	}
 	if (flag & PMINFO_PKGINFO_GET_LABEL) {
 		strncat(query, query_label, MAX_QUERY_LEN - query_len - 1);
 		query_len += strlen(query_label);
+		bind_params = g_list_append(bind_params, strdup(locale));
+	}
+	if (flag & PMINFO_PKGINFO_GET_ICON) {
+		strncat(query, query_icon, MAX_QUERY_LEN - query_len - 1);
+		query_len += strlen(query_icon);
 		bind_params = g_list_append(bind_params, strdup(locale));
 	}
 	if (flag & PMINFO_PKGINFO_GET_DESCRIPTION) {
