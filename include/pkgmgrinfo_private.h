@@ -63,6 +63,7 @@
 #define BLOCK_SIZE      4096 /*in bytes*/
 #define BUFSIZE 4096
 #define ROOT_UID 0
+#define APPFW_UID 301
 
 #define PKG_SD_PATH tzplatform_mkpath3(TZ_SYS_STORAGE, "sdcard", "app2sd/")
 #define PKG_INSTALLATION_PATH tzplatform_mkpath(TZ_USER_APP, "")

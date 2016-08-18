@@ -283,7 +283,7 @@ API const char *getIconPath(uid_t uid, bool readonly)
 		path = tzplatform_mkpath(TZ_SYS_RW_ICONS, "/");
 
 	/* just allow certain users to create the icon directory if needed. */
-	if (uid_caller == ROOT_UID || uid_caller == uid)
+	if (uid_caller == ROOT_UID  || uid_caller == APPFW_UID || uid_caller == uid)
 		_mkdir_for_user(path, uid, gid);
 
 	return path;
@@ -316,7 +316,7 @@ API char *getUserPkgParserDBPathUID(uid_t uid)
 	}
 
 	// just allow certain users to create the dbspace directory if needed.
-	if (uid_caller == ROOT_UID || uid_caller == uid)
+	if (uid_caller == ROOT_UID  || uid_caller == APPFW_UID || uid_caller == uid)
 		_mkdir_for_user(db_path, uid, gid);
 
 	free(db_path);
@@ -351,7 +351,7 @@ API char *getUserPkgCertDBPathUID(uid_t uid)
 	}
 
 	// just allow certain users to create the dbspace directory if needed.
-	if (uid_caller == ROOT_UID || uid_caller == uid)
+	if (uid_caller == ROOT_UID || uid_caller == APPFW_UID || uid_caller == uid)
 		_mkdir_for_user(db_path, uid, gid);
 
 	free(db_path);
@@ -378,7 +378,7 @@ API const char *getUserManifestPath(uid_t uid, bool readonly)
 	}
 
 	/* just allow certain users to create the icon directory if needed. */
-	if (uid_caller == ROOT_UID || uid_caller == uid)
+	if (uid_caller == ROOT_UID || uid_caller == APPFW_UID || uid_caller == uid)
 		_mkdir_for_user(path, uid, gid);
 
 	return path;
