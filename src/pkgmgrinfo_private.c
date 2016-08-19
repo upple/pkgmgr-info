@@ -95,7 +95,8 @@ static struct _appinfo_str_map_t appinfo_str_prop_map[] = {
 	{E_PMINFO_APPINFO_PROP_APP_SCREENREADER,	PMINFO_APPINFO_PROP_APP_SCREENREADER},
 	{E_PMINFO_APPINFO_PROP_APP_METADATA_KEY,	PMINFO_APPINFO_PROP_APP_METADATA_KEY},
 	{E_PMINFO_APPINFO_PROP_APP_METADATA_VALUE,	PMINFO_APPINFO_PROP_APP_METADATA_VALUE},
-	{E_PMINFO_APPINFO_PROP_APP_PACKAGE,	PMINFO_APPINFO_PROP_APP_PACKAGE}
+	{E_PMINFO_APPINFO_PROP_APP_PACKAGE,	PMINFO_APPINFO_PROP_APP_PACKAGE},
+	{E_PMINFO_APPINFO_PROP_APP_INSTALLED_STORAGE,	PMINFO_APPINFO_PROP_APP_INSTALLED_STORAGE}
 };
 
 struct _appinfo_int_map_t {
@@ -367,6 +368,9 @@ int __get_filter_condition(gpointer data, char **condition, GList **params)
 		break;
 	case E_PMINFO_APPINFO_PROP_APP_PACKAGE:
 		snprintf(buf, sizeof(buf), "ai.package=?");
+		break;
+	case E_PMINFO_APPINFO_PROP_APP_INSTALLED_STORAGE:
+		snprintf(buf, sizeof(buf), "ai.installed_storage=?");
 		break;
 	case E_PMINFO_APPINFO_PROP_APP_UI_GADGET:
 		snprintf(buf, sizeof(buf), "ai.app_ui_gadget=? COLLATE NOCASE");
