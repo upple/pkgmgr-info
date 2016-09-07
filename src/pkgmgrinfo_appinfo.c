@@ -1605,8 +1605,9 @@ API int pkgmgrinfo_appinfo_get_metadata_value(pkgmgrinfo_appinfo_h handle, const
 		if (metadata && metadata->key) {
 			if (strcasecmp(metadata->key, metadata_key) == 0) {
 				if (metadata->value == NULL)
-					metadata->value = strdup("");
-				*metadata_value = (char*)metadata->value;
+					*metadata_value = "";
+				else
+					*metadata_value = (char*)metadata->value;
 				return PMINFO_R_OK;
 			}
 		}
@@ -1925,13 +1926,16 @@ API int pkgmgrinfo_appinfo_get_effectimage(pkgmgrinfo_appinfo_h handle, char **p
 
 	if (info->app_info == NULL)
 		return PMINFO_R_ERROR;
-	if (info->app_info->portraitimg == NULL)
-		info->app_info->portraitimg = strdup("");
-	if (info->app_info->landscapeimg == NULL)
-		info->app_info->landscapeimg = strdup("");
 
-	*portrait_img = (char *)info->app_info->portraitimg;
-	*landscape_img = (char *)info->app_info->landscapeimg;
+	if (info->app_info->portraitimg == NULL)
+		*portrait_img = "";
+	else
+		*portrait_img = (char *)info->app_info->portraitimg;
+
+	if (info->app_info->landscapeimg == NULL)
+		*landscape_img = "";
+	else
+		*landscape_img = (char *)info->app_info->landscapeimg;
 
 	return PMINFO_R_OK;
 }
@@ -1962,10 +1966,11 @@ API int pkgmgrinfo_appinfo_get_submode_mainid(pkgmgrinfo_appinfo_h  handle, char
 
 	if (info->app_info == NULL)
 		return PMINFO_R_ERROR;
-	if (info->app_info->submode_mainid == NULL)
-		info->app_info->submode_mainid = strdup("");
 
-	*submode_mainid = (char *)info->app_info->submode_mainid;
+	if (info->app_info->submode_mainid == NULL)
+		*submode_mainid = "";
+	else
+		*submode_mainid = (char *)info->app_info->submode_mainid;
 
 	return PMINFO_R_OK;
 }
@@ -2032,10 +2037,11 @@ API int pkgmgrinfo_appinfo_get_effective_appid(pkgmgrinfo_appinfo_h handle, char
 
 	if (info->app_info == NULL)
 		return PMINFO_R_ERROR;
-	if (info->app_info->effective_appid == NULL)
-		info->app_info->effective_appid = strdup("");
 
-	*effective_appid = (char *)info->app_info->effective_appid;
+	if (info->app_info->effective_appid == NULL)
+		*effective_appid = "";
+	else
+		*effective_appid = (char *)info->app_info->effective_appid;
 
 	return PMINFO_R_OK;
 }
@@ -2051,10 +2057,11 @@ API int pkgmgrinfo_appinfo_get_tep_name(pkgmgrinfo_appinfo_h handle, char **tep_
 
 	if (info->app_info == NULL)
 		return PMINFO_R_ERROR;
-	if (info->app_info->tep_name == NULL)
-		info->app_info->tep_name = strdup("");
 
-	*tep_name = (char *)info->app_info->tep_name;
+	if (info->app_info->tep_name == NULL)
+		*tep_name = "";
+	else
+		*tep_name = (char *)info->app_info->tep_name;
 
 	return PMINFO_R_OK;
 }
@@ -2070,10 +2077,11 @@ API int pkgmgrinfo_appinfo_get_zip_mount_file(pkgmgrinfo_appinfo_h handle, char 
 
 	if (info->app_info == NULL)
 		return PMINFO_R_ERROR;
-	if (info->app_info->zip_mount_file == NULL)
-		info->app_info->zip_mount_file = strdup("");
 
-	*zip_mount_file = (char *)info->app_info->zip_mount_file;
+	if (info->app_info->zip_mount_file == NULL)
+		*zip_mount_file = "";
+	else
+		*zip_mount_file = (char *)info->app_info->zip_mount_file;
 
 	return PMINFO_R_OK;
 }
@@ -2265,9 +2273,7 @@ API int pkgmgrinfo_appinfo_foreach_metadata(pkgmgrinfo_appinfo_h handle,
 		if (ptr == NULL)
 			continue;
 		if (ptr->key) {
-			if (ptr->value == NULL)
-				ptr->value = strdup("");
-			ret = metadata_func(ptr->key, ptr->value, user_data);
+			ret = metadata_func(ptr->key, ptr->value ? ptr->value : "", user_data);
 			if (ret < 0)
 				break;
 		}

@@ -735,10 +735,11 @@ API int pkgmgrinfo_pkginfo_get_type(pkgmgrinfo_pkginfo_h handle, char **type)
 
 	if (info->pkg_info == NULL)
 		return PMINFO_R_ERROR;
-	if (info->pkg_info->type == NULL)
-		info->pkg_info->type = strdup("");
 
-	*type = (char *)info->pkg_info->type;
+	if (info->pkg_info->type == NULL)
+		*type = "";
+	else
+		*type = (char *)info->pkg_info->type;
 
 	return PMINFO_R_OK;
 }
@@ -752,10 +753,11 @@ API int pkgmgrinfo_pkginfo_get_version(pkgmgrinfo_pkginfo_h handle, char **versi
 
 	if (info->pkg_info == NULL)
 		return PMINFO_R_ERROR;
-	if (info->pkg_info->version == NULL)
-		info->pkg_info->version = strdup("");
 
-	*version = (char *)info->pkg_info->version;
+	if (info->pkg_info->version == NULL)
+		*version = "";
+	else
+		*version = (char *)info->pkg_info->version;
 
 	return PMINFO_R_OK;
 }
@@ -769,10 +771,11 @@ API int pkgmgrinfo_pkginfo_get_api_version(pkgmgrinfo_pkginfo_h handle, char **a
 
 	if (info->pkg_info == NULL)
 		return PMINFO_R_ERROR;
-	if (info->pkg_info->api_version == NULL)
-		info->pkg_info->api_version = strdup("");
 
-	*api_version = (char *)info->pkg_info->api_version;
+	if (info->pkg_info->api_version == NULL)
+		*api_version = "";
+	else
+		*api_version = (char *)info->pkg_info->api_version;
 
 	return PMINFO_R_OK;
 }
@@ -801,10 +804,11 @@ API int pkgmgrinfo_pkginfo_get_zip_mount_file(pkgmgrinfo_pkginfo_h handle, char 
 
 	if (info->pkg_info == NULL)
 		return PMINFO_R_ERROR;
-	if (info->pkg_info->zip_mount_file == NULL)
-		info->pkg_info->zip_mount_file = strdup("");
 
-	*zip_mount_file = (char *)info->pkg_info->zip_mount_file;
+	if (info->pkg_info->zip_mount_file == NULL)
+		*zip_mount_file = "";
+	else
+		*zip_mount_file = (char *)info->pkg_info->zip_mount_file;
 
 	return PMINFO_R_OK;
 }
@@ -917,10 +921,13 @@ API int pkgmgrinfo_pkginfo_get_description(pkgmgrinfo_pkginfo_h handle, char **d
 		return PMINFO_R_ERROR;
 
 	ptr = (description_x *)info->pkg_info->description->data;
-	if (ptr == NULL || ptr->text == NULL)
-		*description = "";
+	if (ptr == NULL)
+		return PMINFO_R_ERROR;
 
-	*description = (char *)ptr->text;
+	if (ptr->text == NULL)
+		*description = "";
+	else
+		*description = (char *)ptr->text;
 
 	return PMINFO_R_OK;
 }
@@ -939,10 +946,11 @@ API int pkgmgrinfo_pkginfo_get_author_name(pkgmgrinfo_pkginfo_h handle, char **a
 	author = (author_x *)info->pkg_info->author->data;
 	if (author == NULL)
 		return PMINFO_R_ERROR;
-	if (author->text == NULL)
-		author->text = strdup("");
 
-	*author_name = (char *)author->text;
+	if (author->text == NULL)
+		*author_name = "";
+	else
+		*author_name = (char *)author->text;
 
 	return PMINFO_R_OK;
 }
@@ -961,10 +969,11 @@ API int pkgmgrinfo_pkginfo_get_author_email(pkgmgrinfo_pkginfo_h handle, char **
 	author = (author_x *)info->pkg_info->author->data;
 	if (author == NULL)
 		return PMINFO_R_ERROR;
-	if (author->email == NULL)
-		author->email = strdup("");
 
-	*author_email = (char *)author->email;
+	if (author->email == NULL)
+		*author_email = "";
+	else
+		*author_email = (char *)author->email;
 
 	return PMINFO_R_OK;
 }
@@ -983,10 +992,11 @@ API int pkgmgrinfo_pkginfo_get_author_href(pkgmgrinfo_pkginfo_h handle, char **a
 	author = (author_x *)info->pkg_info->author->data;
 	if (author == NULL)
 		return PMINFO_R_ERROR;
-	if (author->href == NULL)
-		author->href = strdup("");
 
-	*author_href = (char *)author->href;
+	if (author->href == NULL)
+		*author_href = "";
+	else
+		*author_href = (char *)author->href;
 
 	return PMINFO_R_OK;
 }
@@ -1035,10 +1045,11 @@ API int pkgmgrinfo_pkginfo_get_storeclientid(pkgmgrinfo_pkginfo_h handle, char *
 
 	if (info->pkg_info == NULL)
 		return PMINFO_R_ERROR;
-	if (info->pkg_info->storeclient_id == NULL)
-		info->pkg_info->storeclient_id = strdup("");
 
-	*storeclientid = (char *)info->pkg_info->storeclient_id;
+	if (info->pkg_info->storeclient_id == NULL)
+		*storeclientid = "";
+	else
+		*storeclientid = (char *)info->pkg_info->storeclient_id;
 
 	return PMINFO_R_OK;
 }
@@ -1067,10 +1078,11 @@ API int pkgmgrinfo_pkginfo_get_url(pkgmgrinfo_pkginfo_h handle, char **url)
 
 	if (info->pkg_info == NULL)
 		return PMINFO_R_ERROR;
-	if (info->pkg_info->package_url == NULL)
-		info->pkg_info->package_url = strdup("");
 
-	*url = (char *)info->pkg_info->package_url;
+	if (info->pkg_info->package_url == NULL)
+		*url = "";
+	else
+		*url = (char *)info->pkg_info->package_url;
 
 	return PMINFO_R_OK;
 }
@@ -1099,10 +1111,11 @@ API int pkgmgrinfo_pkginfo_get_csc_path(pkgmgrinfo_pkginfo_h handle, char **path
 
 	if (info->pkg_info == NULL)
 		return PMINFO_R_ERROR;
-	if (info->pkg_info->csc_path == NULL)
-		info->pkg_info->csc_path = strdup("");
 
-	*path = (char *)info->pkg_info->csc_path;
+	if (info->pkg_info->csc_path == NULL)
+		*path = "";
+	else
+		*path = (char *)info->pkg_info->csc_path;
 
 	return PMINFO_R_OK;
 }
