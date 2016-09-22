@@ -37,7 +37,7 @@ Library for manifest parser
 
 %package parser-devel
 Summary:    Dev package for libpkgmgr-parser
-Requires:   %{name} = %{version}-%{release}
+Requires:   %{name}-parser = %{version}-%{release}
 Requires:	pkgconfig(libtzplatform-config)
 
 %description parser-devel
