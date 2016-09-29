@@ -230,6 +230,9 @@
     </xs:complexType>
   </xs:element>
   <xs:element name="privilege">
+    <xs:complexType mixed="true">
+      <xs:attribute name="type" type="xs:string"/>
+    </xs:complexType>
   </xs:element>
   <xs:element name="font">
   </xs:element>

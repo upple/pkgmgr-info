@@ -74,7 +74,7 @@ typedef enum {
 const char *package;
 
 static int __ps_process_label(xmlTextReaderPtr reader, label_x *label);
-static int __ps_process_privilege(xmlTextReaderPtr reader, char **privilege);
+static int __ps_process_privilege(xmlTextReaderPtr reader, privilege_x *privilege);
 static int __ps_process_privileges(xmlTextReaderPtr reader, GList **privileges);
 static int __ps_process_allowed(xmlTextReaderPtr reader, char **allowed);
 static int __ps_process_condition(xmlTextReaderPtr reader, char **condition);
@@ -1019,9 +1019,10 @@ static int __ps_process_category(xmlTextReaderPtr reader, char **category)
 	return 0;
 }
 
-static int __ps_process_privilege(xmlTextReaderPtr reader, char **privilege)
+static int __ps_process_privilege(xmlTextReaderPtr reader, privilege_x *privilege)
 {
-	__save_xml_value(reader, privilege);
+	__save_xml_attribute(reader, "type", &privilege->type, "tpk");
+	__save_xml_value(reader, &privilege->value);
 	return 0;
 }
 
@@ -1239,7 +1240,6 @@ static int __ps_process_privileges(xmlTextReaderPtr reader, GList **privileges)
 	const xmlChar *node;
 	int ret = -1;
 	int depth = -1;
-	char *val;
 
 	depth = xmlTextReaderDepth(reader);
 	while ((ret = __next_child_element(reader, depth))) {
@@ -1250,10 +1250,17 @@ static int __ps_process_privileges(xmlTextReaderPtr reader, GList **privileges)
 		}
 
 		if (strcmp(ASCII(node), "privilege") == 0) {
-			val = NULL;
-			ret = __ps_process_privilege(reader, &val);
-			if (val)
-				*privileges = g_list_append(*privileges, (gpointer)val);
+			privilege_x *privilege = calloc(1, sizeof(privilege_x));
+			if (privilege == NULL) {
+				_LOGD("Malloc Failed\n");
+				return -1;
+			}
+			ret = __ps_process_privilege(reader, privilege);
+			if (ret < 0) {
+				free(privilege);
+			} else {
+				*privileges = g_list_append(*privileges, (gpointer)privilege);
+			}
 		} else
 			return -1;
 		if (ret < 0) {

@@ -98,6 +98,12 @@
     <xs:enumeration value="capture"/>
      </xs:restriction>
   </xs:simpleType>
+  <xs:simpleType name="PrivilegeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="tpk"/>
+      <xs:enumeration value="wgt"/>
+    </xs:restriction>
+  </xs:simpleType>
 
   <xs:element name="author">
     <xs:complexType mixed="true">
@@ -264,6 +270,9 @@
     </xs:complexType>
   </xs:element>
   <xs:element name="privilege">
+    <xs:complexType mixed="true">
+      <xs:attribute name="type" type="PrivilegeType"/>
+    </xs:complexType>
   </xs:element>
   <xs:element name="font">
   </xs:element>

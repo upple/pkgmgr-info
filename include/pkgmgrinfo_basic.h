@@ -106,6 +106,11 @@ typedef struct support_size_x {
 	char *size;
 } support_size_x;
 
+typedef struct privilege_x {
+	char *type;
+	char *value;
+} privilege_x;
+
 typedef struct application_x {
 	char *appid;	/*attr*/
 	char *exec;	/*attr*/

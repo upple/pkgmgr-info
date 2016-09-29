@@ -132,7 +132,8 @@ sqlite3 *pkgmgr_cert_db;
 #define QUERY_CREATE_TABLE_PACKAGE_PRIVILEGE_INFO "CREATE TABLE IF NOT EXISTS package_privilege_info " \
 						"(package TEXT NOT NULL, " \
 						"privilege TEXT NOT NULL, " \
-						"PRIMARY KEY(package, privilege) " \
+						"type TEXT NOT NULL, " \
+						"PRIMARY KEY(package, privilege, type) " \
 						"FOREIGN KEY(package) " \
 						"REFERENCES package_info(package) " \
 						"ON DELETE CASCADE)"
@@ -1879,7 +1880,7 @@ static int __insert_manifest_info_in_db(manifest_x *mfx, uid_t uid)
 {
 	GList *tmp;
 	application_x *app;
-	const char *pv = NULL;
+	privilege_x *pv = NULL;
 	char query[MAX_QUERY_LEN] = { '\0' };
 	int ret = -1;
 	author_x *author;
@@ -1931,14 +1932,14 @@ static int __insert_manifest_info_in_db(manifest_x *mfx, uid_t uid)
 
 	/*Insert in the package_privilege_info DB*/
 	for (tmp = mfx->privileges; tmp; tmp = tmp->next) {
-		pv = (const char *)tmp->data;
+		pv = (privilege_x *)tmp->data;
 		if (pv == NULL)
 			continue;
 		memset(query, '\0', MAX_QUERY_LEN);
 		sqlite3_snprintf(MAX_QUERY_LEN, query,
-			"INSERT INTO package_privilege_info(package, privilege) " \
-			"VALUES(%Q, %Q)",\
-			 mfx->package, pv);
+			"INSERT INTO package_privilege_info(package, privilege, type) " \
+			"VALUES(%Q, %Q, %Q)",\
+			 mfx->package, pv->value, pv->type);
 		ret = __exec_query(query);
 		if (ret == -1) {
 			_LOGD("Package Privilege Info DB Insert Failed\n");
