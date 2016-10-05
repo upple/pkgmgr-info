@@ -2098,11 +2098,9 @@ DEPRECATED API int pkgmgr_parser_parse_usr_manifest_for_installation(const char 
 	return PMINFO_R_OK;
 }
 
-API int pkgmgr_parser_process_manifest_x_for_installation(manifest_x* mfx, const char *manifest)
+API int pkgmgr_parser_process_manifest_x_for_installation(manifest_x* mfx)
 {
 	retvm_if(mfx == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
-	retvm_if(manifest == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
-	_LOGD("processing manifest_x for installation: %s\n", manifest);
 	int ret = -1;
 
 	ret = pkgmgr_parser_insert_manifest_info_in_db(mfx);
@@ -2112,11 +2110,9 @@ API int pkgmgr_parser_process_manifest_x_for_installation(manifest_x* mfx, const
 	return PMINFO_R_OK;
 }
 
-API int pkgmgr_parser_process_usr_manifest_x_for_installation(manifest_x* mfx, const char *manifest, uid_t uid)
+API int pkgmgr_parser_process_usr_manifest_x_for_installation(manifest_x* mfx, uid_t uid)
 {
 	retvm_if(mfx == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
-	retvm_if(manifest == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
-	_LOGD("processing manifest_x for installation: %s\n", manifest);
 	int ret = -1;
 
 	ret = pkgmgr_parser_insert_manifest_info_in_usr_db(mfx, uid);
@@ -2275,11 +2271,9 @@ DEPRECATED API int pkgmgr_parser_parse_usr_manifest_for_upgrade(const char *mani
 	return PMINFO_R_OK;
 }
 
-API int pkgmgr_parser_process_manifest_x_for_upgrade(manifest_x* mfx, const char *manifest)
+API int pkgmgr_parser_process_manifest_x_for_upgrade(manifest_x* mfx)
 {
 	retvm_if(mfx == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
-	retvm_if(manifest == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
-	_LOGD("pkgmgr_parser_process_manifest_x_for_upgrade  parsing manifest for upgradation: %s\n", manifest);
 	int ret = -1;
 
 	ret = pkgmgr_parser_update_manifest_info_in_db(mfx);
@@ -2289,11 +2283,9 @@ API int pkgmgr_parser_process_manifest_x_for_upgrade(manifest_x* mfx, const char
 	return PMINFO_R_OK;
 }
 
-API int pkgmgr_parser_process_usr_manifest_x_for_upgrade(manifest_x* mfx, const char *manifest, uid_t uid)
+API int pkgmgr_parser_process_usr_manifest_x_for_upgrade(manifest_x* mfx, uid_t uid)
 {
 	retvm_if(mfx == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
-	retvm_if(manifest == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
-	_LOGD(" pkgmgr_parser_process_usr_manifest_x_for_upgrade parsing manifest for upgradation: %s\n", manifest);
 	int ret = -1;
 
 	ret = pkgmgr_parser_update_manifest_info_in_usr_db(mfx, uid);
@@ -2396,13 +2388,11 @@ API int pkgmgr_parser_parse_usr_manifest_for_uninstallation(const char *manifest
 	return PMINFO_R_OK;
 }
 
-API int pkgmgr_parser_process_manifest_x_for_uninstallation(manifest_x* mfx, const char *manifest)
+API int pkgmgr_parser_process_manifest_x_for_uninstallation(manifest_x* mfx)
 {
 	retvm_if(mfx == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
-	retvm_if(manifest == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
-	_LOGD("processing manifest_x for uninstallation: %s\n", manifest);
-
 	int ret = -1;
+
 	ret = pkgmgr_parser_delete_manifest_info_from_db(mfx);
 	if (ret == -1)
 		_LOGD("DB Delete failed\n");
@@ -2412,12 +2402,9 @@ API int pkgmgr_parser_process_manifest_x_for_uninstallation(manifest_x* mfx, con
 	return PMINFO_R_OK;
 }
 
-API int pkgmgr_parser_process_usr_manifest_x_for_uninstallation(manifest_x* mfx, const char *manifest, uid_t uid)
+API int pkgmgr_parser_process_usr_manifest_x_for_uninstallation(manifest_x* mfx, uid_t uid)
 {
 	retvm_if(mfx == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
-	retvm_if(manifest == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
-	_LOGD("processing manifest_x for uninstallation: %s\n", manifest);
-
 	int ret = -1;
 
 	ret = pkgmgr_parser_delete_manifest_info_from_usr_db(mfx, uid);

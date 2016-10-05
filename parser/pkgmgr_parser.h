@@ -128,8 +128,8 @@ static int parse_manifest_file_for_installation(const char *manifest)
  */
 int pkgmgr_parser_parse_manifest_for_installation(const char *manifest, char *const tagv[]) DEPRECATED;
 int pkgmgr_parser_parse_usr_manifest_for_installation(const char *manifest, uid_t uid, char *const tagv[]) DEPRECATED;
-int pkgmgr_parser_process_manifest_x_for_installation(manifest_x* mfx, const char *manifest);
-int pkgmgr_parser_process_usr_manifest_x_for_installation(manifest_x* mfx, const char *manifest, uid_t uid);
+int pkgmgr_parser_process_manifest_x_for_installation(manifest_x* mfx);
+int pkgmgr_parser_process_usr_manifest_x_for_installation(manifest_x* mfx, uid_t uid);
 
 /**
  * @fn int pkgmgr_parser_update_tep(const char* pkgid, const char * tep_path)
@@ -192,8 +192,8 @@ static int parse_manifest_file_for_upgrade(const char *manifest)
  */
 int pkgmgr_parser_parse_manifest_for_upgrade(const char *manifest, char *const tagv[]) DEPRECATED;
 int pkgmgr_parser_parse_usr_manifest_for_upgrade(const char *manifest, uid_t uid, char *const tagv[]) DEPRECATED;
-int pkgmgr_parser_process_manifest_x_for_upgrade(manifest_x* mfx, const char *manifest);
-int pkgmgr_parser_process_usr_manifest_x_for_upgrade(manifest_x* mfx, const char *manifest, uid_t uid);
+int pkgmgr_parser_process_manifest_x_for_upgrade(manifest_x* mfx);
+int pkgmgr_parser_process_usr_manifest_x_for_upgrade(manifest_x* mfx, uid_t uid);
 
 /**
  * @fn int pkgmgr_parser_parse_manifest_for_uninstallation(const char *manifest, char *const tagv[])
@@ -225,8 +225,8 @@ static int parse_manifest_file_for_uninstallation(const char *manifest)
  */
 int pkgmgr_parser_parse_manifest_for_uninstallation(const char *manifest, char *const tagv[]) DEPRECATED;
 int pkgmgr_parser_parse_usr_manifest_for_uninstallation(const char *manifest, uid_t uid, char *const tagv[]) DEPRECATED;
-int pkgmgr_parser_process_manifest_x_for_uninstallation(manifest_x* mfx, const char *manifest);
-int pkgmgr_parser_process_usr_manifest_x_for_uninstallation(manifest_x* mfx, const char *manifest, uid_t uid);
+int pkgmgr_parser_process_manifest_x_for_uninstallation(manifest_x* mfx);
+int pkgmgr_parser_process_usr_manifest_x_for_uninstallation(manifest_x* mfx, uid_t uid);
 
 /**
  * @fn int pkgmgr_parser_check_manifest_validation(const char *manifest)
