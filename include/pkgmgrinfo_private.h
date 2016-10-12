@@ -240,6 +240,8 @@ char *_get_system_locale(void);
 int __get_filter_condition(gpointer data, char **condition, GList **param);
 int _add_icon_info_into_list(const char *locale, char *value, GList **icon);
 int _add_label_info_into_list(const char *locale, char *value, GList **label);
+int __pkginfo_check_installed_storage(package_x *pkginfo);
+int __appinfo_check_installed_storage(application_x *appinfo);
 
 #define REGULAR_USER 5000
 static inline uid_t _getuid(void)

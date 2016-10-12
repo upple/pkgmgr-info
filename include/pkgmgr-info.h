@@ -5450,6 +5450,7 @@ int pkgmgrinfo_appinfo_is_guestmode_visibility(pkgmgrinfo_appinfo_h handle, bool
 *
 * @param[in] pkgid		pointer to the package ID.
 * @param[in] location  package install location
+* @param[in] external_pkg_path  image path if pkg has installed at external storage
 * @return  0 if success, error code(<0) if fail
 * @retval  PMINFO_R_OK success
 * @retval  PMINFO_R_EINVAL	 invalid argument
@@ -5467,8 +5468,8 @@ static int set_app_installed_storage(const char *appid, INSTALL_LOCATION locatio
 }
 * @endcode
 */
-int pkgmgrinfo_pkginfo_set_installed_storage(const char *pkgid, INSTALL_LOCATION location);
-int pkgmgrinfo_pkginfo_set_usr_installed_storage(const char * pkgid, INSTALL_LOCATION location, uid_t uid);
+int pkgmgrinfo_pkginfo_set_installed_storage(const char *pkgid, INSTALL_LOCATION location, const char *external_pkg_path);
+int pkgmgrinfo_pkginfo_set_usr_installed_storage(const char * pkgid, INSTALL_LOCATION location, const char *external_pkg_path, uid_t uid);
 
 /**
  * @brief	TEMP

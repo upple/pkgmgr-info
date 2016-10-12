@@ -463,7 +463,8 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		"ai.app_package_type, ai.app_root_path, ai.app_api_version, "
 		"ai.app_effective_appid, ai.app_disable, "
 		"ai.app_splash_screen_display, ai.app_tep_name, "
-		"ai.app_zip_mount_file, ai.component_type, ai.package";
+		"ai.app_zip_mount_file, ai.component_type, ai.package, "
+		"ai.app_external_path";
 	static const char query_label[] =
 		", COALESCE("
 		"(SELECT app_label FROM package_app_localized_info WHERE ai.app_id=app_id AND app_locale=?), "
@@ -590,6 +591,7 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		_save_column_str(stmt, idx++, &info->zip_mount_file);
 		_save_column_str(stmt, idx++, &info->component_type);
 		_save_column_str(stmt, idx++, &info->package);
+		_save_column_str(stmt, idx++, &info->external_path);
 		info->for_all_users =
 			strdup((uid != GLOBAL_USER) ? "false" : "true");
 
@@ -657,6 +659,13 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 				ret = PMINFO_R_ERROR;
 				goto catch;
 			}
+		}
+
+		if (__appinfo_check_installed_storage(info) != PMINFO_R_OK) {
+			ret = PMINFO_R_ERROR;
+			pkgmgrinfo_basic_free_application(info);
+			info = NULL;
+			continue;
 		}
 
 		g_hash_table_insert(applications, (gpointer)info->appid,

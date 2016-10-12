@@ -151,6 +151,7 @@ typedef struct application_x {
 	char *for_all_users; /**< Flag that indicates if the package is available for everyone or for current user only, no xml part*/
 	char *is_disabled; /**< Flag that indicates if the application is disabled or not, no xml part*/
 	char *splash_screen_display; /*attr, default: "true"*/
+	char *external_path; /**< external storage path if exists, no xml part*/
 	GList *label;	/*element*/
 	GList *icon;	/*element*/
 	GList *image;	/*element*/
@@ -194,6 +195,7 @@ typedef struct package_x {
 	char *tep_name;	/*no xml part*/
 	char *zip_mount_file;	/*no xml part*/
 	char *backend_installer;		/**< package backend installer, attr*/
+	char *external_path; /**< external storage path if exists, no xml part*/
 	GList *icon;		/**< package icon, element*/
 	GList *label;		/**< package label, element*/
 	GList *author;		/**< package author, element*/

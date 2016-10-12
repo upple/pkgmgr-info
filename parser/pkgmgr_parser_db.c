@@ -111,6 +111,7 @@ sqlite3 *pkgmgr_cert_db;
 						"mainapp_id TEXT, " \
 						"package_url TEXT, " \
 						"root_path TEXT, " \
+						"external_path TEXT, " \
 						"csc_path TEXT, " \
 						"package_support_disable TEXT NOT NULL DEFAULT 'false', " \
 						"package_disable TEXT NOT NULL DEFAULT 'false')"
@@ -176,6 +177,7 @@ sqlite3 *pkgmgr_cert_db;
 						"app_api_version TEXT, " \
 						"app_effective_appid TEXT, " \
 						"app_splash_screen_display TEXT NOT NULL DEFAULT 'true', " \
+						"app_external_path TEXT, " \
 						"FOREIGN KEY(package) " \
 						"REFERENCES package_info(package) " \
 						"ON DELETE CASCADE)"

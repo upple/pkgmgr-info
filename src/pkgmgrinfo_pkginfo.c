@@ -297,7 +297,7 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 		"pi.storeclient_id, pi.mainapp_id, pi.package_url, "
 		"pi.root_path, pi.csc_path, pi.package_nodisplay, "
 		"pi.package_api_version, pi.package_support_disable, "
-		"pi.package_tep_name, pi.package_zip_mount_file";
+		"pi.package_tep_name, pi.package_zip_mount_file, pi.external_path";
 	static const char query_author[] =
 		", pi.author_name, pi.author_email, pi.author_href";
 	static const char query_label[] =
@@ -437,6 +437,7 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 		_save_column_str(stmt, idx++, &info->support_disable);
 		_save_column_str(stmt, idx++, &info->tep_name);
 		_save_column_str(stmt, idx++, &info->zip_mount_file);
+		_save_column_str(stmt, idx++, &info->external_path);
 		info->for_all_users =
 			strdup((uid != GLOBAL_USER) ? "false" : "true");
 
@@ -498,6 +499,13 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 				sqlite3_close_v2(db);
 				return PMINFO_R_ERROR;
 			}
+		}
+
+		if (__pkginfo_check_installed_storage(info) != PMINFO_R_OK) {
+			ret = PMINFO_R_ERROR;
+			pkgmgrinfo_basic_free_package(info);
+			info = NULL;
+			continue;
 		}
 
 		g_hash_table_insert(packages, (gpointer)info->package,

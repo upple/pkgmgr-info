@@ -328,6 +328,8 @@ static void __ps_free_application(gpointer data)
 		free((void *)application->ambient_support);
 	if (application->alias_appid)
 		free((void *)application->alias_appid);
+	if (application->external_path)
+		free((void *)application->external_path);
 
 	/*Free Label*/
 	g_list_free_full(application->label, __ps_free_label);
@@ -420,6 +422,8 @@ API void pkgmgrinfo_basic_free_package(package_x *package)
 		free((void *)package->tep_name);
 	if (package->zip_mount_file)
 		free((void *)package->zip_mount_file);
+	if (package->external_path)
+		free((void *)package->external_path);
 
 	/*Free Icon*/
 	g_list_free_full(package->icon, __ps_free_icon);
