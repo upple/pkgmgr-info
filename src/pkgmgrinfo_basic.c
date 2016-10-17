@@ -221,6 +221,19 @@ static void __ps_free_splashscreen(gpointer data)
 	free((void *)splashscreen);
 }
 
+/* FIXME */
+static void __ps_free_support_size(gpointer data)
+{
+	support_size_x *support_size = (support_size_x *)data;
+	if (support_size == NULL)
+		return;
+	if (support_size->preview)
+		free((void *)support_size->preview);
+	if (support_size->size)
+		free((void *)support_size->size);
+	free((void *)support_size);
+}
+
 static void __ps_free_application(gpointer data)
 {
 	application_x *application = (application_x *)data;
@@ -342,6 +355,8 @@ static void __ps_free_application(gpointer data)
 	g_list_free_full(application->background_category, free);
 	/*Free SplashScreen*/
 	g_list_free_full(application->splashscreens, __ps_free_splashscreen);
+	/* FIXME */
+	g_list_free_full(application->support_sizes, __ps_free_support_size);
 
 	free((void *)application);
 }
