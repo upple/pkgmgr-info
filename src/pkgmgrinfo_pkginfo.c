@@ -170,7 +170,8 @@ static int _pkginfo_get_privilege(sqlite3 *db, const char *pkgid,
 		GList **privileges)
 {
 	static const char query_raw[] =
-		"SELECT privilege FROM package_privilege_info WHERE package=%Q";
+		"SELECT DISTINCT privilege FROM package_privilege_info "
+		"WHERE package=%Q";
 	int ret;
 	char *query;
 	sqlite3_stmt *stmt;
