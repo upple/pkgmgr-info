@@ -230,7 +230,7 @@ sqlite3 *pkgmgr_cert_db;
 						"(app_id TEXT NOT NULL, " \
 						"md_key TEXT NOT NULL, " \
 						"md_value TEXT, " \
-						"PRIMARY KEY(app_id, md_key) " \
+						"PRIMARY KEY(app_id, md_key, md_value) " \
 						"FOREIGN KEY(app_id) " \
 						"REFERENCES package_app_info(app_id) " \
 						"ON DELETE CASCADE)"
