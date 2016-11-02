@@ -340,6 +340,12 @@ static void __ps_free_application(gpointer data)
 		free((void *)application->alias_appid);
 	if (application->external_path)
 		free((void *)application->external_path);
+	if (application->package_system)
+		free((void *)application->package_system);
+	if (application->removable)
+		free((void *)application->removable);
+	if (application->package_installed_time)
+		free((void *)application->package_installed_time);
 
 	/*Free Label*/
 	g_list_free_full(application->label, __ps_free_label);

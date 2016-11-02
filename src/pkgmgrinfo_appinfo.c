@@ -473,7 +473,8 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		"ai.app_effective_appid, ai.app_disable, "
 		"ai.app_splash_screen_display, ai.app_tep_name, "
 		"ai.app_zip_mount_file, ai.component_type, ai.package, "
-		"ai.app_external_path";
+		"ai.app_external_path, ai.app_package_system, ai.app_removable, "
+		"ai.app_package_installed_time";
 	static const char query_label[] =
 		", COALESCE("
 		"(SELECT app_label FROM package_app_localized_info WHERE ai.app_id=app_id AND app_locale=?), "
@@ -601,6 +602,10 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		_save_column_str(stmt, idx++, &info->component_type);
 		_save_column_str(stmt, idx++, &info->package);
 		_save_column_str(stmt, idx++, &info->external_path);
+		_save_column_str(stmt, idx++, &info->package_system);
+		_save_column_str(stmt, idx++, &info->removable);
+		_save_column_str(stmt, idx++, &info->package_installed_time);
+
 		info->for_all_users =
 			strdup((uid != GLOBAL_USER) ? "false" : "true");
 
@@ -2138,6 +2143,23 @@ API int pkgmgrinfo_appinfo_get_api_version(pkgmgrinfo_appinfo_h handle, char **a
 	return PMINFO_R_OK;
 }
 
+API int pkgmgrinfo_appinfo_get_installed_time(pkgmgrinfo_appinfo_h handle, int *installed_time)
+{
+	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
+
+	if (handle == NULL || installed_time == NULL) {
+		LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	if (info->app_info == NULL || info->app_info->package_installed_time == NULL)
+		return PMINFO_R_ERROR;
+
+	*installed_time = atoi(info->app_info->package_installed_time);
+
+	return PMINFO_R_OK;
+}
+
 API int pkgmgrinfo_appinfo_usr_get_datacontrol_info(const char *providerid, const char *type, uid_t uid, char **appid, char **access)
 {
 	retvm_if(providerid == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
@@ -2595,6 +2617,35 @@ API int pkgmgrinfo_appinfo_is_support_disable(pkgmgrinfo_appinfo_h handle,
 	}
 
 	*support_disable = _get_bool_value(info->app_info->support_disable);
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_appinfo_is_removable(pkgmgrinfo_appinfo_h handle,
+		bool *removable)
+{
+	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
+
+	if (info == NULL || info->app_info == NULL || removable == NULL) {
+		_LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	*removable = _get_bool_value(info->app_info->removable);
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_appinfo_is_system(pkgmgrinfo_appinfo_h handle, bool *system)
+{
+	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
+
+	if (info == NULL || info->app_info == NULL || system == NULL) {
+		_LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	*system = _get_bool_value(info->app_info->package_system);
 
 	return PMINFO_R_OK;
 }

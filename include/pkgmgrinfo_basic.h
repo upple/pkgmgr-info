@@ -157,6 +157,9 @@ typedef struct application_x {
 	char *is_disabled; /**< Flag that indicates if the application is disabled or not, no xml part*/
 	char *splash_screen_display; /*attr, default: "true"*/
 	char *external_path; /**< external storage path if exists, no xml part*/
+	char *package_system; /*set from package_x*/
+	char *removable; /*set from package_x*/
+	char *package_installed_time; /*installed time after finishing of installation*/
 	GList *label;	/*element*/
 	GList *icon;	/*element*/
 	GList *image;	/*element*/
