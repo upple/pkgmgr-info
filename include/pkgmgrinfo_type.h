@@ -342,11 +342,6 @@ typedef int (*pkgmgrinfo_app_splash_screen_list_cb)(const char *src,
 		const char *indicatordisplay, const char *operation,
 		const char *color_depth, void *user_data);
 
-typedef int (*pkgmgrinfo_handler)(uid_t target_uid, int req_id, const char *pkg_type,
-				const char *pkgid, const char *key,
-				const char *val, const void *pmsg, void *data);
-
-
 /**
  * @brief Install Location Types
  */
@@ -406,11 +401,5 @@ typedef enum {
 	PMINFO_PERMISSION_SIGNATURE,		/**< permission type is signature*/
 	PMINFO_PERMISSION_PRIVILEGE,		/**< permission type is privilege*/
 } pkgmgrinfo_permission_type;
-
-typedef enum {
-	PMINFO_REQUEST = 0,
-	PMINFO_LISTENING,
-	PMINFO_BROADCAST,
-} pkgmgrinfo_client_type;
 
 #endif
