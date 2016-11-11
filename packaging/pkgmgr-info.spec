@@ -82,9 +82,7 @@ cp LICENSE %{buildroot}/usr/share/license/%{name}-parser
 %files devel
 %manifest %{name}.manifest
 %defattr(-,root,root,-)
-%{_includedir}/pkgmgr-info.h
-%{_includedir}/pkgmgrinfo_type.h
-%{_includedir}/pkgmgrinfo_basic.h
+%{_includedir}/*.h
 %{_libdir}/pkgconfig/pkgmgr-info.pc
 %{_libdir}/libpkgmgr-info.so
 
@@ -103,7 +101,6 @@ cp LICENSE %{buildroot}/usr/share/license/%{name}-parser
 %files parser-devel
 %manifest %{name}.manifest
 %defattr(-,root,root,-)
-%{_includedir}/pkgmgr/pkgmgr_parser.h
-%{_includedir}/pkgmgr/pkgmgr_parser_db.h
+%{_includedir}/pkgmgr/*.h
 %{_libdir}/pkgconfig/pkgmgr-parser.pc
 %{_libdir}/libpkgmgr_parser.so
