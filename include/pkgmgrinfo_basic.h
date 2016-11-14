@@ -160,6 +160,7 @@ typedef struct application_x {
 	char *package_system; /*set from package_x*/
 	char *removable; /*set from package_x*/
 	char *package_installed_time; /*installed time after finishing of installation*/
+	char *support_mode; /*attr*/
 	GList *label;	/*element*/
 	GList *icon;	/*element*/
 	GList *image;	/*element*/
@@ -198,6 +199,7 @@ typedef struct package_x {
 	char *root_path;		/**< package root path, attr*/
 	char *csc_path;		/**< package csc path, attr*/
 	char *nodisplay_setting;		/**< package no display setting menu, attr, default: "false"*/
+	char *support_mode; /**< package support mode, attr*/
 	char *support_disable;		/**< package support disable flag, attr, default: "false"*/
 	char *api_version;		/**< minimum version of API package using, attr, default: patch_version trimmed version from tizen_full_version*/
 	char *tep_name;	/*no xml part*/

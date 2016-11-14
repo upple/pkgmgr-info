@@ -346,6 +346,8 @@ static void __ps_free_application(gpointer data)
 		free((void *)application->removable);
 	if (application->package_installed_time)
 		free((void *)application->package_installed_time);
+	if (application->support_mode)
+		free((void *)application->support_mode);
 
 	/*Free Label*/
 	g_list_free_full(application->label, __ps_free_label);
@@ -440,6 +442,8 @@ API void pkgmgrinfo_basic_free_package(package_x *package)
 		free((void *)package->zip_mount_file);
 	if (package->external_path)
 		free((void *)package->external_path);
+	if (package->support_mode)
+		free((void *)package->support_mode);
 
 	/*Free Icon*/
 	g_list_free_full(package->icon, __ps_free_icon);

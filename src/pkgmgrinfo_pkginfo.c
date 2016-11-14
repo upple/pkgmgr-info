@@ -297,7 +297,8 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 		"pi.storeclient_id, pi.mainapp_id, pi.package_url, "
 		"pi.root_path, pi.csc_path, pi.package_nodisplay, "
 		"pi.package_api_version, pi.package_support_disable, "
-		"pi.package_tep_name, pi.package_zip_mount_file, pi.external_path";
+		"pi.package_tep_name, pi.package_zip_mount_file, pi.external_path, "
+		"pi.package_support_mode";
 	static const char query_author[] =
 		", pi.author_name, pi.author_email, pi.author_href";
 	static const char query_label[] =
@@ -438,6 +439,7 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 		_save_column_str(stmt, idx++, &info->tep_name);
 		_save_column_str(stmt, idx++, &info->zip_mount_file);
 		_save_column_str(stmt, idx++, &info->external_path);
+		_save_column_str(stmt, idx++, &info->support_mode);
 		info->for_all_users =
 			strdup((uid != GLOBAL_USER) ? "false" : "true");
 
@@ -1129,6 +1131,19 @@ API int pkgmgrinfo_pkginfo_get_csc_path(pkgmgrinfo_pkginfo_h handle, char **path
 	return PMINFO_R_OK;
 }
 
+API int pkgmgrinfo_pkginfo_get_support_mode(pkgmgrinfo_pkginfo_h handle, int *support_mode)
+{
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
+	retvm_if(support_mode == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+
+	pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
+	if (info->pkg_info->support_mode)
+		*support_mode = atoi(info->pkg_info->support_mode);
+	else
+		*support_mode = 0;
+
+	return PMINFO_R_OK;
+}
 
 API int pkgmgrinfo_pkginfo_is_accessible(pkgmgrinfo_pkginfo_h handle, bool *accessible)
 {

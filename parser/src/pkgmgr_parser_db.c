@@ -113,6 +113,7 @@ sqlite3 *pkgmgr_cert_db;
 						"root_path TEXT, " \
 						"external_path TEXT, " \
 						"csc_path TEXT, " \
+						"package_support_mode TEXT, " \
 						"package_support_disable TEXT NOT NULL DEFAULT 'false', " \
 						"package_disable TEXT NOT NULL DEFAULT 'false')"
 
@@ -166,6 +167,7 @@ sqlite3 *pkgmgr_cert_db;
 						"app_process_pool TEXT NOT NULL DEFAULT 'false', " \
 						"app_launch_mode TEXT NOT NULL DEFAULT 'caller', " \
 						"app_ui_gadget TEXT NOT NULL DEFAULT 'false', " \
+						"app_support_mode TEXT, " \
 						"app_support_disable TEXT NOT NULL DEFAULT 'false', " \
 						"app_disable TEXT NOT NULL DEFAULT 'false', " \
 						"app_package_type TEXT DEFAULT 'tpk', " \
@@ -1263,29 +1265,29 @@ static int __insert_application_info(manifest_x *mfx)
 			"app_hwacceleration, app_screenreader, app_mainapp, app_recentimage, app_launchcondition, " \
 			"app_indicatordisplay, app_portraitimg, app_landscapeimg, app_guestmodevisibility, app_permissiontype, " \
 			"app_preload, app_submode, app_submode_mainid, app_installed_storage, app_process_pool, " \
-			"app_launch_mode, app_ui_gadget, app_support_disable, component_type, package, " \
+			"app_launch_mode, app_ui_gadget, app_support_mode, app_support_disable, component_type, package, " \
 			"app_tep_name, app_zip_mount_file, app_background_category, app_package_type, app_root_path, " \
 			"app_api_version, app_effective_appid, app_splash_screen_display, app_package_system, app_removable, " \
-			"app_package_installed_time) " \
+			"app_package_installed_time, app_support_mode) " \
 			"VALUES(" \
 			"%Q, %Q, %Q, LOWER(%Q), %Q, " \
 			"LOWER(%Q), LOWER(%Q), LOWER(%Q), LOWER(%Q), LOWER(%Q), " \
 			"%Q, %Q, %Q, %Q, %Q, " \
 			"LOWER(%Q), %Q, %Q, LOWER(%Q), %Q, " \
 			"LOWER(%Q), LOWER(%Q), %Q, %Q, LOWER(%Q), " \
-			"COALESCE(%Q, 'caller'), LOWER(%Q), LOWER(%Q), %Q, %Q, " \
+			"COALESCE(%Q, 'caller'), LOWER(%Q), %Q, LOWER(%Q), %Q, %Q, " \
 			"%Q, %Q, %d, %Q, %Q, " \
 			"%Q, %Q, LOWER(%Q), LOWER(%Q), LOWER(%Q), " \
-			"%Q)", \
+			"%Q, %Q)", \
 			app->appid, app->component_type, app->exec, __get_bool(app->nodisplay, false), app->type,
 			__get_bool(app->onboot, false), __get_bool(app->multiple, false), __get_bool(app->autorestart, false), __get_bool(app->taskmanage, false), __get_bool(app->enabled, true),
 			app->hwacceleration, app->screenreader, app->mainapp, app->recentimage, app->launchcondition,
 			__get_bool(app->indicatordisplay, true), app->portraitimg, app->landscapeimg,
 			__get_bool(app->guestmode_visibility, true), app->permission_type,
 			__get_bool(mfx->preload, false), __get_bool(app->submode, false), app->submode_mainid, mfx->installed_storage, __get_bool(app->process_pool, false),
-			app->launch_mode, __get_bool(app->ui_gadget, false), __get_bool(mfx->support_disable, false), app->component_type, mfx->package,
+			app->launch_mode, __get_bool(app->ui_gadget, false), mfx->support_mode, __get_bool(mfx->support_disable, false), app->component_type, mfx->package,
 			mfx->tep_name, mfx->zip_mount_file, background_value, type, mfx->root_path, mfx->api_version,
-			effective_appid, __get_bool(app->splash_screen_display, false), __get_bool(mfx->system, false), __get_bool(mfx->removable, true), mfx->installed_time);
+			effective_appid, __get_bool(app->splash_screen_display, false), __get_bool(mfx->system, false), __get_bool(mfx->removable, true), mfx->installed_time, mfx->support_mode);
 
 		ret = __exec_query(query);
 		if (ret == -1) {
@@ -1898,6 +1900,12 @@ static int __insert_manifest_info_in_db(manifest_x *mfx, uid_t uid)
 	GList *appicon = NULL;
 	GList *appimage = NULL;
 
+	int temp_pkg_mode = 0;
+	int temp_app_mode = 0;
+	char pkg_mode[10] = {'\0'};
+	application_x *up_support_mode = NULL;
+	GList *list_up = NULL;
+
 	if (mfx->author && mfx->author->data) {
 		author = (author_x *)mfx->author->data;
 		if (author->text)
@@ -1908,6 +1916,24 @@ static int __insert_manifest_info_in_db(manifest_x *mfx, uid_t uid)
 			auth_href = author->href;
 	}
 
+	if (mfx->support_mode)
+		temp_pkg_mode = atoi(mfx->support_mode);
+
+	list_up = mfx->application;
+	while (list_up != NULL) {
+		up_support_mode = (application_x *)list_up->data;
+		if (up_support_mode->support_mode) {
+			temp_app_mode = atoi(up_support_mode->support_mode);
+			temp_pkg_mode |= temp_app_mode;
+		}
+		list_up = list_up->next;
+	}
+	sprintf(pkg_mode, "%d", temp_pkg_mode);
+
+	if(mfx->support_mode)
+		free((void *)mfx->support_mode);
+	mfx->support_mode = strdup(pkg_mode);
+
 	/*Insert in the package_info DB*/
 	sqlite3_snprintf(MAX_QUERY_LEN, query,
 		"INSERT INTO package_info(" \
@@ -1915,19 +1941,19 @@ static int __insert_manifest_info_in_db(manifest_x *mfx, uid_t uid)
 		"install_location, package_size, package_removable, package_preload, package_readonly, " \
 		"package_update, package_appsetting, package_nodisplay, package_system, author_name, " \
 		"author_email, author_href, installed_time, installed_storage, storeclient_id, " \
-		"mainapp_id, package_url, root_path, csc_path, package_support_disable) " \
+		"mainapp_id, package_url, root_path, csc_path, package_support_mode, package_support_disable, package_support_mode) " \
 		"VALUES(" \
 		"%Q, %Q, %Q, %Q, %Q, %Q, " \
 		"%Q, %Q, LOWER(%Q), LOWER(%Q), LOWER(%Q), " \
 		"LOWER(%Q), LOWER(%Q), LOWER(%Q), LOWER(%Q), %Q, " \
 		"%Q, %Q, %Q, %Q, %Q, " \
-		"%Q, %Q, %Q, %Q, LOWER(%Q))",
+		"%Q, %Q, %Q, %Q, %Q, LOWER(%Q), %Q)",
 		mfx->package, mfx->type, mfx->version, mfx->api_version, mfx->tep_name, mfx->zip_mount_file,
 		mfx->installlocation, mfx->package_size, __get_bool(mfx->removable, true), __get_bool(mfx->preload, false), __get_bool(mfx->readonly, false),
 		__get_bool(mfx->update, false), __get_bool(mfx->appsetting, false), __get_bool(mfx->nodisplay_setting, false), __get_bool(mfx->system, false), auth_name,
 		auth_email, auth_href, mfx->installed_time, mfx->installed_storage,
 		mfx->storeclient_id,
-		mfx->mainapp_id, mfx->package_url, mfx->root_path, mfx->csc_path, __get_bool(mfx->support_disable, false));
+		mfx->mainapp_id, mfx->package_url, mfx->root_path, mfx->csc_path, mfx->support_mode, __get_bool(mfx->support_disable, false), mfx->support_mode);
 
 	ret = __exec_query(query);
 	if (ret == -1) {

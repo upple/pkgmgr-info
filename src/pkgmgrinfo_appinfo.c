@@ -474,7 +474,7 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		"ai.app_splash_screen_display, ai.app_tep_name, "
 		"ai.app_zip_mount_file, ai.component_type, ai.package, "
 		"ai.app_external_path, ai.app_package_system, ai.app_removable, "
-		"ai.app_package_installed_time";
+		"ai.app_package_installed_time, ai.app_support_mode";
 	static const char query_label[] =
 		", COALESCE("
 		"(SELECT app_label FROM package_app_localized_info WHERE ai.app_id=app_id AND app_locale=?), "
@@ -605,6 +605,7 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		_save_column_str(stmt, idx++, &info->package_system);
 		_save_column_str(stmt, idx++, &info->removable);
 		_save_column_str(stmt, idx++, &info->package_installed_time);
+		_save_column_str(stmt, idx++, &info->support_mode);
 
 		info->for_all_users =
 			strdup((uid != GLOBAL_USER) ? "false" : "true");
@@ -2243,6 +2244,20 @@ catch:
 API int pkgmgrinfo_appinfo_get_datacontrol_appid(const char *providerid, char **appid)
 {
 	return pkgmgrinfo_appinfo_usr_get_datacontrol_appid(providerid, _getuid(), appid);
+}
+
+API int pkgmgrinfo_appinfo_get_support_mode(pkgmgrinfo_appinfo_h  handle, int *support_mode)
+{
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "appinfo handle is NULL");
+	retvm_if(support_mode == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL");
+
+	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
+	if (info->app_info->support_mode)
+		*support_mode = atoi(info->app_info->support_mode);
+	else
+		*support_mode = 0;
+
+	return PMINFO_R_OK;
 }
 
 API int pkgmgrinfo_appinfo_foreach_permission(pkgmgrinfo_appinfo_h handle,
