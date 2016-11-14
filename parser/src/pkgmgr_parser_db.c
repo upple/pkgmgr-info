@@ -3250,3 +3250,57 @@ err:
 	return ret;
 }
 
+API int pkgmgr_parser_update_app_label_info_in_usr_db(const char *appid, uid_t uid, const char *label)
+{
+	int ret;
+	char query[MAX_QUERY_LEN] = {'\0'};
+
+	if (appid == NULL || label == NULL) {
+		_LOGE("Invalid parameter");
+		return -1;
+	}
+
+	ret = pkgmgr_parser_check_and_create_db(uid);
+	if (ret == -1) {
+		_LOGD("Failed to open DB");
+		return -1;
+	}
+
+	/*Begin transaction*/
+	ret = sqlite3_exec(pkgmgr_parser_db, "BEGIN EXCLUSIVE", NULL, NULL, NULL);
+	if (ret != SQLITE_OK) {
+		_LOGD("Failed to begin transaction\n");
+		ret = -1;
+		goto err;
+	}
+
+	sqlite3_snprintf(MAX_QUERY_LEN, query,
+			"UPDATE package_app_localized_info SET app_label=%Q WHERE " \
+			"app_id=%Q AND app_label IS NOT NULL",
+			label, appid);
+	ret = __exec_query(query);
+	if (ret == -1) {
+		sqlite3_exec(pkgmgr_parser_db, "ROLLBACK", NULL, NULL, NULL);
+		goto err;
+	}
+
+	/* Commit transaction */
+	ret = sqlite3_exec(pkgmgr_parser_db, "COMMIT", NULL, NULL, NULL);
+	if (ret != SQLITE_OK) {
+		_LOGD("Failed to commit transaction, Rollback now");
+		sqlite3_exec(pkgmgr_parser_db, "ROLLBACK", NULL, NULL, NULL);
+		ret = -1;
+		goto err;
+	}
+	_LOGD("Transaction Commit and End");
+
+err:
+	pkgmgr_parser_close_db();
+	return ret;
+}
+
+API int pkgmgr_parser_update_app_label_info_in_db(const char *appid, const char *label)
+{
+	return pkgmgr_parser_update_app_label_info_in_usr_db(appid, _getuid(), label);
+}
+
