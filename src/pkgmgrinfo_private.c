@@ -235,7 +235,7 @@ inline pkgmgrinfo_appinfo_filter_prop_bool _pminfo_appinfo_convert_to_prop_bool(
 
 int __get_filter_condition(gpointer data, char **condition, GList **params)
 {
-	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x*)data;
+	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x *)data;
 	char buf[MAX_QUERY_LEN] = {'\0'};
 	int flag = 0;
 	char *ptr = NULL;

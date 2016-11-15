@@ -56,7 +56,7 @@ typedef struct {
 /**
  * @brief A handle to insert certificate information
  */
-typedef void* pkgmgrinfo_instcertinfo_h;
+typedef void *pkgmgrinfo_instcertinfo_h;
 
 /**
  * @brief Certificate Types to be used for setting information
@@ -148,37 +148,37 @@ typedef enum {
 /**
  * @brief A handle to get package information
  */
-typedef void* pkgmgrinfo_pkginfo_h;
+typedef void *pkgmgrinfo_pkginfo_h;
 
 /**
  * @brief A handle to get application information
  */
-typedef void* pkgmgrinfo_appinfo_h;
+typedef void *pkgmgrinfo_appinfo_h;
 
 /**
  * @brief A handle to get certificate information
  */
-typedef void* pkgmgrinfo_certinfo_h;
+typedef void *pkgmgrinfo_certinfo_h;
 
 /**
  * @brief A handle to filter package information
  */
-typedef void* pkgmgrinfo_pkginfo_filter_h;
+typedef void *pkgmgrinfo_pkginfo_filter_h;
 
 /**
  * @brief A handle to filter application information
  */
-typedef void* pkgmgrinfo_appinfo_filter_h;
+typedef void *pkgmgrinfo_appinfo_filter_h;
 
 /**
  * @brief A handle to filter application metadata  information
  */
-typedef void* pkgmgrinfo_appinfo_metadata_filter_h;
+typedef void *pkgmgrinfo_appinfo_metadata_filter_h;
 
 /**
  * @brief A handle to get appcontrol information
  */
-typedef void* pkgmgrinfo_appcontrol_h;
+typedef void *pkgmgrinfo_appcontrol_h;
 
 /**
  * @brief type definition.

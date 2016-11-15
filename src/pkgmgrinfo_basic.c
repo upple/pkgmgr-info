@@ -12,7 +12,7 @@ static void __ps_free_metadata(gpointer data)
 		free((void *)metadata->key);
 	if (metadata->value)
 		free((void *)metadata->value);
-	free((void*)metadata);
+	free((void *)metadata);
 }
 
 static void __ps_free_permission(gpointer data)
@@ -24,7 +24,7 @@ static void __ps_free_permission(gpointer data)
 		free((void *)permission->type);
 	if (permission->value)
 		free((void *)permission->value);
-	free((void*)permission);
+	free((void *)permission);
 }
 
 static void __ps_free_icon(gpointer data)
@@ -44,7 +44,7 @@ static void __ps_free_icon(gpointer data)
 		free((void *)icon->resolution);
 	if (icon->dpi)
 		free((void *)icon->dpi);
-	free((void*)icon);
+	free((void *)icon);
 }
 
 static void __ps_free_image(gpointer data)
@@ -58,7 +58,7 @@ static void __ps_free_image(gpointer data)
 		free((void *)image->lang);
 	if (image->section)
 		free((void *)image->section);
-	free((void*)image);
+	free((void *)image);
 }
 
 static void __ps_free_notification(gpointer data)
@@ -70,7 +70,7 @@ static void __ps_free_notification(gpointer data)
 		free((void *)notification->text);
 	if (notification->name)
 		free((void *)notification->name);
-	free((void*)notification);
+	free((void *)notification);
 }
 
 static void __ps_free_compatibility(gpointer data)
@@ -82,7 +82,7 @@ static void __ps_free_compatibility(gpointer data)
 		free((void *)compatibility->text);
 	if (compatibility->name)
 		free((void *)compatibility->name);
-	free((void*)compatibility);
+	free((void *)compatibility);
 }
 
 static void __ps_free_datacontrol(gpointer data)
@@ -96,7 +96,7 @@ static void __ps_free_datacontrol(gpointer data)
 		free((void *)datacontrol->access);
 	if (datacontrol->type)
 		free((void *)datacontrol->type);
-	free((void*)datacontrol);
+	free((void *)datacontrol);
 }
 
 static void __ps_free_appcontrol(gpointer data)
@@ -113,7 +113,7 @@ static void __ps_free_appcontrol(gpointer data)
 	/*Free Mime*/
 	if (appcontrol->mime)
 		free((void *)appcontrol->mime);
-	free((void*)appcontrol);
+	free((void *)appcontrol);
 }
 
 static void __ps_free_define(gpointer data)
@@ -128,7 +128,7 @@ static void __ps_free_define(gpointer data)
 	g_list_free_full(define->request, free);
 	/*Free Allowed*/
 	g_list_free_full(define->allowed, free);
-	free((void*)define);
+	free((void *)define);
 }
 
 static void __ps_free_datashare(gpointer data)
@@ -140,7 +140,7 @@ static void __ps_free_datashare(gpointer data)
 	g_list_free_full(datashare->define, __ps_free_define);
 	/*Free Request*/
 	g_list_free_full(datashare->request, free);
-	free((void*)datashare);
+	free((void *)datashare);
 }
 
 static void __ps_free_label(gpointer data)
@@ -154,7 +154,7 @@ static void __ps_free_label(gpointer data)
 		free((void *)label->text);
 	if (label->lang)
 		free((void *)label->lang);
-	free((void*)label);
+	free((void *)label);
 }
 
 static void __ps_free_author(gpointer data)
@@ -170,7 +170,7 @@ static void __ps_free_author(gpointer data)
 		free((void *)author->href);
 	if (author->lang)
 		free((void *)author->lang);
-	free((void*)author);
+	free((void *)author);
 }
 
 static void __ps_free_description(gpointer data)
@@ -184,7 +184,7 @@ static void __ps_free_description(gpointer data)
 		free((void *)description->text);
 	if (description->lang)
 		free((void *)description->lang);
-	free((void*)description);
+	free((void *)description);
 }
 
 static void __ps_free_license(gpointer data)
@@ -196,7 +196,7 @@ static void __ps_free_license(gpointer data)
 		free((void *)license->text);
 	if (license->lang)
 		free((void *)license->lang);
-	free((void*)license);
+	free((void *)license);
 }
 
 static void __ps_free_splashscreen(gpointer data)
@@ -459,7 +459,6 @@ API void pkgmgrinfo_basic_free_package(package_x *package)
 	g_list_free_full(package->compatibility, __ps_free_compatibility);
 	/*Free Device profiles*/
 	g_list_free_full(package->deviceprofile, free);
-	free((void*)package);
-	return;
+	free((void *)package);
 }
 

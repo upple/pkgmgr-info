@@ -1630,7 +1630,7 @@ API int pkgmgrinfo_appinfo_get_metadata_value(pkgmgrinfo_appinfo_h handle, const
 				if (metadata->value == NULL)
 					*metadata_value = "";
 				else
-					*metadata_value = (char*)metadata->value;
+					*metadata_value = (char *)metadata->value;
 				return PMINFO_R_OK;
 			}
 		}
@@ -2716,8 +2716,8 @@ API int pkgmgrinfo_appinfo_filter_destroy(pkgmgrinfo_appinfo_filter_h handle)
 
 static gint __compare_func(gconstpointer data1, gconstpointer data2)
 {
-	pkgmgrinfo_node_x *node1 = (pkgmgrinfo_node_x*)data1;
-	pkgmgrinfo_node_x *node2 = (pkgmgrinfo_node_x*)data2;
+	pkgmgrinfo_node_x *node1 = (pkgmgrinfo_node_x *)data1;
+	pkgmgrinfo_node_x *node2 = (pkgmgrinfo_node_x *)data2;
 	if (node1->prop == node2->prop)
 		return 0;
 	else if (node1->prop > node2->prop)
@@ -2741,8 +2741,8 @@ API int pkgmgrinfo_appinfo_filter_add_int(pkgmgrinfo_appinfo_filter_h handle,
 		_LOGE("Invalid Integer Property\n");
 		return PMINFO_R_EINVAL;
 	}
-	pkgmgrinfo_filter_x *filter = (pkgmgrinfo_filter_x*)handle;
-	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x*)calloc(1, sizeof(pkgmgrinfo_node_x));
+	pkgmgrinfo_filter_x *filter = (pkgmgrinfo_filter_x *)handle;
+	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x *)calloc(1, sizeof(pkgmgrinfo_node_x));
 	if (node == NULL) {
 		_LOGE("Out of Memory!!!\n");
 		return PMINFO_R_ERROR;
@@ -2781,8 +2781,8 @@ API int pkgmgrinfo_appinfo_filter_add_bool(pkgmgrinfo_appinfo_filter_h handle,
 		_LOGE("Invalid Boolean Property\n");
 		return PMINFO_R_EINVAL;
 	}
-	pkgmgrinfo_filter_x *filter = (pkgmgrinfo_filter_x*)handle;
-	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x*)calloc(1, sizeof(pkgmgrinfo_node_x));
+	pkgmgrinfo_filter_x *filter = (pkgmgrinfo_filter_x *)handle;
+	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x *)calloc(1, sizeof(pkgmgrinfo_node_x));
 	if (node == NULL) {
 		_LOGE("Out of Memory!!!\n");
 		return PMINFO_R_ERROR;
@@ -2827,8 +2827,8 @@ API int pkgmgrinfo_appinfo_filter_add_string(pkgmgrinfo_appinfo_filter_h handle,
 		_LOGE("Invalid String Property\n");
 		return PMINFO_R_EINVAL;
 	}
-	pkgmgrinfo_filter_x *filter = (pkgmgrinfo_filter_x*)handle;
-	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x*)calloc(1, sizeof(pkgmgrinfo_node_x));
+	pkgmgrinfo_filter_x *filter = (pkgmgrinfo_filter_x *)handle;
+	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x *)calloc(1, sizeof(pkgmgrinfo_node_x));
 	if (node == NULL) {
 		_LOGE("Out of Memory!!!\n");
 		return PMINFO_R_ERROR;
@@ -2941,7 +2941,7 @@ API int pkgmgrinfo_appinfo_usr_filter_foreach_appinfo(
 }
 
 API int pkgmgrinfo_appinfo_filter_foreach_appinfo(pkgmgrinfo_appinfo_filter_h handle,
-				pkgmgrinfo_app_list_cb app_cb, void * user_data)
+				pkgmgrinfo_app_list_cb app_cb, void *user_data)
 {
 	return pkgmgrinfo_appinfo_usr_filter_foreach_appinfo(handle, app_cb, user_data, _getuid());
 }

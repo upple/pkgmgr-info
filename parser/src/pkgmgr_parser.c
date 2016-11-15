@@ -1256,13 +1256,13 @@ static int __ps_process_privileges(xmlTextReaderPtr reader, GList **privileges)
 				return -1;
 			}
 			ret = __ps_process_privilege(reader, privilege);
-			if (ret < 0) {
+			if (ret < 0)
 				free(privilege);
-			} else {
+			else
 				*privileges = g_list_append(*privileges, (gpointer)privilege);
-			}
-		} else
+		} else {
 			return -1;
+		}
 		if (ret < 0) {
 			_LOGD("Processing privileges failed\n");
 			return ret;

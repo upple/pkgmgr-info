@@ -53,8 +53,8 @@ static bool _get_bool_value(const char *str)
 
 static gint __compare_func(gconstpointer data1, gconstpointer data2)
 {
-	pkgmgrinfo_node_x *node1 = (pkgmgrinfo_node_x*)data1;
-	pkgmgrinfo_node_x *node2 = (pkgmgrinfo_node_x*)data2;
+	pkgmgrinfo_node_x *node1 = (pkgmgrinfo_node_x *)data1;
+	pkgmgrinfo_node_x *node2 = (pkgmgrinfo_node_x *)data2;
 	if (node1->prop == node2->prop)
 		return 0;
 	else if (node1->prop > node2->prop)
@@ -66,7 +66,7 @@ static gint __compare_func(gconstpointer data1, gconstpointer data2)
 static void __destroy_each_node(gpointer data, gpointer user_data)
 {
 	ret_if(data == NULL);
-	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x*)data;
+	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x *)data;
 	if (node->value) {
 		free(node->value);
 		node->value = NULL;

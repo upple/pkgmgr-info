@@ -625,7 +625,7 @@ static GList *__create_image_list(GList *appimage, GList *imgs)
 	return appimage;
 }
 
-static void __trimfunc(GList* trim_list)
+static void __trimfunc(GList *trim_list)
 {
 	char *trim_data = NULL;
 	char *prev = NULL;
@@ -656,11 +656,11 @@ static gint __comparefunc(gconstpointer a, gconstpointer b, gpointer userdata)
 {
 	if (a == NULL || b == NULL)
 		return 0;
-	if (strcmp((char*)a, (char*)b) == 0)
+	if (strcmp((char *)a, (char *)b) == 0)
 		return 0;
-	if (strcmp((char*)a, (char*)b) < 0)
+	if (strcmp((char *)a, (char *)b) < 0)
 		return -1;
-	if (strcmp((char*)a, (char*)b) > 0)
+	if (strcmp((char *)a, (char *)b) > 0)
 		return 1;
 	return 0;
 }
@@ -883,7 +883,7 @@ static void __extract_data(gpointer data, GList *lbls, GList *lcns, GList *icns,
 			continue;
 		if (lbl->lang) {
 			if (strcmp(lbl->lang, (char *)data) == 0) {
-				*label = (char*)lbl->text;
+				*label = (char *)lbl->text;
 				break;
 			}
 		}
@@ -894,7 +894,7 @@ static void __extract_data(gpointer data, GList *lbls, GList *lcns, GList *icns,
 			continue;
 		if (lcn->lang) {
 			if (strcmp(lcn->lang, (char *)data) == 0) {
-				*license = (char*)lcn->text;
+				*license = (char *)lcn->text;
 				break;
 			}
 		}
@@ -908,7 +908,7 @@ static void __extract_data(gpointer data, GList *lbls, GList *lcns, GList *icns,
 			continue;
 		if (dcn->lang) {
 			if (strcmp(dcn->lang, (char *)data) == 0) {
-				*description = (char*)dcn->text;
+				*description = (char *)dcn->text;
 				break;
 			}
 		}
@@ -919,7 +919,7 @@ static void __extract_data(gpointer data, GList *lbls, GList *lcns, GList *icns,
 			continue;
 		if (ath->lang) {
 			if (strcmp(ath->lang, (char *)data) == 0) {
-				*author = (char*)ath->text;
+				*author = (char *)ath->text;
 				break;
 			}
 		}
@@ -937,8 +937,8 @@ static void __extract_icon_data(gpointer data, GList *icns, char **icon, char **
 			continue;
 		if (icn->section) {
 			if (strcmp(icn->section, (char *)data) == 0) {
-				*icon = (char*)icn->text;
-				*resolution = (char*)icn->resolution;
+				*icon = (char *)icn->text;
+				*resolution = (char *)icn->resolution;
 				break;
 			}
 		}
@@ -955,8 +955,8 @@ static void __extract_image_data(gpointer data, GList *imgs, char **lang, char *
 			continue;
 		if (img->section) {
 			if (strcmp(img->section, (char *)data) == 0) {
-				*lang = (char*)img->lang;
-				*image = (char*)img->text;
+				*lang = (char *)img->lang;
+				*image = (char *)img->text;
 				break;
 			}
 		}
@@ -988,7 +988,7 @@ static void __insert_pkglocale_info(gpointer data, gpointer userdata)
 		"package_label, package_icon, package_description, package_license, package_author) VALUES" \
 		"(%Q, %Q, %Q, %Q, %Q, %Q, %Q)",
 		mfx->package,
-		(char*)data,
+		(char *)data,
 		label,
 		icon,
 		description,
@@ -1010,7 +1010,7 @@ static void __insert_application_locale_info(gpointer data, gpointer userdata)
 	char *query = NULL;
 	char *locale = (char *)data;
 
-	application_x *app = (application_x*)userdata;
+	application_x *app = (application_x *)userdata;
 	GList *lbl = app->label;
 	GList *icn = app->icon;
 
@@ -1020,7 +1020,7 @@ static void __insert_application_locale_info(gpointer data, gpointer userdata)
 
 	query = sqlite3_mprintf("INSERT INTO package_app_localized_info(app_id, app_locale, " \
 		"app_label, app_icon) VALUES" \
-		"(%Q, %Q, %Q, %Q)", app->appid, (char*)data,
+		"(%Q, %Q, %Q, %Q)", app->appid, (char *)data,
 		label, icon);
 	ret = __exec_query(query);
 	if (ret == -1)
@@ -1059,7 +1059,7 @@ static void __insert_application_icon_section_info(gpointer data, gpointer userd
 	char *resolution = NULL;
 	char query[MAX_QUERY_LEN] = {'\0'};
 
-	application_x *app = (application_x*)userdata;
+	application_x *app = (application_x *)userdata;
 	GList *icn = app->icon;
 
 	__extract_icon_data(data, icn, &icon, &resolution);
@@ -1068,7 +1068,7 @@ static void __insert_application_icon_section_info(gpointer data, gpointer userd
 	sqlite3_snprintf(MAX_QUERY_LEN, query, "INSERT INTO package_app_icon_section_info(app_id, " \
 		"app_icon, app_icon_section, app_icon_resolution) VALUES " \
 		"(%Q, %Q, %Q, %Q)", app->appid,
-		icon, (char*)data, resolution);
+		icon, (char *)data, resolution);
 
 	ret = __exec_query(query);
 	if (ret == -1)
@@ -1083,7 +1083,7 @@ static void __insert_application_image_info(gpointer data, gpointer userdata)
 	char *img = NULL;
 	char query[MAX_QUERY_LEN] = {'\0'};
 
-	application_x *app = (application_x*)userdata;
+	application_x *app = (application_x *)userdata;
 	GList *image = app->image;
 
 	__extract_image_data(data, image, &lang, &img);
@@ -1092,7 +1092,7 @@ static void __insert_application_image_info(gpointer data, gpointer userdata)
 	sqlite3_snprintf(MAX_QUERY_LEN, query,
 		"INSERT INTO package_app_image_info(app_id, app_locale, " \
 		"app_image_section, app_image) VALUES" \
-		"(%Q, %Q, %Q, %Q)", app->appid, lang, (char*)data, img);
+		"(%Q, %Q, %Q, %Q)", app->appid, lang, (char *)data, img);
 
 	ret = __exec_query(query);
 	if (ret == -1)
