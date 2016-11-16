@@ -46,10 +46,15 @@
 #define APP_BG_CATEGORY_IOTCOMM_STR			"iot-communication"
 #define APP_BG_CATEGORY_SYSTEM				"system"
 
-/* Integer property for mode */
-#define	APP_SUPPORT_MODE_ULTRA_POWER_SAVING		0x00001
-#define	APP_SUPPORT_MODE_COOL_DOWN				0x00002
-#define	APP_SUPPORT_MODE_SCREEN_READER			0x00004
+/* Integer property for support-mode */
+#define	APP_SUPPORT_MODE_ULTRA_POWER_SAVING_VAL		0x00001
+#define	APP_SUPPORT_MODE_COOL_DOWN_VAL				0x00002
+#define	APP_SUPPORT_MODE_SCREEN_READER_VAL			0x00004
+
+/* String property for support-mode */
+#define APP_SUPPORT_MODE_ULTRA_POWER_SAVING_STR		"ultra-power-saving"
+#define APP_SUPPORT_MODE_COOL_DOWN_STR		"cool-down"
+#define APP_SUPPORT_MODE_SCREEN_READER_STR		"screen-reader"
 
 /**
  * @brief A type to retrieve uid information from the manifest handle
