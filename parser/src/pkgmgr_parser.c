@@ -37,16 +37,11 @@
 
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_basic.h"
-#include "pkgmgrinfo_debug.h"
 
 #include "pkgmgr_parser.h"
 #include "pkgmgr_parser_internal.h"
 #include "pkgmgr_parser_db.h"
-
-#ifdef LOG_TAG
-#undef LOG_TAG
-#endif
-#define LOG_TAG "PKGMGR_PARSER"
+#include "pkgmgr_parser_debug.h"
 
 #define ASCII(s) (char *)s
 #define XMLCHAR(s) (const xmlChar *)s

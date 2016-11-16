@@ -55,6 +55,7 @@
 #define MAX_QUERY_LEN	4096
 #define MAX_CERT_TYPE	9
 #define CERT_DB		tzplatform_mkpath(TZ_SYS_DB, ".pkgmgr_cert.db")
+#define PKG_STRING_LEN_MAX 1024
 #define PKG_TYPE_STRING_LEN_MAX		128
 #define PKG_VERSION_STRING_LEN_MAX	128
 #define PKG_VALUE_STRING_LEN_MAX		512
@@ -244,6 +245,7 @@ int _add_label_info_into_list(const char *locale, char *value, GList **label);
 int __pkginfo_check_installed_storage(package_x *pkginfo);
 int __appinfo_check_installed_storage(application_x *appinfo);
 
+#define GLOBAL_USER tzplatform_getuid(TZ_SYS_GLOBALAPP_USER)
 #define REGULAR_USER 5000
 static inline uid_t _getuid(void)
 {
