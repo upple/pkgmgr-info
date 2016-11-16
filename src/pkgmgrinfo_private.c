@@ -371,7 +371,7 @@ int __get_filter_condition(gpointer data, char **condition, GList **params)
 		snprintf(buf, sizeof(buf), "ai.package=?");
 		break;
 	case E_PMINFO_APPINFO_PROP_APP_INSTALLED_STORAGE:
-		snprintf(buf, sizeof(buf), "ai.installed_storage=?");
+		snprintf(buf, sizeof(buf), "ai.app_installed_storage=?");
 		break;
 	case E_PMINFO_APPINFO_PROP_APP_UI_GADGET:
 		snprintf(buf, sizeof(buf), "ai.app_ui_gadget=? COLLATE NOCASE");
