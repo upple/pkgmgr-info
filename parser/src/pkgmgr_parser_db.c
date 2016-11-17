@@ -50,6 +50,7 @@
 #define MAX_QUERY_LEN		4096
 #define BUFSIZE 4096
 #define OWNER_ROOT 0
+#define MAX_INTEGER_LENGTH 10
 
 #define LDPI "ldpi"
 #define MDPI "mdpi"
@@ -1897,7 +1898,7 @@ static int __insert_manifest_info_in_db(manifest_x *mfx, uid_t uid)
 
 	int temp_pkg_mode = 0;
 	int temp_app_mode = 0;
-	char pkg_mode[10] = {'\0'};
+	char pkg_mode[MAX_INTEGER_LENGTH] = {'\0'};
 	application_x *up_support_mode = NULL;
 	GList *list_up = NULL;
 
@@ -1923,7 +1924,7 @@ static int __insert_manifest_info_in_db(manifest_x *mfx, uid_t uid)
 		}
 		list_up = list_up->next;
 	}
-	sprintf(pkg_mode, "%d", temp_pkg_mode);
+	snprintf(pkg_mode, MAX_INTEGER_LENGTH, "%d", temp_pkg_mode);
 
 	if(mfx->support_mode)
 		free((void *)mfx->support_mode);
