@@ -237,6 +237,8 @@ static void __ps_free_support_size(gpointer data)
 static void __ps_free_privilege(gpointer data)
 {
 	privilege_x *privilege = (privilege_x *)data;
+	if (privilege == NULL)
+		return;
 	if (privilege->type)
 		free((void *)privilege->type);
 	if (privilege->value)
