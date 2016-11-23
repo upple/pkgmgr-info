@@ -5664,29 +5664,6 @@ int pkgmgrinfo_pkginfo_set_installed_storage(const char *pkgid, INSTALL_LOCATION
 int pkgmgrinfo_pkginfo_set_usr_installed_storage(const char *pkgid, INSTALL_LOCATION location, const char *external_pkg_path, uid_t uid);
 
 /**
- * @pkgmgrinfo client API
-**/
-
-/**
- * @brief listening status type in pkgmgrinfo.
- */
-#define PMINFO_CLIENT_STATUS_ALL						0x00
-#define PMINFO_CLIENT_STATUS_INSTALL					0x01
-#define PMINFO_CLIENT_STATUS_UNINSTALL					0x02
-#define PMINFO_CLIENT_STATUS_UPGRADE					0x04
-#define PMINFO_CLIENT_STATUS_MOVE						0x08
-#define PMINFO_CLIENT_STATUS_CLEAR_DATA					0x10
-#define PMINFO_CLIENT_STATUS_INSTALL_PROGRESS			0x20
-
-/**
- * @brief	This APIs provides pkgmgrinfo client listener
- */
-pkgmgrinfo_client *pkgmgrinfo_client_new(pkgmgrinfo_client_type ctype);
-int pkgmgrinfo_client_set_status_type(pkgmgrinfo_client *pc, int status_type);
-int pkgmgrinfo_client_listen_status(pkgmgrinfo_client *pc, pkgmgrinfo_handler event_cb, void *data);
-int pkgmgrinfo_client_free(pkgmgrinfo_client *pc);
-
-/**
  * @brief	TEMP
  */
 
