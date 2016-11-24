@@ -693,6 +693,101 @@ API int pkgmgrinfo_pkginfo_get_pkginfo(const char *pkgid,
 	return pkgmgrinfo_pkginfo_get_usr_pkginfo(pkgid, _getuid(), handle);
 }
 
+API int pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(const char *pkgid,
+		uid_t uid, pkgmgrinfo_pkginfo_h *handle)
+{
+	int ret;
+	char *locale;
+	GHashTable *list;
+	pkgmgrinfo_pkginfo_filter_h filter;
+	pkgmgr_pkginfo_x *info;
+
+	if (pkgid == NULL || handle == NULL) {
+		LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	locale = _get_system_locale();
+	if (locale == NULL)
+		return PMINFO_R_ERROR;
+
+	ret = pkgmgrinfo_pkginfo_filter_create(&filter);
+	if (ret != PMINFO_R_OK) {
+		free(locale);
+		return ret;
+	}
+
+	ret = pkgmgrinfo_pkginfo_filter_add_string(filter,
+			PMINFO_PKGINFO_PROP_PACKAGE_ID, pkgid);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_pkginfo_filter_destroy(filter);
+		free(locale);
+		return PMINFO_R_ERROR;
+	}
+
+	ret = pkgmgrinfo_pkginfo_filter_add_bool(filter,
+			PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, true);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_pkginfo_filter_destroy(filter);
+		free(locale);
+		return PMINFO_R_ERROR;
+	}
+
+	list = g_hash_table_new(g_str_hash, g_str_equal);
+	if (list == NULL) {
+		pkgmgrinfo_pkginfo_filter_destroy(filter);
+		free(locale);
+		return PMINFO_R_ERROR;
+	}
+
+	ret = _pkginfo_get_packages(uid, locale, filter,
+			PMINFO_PKGINFO_GET_ALL, list);
+	if (!g_hash_table_size(list) && uid != GLOBAL_USER)
+		ret = _pkginfo_get_packages(GLOBAL_USER, locale, filter,
+				PMINFO_PKGINFO_GET_ALL, list);
+
+	pkgmgrinfo_pkginfo_filter_destroy(filter);
+	if (ret != PMINFO_R_OK) {
+		g_hash_table_destroy(list);
+		free(locale);
+		return ret;
+	}
+
+	if (!g_hash_table_size(list)) {
+		_LOGI("disabled pkginfo for [%s] is not existed for user [%d]",
+				pkgid, uid);
+		g_hash_table_destroy(list);
+		free(locale);
+		return PMINFO_R_ENOENT;
+	}
+
+	info = calloc(1, sizeof(pkgmgr_pkginfo_x));
+	if (info == NULL) {
+		_LOGE("out of memory");
+		g_hash_table_destroy(list);
+		free(locale);
+		return PMINFO_R_ERROR;
+	}
+
+	info->uid = uid;
+	info->pkg_info = (package_x *)g_hash_table_lookup(list, pkgid);
+	info->locale = locale;
+
+	/* just free list only */
+	g_hash_table_destroy(list);
+
+	*handle = info;
+
+	return ret;
+}
+
+API int pkgmgrinfo_pkginfo_get_disabled_pkginfo(const char *pkgid,
+		pkgmgrinfo_pkginfo_h *handle)
+{
+	return pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(pkgid, _getuid(),
+			handle);
+}
+
 API int pkgmgrinfo_pkginfo_get_usr_list_full(pkgmgrinfo_pkg_list_cb pkg_list_cb,
 		int flag, void *user_data, uid_t uid)
 {
@@ -728,6 +823,43 @@ API int pkgmgrinfo_pkginfo_get_list(pkgmgrinfo_pkg_list_cb pkg_list_cb,
 		void *user_data)
 {
 	return pkgmgrinfo_pkginfo_get_usr_list(pkg_list_cb, user_data,
+			_getuid());
+}
+
+API int pkgmgrinfo_pkginfo_get_usr_disabled_list(
+		pkgmgrinfo_pkg_list_cb pkg_list_cb, void *user_data, uid_t uid)
+{
+	int ret;
+	pkgmgrinfo_pkginfo_filter_h filter;
+
+	if (pkg_list_cb == NULL) {
+		LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	ret = pkgmgrinfo_pkginfo_filter_create(&filter);
+	if (ret != PMINFO_R_OK)
+		return ret;
+
+	ret = pkgmgrinfo_pkginfo_filter_add_bool(filter,
+			PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, true);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_pkginfo_filter_destroy(filter);
+		return PMINFO_R_ERROR;
+	}
+
+	ret = _pkginfo_get_filtered_foreach_pkginfo(uid, filter,
+			PMINFO_PKGINFO_GET_ALL, pkg_list_cb, user_data);
+
+	pkgmgrinfo_pkginfo_filter_destroy(filter);
+
+	return ret;
+}
+
+API int pkgmgrinfo_pkginfo_get_disabled_list(pkgmgrinfo_pkg_list_cb pkg_list_cb,
+		void *user_data)
+{
+	return pkgmgrinfo_pkginfo_get_usr_disabled_list(pkg_list_cb, user_data,
 			_getuid());
 }
 
