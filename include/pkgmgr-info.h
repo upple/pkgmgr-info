@@ -5790,6 +5790,10 @@ static int set_app_installed_storage(const char *appid, INSTALL_LOCATION locatio
 int pkgmgrinfo_pkginfo_set_installed_storage(const char *pkgid, INSTALL_LOCATION location, const char *external_pkg_path);
 int pkgmgrinfo_pkginfo_set_usr_installed_storage(const char *pkgid, INSTALL_LOCATION location, const char *external_pkg_path, uid_t uid);
 
+/* version compare */
+int pkgmgrinfo_compare_package_version(const char *current_version,
+		const char *target_version, pkgmgrinfo_version_compare_type *res);
+
 /**
  * @brief	TEMP
  */

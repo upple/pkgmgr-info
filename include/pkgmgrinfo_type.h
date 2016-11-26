@@ -386,6 +386,15 @@ typedef enum {
 } pkgmgrinfo_cert_type;
 
 /**
+ * @brief version comparison Types
+ */
+typedef enum {
+	PMINFO_VERSION_OLD = -1,
+	PMINFO_VERSION_SAME,
+	PMINFO_VERSION_NEW,
+} pkgmgrinfo_version_compare_type;
+
+/**
  * @brief Install Location Types to be used when setting data in DB
  */
 typedef enum {
@@ -393,9 +402,9 @@ typedef enum {
 	INSTALL_EXTERNAL,		/**< External Installation*/
 } INSTALL_LOCATION;
 
- /**
-  * @brief permission Types
-  */
+/**
+ * @brief permission Types
+ */
 typedef enum {
 	PMINFO_PERMISSION_NORMAL = 0,		/**< permission normal*/
 	PMINFO_PERMISSION_SIGNATURE,		/**< permission type is signature*/
