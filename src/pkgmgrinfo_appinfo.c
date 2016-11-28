@@ -453,6 +453,27 @@ static int __bind_params(sqlite3_stmt *stmt, GList *params)
 	return PMINFO_R_OK;
 }
 
+static bool __check_app_storage_status(pkgmgrinfo_filter_x *tmp_filter)
+{
+	GSList *tmp_list = NULL;
+	pkgmgrinfo_node_x *tmp_node = NULL;
+	int property = -1;
+
+	property = _pminfo_appinfo_convert_to_prop_bool(PMINFO_APPINFO_PROP_APP_CHECK_STORAGE);
+	for (tmp_list = tmp_filter->list; tmp_list != NULL;
+			tmp_list = g_slist_next(tmp_list)) {
+		tmp_node = (pkgmgrinfo_node_x *)tmp_list->data;
+		if (property == tmp_node->prop) {
+			if (strcmp(tmp_node->value, "true") == 0)
+				return true;
+			else
+				return false;
+		}
+	}
+
+	return true;
+}
+
 static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		const char *locale, pkgmgrinfo_filter_x *filter, int flag,
 		GHashTable *applications)
@@ -496,6 +517,7 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 	GList *bind_params = NULL;
 	sqlite3 *db = NULL;
 	sqlite3_stmt *stmt = NULL;
+	bool is_check_storage = true;
 
 	dbpath = getUserPkgParserDBPathUID(db_uid);
 	if (dbpath == NULL)
@@ -521,6 +543,8 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		len += strlen(query_icon);
 		bind_params = g_list_append(bind_params, strdup(locale));
 	}
+
+	is_check_storage = __check_app_storage_status(filter);
 
 	ret = _get_filtered_query(filter, locale, &constraint, &bind_params);
 	if (ret != PMINFO_R_OK) {
@@ -676,7 +700,8 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 			}
 		}
 
-		if (__appinfo_check_installed_storage(info) != PMINFO_R_OK) {
+		if (is_check_storage &&
+				__appinfo_check_installed_storage(info) != PMINFO_R_OK) {
 			ret = PMINFO_R_ERROR;
 			pkgmgrinfo_basic_free_application(info);
 			info = NULL;
@@ -703,49 +728,25 @@ catch:
 	return ret;
 }
 
-API int pkgmgrinfo_appinfo_get_usr_disabled_appinfo(const char *appid, uid_t uid,
-		pkgmgrinfo_appinfo_h *handle)
+static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
+	pkgmgrinfo_appinfo_filter_h filter, pkgmgrinfo_appinfo_h *handle)
 {
 	int ret;
 	char *locale;
 	GHashTable *list;
-	pkgmgrinfo_appinfo_filter_h filter;
 	pkgmgr_appinfo_x *info;
 
-	if (appid == NULL || handle == NULL) {
-		LOGE("invalid parameter");
-		return PMINFO_R_EINVAL;
+	if (appid == NULL || filter == NULL || handle == NULL) {
+			LOGE("invalid parameter");
+			return PMINFO_R_EINVAL;
 	}
 
 	locale = _get_system_locale();
 	if (locale == NULL)
 		return PMINFO_R_ERROR;
 
-	ret = pkgmgrinfo_appinfo_filter_create(&filter);
-	if (ret != PMINFO_R_OK) {
-		free(locale);
-		return ret;
-	}
-
-	ret = pkgmgrinfo_appinfo_filter_add_string(filter,
-			PMINFO_APPINFO_PROP_APP_ID, appid);
-	if (ret != PMINFO_R_OK) {
-		pkgmgrinfo_appinfo_filter_destroy(filter);
-		free(locale);
-		return PMINFO_R_ERROR;
-	}
-
-	ret = pkgmgrinfo_appinfo_filter_add_bool(filter,
-			PMINFO_APPINFO_PROP_APP_DISABLE, true);
-	if (ret != PMINFO_R_OK) {
-		pkgmgrinfo_appinfo_filter_destroy(filter);
-		free(locale);
-		return PMINFO_R_ERROR;
-	}
-
 	list = g_hash_table_new(g_str_hash, g_str_equal);
 	if (list == NULL) {
-		pkgmgrinfo_appinfo_filter_destroy(filter);
 		free(locale);
 		return PMINFO_R_ERROR;
 	}
@@ -753,18 +754,11 @@ API int pkgmgrinfo_appinfo_get_usr_disabled_appinfo(const char *appid, uid_t uid
 	ret = _appinfo_get_applications(uid, uid, locale, filter,
 			PMINFO_APPINFO_GET_ALL, list);
 	if (!g_hash_table_size(list) && uid != GLOBAL_USER)
-		ret = _appinfo_get_applications(GLOBAL_USER, uid, locale,
-				filter, PMINFO_APPINFO_GET_ALL, list);
-
-	pkgmgrinfo_appinfo_filter_destroy(filter);
-	if (ret != PMINFO_R_OK) {
-		g_hash_table_destroy(list);
-		free(locale);
-		return ret;
-	}
+		ret = _appinfo_get_applications(GLOBAL_USER, GLOBAL_USER, locale, filter,
+				PMINFO_APPINFO_GET_ALL, list);
 
 	if (!g_hash_table_size(list)) {
-		_LOGI("Appinfo for [%s] is not existed for user [%d]",
+		_LOGI("appinfo for [%s] is not existed for user [%d]",
 				appid, uid);
 		g_hash_table_destroy(list);
 		free(locale);
@@ -774,6 +768,7 @@ API int pkgmgrinfo_appinfo_get_usr_disabled_appinfo(const char *appid, uid_t uid
 	info = calloc(1, sizeof(pkgmgr_appinfo_x));
 	if (info == NULL) {
 		_LOGE("out of memory");
+		g_hash_table_destroy(list);
 		free(locale);
 		return PMINFO_R_ERROR;
 	}
@@ -786,6 +781,41 @@ API int pkgmgrinfo_appinfo_get_usr_disabled_appinfo(const char *appid, uid_t uid
 	g_hash_table_destroy(list);
 
 	*handle = info;
+
+	return ret;
+}
+
+API int pkgmgrinfo_appinfo_get_usr_disabled_appinfo(const char *appid, uid_t uid,
+		pkgmgrinfo_appinfo_h *handle)
+{
+	int ret;
+	pkgmgrinfo_appinfo_filter_h filter;
+
+	if (appid == NULL || handle == NULL) {
+		LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	ret = pkgmgrinfo_appinfo_filter_create(&filter);
+	if (ret != PMINFO_R_OK)
+		return ret;
+
+	ret = pkgmgrinfo_appinfo_filter_add_string(filter,
+			PMINFO_APPINFO_PROP_APP_ID, appid);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_appinfo_filter_destroy(filter);
+		return PMINFO_R_ERROR;
+	}
+
+	ret = pkgmgrinfo_appinfo_filter_add_bool(filter,
+			PMINFO_APPINFO_PROP_APP_DISABLE, true);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_appinfo_filter_destroy(filter);
+		return PMINFO_R_ERROR;
+	}
+
+	ret = _pkgmgrinfo_get_appinfo(appid, uid, filter, handle);
+	pkgmgrinfo_appinfo_filter_destroy(filter);
 
 	return ret;
 }
@@ -799,31 +829,21 @@ API int pkgmgrinfo_appinfo_get_usr_appinfo(const char *appid, uid_t uid,
 		pkgmgrinfo_appinfo_h *handle)
 {
 	int ret;
-	char *locale;
-	GHashTable *list;
 	pkgmgrinfo_appinfo_filter_h filter;
-	pkgmgr_appinfo_x *info;
 
 	if (appid == NULL || handle == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
 
-	locale = _get_system_locale();
-	if (locale == NULL)
-		return PMINFO_R_ERROR;
-
 	ret = pkgmgrinfo_appinfo_filter_create(&filter);
-	if (ret != PMINFO_R_OK) {
-		free(locale);
+	if (ret != PMINFO_R_OK)
 		return ret;
-	}
 
 	ret = pkgmgrinfo_appinfo_filter_add_string(filter,
 			PMINFO_APPINFO_PROP_APP_ID, appid);
 	if (ret != PMINFO_R_OK) {
 		pkgmgrinfo_appinfo_filter_destroy(filter);
-		free(locale);
 		return PMINFO_R_ERROR;
 	}
 
@@ -831,59 +851,57 @@ API int pkgmgrinfo_appinfo_get_usr_appinfo(const char *appid, uid_t uid,
 			PMINFO_APPINFO_PROP_APP_DISABLE, false);
 	if (ret != PMINFO_R_OK) {
 		pkgmgrinfo_appinfo_filter_destroy(filter);
-		free(locale);
 		return PMINFO_R_ERROR;
 	}
 
-	list = g_hash_table_new(g_str_hash, g_str_equal);
-	if (list == NULL) {
-		pkgmgrinfo_appinfo_filter_destroy(filter);
-		free(locale);
-		return PMINFO_R_ERROR;
-	}
-
-	ret = _appinfo_get_applications(uid, uid, locale, filter,
-			PMINFO_APPINFO_GET_ALL, list);
-	if (!g_hash_table_size(list) && uid != GLOBAL_USER)
-		ret = _appinfo_get_applications(GLOBAL_USER, uid, locale,
-				filter, PMINFO_APPINFO_GET_ALL, list);
-
+	ret = _pkgmgrinfo_get_appinfo(appid, uid, filter, handle);
 	pkgmgrinfo_appinfo_filter_destroy(filter);
-	if (ret != PMINFO_R_OK) {
-		g_hash_table_destroy(list);
-		free(locale);
-		return ret;
-	}
-
-	if (!g_hash_table_size(list)) {
-		_LOGI("Appinfo for [%s] is not existed for user [%d]", appid, uid);
-		g_hash_table_destroy(list);
-		free(locale);
-		return PMINFO_R_ENOENT;
-	}
-
-	info = calloc(1, sizeof(pkgmgr_appinfo_x));
-	if (info == NULL) {
-		_LOGE("out of memory");
-		free(locale);
-		return PMINFO_R_ERROR;
-	}
-
-	info->app_info = (application_x *)g_hash_table_lookup(list, appid);
-	info->locale = locale;
-	info->package = strdup(info->app_info->package);
-
-	/* just free list only */
-	g_hash_table_destroy(list);
-
-	*handle = info;
-
 	return ret;
 }
 
 API int pkgmgrinfo_appinfo_get_appinfo(const char *appid, pkgmgrinfo_appinfo_h *handle)
 {
 	return pkgmgrinfo_appinfo_get_usr_appinfo(appid, _getuid(), handle);
+}
+
+API int pkgmgrinfo_appinfo_get_usr_all_appinfo(const char *appid, uid_t uid,
+		pkgmgrinfo_appinfo_h *handle)
+{
+	int ret;
+	pkgmgrinfo_appinfo_filter_h filter;
+
+	if (appid == NULL || handle == NULL) {
+		LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	ret = pkgmgrinfo_appinfo_filter_create(&filter);
+	if (ret != PMINFO_R_OK)
+		return ret;
+
+	ret = pkgmgrinfo_appinfo_filter_add_string(filter,
+			PMINFO_APPINFO_PROP_APP_ID, appid);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_appinfo_filter_destroy(filter);
+		return PMINFO_R_ERROR;
+	}
+
+	ret = pkgmgrinfo_appinfo_filter_add_bool(filter,
+			PMINFO_APPINFO_PROP_APP_CHECK_STORAGE, false);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_appinfo_filter_destroy(filter);
+		return PMINFO_R_ERROR;
+	}
+
+	ret = _pkgmgrinfo_get_appinfo(appid, uid, filter, handle);
+	pkgmgrinfo_appinfo_filter_destroy(filter);
+
+	return ret;
+}
+
+API int pkgmgrinfo_appinfo_get_all_appinfo(const char *appid, pkgmgrinfo_appinfo_h *handle)
+{
+	return pkgmgrinfo_appinfo_get_usr_all_appinfo(appid, _getuid(), handle);
 }
 
 static gpointer __copy_str(gconstpointer src, gpointer data)

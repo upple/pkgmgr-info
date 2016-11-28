@@ -306,6 +306,26 @@ static int __bind_params(sqlite3_stmt *stmt, GList *params)
 	return PMINFO_R_OK;
 }
 
+static bool __check_package_storage_status(pkgmgrinfo_filter_x *tmp_filter)
+{
+	GSList *tmp_list = NULL;
+	pkgmgrinfo_node_x *tmp_node = NULL;
+	int property = -1;
+
+	property = _pminfo_pkginfo_convert_to_prop_bool(PMINFO_PKGINFO_PROP_PACKAGE_CHECK_STORAGE);
+	for (tmp_list = tmp_filter->list; tmp_list != NULL;
+			tmp_list = g_slist_next(tmp_list)) {
+		tmp_node = (pkgmgrinfo_node_x *)tmp_list->data;
+		if (property == tmp_node->prop) {
+			if (strcmp(tmp_node->value, "true") == 0)
+				return true;
+			else
+				return false;
+		}
+	}
+	return true;
+}
+
 static int _pkginfo_get_packages(uid_t uid, const char *locale,
 		pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages)
 {
@@ -348,6 +368,7 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 	sqlite3 *db;
 	sqlite3_stmt *stmt;
 	pkgmgrinfo_filter_x *tmp_filter = NULL;
+	bool is_check_storage = true;
 
 	dbpath = getUserPkgParserDBPathUID(uid);
 	if (dbpath == NULL)
@@ -370,6 +391,8 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 			return PMINFO_R_ERROR;
 		}
 	}
+
+	is_check_storage = __check_package_storage_status(tmp_filter);
 
 	query_len = strlen(query_raw);
 	snprintf(query, MAX_QUERY_LEN - 1, "%s", query_raw);
@@ -521,7 +544,8 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 			}
 		}
 
-		if (__pkginfo_check_installed_storage(info) != PMINFO_R_OK) {
+		if (is_check_storage &&
+				__pkginfo_check_installed_storage(info) != PMINFO_R_OK) {
 			ret = PMINFO_R_ERROR;
 			pkgmgrinfo_basic_free_package(info);
 			info = NULL;
@@ -640,7 +664,6 @@ static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
 
 	list = g_hash_table_new(g_str_hash, g_str_equal);
 	if (list == NULL) {
-		pkgmgrinfo_pkginfo_filter_destroy(filter);
 		free(locale);
 		return PMINFO_R_ERROR;
 	}
@@ -677,8 +700,6 @@ static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
 	*handle = info;
 
 	return ret;
-
-
 }
 
 API int pkgmgrinfo_pkginfo_get_usr_pkginfo(const char *pkgid, uid_t uid,
@@ -828,6 +849,13 @@ API int pkgmgrinfo_pkginfo_get_usr_all_pkginfo(const char *pkgid, uid_t uid,
 
 	ret = pkgmgrinfo_pkginfo_filter_add_string(filter,
 			PMINFO_PKGINFO_PROP_PACKAGE_ID, pkgid);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_pkginfo_filter_destroy(filter);
+		return PMINFO_R_ERROR;
+	}
+
+	ret = pkgmgrinfo_pkginfo_filter_add_bool(filter,
+			PMINFO_PKGINFO_PROP_PACKAGE_CHECK_STORAGE, false);
 	if (ret != PMINFO_R_OK) {
 		pkgmgrinfo_pkginfo_filter_destroy(filter);
 		return PMINFO_R_ERROR;
