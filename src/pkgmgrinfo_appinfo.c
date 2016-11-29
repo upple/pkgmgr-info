@@ -2991,7 +2991,7 @@ API int pkgmgrinfo_appinfo_metadata_filter_add(
 	/* value can be NULL.
 	 * In that case all apps with specified key should be displayed
 	 */
-	if (value) {
+	if (value && strlen(value)) {
 		ret = pkgmgrinfo_appinfo_filter_add_string(handle,
 				PMINFO_APPINFO_PROP_APP_METADATA_VALUE, value);
 		if (ret != PMINFO_R_OK)
