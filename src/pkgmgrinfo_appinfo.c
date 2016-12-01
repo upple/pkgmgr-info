@@ -459,6 +459,9 @@ static bool __check_app_storage_status(pkgmgrinfo_filter_x *tmp_filter)
 	pkgmgrinfo_node_x *tmp_node = NULL;
 	int property = -1;
 
+	if (tmp_filter == NULL)
+		return true;
+
 	property = _pminfo_appinfo_convert_to_prop_bool(PMINFO_APPINFO_PROP_APP_CHECK_STORAGE);
 	for (tmp_list = tmp_filter->list; tmp_list != NULL;
 			tmp_list = g_slist_next(tmp_list)) {
