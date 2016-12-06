@@ -336,8 +336,8 @@ static void __ps_free_application(gpointer data)
 		free((void *)application->effectimage_type);
 	if (application->package_type)
 		free((void *)application->package_type);
-	if (application->ambient_support)
-		free((void *)application->ambient_support);
+	if (application->support_ambient)
+		free((void *)application->support_ambient);
 	if (application->alias_appid)
 		free((void *)application->alias_appid);
 	if (application->external_path)

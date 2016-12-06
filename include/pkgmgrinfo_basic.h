@@ -145,7 +145,7 @@ typedef struct application_x {
 	char *support_disable;	/*set from package_x*/
 	char *ui_gadget;	/*attr, default: "false"*/
 	char *launch_mode;	/*attr, default: "single"*/
-	char *ambient_support;	/*attr, default: "false"*/
+	char *support_ambient;	/*attr, default: "false"*/
 	char *alias_appid;	/*attr*/
 	char *effective_appid;	/*attr*/
 	char *package_type;	/*set from package_x*/
