@@ -589,6 +589,7 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 					(gconstpointer)info->appid)) {
 			free(info->appid);
 			free(info);
+			info = NULL;
 			continue;
 		}
 		_save_column_str(stmt, idx++, &info->component);
