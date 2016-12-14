@@ -613,9 +613,9 @@ static int _pkginfo_get_filtered_foreach_pkginfo(uid_t uid,
 		pkgmgrinfo_pkginfo_filter_add_bool(tmp_filter,
 				PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, false);
 
-	ret = _pkginfo_get_packages(uid, locale, filter, flag, list);
+	ret = _pkginfo_get_packages(uid, locale, tmp_filter, flag, list);
 	if (ret == PMINFO_R_OK && uid != GLOBAL_USER)
-		ret = _pkginfo_get_packages(GLOBAL_USER, locale, filter,
+		ret = _pkginfo_get_packages(GLOBAL_USER, locale, tmp_filter,
 				flag, list);
 
 	if (ret != PMINFO_R_OK) {
