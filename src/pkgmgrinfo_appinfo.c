@@ -2751,7 +2751,7 @@ API int pkgmgrinfo_appinfo_is_support_ambient(pkgmgrinfo_appinfo_h handle,
 		return PMINFO_R_EINVAL;
 	}
 
-	if (info->app_info == NULL || info->app_info->support_ambient)
+	if (info->app_info == NULL || info->app_info->support_ambient == NULL)
 		return PMINFO_R_ERROR;
 
 	*support_ambient = _get_bool_value(info->app_info->support_ambient);
