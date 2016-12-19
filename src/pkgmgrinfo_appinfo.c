@@ -1322,7 +1322,7 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
 	if (ret != PMINFO_R_OK) {
 		g_hash_table_destroy(list);
 		free(locale);
-		if (filter != NULL)
+		if (filter == NULL)
 			pkgmgrinfo_pkginfo_filter_destroy(tmp_filter);
 		return ret;
 	}
