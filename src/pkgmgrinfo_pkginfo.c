@@ -883,13 +883,25 @@ API int pkgmgrinfo_pkginfo_get_all_pkginfo(const char *pkgid,
 API int pkgmgrinfo_pkginfo_get_usr_list_full(pkgmgrinfo_pkg_list_cb pkg_list_cb,
 		int flag, void *user_data, uid_t uid)
 {
+	int ret;
+	pkgmgrinfo_pkginfo_filter_h filter;
+
 	if (pkg_list_cb == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
 
-	return _pkginfo_get_filtered_foreach_pkginfo(uid, NULL, flag,
+	/* create an empty filter */
+	ret = pkgmgrinfo_pkginfo_filter_create(&filter);
+	if (ret != PMINFO_R_OK)
+		return ret;
+
+	ret = _pkginfo_get_filtered_foreach_pkginfo(uid, filter, flag,
 			pkg_list_cb, user_data);
+
+	pkgmgrinfo_pkginfo_filter_destroy(filter);
+
+	return ret;
 }
 
 API int pkgmgrinfo_pkginfo_get_list_full(pkgmgrinfo_pkg_list_cb pkg_list_cb,
@@ -902,13 +914,25 @@ API int pkgmgrinfo_pkginfo_get_list_full(pkgmgrinfo_pkg_list_cb pkg_list_cb,
 API int pkgmgrinfo_pkginfo_get_usr_list(pkgmgrinfo_pkg_list_cb pkg_list_cb,
 		void *user_data, uid_t uid)
 {
+	int ret;
+	pkgmgrinfo_pkginfo_filter_h filter;
+
 	if (pkg_list_cb == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
 
-	return _pkginfo_get_filtered_foreach_pkginfo(uid, NULL,
+	/* create an empty filter */
+	ret = pkgmgrinfo_pkginfo_filter_create(&filter);
+	if (ret != PMINFO_R_OK)
+		return ret;
+
+	ret = _pkginfo_get_filtered_foreach_pkginfo(uid, filter,
 			PMINFO_PKGINFO_GET_ALL, pkg_list_cb, user_data);
+
+	pkgmgrinfo_pkginfo_filter_destroy(filter);
+
+	return ret;
 }
 
 API int pkgmgrinfo_pkginfo_get_list(pkgmgrinfo_pkg_list_cb pkg_list_cb,

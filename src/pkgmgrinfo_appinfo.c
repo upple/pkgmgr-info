@@ -1284,7 +1284,6 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
 	char *locale;
 	application_x *app;
 	pkgmgr_appinfo_x info;
-	pkgmgrinfo_filter_x *tmp_filter = NULL;
 	GHashTable *list;
 	GHashTableIter iter;
 	gpointer value;
@@ -1300,30 +1299,18 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
 		return PMINFO_R_ERROR;
 	}
 
-	if (filter != NULL) {
-		tmp_filter = filter;
-	} else {
-		ret = pkgmgrinfo_appinfo_filter_create((void *)&tmp_filter);
-		if (ret != PMINFO_R_OK) {
-			_LOGE("Failed to create filter");
-			return PMINFO_R_ERROR;
-		}
-	}
-
-	if (__check_disable_filter_exist(tmp_filter) == false)
-		pkgmgrinfo_appinfo_filter_add_bool(tmp_filter,
+	if (__check_disable_filter_exist(filter) == false)
+		pkgmgrinfo_appinfo_filter_add_bool(filter,
 				PMINFO_APPINFO_PROP_APP_DISABLE, false);
 
-	ret = _appinfo_get_applications(uid, uid, locale, tmp_filter, flag, list);
+	ret = _appinfo_get_applications(uid, uid, locale, filter, flag, list);
 	if (ret == PMINFO_R_OK && uid != GLOBAL_USER)
 		ret = _appinfo_get_applications(GLOBAL_USER, uid, locale,
-				tmp_filter, flag, list);
+				filter, flag, list);
 
 	if (ret != PMINFO_R_OK) {
 		g_hash_table_destroy(list);
 		free(locale);
-		if (filter == NULL)
-			pkgmgrinfo_pkginfo_filter_destroy(tmp_filter);
 		return ret;
 	}
 
@@ -1338,9 +1325,6 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
 	}
 	g_hash_table_destroy(list);
 	free(locale);
-
-	if (filter == NULL)
-		pkgmgrinfo_pkginfo_filter_destroy(tmp_filter);
 
 	return PMINFO_R_OK;
 }
@@ -1472,13 +1456,25 @@ API int pkgmgrinfo_appinfo_get_install_list(pkgmgrinfo_app_list_cb app_func,
 API int pkgmgrinfo_appinfo_get_usr_installed_list(
 		pkgmgrinfo_app_list_cb app_func, uid_t uid, void *user_data)
 {
+	int ret;
+	pkgmgrinfo_appinfo_filter_h filter;
+
 	if (app_func == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
 
-	return _appinfo_get_filtered_foreach_appinfo(uid, NULL,
+	/* create an empty filter */
+	ret = pkgmgrinfo_appinfo_filter_create(&filter);
+	if (ret != PMINFO_R_OK)
+		return ret;
+
+	ret = _appinfo_get_filtered_foreach_appinfo(uid, filter,
 			PMINFO_APPINFO_GET_ALL, app_func, user_data);
+
+	pkgmgrinfo_appinfo_filter_destroy(filter);
+
+	return ret;
 }
 
 API int pkgmgrinfo_appinfo_get_installed_list(pkgmgrinfo_app_list_cb app_func,
