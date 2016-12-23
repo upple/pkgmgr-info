@@ -543,6 +543,11 @@ static int __exec_query(char *query)
 		return -1;
 	}
 	sqlite3_free(error_message);
+
+	if (sqlite3_changes(pkgmgr_parser_db) == 0) {
+		_LOGE("No such record matches with given query : %s\n", query);
+		return -1;
+	}
 	return 0;
 }
 
@@ -1109,15 +1114,6 @@ static int __insert_mainapp_info(manifest_x *mfx)
 		app = (application_x *)tmp->data;
 		if (app == NULL)
 			continue;
-
-		sqlite3_snprintf(MAX_QUERY_LEN, query,
-				"UPDATE package_app_info SET app_mainapp=%Q WHERE app_id=%Q",
-				app->mainapp, app->appid);
-		ret = __exec_query(query);
-		if (ret == -1) {
-			_LOGD("Package App Info DB Insert Failed\n");
-			return -1;
-		}
 		if (strcasecmp(app->mainapp, "True") == 0)
 			mfx->mainapp_id = strdup(app->appid);
 	}
@@ -1128,21 +1124,6 @@ static int __insert_mainapp_info(manifest_x *mfx)
 		app = (application_x *)mfx->application->data;
 		if (app == NULL)
 			return -1;
-		if (app->appid) {
-			sqlite3_snprintf(MAX_QUERY_LEN, query,
-					"UPDATE package_app_info SET app_mainapp='true' WHERE app_id=%Q",
-					app->appid);
-		} else {
-			_LOGD("Not valid appid\n");
-			return -1;
-		}
-
-		ret = __exec_query(query);
-		if (ret == -1) {
-			_LOGD("Package UiApp Info DB Insert Failed\n");
-			return -1;
-		}
-
 		free((void *)app->mainapp);
 		app->mainapp = strdup("true");
 		mfx->mainapp_id = strdup(app->appid);
