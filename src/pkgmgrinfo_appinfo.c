@@ -509,7 +509,7 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		"SELECT DISTINCT ai.app_id, ai.app_component, ai.app_exec, "
 		"ai.app_nodisplay, ai.app_type, ai.app_onboot, "
 		"ai.app_multiple, ai.app_autorestart, ai.app_taskmanage, "
-		"ai.app_enabled, ai.app_hwacceleration, ai.app_screenreader, "
+		"ai.app_hwacceleration, ai.app_screenreader, "
 		"ai.app_mainapp, ai.app_recentimage, ai.app_launchcondition, "
 		"ai.app_indicatordisplay, ai.app_portraitimg, "
 		"ai.app_landscapeimg, ai.app_guestmodevisibility, "
@@ -624,7 +624,6 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		_save_column_str(stmt, idx++, &info->multiple);
 		_save_column_str(stmt, idx++, &info->autorestart);
 		_save_column_str(stmt, idx++, &info->taskmanage);
-		_save_column_str(stmt, idx++, &info->enabled);
 		_save_column_str(stmt, idx++, &info->hwacceleration);
 		_save_column_str(stmt, idx++, &info->screenreader);
 		_save_column_str(stmt, idx++, &info->mainapp);
@@ -1110,8 +1109,6 @@ static int _appinfo_copy_appinfo(application_x **application, application_x *dat
 		app_info->multiple = strdup(data->multiple);
 	if (data->taskmanage != NULL)
 		app_info->taskmanage = strdup(data->taskmanage);
-	if (data->enabled != NULL)
-		app_info->enabled = strdup(data->enabled);
 	if (data->type != NULL)
 		app_info->type = strdup(data->type);
 	if (data->categories != NULL)
@@ -2552,10 +2549,10 @@ API int pkgmgrinfo_appinfo_is_enabled(pkgmgrinfo_appinfo_h  handle, bool *enable
 	retvm_if(enabled == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL");
 	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
 
-	if (info->app_info == NULL || info->app_info->enabled == NULL)
+	if (info->app_info == NULL || info->app_info->is_disabled == NULL)
 		return PMINFO_R_ERROR;
 
-	*enabled = _get_bool_value(info->app_info->enabled);
+	*enabled = !_get_bool_value(info->app_info->is_disabled);
 
 	return PMINFO_R_OK;
 }

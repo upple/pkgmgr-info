@@ -145,7 +145,6 @@ sqlite3 *pkgmgr_cert_db;
 						"app_multiple TEXT NOT NULL DEFAULT 'false', " \
 						"app_autorestart TEXT NOT NULL DEFAULT 'false', " \
 						"app_taskmanage TEXT NOT NULL DEFAULT 'false', " \
-						"app_enabled TEXT NOT NULL DEFAULT 'true', " \
 						"app_hwacceleration TEXT NOT NULL DEFAULT 'use-system-setting', " \
 						"app_screenreader TEXT NOT NULL DEFAULT 'use-system-setting', " \
 						"app_mainapp TEXT NOT NULL, " \
@@ -1258,7 +1257,7 @@ static int __insert_application_info(manifest_x *mfx)
 		sqlite3_snprintf(MAX_QUERY_LEN, query,
 			"INSERT INTO package_app_info(" \
 			"app_id, app_component, app_exec, app_nodisplay, app_type, " \
-			"app_onboot, app_multiple, app_autorestart, app_taskmanage, app_enabled, " \
+			"app_onboot, app_multiple, app_autorestart, app_taskmanage, " \
 			"app_hwacceleration, app_screenreader, app_mainapp, app_recentimage, app_launchcondition, " \
 			"app_indicatordisplay, app_portraitimg, app_landscapeimg, app_guestmodevisibility, app_permissiontype, " \
 			"app_preload, app_submode, app_submode_mainid, app_installed_storage, app_process_pool, " \
@@ -1268,7 +1267,7 @@ static int __insert_application_info(manifest_x *mfx)
 			"app_package_installed_time, app_support_ambient) " \
 			"VALUES(" \
 			"%Q, %Q, %Q, LOWER(%Q), %Q, " \
-			"LOWER(%Q), LOWER(%Q), LOWER(%Q), LOWER(%Q), LOWER(%Q), " \
+			"LOWER(%Q), LOWER(%Q), LOWER(%Q), LOWER(%Q), " \
 			"%Q, %Q, %Q, %Q, %Q, " \
 			"LOWER(%Q), %Q, %Q, LOWER(%Q), %Q, " \
 			"LOWER(%Q), LOWER(%Q), %Q, %Q, LOWER(%Q), " \
@@ -1277,7 +1276,7 @@ static int __insert_application_info(manifest_x *mfx)
 			"%Q, %Q, LOWER(%Q), LOWER(%Q), LOWER(%Q), " \
 			"%Q, LOWER(%Q))", \
 			app->appid, app->component_type, app->exec, __get_bool(app->nodisplay, false), app->type,
-			__get_bool(app->onboot, false), __get_bool(app->multiple, false), __get_bool(app->autorestart, false), __get_bool(app->taskmanage, false), __get_bool(app->enabled, true),
+			__get_bool(app->onboot, false), __get_bool(app->multiple, false), __get_bool(app->autorestart, false), __get_bool(app->taskmanage, false),
 			app->hwacceleration, app->screenreader, app->mainapp, app->recentimage, app->launchcondition,
 			__get_bool(app->indicatordisplay, true), app->portraitimg, app->landscapeimg,
 			__get_bool(app->guestmode_visibility, true), app->permission_type,

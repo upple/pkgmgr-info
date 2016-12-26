@@ -1598,7 +1598,6 @@ static int __ps_process_application(xmlTextReaderPtr reader, application_x *appl
 	__save_xml_attribute(reader, "categories", &application->categories, NULL);
 	__save_xml_attribute(reader, "extraid", &application->extraid, NULL);
 	__save_xml_attribute(reader, "taskmanage", &application->taskmanage, "true");
-	__save_xml_attribute(reader, "enabled", &application->enabled, "true");
 	__save_xml_attribute(reader, "hw-acceleration", &application->hwacceleration, "default");
 	__save_xml_attribute(reader, "screen-reader", &application->screenreader, "use-system-setting");
 	__save_xml_attribute(reader, "mainapp", &application->mainapp, "false");

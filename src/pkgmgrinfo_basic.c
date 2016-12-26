@@ -270,8 +270,6 @@ static void __ps_free_application(gpointer data)
 		free((void *)application->autorestart);
 	if (application->taskmanage)
 		free((void *)application->taskmanage);
-	if (application->enabled)
-		free((void *)application->enabled);
 	if (application->categories)
 		free((void *)application->categories);
 	if (application->extraid)

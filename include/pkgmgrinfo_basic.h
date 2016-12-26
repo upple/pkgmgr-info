@@ -117,7 +117,6 @@ typedef struct application_x {
 	char *nodisplay;	/*attr, default: "false"*/
 	char *multiple;	/*attr, default: "false"*/
 	char *taskmanage;	/*attr, default: "true"*/
-	char *enabled;	/*attr, default: "true"*/
 	char *type;	/*attr*/
 	char *categories;	/*attr*/
 	char *extraid;	/*attr*/
