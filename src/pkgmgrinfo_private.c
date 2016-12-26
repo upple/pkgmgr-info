@@ -106,7 +106,6 @@ struct _appinfo_int_map_t {
 };
 
 static struct _appinfo_int_map_t appinfo_int_prop_map[] = {
-	{E_PMINFO_APPINFO_PROP_APP_DISABLE_FOR_USER,	PMINFO_APPINFO_PROP_APP_DISABLE_FOR_USER},
 	{E_PMINFO_APPINFO_PROP_APP_SUPPORT_MODE,	PMINFO_APPINFO_PROP_APP_SUPPORT_MODE}
 };
 
@@ -391,11 +390,6 @@ int __get_filter_condition(gpointer data, char **condition, GList **params)
 		break;
 	case E_PMINFO_APPINFO_PROP_APP_SUPPORT_DISABLE:
 		snprintf(buf, MAX_QUERY_LEN, "ai.app_support_disable=? COLLATE NOCASE");
-		break;
-	case E_PMINFO_APPINFO_PROP_APP_DISABLE_FOR_USER:
-		snprintf(buf, MAX_QUERY_LEN, "ai.app_id NOT IN "
-				"(SELECT app_id from package_app_info_for_uid WHERE uid=? " \
-				"AND is_disabled='true' COLLATE NOCASE)");
 		break;
 	case E_PMINFO_APPINFO_PROP_APP_SUPPORT_MODE:
 		snprintf(buf, sizeof(buf), "ai.app_support_mode=?");
