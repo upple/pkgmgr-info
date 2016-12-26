@@ -2158,7 +2158,7 @@ static int __disable_global_app_for_user(const char *appid, uid_t uid)
 		sqlite3_snprintf(MAX_QUERY_LEN, query, "INSERT INTO "
 				"package_app_info_for_uid(app_id, uid, is_disabled, is_splash_screen_enabled) "
 				"VALUES(%Q, %d, 'true', "
-				"(SELECT app_splash_screen_display FROM package_app_info WHERE appid='%Q'))",
+				"(SELECT app_splash_screen_display FROM package_app_info WHERE app_id=%Q))",
 				appid, (int)uid, appid);
 	} else {
 		sqlite3_snprintf(MAX_QUERY_LEN, query, "UPDATE "
