@@ -100,12 +100,6 @@ typedef struct splashscreen_x {
 	char *color_depth;
 } splashscreen_x;
 
-/* FIXME: For temporary hotfix, will be removed */
-typedef struct support_size_x {
-	char *preview;
-	char *size;
-} support_size_x;
-
 typedef struct privilege_x {
 	char *type;
 	char *value;
@@ -173,7 +167,6 @@ typedef struct application_x {
 	GList *background_category; /*element*/
 	GList *appcontrol; /*element*/
 	GList *splashscreens; /*element*/
-	GList *support_sizes; /* FIXME */
 } application_x;
 
 typedef struct package_x {
