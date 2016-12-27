@@ -661,7 +661,7 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		_save_column_str(stmt, idx++, &info->support_ambient);
 
 		info->for_all_users =
-			strdup((uid != GLOBAL_USER) ? "false" : "true");
+			strdup((db_uid != GLOBAL_USER) ? "false" : "true");
 
 		if (db_uid == GLOBAL_USER)
 			__get_splash_screen_display(db, info->appid, db_uid,
