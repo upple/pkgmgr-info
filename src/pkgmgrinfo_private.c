@@ -490,7 +490,7 @@ int __pkginfo_check_installed_storage(package_x *pkginfo)
 
 	if (strcmp(pkginfo->installed_storage, "installed_external") == 0) {
 		snprintf(buf, MAX_QUERY_LEN - 1, "%s", pkginfo->external_path);
-		ret = access(buf, F_OK);
+		ret = access(buf, R_OK);
 		if (ret != 0) {
 			_LOGE("can not access [%s] - %d", buf, ret);
 			return PMINFO_R_ERROR;
