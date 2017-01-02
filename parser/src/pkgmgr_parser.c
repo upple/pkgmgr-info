@@ -22,15 +22,11 @@
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <string.h>
-#include <fcntl.h>
 #include <unistd.h>
-#include <time.h>
 #include <string.h>
 #include <libxml/parser.h>
 #include <libxml/xmlschemas.h>
-#include <vconf.h>
 #include <glib.h>
-#include <grp.h>
 
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_basic.h"
@@ -39,15 +35,6 @@
 #include "pkgmgr_parser_internal.h"
 #include "pkgmgr_parser_db.h"
 #include "pkgmgr_parser_debug.h"
-
-API int __is_admin()
-{
-	uid_t uid = getuid();
-	if ((uid_t)0 == uid)
-		return 1;
-	else
-		return 0;
-}
 
 #define LIBAPPSVC_PATH LIB_PATH "/libappsvc.so.0"
 
