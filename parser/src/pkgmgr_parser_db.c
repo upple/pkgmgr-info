@@ -544,7 +544,7 @@ static int __exec_query(char *query)
 	}
 	sqlite3_free(error_message);
 
-	if (sqlite3_changes(pkgmgr_parser_db) == 0) {
+	if (strncmp(query, "DELETE", 6) && sqlite3_changes(pkgmgr_parser_db) == 0) {
 		_LOGE("No such record matches with given query : %s\n", query);
 		return -1;
 	}
