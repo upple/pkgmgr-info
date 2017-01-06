@@ -52,9 +52,12 @@ static const char join_app_control[] =
 static const char join_metadata[] =
 	" LEFT OUTER JOIN package_app_app_metadata"
 	"  ON ai.app_id=package_app_app_metadata.app_id ";
+static const char join_appinfo_for_uid[] =
+	" LEFT OUTER JOIN package_app_info_for_uid"
+	" ON ai.app_id=package_app_info_for_uid.app_id ";
 
 static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
-	const char *locale, char **query, GList **bind_params)
+	const char *locale, uid_t uid, char **query, GList **bind_params)
 {
 	int joined = 0;
 	size_t len = 0;
@@ -75,7 +78,7 @@ static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 	}
 
 	for (list = filter->list; list; list = list->next) {
-		joined |= __get_filter_condition(list->data, &condition, bind_params);
+		joined |= __get_filter_condition(list->data, uid, &condition, bind_params);
 		if (condition == NULL)
 			continue;
 
@@ -104,6 +107,10 @@ static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 	if (joined & E_PMINFO_APPINFO_JOIN_METADATA) {
 		strncat(tmp_query, join_metadata, MAX_QUERY_LEN - len - 1);
 		len += strlen(join_metadata);
+	}
+	if (joined & E_PMINFO_APPINFO_JOIN_APPINFO_FOR_UID) {
+		strncat(tmp_query, join_appinfo_for_uid, MAX_QUERY_LEN - len - 1);
+		len += strlen(join_appinfo_for_uid);
 	}
 	strncat(tmp_query, buf, MAX_QUERY_LEN - len - 1);
 
@@ -426,14 +433,17 @@ static int __get_appinfo_for_uid(sqlite3 *db, application_x *info, uid_t uid)
 		_save_column_str(stmt, 0, &info->splash_screen_display);
 		if (strcasecmp(info->is_disabled, "false") == 0) {
 			_save_column_str(stmt, 1, &is_disabled);
-			if (strcasecmp(is_disabled, "true") == 0)
-				ret = PMINFO_R_ERROR;
-			free(is_disabled);
+			if (strcasecmp(is_disabled, "true") == 0) {
+				free(info->is_disabled);
+				info->is_disabled = is_disabled;
+			} else {
+				free(is_disabled);
+			}
 		}
 	}
 
 	sqlite3_finalize(stmt);
-	return ret;
+	return PMINFO_R_OK;
 }
 
 static void __free_applications(gpointer data)
@@ -582,7 +592,7 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 
 	is_check_storage = __check_app_storage_status(filter);
 
-	ret = _get_filtered_query(filter, locale, &constraint, &bind_params);
+	ret = _get_filtered_query(filter, locale, uid, &constraint, &bind_params);
 	if (ret != PMINFO_R_OK) {
 		LOGE("Failed to get WHERE clause");
 		goto catch;
@@ -674,6 +684,7 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		if (db_uid == GLOBAL_USER) {
 			ret = __get_appinfo_for_uid(db, info, uid);
 			if (ret != PMINFO_R_OK) {
+				LOGI("Failed to get appinfo for given uid[%d]", (int)uid);
 				pkgmgrinfo_basic_free_application(info);
 				info = NULL;
 				continue;
@@ -796,7 +807,7 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
 	ret = _appinfo_get_applications(uid, uid, locale, filter,
 			PMINFO_APPINFO_GET_ALL, list);
 	if (!g_hash_table_size(list) && uid != GLOBAL_USER)
-		ret = _appinfo_get_applications(GLOBAL_USER, GLOBAL_USER, locale, filter,
+		ret = _appinfo_get_applications(GLOBAL_USER, uid, locale, filter,
 				PMINFO_APPINFO_GET_ALL, list);
 
 	if (!g_hash_table_size(list)) {
