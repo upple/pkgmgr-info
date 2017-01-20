@@ -387,6 +387,8 @@ static int _pkginfo_get_certinfo(const char *pkgid, pkgmgr_certinfo_x *info)
 		return ret;
 	}
 
+	sqlite3_close_v2(db);
+
 	return PMINFO_R_OK;
 }
 
