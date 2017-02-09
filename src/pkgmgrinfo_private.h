@@ -237,7 +237,7 @@ pkgmgrinfo_appinfo_filter_prop_bool _pminfo_appinfo_convert_to_prop_bool(const c
 
 pkgmgrinfo_pkginfo_filter_prop_range _pminfo_pkginfo_convert_to_prop_range(const char *property);
 
-int _check_create_cert_db(sqlite3 *certdb);
+int _check_create_cert_db(void);
 int __close_manifest_db(void);
 int __open_manifest_db(uid_t uid, bool readonly);
 int __close_cert_db(void);

@@ -603,6 +603,8 @@ API int pkgmgrinfo_save_certinfo(const char *pkgid, pkgmgrinfo_instcertinfo_h ha
 		return PMINFO_R_EINVAL;
 	}
 
+	_check_create_cert_db();
+
 	/* open unified global cert db */
 	dbpath = getUserPkgCertDBPathUID(GLOBAL_USER);
 	if (dbpath == NULL)
@@ -622,8 +624,6 @@ API int pkgmgrinfo_save_certinfo(const char *pkgid, pkgmgrinfo_instcertinfo_h ha
 		sqlite3_close_v2(db);
 		return PMINFO_R_ERROR;
 	}
-
-	_check_create_cert_db(db);
 
 	if (_pkginfo_save_cert_index_info(db, info->cert_info)) {
 		_LOGE("failed to save cert index info, rollback now");
