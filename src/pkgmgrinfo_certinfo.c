@@ -721,7 +721,7 @@ API int pkgmgrinfo_delete_usr_certinfo(const char *pkgid, uid_t uid)
 	if (dbpath == NULL)
 		return PMINFO_R_ERROR;
 
-	ret = __open_db(dbpath, &db, SQLITE_OPEN_READWRITE, NULL);
+	ret = __open_db(dbpath, &db, SQLITE_OPEN_READWRITE);
 	if (ret != SQLITE_OK) {
 		_LOGE("failed to open db: %d", ret);
 		free(dbpath);
