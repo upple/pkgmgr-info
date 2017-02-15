@@ -374,7 +374,7 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 	if (dbpath == NULL)
 		return PMINFO_R_ERROR;
 
-	ret = sqlite3_open_v2(dbpath, &db, SQLITE_OPEN_READONLY, NULL);
+	ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
 	if (ret != SQLITE_OK) {
 		_LOGD("failed to open db: %d", ret);
 		free(dbpath);

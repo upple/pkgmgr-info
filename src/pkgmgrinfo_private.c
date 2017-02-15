@@ -519,3 +519,34 @@ int __appinfo_check_installed_storage(application_x *appinfo)
 	return PMINFO_R_OK;
 }
 
+#define BUSY_WAITING_USEC (1000000 / 10 / 2) /* 0.05 sec */
+#define BUSY_WAITING_MAX 20 /* wait for max 1 sec */
+static int __db_busy_handler(void *data, int count)
+{
+	if (count < BUSY_WAITING_MAX) {
+		usleep(BUSY_WAITING_USEC);
+		return 1;
+	} else {
+		/* sqlite3_prepare_v2 will return SQLITE_BUSY */
+		return 0;
+	}
+}
+
+int __open_db(const char *path, sqlite3 **db, int flags)
+{
+	int ret;
+
+	ret = sqlite3_open_v2(path, db, flags, NULL);
+	if (ret != SQLITE_OK)
+		return ret;
+
+	ret = sqlite3_busy_handler(*db, __db_busy_handler, NULL);
+	if (ret != SQLITE_OK) {
+		_LOGE("failed to register busy handler: %s",
+				sqlite3_errmsg(*db));
+		sqlite3_close_v2(*db);
+		return ret;
+	}
+
+	return ret;
+}
