@@ -454,6 +454,7 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 					(gconstpointer)info->package)) {
 			free(info->package);
 			free(info);
+			info = NULL;
 			continue;
 		}
 		_save_column_str(stmt, idx++, &info->version);
