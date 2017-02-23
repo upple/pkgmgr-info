@@ -1924,7 +1924,7 @@ int __compare_package_version(const char *version, int *major,
 	*major = atoi(major_str);
 	*minor = atoi(minor_str);
 	*macro = 0;
-	*minor = 0;
+	*nano = 0;
 	macro_str = strtok_r(NULL, ".", &save_str);
 	if (macro_str == NULL) {
 		_LOGD("macro version is NULL");
