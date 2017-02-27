@@ -1428,6 +1428,12 @@ API int pkgmgrinfo_appinfo_get_usr_installed_list_full(
 		return PMINFO_R_ERROR;
 	}
 
+	if (pkgmgrinfo_appinfo_filter_add_bool(filter,
+			PMINFO_APPINFO_PROP_APP_CHECK_STORAGE, false)) {
+		pkgmgrinfo_appinfo_filter_destroy(filter);
+		return PMINFO_R_ERROR;
+	}
+
 	ret = _appinfo_get_filtered_foreach_appinfo(uid, filter, flag, app_func,
 			user_data);
 
@@ -1453,8 +1459,8 @@ API int pkgmgrinfo_appinfo_get_usr_install_list(pkgmgrinfo_app_list_cb app_func,
 API int pkgmgrinfo_appinfo_get_install_list(pkgmgrinfo_app_list_cb app_func,
 		void *user_data)
 {
-	return pkgmgrinfo_appinfo_get_usr_installed_list_full(app_func,
-			_getuid(), PMINFO_APPINFO_GET_ALL, user_data);
+	return pkgmgrinfo_appinfo_get_usr_install_list(app_func,
+			_getuid(), user_data);
 }
 
 API int pkgmgrinfo_appinfo_get_usr_installed_list(
