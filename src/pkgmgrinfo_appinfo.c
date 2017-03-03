@@ -1449,20 +1449,6 @@ API int pkgmgrinfo_appinfo_get_installed_list_full(
 			_getuid(), flag, user_data);
 }
 
-API int pkgmgrinfo_appinfo_get_usr_install_list(pkgmgrinfo_app_list_cb app_func,
-		uid_t uid, void *user_data)
-{
-	return pkgmgrinfo_appinfo_get_usr_installed_list_full(app_func,
-			uid, PMINFO_APPINFO_GET_ALL, user_data);
-}
-
-API int pkgmgrinfo_appinfo_get_install_list(pkgmgrinfo_app_list_cb app_func,
-		void *user_data)
-{
-	return pkgmgrinfo_appinfo_get_usr_install_list(app_func,
-			_getuid(), user_data);
-}
-
 API int pkgmgrinfo_appinfo_get_usr_installed_list(
 		pkgmgrinfo_app_list_cb app_func, uid_t uid, void *user_data)
 {
