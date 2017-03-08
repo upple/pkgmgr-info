@@ -86,6 +86,16 @@ static void __destroy_each_node(gpointer data, gpointer user_data)
 	node = NULL;
 }
 
+static void __destroy_metadata_node(gpointer data)
+{
+	pkgmgrinfo_metadata_node_x *node = (pkgmgrinfo_metadata_node_x *)data;
+	if (node->key)
+		free(node->key);
+	if (node->value)
+		free(node->value);
+	free(node);
+}
+
 static void __cleanup_pkginfo(pkgmgr_pkginfo_x *data)
 {
 	ret_if(data == NULL);
@@ -1640,6 +1650,8 @@ API int pkgmgrinfo_pkginfo_filter_destroy(pkgmgrinfo_pkginfo_filter_h handle)
 		g_slist_foreach(filter->list, __destroy_each_node, NULL);
 		g_slist_free(filter->list);
 	}
+
+	g_slist_free_full(filter->list_metadata, __destroy_metadata_node);
 
 	free(filter);
 

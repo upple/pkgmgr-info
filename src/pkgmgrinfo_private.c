@@ -94,8 +94,6 @@ static struct _appinfo_str_map_t appinfo_str_prop_map[] = {
 	{E_PMINFO_APPINFO_PROP_APP_CATEGORY,	PMINFO_APPINFO_PROP_APP_CATEGORY},
 	{E_PMINFO_APPINFO_PROP_APP_HWACCELERATION,	PMINFO_APPINFO_PROP_APP_HWACCELERATION},
 	{E_PMINFO_APPINFO_PROP_APP_SCREENREADER,	PMINFO_APPINFO_PROP_APP_SCREENREADER},
-	{E_PMINFO_APPINFO_PROP_APP_METADATA_KEY,	PMINFO_APPINFO_PROP_APP_METADATA_KEY},
-	{E_PMINFO_APPINFO_PROP_APP_METADATA_VALUE,	PMINFO_APPINFO_PROP_APP_METADATA_VALUE},
 	{E_PMINFO_APPINFO_PROP_APP_PACKAGE,	PMINFO_APPINFO_PROP_APP_PACKAGE},
 	{E_PMINFO_APPINFO_PROP_APP_INSTALLED_STORAGE,	PMINFO_APPINFO_PROP_APP_INSTALLED_STORAGE}
 };
@@ -377,14 +375,6 @@ int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **p
 	case E_PMINFO_APPINFO_PROP_APP_UI_GADGET:
 		snprintf(buf, sizeof(buf), "ai.app_ui_gadget=? COLLATE NOCASE");
 		break;
-	case E_PMINFO_APPINFO_PROP_APP_METADATA_KEY:
-		snprintf(buf, sizeof(buf), "package_app_app_metadata.md_key=?");
-		flag = E_PMINFO_APPINFO_JOIN_METADATA;
-		break;
-	case E_PMINFO_APPINFO_PROP_APP_METADATA_VALUE:
-		snprintf(buf, sizeof(buf), "package_app_app_metadata.md_value=?");
-		flag = E_PMINFO_APPINFO_JOIN_METADATA;
-		break;
 	case E_PMINFO_APPINFO_PROP_APP_DISABLE:
 		if (strcasecmp(node->value, "true") == 0)
 			snprintf(buf, MAX_QUERY_LEN, "(ai.app_disable=? COLLATE NOCASE OR "
@@ -414,6 +404,31 @@ int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **p
 	*condition = strdup(buf);
 	*params = g_list_append(*params, strdup(node->value));
 	return flag;
+}
+
+int __get_metadata_filter_condition(gpointer data, char **condition,
+		GList **params)
+{
+	pkgmgrinfo_metadata_node_x *node = (pkgmgrinfo_metadata_node_x *)data;
+	char buf[MAX_QUERY_LEN];
+	size_t len = 0;
+
+	len += strlen("(package_app_app_metadata.md_key=?");
+	snprintf(buf, sizeof(buf), "(package_app_app_metadata.md_key=?");
+	if (node->value) {
+		len += strlen(" AND package_app_app_metadata.md_value=?");
+		strncat(buf, " AND package_app_app_metadata.md_value=?",
+				sizeof(buf) - len - 1);
+	}
+	len += strlen(")");
+	strncat(buf, ")", sizeof(buf) - len - 1);
+
+	*condition = strdup(buf);
+	*params = g_list_append(*params, strdup(node->key));
+	if (node->value)
+		*params = g_list_append(*params, strdup(node->value));
+
+	return E_PMINFO_APPINFO_JOIN_METADATA;
 }
 
 int _add_icon_info_into_list(const char *locale, char *value, GList **icon)

@@ -141,10 +141,6 @@ extern "C" {
 #define	PMINFO_APPINFO_PROP_APP_PACKAGE		"PMINFO_APPINFO_PROP_APP_PACKAGE"
  /** String property for filtering based on app info*/
 #define	PMINFO_APPINFO_PROP_APP_INSTALLED_STORAGE		"PMINFO_APPINFO_PROP_APP_INSTALLED_STORAGE"
- /** String property for filtering based on app info*/
-#define	PMINFO_APPINFO_PROP_APP_METADATA_KEY	"PMINFO_APPINFO_PROP_APP_METADATA_KEY"
- /** String property for filtering based on app info*/
-#define	PMINFO_APPINFO_PROP_APP_METADATA_VALUE	"PMINFO_APPINFO_PROP_APP_METADATA_VALUE"
 
 /** Integer property for filtering app support mode */
 #define	PMINFO_APPINFO_PROP_APP_SUPPORT_MODE		"PMINFO_APPINFO_PROP_APP_SUPPORT_MODE"
