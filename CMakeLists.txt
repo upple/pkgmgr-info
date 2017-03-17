@@ -36,6 +36,7 @@ SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${EXTRA_CFLAGS}")
 
 ################## ## build comm libraries
 ADD_SUBDIRECTORY(parser)
+ADD_SUBDIRECTORY(tool)
 
 ## build pkgmgr-info library
 AUX_SOURCE_DIRECTORY(src SRCS)

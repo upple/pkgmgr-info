@@ -1,0 +1,16 @@
+[Unit]
+Description=Package DB Recovery Service
+DefaultDependencies=false
+Requires=tizen-system-env.service
+After=tizen-system-env.service
+Before=ac.service
+
+[Service]
+User=app_fw
+Group=app_fw
+SmackProcessLabel=System
+ExecStart=/usr/bin/pkg-db-recovery
+
+[Install]
+WantedBy=multi-user.target
+

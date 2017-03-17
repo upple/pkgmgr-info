@@ -51,12 +51,16 @@ MAJORVER=`echo %{version} | awk 'BEGIN {FS="."}{print $1}'`
 %cmake . -DFULLVER=%{version} -DMAJORVER=${MAJORVER} \
 		-DTIZEN_MAJOR_VER=%{tizen_version_major} \
 		-DTIZEN_MINOR_VER=%{tizen_version_minor} \
-		-DTIZEN_PATCH_VER=%{tizen_version_patch}
+		-DTIZEN_PATCH_VER=%{tizen_version_patch} \
+		-DUNITDIR=%{_unitdir}
 
 %__make %{?jobs:-j%jobs}
 
 %install
 %make_install
+
+mkdir -p %{buildroot}%{_unitdir}/multi-user.target.wants
+ln -sf ../pkg-db-recovery.service %{buildroot}%{_unitdir}/multi-user.target.wants/pkg-db-recovery.service
 
 mkdir -p %{buildroot}/usr/share/license
 cp LICENSE %{buildroot}/usr/share/license/%{name}
@@ -76,6 +80,9 @@ cp LICENSE %{buildroot}/usr/share/license/%{name}-parser
 %defattr(-,root,root,-)
 %{_libdir}/libpkgmgr-info.so.*
 /usr/share/license/%{name}
+%{_bindir}/pkg-db-recovery
+%{_unitdir}/pkg-db-recovery.service
+%{_unitdir}/multi-user.target.wants/pkg-db-recovery.service
 
 %files devel
 %manifest %{name}.manifest
