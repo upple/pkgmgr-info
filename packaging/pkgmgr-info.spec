@@ -62,10 +62,6 @@ MAJORVER=`echo %{version} | awk 'BEGIN {FS="."}{print $1}'`
 mkdir -p %{buildroot}%{_unitdir}/multi-user.target.wants
 ln -sf ../pkg-db-recovery.service %{buildroot}%{_unitdir}/multi-user.target.wants/pkg-db-recovery.service
 
-mkdir -p %{buildroot}/usr/share/license
-cp LICENSE %{buildroot}/usr/share/license/%{name}
-cp LICENSE %{buildroot}/usr/share/license/%{name}-parser
-
 %post
 /sbin/ldconfig
 
@@ -77,9 +73,9 @@ cp LICENSE %{buildroot}/usr/share/license/%{name}-parser
 
 %files
 %manifest %{name}.manifest
+%license LICENSE
 %defattr(-,root,root,-)
 %{_libdir}/libpkgmgr-info.so.*
-/usr/share/license/%{name}
 %{_bindir}/pkg-db-recovery
 %{_unitdir}/pkg-db-recovery.service
 %{_unitdir}/multi-user.target.wants/pkg-db-recovery.service
@@ -93,6 +89,7 @@ cp LICENSE %{buildroot}/usr/share/license/%{name}-parser
 
 %files parser
 %manifest %{name}.manifest
+%license LICENSE
 %defattr(-,root,root,-)
 %{_libdir}/libpkgmgr_parser.so.*
 %config %{_sysconfdir}/package-manager/preload/manifest.xsd
@@ -101,7 +98,6 @@ cp LICENSE %{buildroot}/usr/share/license/%{name}-parser
 %config %{_sysconfdir}/package-manager/parserlib/metadata/mdparser_list.txt
 %config %{_sysconfdir}/package-manager/parserlib/category/category_parser_list.txt
 %config %{_sysconfdir}/package-manager/parserlib/tag_parser_list.txt
-/usr/share/license/%{name}-parser
 
 %files parser-devel
 %manifest %{name}.manifest
