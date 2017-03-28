@@ -335,6 +335,8 @@ static void __ps_free_application(gpointer data)
 		free((void *)application->package_installed_time);
 	if (application->support_mode)
 		free((void *)application->support_mode);
+	if (application->setup_appid)
+		free((void *)application->setup_appid);
 
 	/*Free Label*/
 	g_list_free_full(application->label, __ps_free_label);

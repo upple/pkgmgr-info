@@ -181,6 +181,7 @@ sqlite3 *pkgmgr_cert_db;
 						"app_effective_appid TEXT, " \
 						"app_splash_screen_display TEXT NOT NULL DEFAULT 'true', " \
 						"app_external_path TEXT, " \
+						"app_setup_appid TEXT, " \
 						"FOREIGN KEY(package) " \
 						"REFERENCES package_info(package) " \
 						"ON DELETE CASCADE)"
@@ -1246,7 +1247,7 @@ static int __insert_application_info(manifest_x *mfx)
 			"app_launch_mode, app_ui_gadget, app_support_mode, app_support_disable, component_type, package, " \
 			"app_tep_name, app_zip_mount_file, app_background_category, app_package_type, app_root_path, " \
 			"app_api_version, app_effective_appid, app_splash_screen_display, app_package_system, app_removable, " \
-			"app_package_installed_time, app_support_ambient) " \
+			"app_package_installed_time, app_support_ambient, app_setup_appid) " \
 			"VALUES(" \
 			"%Q, %Q, %Q, LOWER(%Q), %Q, " \
 			"LOWER(%Q), LOWER(%Q), LOWER(%Q), LOWER(%Q), " \
@@ -1256,7 +1257,7 @@ static int __insert_application_info(manifest_x *mfx)
 			"COALESCE(%Q, 'caller'), LOWER(%Q), %Q, LOWER(%Q), %Q, %Q, " \
 			"%Q, %Q, %d, %Q, %Q, " \
 			"%Q, %Q, LOWER(%Q), LOWER(%Q), LOWER(%Q), " \
-			"%Q, LOWER(%Q))", \
+			"%Q, LOWER(%Q), %Q)", \
 			app->appid, app->component_type, app->exec, __get_bool(app->nodisplay, false), app->type,
 			__get_bool(app->onboot, false), __get_bool(app->multiple, false), __get_bool(app->autorestart, false), __get_bool(app->taskmanage, false),
 			app->hwacceleration, app->screenreader, app->mainapp, app->recentimage, app->launchcondition,
@@ -1265,7 +1266,8 @@ static int __insert_application_info(manifest_x *mfx)
 			__get_bool(mfx->preload, false), __get_bool(app->submode, false), app->submode_mainid, mfx->installed_storage, __get_bool(app->process_pool, false),
 			app->launch_mode, __get_bool(app->ui_gadget, false), mfx->support_mode, __get_bool(mfx->support_disable, false), app->component_type, mfx->package,
 			mfx->tep_name, mfx->zip_mount_file, background_value, type, mfx->root_path, mfx->api_version,
-			effective_appid, __get_bool(app->splash_screen_display, false), __get_bool(mfx->system, false), __get_bool(mfx->removable, true), mfx->installed_time, __get_bool(app->support_ambient, false));
+			effective_appid, __get_bool(app->splash_screen_display, false), __get_bool(mfx->system, false), __get_bool(mfx->removable, true),
+			mfx->installed_time, __get_bool(app->support_ambient, false), app->setup_appid);
 
 		ret = __exec_query(query);
 		if (ret == -1) {

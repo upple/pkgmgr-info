@@ -563,7 +563,7 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		"ai.app_zip_mount_file, ai.component_type, ai.package, "
 		"ai.app_external_path, ai.app_package_system, ai.app_removable, "
 		"ai.app_package_installed_time, ai.app_support_mode, "
-		"ai.app_support_ambient";
+		"ai.app_support_ambient, ai.app_setup_appid";
 	static const char query_label[] =
 		", COALESCE("
 		"(SELECT app_label FROM package_app_localized_info WHERE ai.app_id=app_id AND app_locale=?), "
@@ -699,6 +699,7 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		_save_column_str(stmt, idx++, &info->package_installed_time);
 		_save_column_str(stmt, idx++, &info->support_mode);
 		_save_column_str(stmt, idx++, &info->support_ambient);
+		_save_column_str(stmt, idx++, &info->setup_appid);
 
 		info->for_all_users =
 			strdup((db_uid != GLOBAL_USER) ? "false" : "true");
@@ -2796,6 +2797,22 @@ API int pkgmgrinfo_appinfo_get_splash_screen_display(pkgmgrinfo_appinfo_h handle
 
 	*splash_screen_display = _get_bool_value(info->app_info->splash_screen_display);
 
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_appinfo_get_setup_appid(pkgmgrinfo_appinfo_h handle, char **setup_appid)
+{
+	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
+
+	if (info == NULL || setup_appid == NULL) {
+		_LOGE("Invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	if (info->app_info == NULL || info->app_info->setup_appid == NULL)
+		return PMINFO_R_ERROR;
+
+	*setup_appid = info->app_info->setup_appid;
 	return PMINFO_R_OK;
 }
 
