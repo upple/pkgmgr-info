@@ -136,6 +136,14 @@ sqlite3 *pkgmgr_cert_db;
 						"REFERENCES package_info(package) " \
 						"ON DELETE CASCADE)"
 
+#define QUERY_CREATE_TABLE_PACKAGE_UPDATE_INFO "CREATE TABLE IF NOT EXISTS package_update_info " \
+						"(package TEXT PRIMARY KEY, " \
+						"update_version TEXT NOT NULL, " \
+						"update_type TEXT NOT NULL DEFAULT 'none', " \
+						"FOREIGN KEY(package) " \
+						"REFERENCES package_info(package) " \
+						"ON DELETE CASCADE)"
+
 #define QUERY_CREATE_TABLE_PACKAGE_APP_INFO "CREATE TABLE IF NOT EXISTS package_app_info " \
 						"(app_id TEXT PRIMARY KEY NOT NULL, " \
 						"app_component TEXT NOT NULL, " \
@@ -1207,6 +1215,23 @@ static char *__get_bool(char *value, bool is_true)
 	return (is_true) ? "true" : "false";
 }
 
+static int __insert_pkg_updateinfo_in_db(manifest_x *mfx, uid_t uid)
+{
+	char query[MAX_QUERY_LEN] = {'\0'};
+	int ret;
+
+	if (mfx == NULL)
+		return -1;
+
+	sqlite3_snprintf(MAX_QUERY_LEN, query,
+			"INSERT INTO package_update_info(" \
+			"package, update_version) VALUES(%Q, %Q)",
+			mfx->package, mfx->version);
+	ret = __exec_query(query);
+
+	return ret;
+}
+
 /* _PRODUCT_LAUNCHING_ENHANCED_
 *  app->indicatordisplay, app->portraitimg, app->landscapeimg, app->guestmode_appstatus
 */
@@ -1769,6 +1794,12 @@ static int __insert_manifest_info_in_db(manifest_x *mfx, uid_t uid)
 		return -1;
 	}
 
+	ret = __insert_pkg_updateinfo_in_db(mfx, uid);
+	if (ret == -1) {
+		_LOGE("Package Update Info DB Insert Failed\n");
+		return -1;
+	}
+
 	/*Insert in the package_privilege_info DB*/
 	for (tmp = mfx->privileges; tmp; tmp = tmp->next) {
 		pv = (privilege_x *)tmp->data;
@@ -1970,6 +2001,16 @@ static int __delete_manifest_info_from_db(manifest_x *mfx, uid_t uid)
 	ret = __exec_query(query);
 	if (ret == -1) {
 		_LOGD("Package Info DB Delete Failed\n");
+		return -1;
+	}
+	memset(query, '\0', MAX_QUERY_LEN);
+
+	/*Delete from Package Update Info DB*/
+	sqlite3_snprintf(MAX_QUERY_LEN, query,
+		 "DELETE FROM package_update_info WHERE package=%Q", mfx->package);
+	ret = __exec_query(query);
+	if (ret == -1) {
+		_LOGD("Package Update Info DB Delete Failed\n");
 		return -1;
 	}
 	memset(query, '\0', MAX_QUERY_LEN);
@@ -2262,6 +2303,11 @@ API int pkgmgr_parser_initialize_db(uid_t uid)
 	ret = __initialize_db(pkgmgr_parser_db, QUERY_CREATE_TABLE_PACKAGE_PRIVILEGE_INFO);
 	if (ret == -1) {
 		_LOGD("package app app privilege DB initialization failed\n");
+		return ret;
+	}
+	ret = __initialize_db(pkgmgr_parser_db, QUERY_CREATE_TABLE_PACKAGE_UPDATE_INFO);
+	if (ret == -1) {
+		_LOGD("package update info DB initialization failed\n");
 		return ret;
 	}
 	ret = __initialize_db(pkgmgr_parser_db, QUERY_CREATE_TABLE_PACKAGE_APP_INFO);
@@ -2841,6 +2887,168 @@ err:
 API int pkgmgr_parser_delete_manifest_info_from_db(manifest_x *mfx)
 {
 	return pkgmgr_parser_delete_manifest_info_from_usr_db(mfx, _getuid());
+}
+
+static int _convert_update_type(pkgmgrinfo_updateinfo_update_type type, char **convert_type)
+{
+	if (type == PMINFO_UPDATEINFO_NONE)
+		*convert_type = PMINFO_UPDATEINFO_TYPE_NONE;
+	else if (type == PMINFO_UPDATEINFO_FORCE)
+		*convert_type = PMINFO_UPDATEINFO_TYPE_FORCE;
+	else if (type == PMINFO_UPDATEINFO_OPTIONAL)
+		*convert_type = PMINFO_UPDATEINFO_TYPE_OPTIONAL;
+	else
+		return -1;
+	return 0;
+}
+
+API int pkgmgr_parser_register_pkg_update_info_in_usr_db(pkgmgrinfo_updateinfo_h handle, uid_t uid)
+{
+	int ret;
+	updateinfo_x *update_info;
+	updateinfo_x *prev_update_info;
+	pkgmgrinfo_updateinfo_h prev_update_handle;
+	pkgmgrinfo_pkginfo_h pkginfo;
+	pkgmgrinfo_version_compare_type compare_result;
+	bool is_global_pkg;
+	char query[MAX_QUERY_LEN] = {'\0'};
+	char *convert_type;
+
+	if (handle == NULL)
+		return PMINFO_R_EINVAL;
+
+	update_info = (updateinfo_x *)handle;
+	if (update_info->pkgid == NULL || update_info->version == NULL)
+		return PMINFO_R_EINVAL;
+	if (_convert_update_type(update_info->type, &convert_type) != 0)
+		return PMINFO_R_EINVAL;
+
+	ret = pkgmgrinfo_updateinfo_get_usr_updateinfo(update_info->pkgid,
+			&prev_update_handle, uid);
+	if (ret != PMINFO_R_OK)
+		return PMINFO_R_ERROR;
+
+	prev_update_info = (updateinfo_x *)prev_update_handle;
+	ret = pkgmgrinfo_compare_package_version(update_info->version,
+			prev_update_info->version, &compare_result);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_updateinfo_destroy(prev_update_handle);
+		return PMINFO_R_ERROR;
+	}
+
+	if (compare_result == PMINFO_VERSION_SAME &&
+			prev_update_info->type == PMINFO_UPDATEINFO_NONE) {
+		_LOGI("Given update info version[%s] of pkgid[%s] will be ignored",
+				update_info->version, update_info->pkgid);
+		pkgmgrinfo_updateinfo_destroy(prev_update_handle);
+		return PMINFO_R_OK;
+	}
+	pkgmgrinfo_updateinfo_destroy(prev_update_handle);
+
+	ret = pkgmgrinfo_pkginfo_get_usr_pkginfo(update_info->pkgid, uid,
+			&pkginfo);
+	if (ret != PMINFO_R_OK)
+		return PMINFO_R_ERROR;
+
+	ret = pkgmgrinfo_pkginfo_is_global(pkginfo, &is_global_pkg);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_pkginfo_destroy_pkginfo(pkginfo);
+		return PMINFO_R_ERROR;
+	}
+	pkgmgrinfo_pkginfo_destroy_pkginfo(pkginfo);
+
+	ret = pkgmgr_parser_check_and_create_db(
+			(is_global_pkg) ? GLOBAL_USER : uid);
+	if (ret != PMINFO_R_OK)
+		return PMINFO_R_ERROR;
+
+	sqlite3_snprintf(MAX_QUERY_LEN, query,
+			"UPDATE package_update_info SET update_version=%Q, " \
+			"update_type=%Q WHERE package=%Q",
+			update_info->version,
+			convert_type,
+			update_info->pkgid);
+
+	ret = __exec_query(query);
+	pkgmgr_parser_close_db();
+
+	return ret;
+}
+
+API int pkgmgr_parser_register_pkg_update_info_in_db(pkgmgrinfo_updateinfo_h handle)
+{
+	return pkgmgr_parser_register_pkg_update_info_in_usr_db(handle, _getuid());
+}
+
+API int pkgmgr_parser_unregister_pkg_update_info_in_usr_db(const char *pkgid, uid_t uid)
+{
+	pkgmgrinfo_pkginfo_h pkginfo = NULL;
+	int ret;
+	bool is_global_pkg;
+	char query[MAX_QUERY_LEN] = {'\0'};
+
+	if (pkgid == NULL)
+		return PMINFO_R_EINVAL;
+
+	ret = pkgmgrinfo_pkginfo_get_usr_pkginfo(pkgid, uid, &pkginfo);
+	if (ret != PMINFO_R_OK)
+		return -1;
+
+	ret = pkgmgrinfo_pkginfo_is_global(pkginfo, &is_global_pkg);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_pkginfo_destroy_pkginfo(pkginfo);
+		return PMINFO_R_ERROR;
+	}
+	pkgmgrinfo_pkginfo_destroy_pkginfo(pkginfo);
+	ret = pkgmgr_parser_check_and_create_db((is_global_pkg) ? GLOBAL_USER : uid);
+	if (ret != PMINFO_R_OK)
+		return ret;
+
+	sqlite3_snprintf(MAX_QUERY_LEN, query,
+			"UPDATE package_update_info SET update_type='none' " \
+			"WHERE package=%Q", pkgid);
+
+	ret = __exec_query(query);
+	pkgmgr_parser_close_db();
+
+	return ret;
+}
+
+API int pkgmgr_parser_unregister_pkg_update_info_in_db(const char *pkgid)
+{
+	return pkgmgr_parser_unregister_pkg_update_info_in_usr_db(pkgid, _getuid());
+}
+
+API int pkgmgr_parser_unregister_all_pkg_update_info_in_usr_db(uid_t uid)
+{
+	int ret;
+	char query[MAX_QUERY_LEN] = {'\0'};
+	char *error_message = NULL;
+
+	ret = pkgmgr_parser_check_and_create_db(uid);
+	if (ret != 0)
+		return PMINFO_R_ERROR;
+
+	sqlite3_snprintf(MAX_QUERY_LEN, query,
+			"UPDATE package_update_info SET update_type='none'");
+	ret = sqlite3_exec(pkgmgr_parser_db, query, NULL, NULL, &error_message);
+	if (ret != SQLITE_OK) {
+		_LOGE("Don't execute query = %s error message = %s\n", query,
+		       error_message);
+		sqlite3_free(error_message);
+		pkgmgr_parser_close_db();
+		return PMINFO_R_ERROR;
+	}
+	sqlite3_free(error_message);
+	error_message = NULL;
+	pkgmgr_parser_close_db();
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgr_parser_unregister_all_pkg_update_info_in_db(void)
+{
+	return pkgmgr_parser_unregister_all_pkg_update_info_in_usr_db(_getuid());
 }
 
 API int pkgmgr_parser_update_global_app_disable_for_uid_info_in_db(const char *appid, uid_t uid, int is_disable)

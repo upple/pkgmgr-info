@@ -332,6 +332,151 @@ int pkgmgr_parser_update_app_label_info_in_usr_db(const char *appid, uid_t uid, 
 
 int pkgmgr_parser_create_and_initialize_db(uid_t uid);
 
+/**
+ * @fn int pkgmgr_parser_register_pkg_update_info_in_usr_db(pkgmgrinfo_updateinfo_h handle, uid_t uid)
+ * @brief	This API registers update informations of given packages for user specified by uid
+ *
+ * @par		This API is only for internal usage
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in]	handle	update information handle
+ * @param[in]	uid	user ID
+ * @return	0 if success, error code(<0) if fail
+ * @pre None
+ * @post	 None
+ * @code
+static int register_pkg_update_info(pkgmgrinfo_updateinfo_h update_info, uid_t uid)
+{
+	int ret = 0;
+	ret = pkgmgr_parser_register_pkg_update_info_in_usr_db(update_info, uid);
+	if (ret < 0)
+		return -1;
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgr_parser_register_pkg_update_info_in_usr_db(pkgmgrinfo_updateinfo_h handle, uid_t uid);
+
+/**
+ * @fn int pkgmgr_parser_register_pkg_update_info_in_db(pkgmgrinfo_updateinfo_h update_info)
+ * @brief	This API registers update informations of given packages
+ *
+ * @par		This API is only for internal usage
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in]	update_info	update information handle
+ * @return	0 if success, error code(<0) if fail
+ * @pre	None
+ * @post	None
+ * @code
+static int register_pkg_update_info(pkgmgrinfo_updateinfo_h update_info)
+{
+	int ret = 0;
+	ret = pkgmgr_parser_register_pkg_update_info_in_db(update_info);
+	if (ret < 0)
+		return -1;
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgr_parser_register_pkg_update_info_in_db(pkgmgrinfo_updateinfo_h update_info);
+
+/**
+ * @fn int pkgmgr_parser_unregister_pkg_update_info_in_usr_db(const char *pkgid, uid_t uid)
+ * @brief	This API unregister update information of certain package for user specified by uid.
+ *
+ * @par		This API is only for internal usage
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in]	pkgid	package ID
+ * @param[in]	uid	user ID
+ * @return	0 if success, error code(<0) if fail
+ * @pre	None
+ * @post	None
+ * @code
+static int register_pkg_update_info(pkgmgrinfo_updateinfo_h update_info, uid_t uid)
+{
+	int ret = 0;
+	ret = pkgmgr_parser_register_pkg_update_info_in_db(update_info, uid);
+	if (ret < 0)
+		return -1;
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgr_parser_unregister_pkg_update_info_in_usr_db(const char *pkgid, uid_t uid);
+
+/**
+ * @fn int pkgmgr_parser_unregister_pkg_update_info_in_db(const char * pkgid)
+ * @brief	This API unregister update information of certain package
+ *
+ * @par		This API is only for internal usage
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in]	pkgid	package ID
+ * @return	0 if success, error code(<0) if fail
+ * @pre	None
+ * @post	None
+ * @code
+static int unregister_pkg_update_info(const char *pkgid)
+{
+	int ret = 0;
+	ret = pkgmgr_parser_unregister_pkg_update_info_in_db(pkgid);
+	if (ret < 0)
+		return -1;
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgr_parser_unregister_pkg_update_info_in_db(const char *pkgid);
+
+/**
+ * @fn int pkgmgr_parser_unregister_all_pkg_update_info_in_usr_db(uid_t uid)
+ * @brief	This API unregister update information of all packages
+ *
+ * @par		This API is only for internal usage
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in]	uid	user ID
+ * @return	0 if success, error code(<0) if fail
+ * @pre	None
+ * @post	None
+ * @code
+static int unregister_all_pkg_update_info(uid_t uid)
+{
+	int ret = 0;
+	ret = pkgmgr_parser_unregister_all_pkg_update_info_in_usr_db(uid);
+	if (ret < 0)
+		return -1;
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgr_parser_unregister_all_pkg_update_info_in_usr_db(uid_t uid);
+
+/**
+ * @fn int pkgmgr_parser_unregister_all_pkg_update_info_in_db()
+ * @brief	This API unregisters update information of all packages
+ *
+ * @par		This API is only for internal usage
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @return	0 if success, error code(<0) if fail
+ * @pre None
+ * @post	 None
+ * @code
+static int unregister_all_pkg_update_info(void)
+{
+	int ret = 0;
+	ret = pkgmgr_parser_unregister_all_pkg_update_info_in_db();
+	if (ret < 0)
+		return -1;
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgr_parser_unregister_all_pkg_update_info_in_db();
+
 
 /** @} */
 #ifdef __cplusplus

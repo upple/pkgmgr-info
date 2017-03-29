@@ -211,6 +211,12 @@ typedef struct package_x {
 	GList *deviceprofile;		/**< package device profile, element*/
 } package_x;
 
+typedef struct updateinfo_x {
+	char *pkgid;
+	char *version;
+	int type;
+} updateinfo_x;
+
 typedef struct package_x manifest_x;
 
 void pkgmgrinfo_basic_free_application(application_x *application);
