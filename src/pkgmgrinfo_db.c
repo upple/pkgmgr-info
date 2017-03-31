@@ -183,7 +183,7 @@ static char *_get_db_path(uid_t uid)
 static int __attach_and_create_view(sqlite3 *handle, const char *db, const char *tables[], uid_t uid)
 {
 	int i;
-	char *err;
+	char *err = NULL;
 	char query[MAX_QUERY_LEN];
 
 	if (uid != GLOBAL_USER && uid != ROOT_UID) {
