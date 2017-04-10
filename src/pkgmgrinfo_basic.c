@@ -96,6 +96,8 @@ static void __ps_free_datacontrol(gpointer data)
 		free((void *)datacontrol->access);
 	if (datacontrol->type)
 		free((void *)datacontrol->type);
+	if (datacontrol->trusted)
+		free((void *)datacontrol->trusted);
 	free((void *)datacontrol);
 }
 
