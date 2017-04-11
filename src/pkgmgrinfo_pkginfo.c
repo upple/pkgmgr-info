@@ -242,19 +242,19 @@ static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 	if (filter == NULL)
 		return PMINFO_R_OK;
 
-	len += strlen(" WHERE 1=1 ");
 	strncat(buf, " WHERE 1=1 ", MAX_QUERY_LEN - len - 1);
+	len += strlen(" WHERE 1=1 ");
 	for (list = filter->list; list; list = list->next) {
 		joined |= __get_filter_condition(list->data, uid, &condition,
 				bind_params);
 		if (condition == NULL)
 			continue;
 
-		len += strlen(" AND ");
 		strncat(buf, " AND ", MAX_QUERY_LEN - len - 1);
+		len += strlen(" AND ");
 
-		len += strlen(condition);
 		strncat(buf, condition, sizeof(buf) - len - 1);
+		len += strlen(condition);
 		free(condition);
 		condition = NULL;
 	}
