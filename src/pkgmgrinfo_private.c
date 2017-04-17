@@ -238,6 +238,7 @@ int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **p
 	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x *)data;
 	char buf[MAX_QUERY_LEN] = {'\0'};
 	int flag = 0;
+	char *value;
 	char *ptr = NULL;
 	char *saveptr = NULL;
 	size_t len = 0;
@@ -329,9 +330,16 @@ int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **p
 		break;
 	case E_PMINFO_APPINFO_PROP_APP_CATEGORY:
 		snprintf(buf, sizeof(buf), "package_app_app_category.category IN (");
-		ptr = strtok_r(node->value, ",", &saveptr);
-		if (ptr == NULL)
+		value = strdup(node->value);
+		if (value == NULL) {
+			_LOGE("out of memeory");
 			return 0;
+		}
+		ptr = strtok_r(value, ",", &saveptr);
+		if (ptr == NULL) {
+			free(value);
+			return 0;
+		}
 		strncat(buf, "?", MAX_QUERY_LEN - len - 1);
 		len += strlen("?");
 		*params = g_list_append(*params, strdup(ptr));
@@ -344,6 +352,7 @@ int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **p
 		len += strlen("?");
 		*condition = strdup(buf);
 		flag = E_PMINFO_APPINFO_JOIN_CATEGORY;
+		free(value);
 
 		return flag;
 	case E_PMINFO_APPINFO_PROP_APP_NODISPLAY:
