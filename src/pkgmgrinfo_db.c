@@ -463,7 +463,7 @@ int __close_cert_db(void)
 	if (cert_db.ref) {
 		if (--cert_db.ref == 0)
 			sqlite3_close_v2(GET_DB(cert_db));
-			return 0;
+		return 0;
 	}
 	_LOGE("Certificate DB is already closed !!\n");
 	return -1;
