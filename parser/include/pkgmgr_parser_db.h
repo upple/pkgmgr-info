@@ -46,6 +46,7 @@
 extern "C" {
 #endif
 #include "pkgmgr_parser.h"
+#include "pkgmgrinfo_type.h"
 /**
  * @fn int pkgmgr_parser_insert_manifest_info_in_usr_db(manifest_x *mfx, uid_t uid)
  * @fn int pkgmgr_parser_insert_manifest_info_in_db(manifest_x *mfx)
