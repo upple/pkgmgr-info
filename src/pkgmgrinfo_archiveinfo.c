@@ -220,7 +220,7 @@ API int pkgmgrinfo_archiveinfo_get_icon(pkgmgrinfo_archiveinfo_h handle,
 	if (info->icon_buf == NULL)
 		return PMINFO_R_ENOENT;
 
-	*icon = info->icon_buf;
+	*icon = (unsigned char *)info->icon_buf;
 	*size = info->icon_size;
 
 	return PMINFO_R_OK;
