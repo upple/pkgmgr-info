@@ -1484,7 +1484,7 @@ static int __insert_application_info(sqlite3 *db, manifest_x *mfx)
 		"  ?, LOWER(?),"
 		"  ?, LOWER(?), LOWER(?),"
 		"  ?, ?, LOWER(?),"
-		"  ?, LOWER(?), ?,"
+		"  COALESCE(?, 'single'), LOWER(?), ?,"
 		"  LOWER(?), ?, ?, ?,"
 		"  ?, ?,"
 		"  ?, ?, ?,"
