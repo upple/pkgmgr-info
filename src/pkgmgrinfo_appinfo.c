@@ -431,7 +431,7 @@ static int __get_appinfo_for_uid(sqlite3 *db, application_x *info, uid_t uid)
 {
 	static const char query_raw[] =
 		"SELECT is_splash_screen_enabled, is_disabled "
-		"FROM package_app_info_for_uid WHERE app_id='%s' AND uid='%d'";
+		"FROM package_app_info_for_uid WHERE app_id=%Q AND uid=%d";
 	int ret;
 	char *query;
 	char *is_disabled = NULL;
