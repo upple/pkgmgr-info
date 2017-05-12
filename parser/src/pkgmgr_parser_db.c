@@ -1400,7 +1400,7 @@ static int __insert_app_localized_info(sqlite3 *db, application_x *app)
 
 		sqlite3_reset(stmt);
 
-		if (strcasecmp(app->mainapp, "true")) {
+		if (strcasecmp(app->mainapp, "true") == 0) {
 			if (__insert_mainapp_localized_info(db, app, locale,
 						label, icon))
 				_LOGE("insert mainapp localized info failed");
