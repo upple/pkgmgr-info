@@ -306,6 +306,7 @@ static const char *parserdb_tables[] = {
 	"package_app_icon_section_info",
 	"package_privilege_info",
 	"package_app_image_info",
+	"package_app_data_control_privilege",
 	NULL
 };
 

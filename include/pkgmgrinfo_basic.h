@@ -89,6 +89,7 @@ typedef struct datacontrol_x {
 	char *access;
 	char *type;
 	char *trusted;
+	GList *privileges;
 } datacontrol_x;
 
 typedef struct splashscreen_x {

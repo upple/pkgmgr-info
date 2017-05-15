@@ -85,22 +85,6 @@ static void __ps_free_compatibility(gpointer data)
 	free((void *)compatibility);
 }
 
-static void __ps_free_datacontrol(gpointer data)
-{
-	datacontrol_x *datacontrol = (datacontrol_x *)data;
-	if (datacontrol == NULL)
-		return;
-	if (datacontrol->providerid)
-		free((void *)datacontrol->providerid);
-	if (datacontrol->access)
-		free((void *)datacontrol->access);
-	if (datacontrol->type)
-		free((void *)datacontrol->type);
-	if (datacontrol->trusted)
-		free((void *)datacontrol->trusted);
-	free((void *)datacontrol);
-}
-
 static void __ps_free_appcontrol(gpointer data)
 {
 	appcontrol_x *appcontrol = (appcontrol_x *)data;
@@ -233,6 +217,24 @@ static void __ps_free_privilege(gpointer data)
 	if (privilege->value)
 		free((void *)privilege->value);
 	free((void *)privilege);
+}
+
+static void __ps_free_datacontrol(gpointer data)
+{
+	datacontrol_x *datacontrol = (datacontrol_x *)data;
+	if (datacontrol == NULL)
+		return;
+	if (datacontrol->providerid)
+		free((void *)datacontrol->providerid);
+	if (datacontrol->access)
+		free((void *)datacontrol->access);
+	if (datacontrol->type)
+		free((void *)datacontrol->type);
+	if (datacontrol->trusted)
+		free((void *)datacontrol->trusted);
+	if (datacontrol->privileges)
+		g_list_free_full(datacontrol->privileges, __ps_free_privilege);
+	free((void *)datacontrol);
 }
 
 static void __ps_free_application(gpointer data)
