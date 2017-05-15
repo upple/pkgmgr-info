@@ -174,7 +174,6 @@ typedef enum _pkgmgrinfo_appinfo_join_flag {
 	E_PMINFO_APPINFO_JOIN_CATEGORY = 0x0002,
 	E_PMINFO_APPINFO_JOIN_APP_CONTROL = 0x0004,
 	E_PMINFO_APPINFO_JOIN_METADATA = 0x0008,
-	E_PMINFO_APPINFO_JOIN_APPINFO_FOR_UID = 0x0010,
 } pkgmgrinfo_appinfo_join_flag;
 
 typedef struct _pkgmgr_pkginfo_x {
