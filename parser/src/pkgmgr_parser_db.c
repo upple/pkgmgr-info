@@ -474,6 +474,14 @@ static int __open_db(uid_t uid, const char *path, sqlite3 **db, int flags)
 	if (ret != SQLITE_OK)
 		return ret;
 
+	ret = sqlite3_busy_handler(*db, __db_busy_handler, NULL);
+	if (ret != SQLITE_OK) {
+		_LOGE("failed to register busy handler: %s",
+				sqlite3_errmsg(*db));
+		sqlite3_close_v2(*db);
+		return ret;
+	}
+
 	if (flags & SQLITE_OPEN_CREATE) {
 		ret = __initialize_db(*db, path, uid);
 		if (ret) {
@@ -486,14 +494,6 @@ static int __open_db(uid_t uid, const char *path, sqlite3 **db, int flags)
 	ret = sqlite3_exec(*db, "PRAGMA foreign_keys=ON", NULL, NULL, NULL);
 	if (ret != SQLITE_OK) {
 		_LOGE("failed to enable foreign key support: %s",
-				sqlite3_errmsg(*db));
-		sqlite3_close_v2(*db);
-		return ret;
-	}
-
-	ret = sqlite3_busy_handler(*db, __db_busy_handler, NULL);
-	if (ret != SQLITE_OK) {
-		_LOGE("failed to register busy handler: %s",
 				sqlite3_errmsg(*db));
 		sqlite3_close_v2(*db);
 		return ret;
