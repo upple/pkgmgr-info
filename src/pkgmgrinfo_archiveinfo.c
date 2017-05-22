@@ -91,7 +91,7 @@ API int pkgmgrinfo_archiveinfo_get_pkgid(pkgmgrinfo_archiveinfo_h handle,
 	package_manager_pkg_detail_info_t *info =
 		(package_manager_pkg_detail_info_t *)handle;
 
-	if (info == NULL || strlen(info->pkgid) == 0) {
+	if (info == NULL || strlen(info->pkgid) == 0 || pkgid == NULL) {
 		_LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
@@ -107,7 +107,7 @@ API int pkgmgrinfo_archiveinfo_get_type(pkgmgrinfo_archiveinfo_h handle,
 	package_manager_pkg_detail_info_t *info =
 		(package_manager_pkg_detail_info_t *)handle;
 
-	if (info == NULL || strlen(info->pkg_type) == 0) {
+	if (info == NULL || strlen(info->pkg_type) == 0 || type == NULL ) {
 		_LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
@@ -123,7 +123,7 @@ API int pkgmgrinfo_archiveinfo_get_version(pkgmgrinfo_archiveinfo_h handle,
 	package_manager_pkg_detail_info_t *info =
 		(package_manager_pkg_detail_info_t *)handle;
 
-	if (info == NULL || strlen(info->version) == 0) {
+	if (info == NULL || strlen(info->version) == 0 || version == NULL) {
 		_LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
@@ -139,7 +139,8 @@ API int pkgmgrinfo_archiveinfo_get_api_version(pkgmgrinfo_archiveinfo_h handle,
 	package_manager_pkg_detail_info_t *info =
 		(package_manager_pkg_detail_info_t *)handle;
 
-	if (info == NULL || strlen(info->api_version) == 0) {
+	if (info == NULL || strlen(info->api_version) == 0 ||
+			api_version == NULL) {
 		_LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
@@ -155,7 +156,7 @@ API int pkgmgrinfo_archiveinfo_get_description(pkgmgrinfo_archiveinfo_h handle,
 	package_manager_pkg_detail_info_t *info =
 		(package_manager_pkg_detail_info_t *)handle;
 
-	if (info == NULL) {
+	if (info == NULL || description == NULL) {
 		_LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
@@ -174,7 +175,7 @@ API int pkgmgrinfo_archiveinfo_get_label(pkgmgrinfo_archiveinfo_h handle,
 	package_manager_pkg_detail_info_t *info =
 		(package_manager_pkg_detail_info_t *)handle;
 
-	if (info == NULL) {
+	if (info == NULL || label == NULL) {
 		_LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
@@ -193,7 +194,7 @@ API int pkgmgrinfo_archiveinfo_get_author(pkgmgrinfo_archiveinfo_h handle,
 	package_manager_pkg_detail_info_t *info =
 		(package_manager_pkg_detail_info_t *)handle;
 
-	if (info == NULL) {
+	if (info == NULL || author == NULL) {
 		_LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
@@ -212,7 +213,7 @@ API int pkgmgrinfo_archiveinfo_get_icon(pkgmgrinfo_archiveinfo_h handle,
 	package_manager_pkg_detail_info_t *info =
 		(package_manager_pkg_detail_info_t *)handle;
 
-	if (info == NULL) {
+	if (info == NULL || icon == NULL || size == NULL) {
 		_LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
