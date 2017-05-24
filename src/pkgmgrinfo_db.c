@@ -297,15 +297,10 @@ static const char *parserdb_tables[] = {
 	"package_app_app_control",
 	"package_app_localized_info",
 	"package_app_app_metadata",
-	"package_app_share_allowed",
-	"package_app_app_permission",
-	"package_app_share_request",
 	"package_info",
 	"package_app_data_control",
 	"package_localized_info",
-	"package_app_icon_section_info",
 	"package_privilege_info",
-	"package_app_image_info",
 	"package_app_data_control_privilege",
 	NULL
 };

@@ -1795,35 +1795,6 @@ API int pkgmgrinfo_appinfo_get_subapp(pkgmgrinfo_appcontrol_h  handle,
 	return PMINFO_R_OK;
 }
 
-API int pkgmgrinfo_appinfo_get_setting_icon(pkgmgrinfo_appinfo_h handle, char **icon)
-{
-	char *val;
-	icon_x *ptr;
-	GList *tmp;
-	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
-
-	retvm_if(handle == NULL, PMINFO_R_EINVAL, "appinfo handle is NULL\n");
-	retvm_if(icon == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
-
-	if (info->app_info == NULL)
-		return PMINFO_R_ERROR;
-
-	for (tmp = info->app_info->icon; tmp; tmp = tmp->next) {
-		ptr = (icon_x *)tmp->data;
-		if (ptr == NULL || ptr->section == NULL)
-			continue;
-
-		val = (char *)ptr->section;
-		if (val && strcmp(val, "setting") == 0) {
-			*icon = (char *)ptr->text;
-			return PMINFO_R_OK;
-		}
-	}
-
-	return PMINFO_R_ERROR;
-}
-
-
 API int pkgmgrinfo_appinfo_get_notification_icon(pkgmgrinfo_appinfo_h handle, char **icon)
 {
 	char *val;
@@ -2395,32 +2366,6 @@ API int pkgmgrinfo_appinfo_get_support_mode(pkgmgrinfo_appinfo_h  handle, int *s
 	else
 		*support_mode = 0;
 
-	return PMINFO_R_OK;
-}
-
-API int pkgmgrinfo_appinfo_foreach_permission(pkgmgrinfo_appinfo_h handle,
-			pkgmgrinfo_app_permission_list_cb permission_func, void *user_data)
-{
-	retvm_if(handle == NULL, PMINFO_R_EINVAL, "appinfo handle is NULL");
-	retvm_if(permission_func == NULL, PMINFO_R_EINVAL, "Callback function is NULL");
-	int ret = -1;
-	permission_x *ptr;
-	GList *tmp;
-	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
-
-	if (info->app_info == NULL)
-		return PMINFO_R_ERROR;
-
-	for (tmp = info->app_info->permission; tmp; tmp = tmp->next) {
-		ptr = (permission_x *)tmp->data;
-		if (ptr == NULL)
-			continue;
-		if (ptr->value) {
-			ret = permission_func(ptr->value, user_data);
-			if (ret < 0)
-				break;
-		}
-	}
 	return PMINFO_R_OK;
 }
 
