@@ -235,13 +235,13 @@
 
 #define QUERY_CREATE_TRIGGER_UPDATE_PACKAGE_APP_INFO_FOR_UID \
 	"CREATE TRIGGER IF NOT EXISTS update_package_appinfo_for_uid\n"\
-	"AFTER UPDATE ON package_app_info_for_uid\n" \
+	"AFTER INSERT ON package_app_info_for_uid\n" \
 	"BEGIN\n" \
 	"  DELETE FROM package_app_info_for_uid\n"\
         "    WHERE is_splash_screen_enabled=\n" \
 	"    (SELECT package_app_info.app_splash_screen_display FROM\n" \
 	"       package_app_info, package_app_info_for_uid\n" \
-        "     WHERE package_app_info.app_id=OLD.app_id) AND is_disabled='false';\n" \
+        "     WHERE package_app_info.app_id=NEW.app_id) AND is_disabled='false';\n" \
 	"END;"
 
 #define QUERY_CREATE_TABLE_PACKAGE_APP_SPLASH_SCREEN \

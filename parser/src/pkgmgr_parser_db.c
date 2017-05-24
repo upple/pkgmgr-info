@@ -1970,9 +1970,9 @@ API int pkgmgr_parser_update_global_app_disable_for_uid_info_in_db(
 		return PM_PARSER_R_EINVAL;
 	}
 
-	dbpath = __get_parser_db_path(uid);
+	dbpath = __get_parser_db_path(GLOBAL_USER);
 
-	ret = __open_db(uid, dbpath, &db, SQLITE_OPEN_READWRITE);
+	ret = __open_db(GLOBAL_USER, dbpath, &db, SQLITE_OPEN_READWRITE);
 	if (ret != SQLITE_OK) {
 		_LOGE("open db failed: %d", ret);
 		return PM_PARSER_R_ERROR;
@@ -2169,9 +2169,9 @@ API int pkgmgr_parser_update_global_app_splash_screen_display_info_in_usr_db(
 		return PM_PARSER_R_EINVAL;
 	}
 
-	dbpath = __get_parser_db_path(uid);
+	dbpath = __get_parser_db_path(GLOBAL_USER);
 
-	ret = __open_db(uid, dbpath, &db, SQLITE_OPEN_READWRITE);
+	ret = __open_db(GLOBAL_USER, dbpath, &db, SQLITE_OPEN_READWRITE);
 	if (ret != SQLITE_OK) {
 		_LOGE("open db failed: %d", ret);
 		return PM_PARSER_R_ERROR;
