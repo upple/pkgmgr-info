@@ -1614,7 +1614,7 @@ static int __insert_application_info(sqlite3 *db, manifest_x *mfx)
 		__BIND_TEXT(db, stmt, idx++, mfx->api_version);
 		__BIND_TEXT(db, stmt, idx++, effective_appid);
 		__BIND_TEXT(db, stmt, idx++,
-				__get_bool(app->splash_screen_display, false));
+				__get_bool(app->splash_screen_display, true));
 		__BIND_TEXT(db, stmt, idx++, __get_bool(mfx->system, false));
 		__BIND_TEXT(db, stmt, idx++, __get_bool(mfx->removable, false));
 		__BIND_TEXT(db, stmt, idx++, mfx->installed_time);
