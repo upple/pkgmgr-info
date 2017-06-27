@@ -1302,6 +1302,8 @@ API int pkgmgrinfo_pkginfo_get_installed_storage(pkgmgrinfo_pkginfo_h handle, pk
 		*storage = PMINFO_INTERNAL_STORAGE;
 	else if (strcmp(info->pkg_info->installed_storage, "installed_external") == 0)
 		*storage = PMINFO_EXTERNAL_STORAGE;
+	else if (strcmp(info->pkg_info->installed_storage, "installed_extended") == 0)
+		*storage = PMINFO_EXTENDED_STORAGE;
 	else
 		return PMINFO_R_ERROR;
 
