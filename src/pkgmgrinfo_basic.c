@@ -99,6 +99,8 @@ static void __ps_free_appcontrol(gpointer data)
 	/*Free Mime*/
 	if (appcontrol->mime)
 		free((void *)appcontrol->mime);
+	if (appcontrol->privileges)
+		g_list_free_full(appcontrol->privileges, free);
 	free((void *)appcontrol);
 }
 

@@ -77,6 +77,7 @@ typedef struct appcontrol_x {
 	char *operation;
 	char *uri;
 	char *mime;
+	GList *privileges;
 } appcontrol_x;
 
 typedef struct compatibility_x {

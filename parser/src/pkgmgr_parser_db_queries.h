@@ -169,6 +169,14 @@
 	"  FOREIGN KEY(app_id)\n" \
 	"  REFERENCES package_app_info(app_id) ON DELETE CASCADE)"
 
+#define QUERY_CREATE_TABLE_PACKAGE_APP_APP_CONTROL_PRIVILEGE \
+	"CREATE TABLE IF NOT EXISTS package_app_app_control_privilege (\n" \
+	"  app_id TEXT NOT NULL,\n" \
+	"  app_control TEXT NOT NULL,\n" \
+	"  privilege TEXT NOT NULL,\n" \
+	"  FOREIGN KEY(app_id,app_control)\n" \
+	"  REFERENCES package_app_app_control(app_id,app_control) ON DELETE CASCADE)"
+
 #define QUERY_CREATE_TABLE_PACKAGE_APP_APP_CATEGORY \
 	"CREATE TABLE IF NOT EXISTS package_app_app_category (\n" \
 	"  app_id TEXT NOT NULL,\n" \

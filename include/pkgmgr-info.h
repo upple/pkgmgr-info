@@ -4321,6 +4321,35 @@ static int list_metadata(const char *appid, char *key)
 int pkgmgrinfo_appinfo_foreach_metadata(pkgmgrinfo_appinfo_h handle,
 			pkgmgrinfo_app_metadata_list_cb metadata_func, void *user_data);
 
+/**
+ * @fn	int pkgmgrinfo_appinfo_foreach_appcontrol_privileges(const char *appid,
+ *			const char *operation, const char *uri, const char *mime,
+ *			pkgmgrinfo_pkg_privilege_list_cb privilege_func,
+ *			void *user_data);
+ * @brief	This API gets the list of privileges for a particular
+ *		appllication's app_control
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ * @param[in]	appid		application id
+ * @param[in]	operation	operation of appcontrol
+ * @param[in]	uri		uri of appcontrol
+ * @param[in]	mime		mime of appcontrol
+ * @param[in]	privilege_func	callback function for list
+ * @param[in]	user_data	user data to be passed to callback function
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @retval	PMINFO_R_ERROR	internal error
+ */
+int pkgmgrinfo_appinfo_usr_foreach_appcontrol_privileges(const char *appid,
+		const char *operation, const char *uri, const char *mime,
+		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
+		void *user_data, uid_t uid);
+int pkgmgrinfo_appinfo_foreach_appcontrol_privileges(const char *appid,
+		const char *operation, const char *uri, const char *mime,
+		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
+		void *user_data);
 
 /**
  * @fn	int pkgmgrinfo_appinfo_foreach_appcontrol(pkgmgrinfo_appinfo_h handle,

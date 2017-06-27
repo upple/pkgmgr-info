@@ -307,6 +307,7 @@ static const char *parser_init_queries[] = {
 	QUERY_CREATE_TABLE_PACKAGE_APP_ICON_SECTION_INFO, /* ? */
 	QUERY_CREATE_TABLE_PACKAGE_APP_IMAGE_INFO, /* ? */
 	QUERY_CREATE_TABLE_PACKAGE_APP_APP_CONTROL,
+	QUERY_CREATE_TABLE_PACKAGE_APP_APP_CONTROL_PRIVILEGE,
 	QUERY_CREATE_TABLE_PACKAGE_APP_APP_CATEGORY,
 	QUERY_CREATE_TABLE_PACKAGE_APP_APP_METADATA,
 	QUERY_CREATE_TABLE_PACKAGE_APP_APP_PERMISSION, /* ? */
@@ -558,6 +559,60 @@ static const char *__find_effective_appid(GList *metadata_list)
 	return NULL;
 }
 
+static int __insert_appcontrol_privilege_info(sqlite3 *db, const char *appid,
+		appcontrol_x *ac)
+{
+	static const char query[] =
+		"INSERT INTO package_app_app_control_privilege (app_id,"
+		"  app_control, privilege) VALUES (?, ?, ?)";
+	int ret;
+	sqlite3_stmt *stmt;
+	int idx;
+	char app_control[BUFSIZE];
+	GList *tmp;
+	char *privilege;
+
+	if (ac == NULL)
+		return 0;
+
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	if (ret != SQLITE_OK) {
+		_LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return -1;
+	}
+
+	for (tmp = ac->privileges; tmp; tmp = tmp->next) {
+		privilege = (char *)tmp->data;
+		if (privilege == NULL || !strlen(privilege))
+			continue;
+
+		idx = 1;
+		snprintf(app_control, sizeof(app_control), "%s|%s|%s",
+				ac->operation ? (strlen(ac->operation) > 0 ?
+					ac->operation : "NULL") : "NULL",
+				ac->uri ? (strlen(ac->uri) > 0 ?
+					ac->uri : "NULL") : "NULL",
+				ac->mime ? (strlen(ac->mime) > 0 ?
+					ac->mime : "NULL") : "NULL");
+		__BIND_TEXT(db, stmt, idx++, appid);
+		__BIND_TEXT(db, stmt, idx++, app_control);
+		__BIND_TEXT(db, stmt, idx++, privilege);
+
+		ret = sqlite3_step(stmt);
+		if (ret != SQLITE_DONE) {
+			_LOGE("step failed: %s", sqlite3_errmsg(db));
+			sqlite3_finalize(stmt);
+			return -1;
+		}
+
+		sqlite3_reset(stmt);
+	}
+
+	sqlite3_finalize(stmt);
+
+	return 0;
+}
+
 static int __insert_appcontrol_info(sqlite3 *db, application_x *app)
 {
 	static const char query[] =
@@ -597,6 +652,11 @@ static int __insert_appcontrol_info(sqlite3 *db, application_x *app)
 		ret = sqlite3_step(stmt);
 		if (ret != SQLITE_DONE) {
 			_LOGE("step failed: %s", sqlite3_errmsg(db));
+			sqlite3_finalize(stmt);
+			return -1;
+		}
+
+		if (__insert_appcontrol_privilege_info(db, app->appid, ac)) {
 			sqlite3_finalize(stmt);
 			return -1;
 		}
