@@ -26,6 +26,7 @@
           <xs:element ref="packages:font"/>
           <xs:element ref="packages:ime"/>
           <xs:element ref="packages:feature"/>
+          <xs:element ref="packages:trust-anchor"/>
         </xs:choice>
         <xs:any minOccurs="0" maxOccurs="unbounded" namespace="##any" processContents="lax"/>
       </xs:sequence>
@@ -219,6 +220,12 @@
   <xs:element name="ime">
   </xs:element>
   <xs:element name="feature">
+  </xs:element>
+  <xs:element name="trust-anchor">
+    <xs:complexType>
+      <xs:attribute name="pkg-certs-dir" type="xs:string"/>
+      <xs:attribute name="use-system-certs" type="xs:string"/>
+    </xs:complexType>
   </xs:element>
   <xs:element name="privileges">
     <xs:complexType>

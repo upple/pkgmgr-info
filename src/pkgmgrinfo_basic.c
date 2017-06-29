@@ -451,6 +451,10 @@ API void pkgmgrinfo_basic_free_package(package_x *package)
 		free((void *)package->external_path);
 	if (package->support_mode)
 		free((void *)package->support_mode);
+	if (package->pkg_certs_dir)
+		free((void *)package->pkg_certs_dir);
+	if (package->use_system_certs)
+		free((void *)package->use_system_certs);
 
 	/*Free Icon*/
 	g_list_free_full(package->icon, __ps_free_icon);
