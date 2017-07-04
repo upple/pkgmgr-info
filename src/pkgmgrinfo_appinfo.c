@@ -510,7 +510,7 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 
 	ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
 	if (ret != SQLITE_OK) {
-		_LOGE("failed to open db: %d", ret);
+		_LOGE("failed to open db(%s): %d", dbpath, ret);
 		free(dbpath);
 		return PMINFO_R_ERROR;
 	}

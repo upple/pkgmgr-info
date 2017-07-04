@@ -385,7 +385,7 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 
 	ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
 	if (ret != SQLITE_OK) {
-		_LOGD("failed to open db: %d", ret);
+		_LOGD("failed to open db(%s): %d", dbpath, ret);
 		free(dbpath);
 		return PMINFO_R_ERROR;
 	}
