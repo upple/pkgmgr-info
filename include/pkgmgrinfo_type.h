@@ -110,7 +110,8 @@ typedef enum {
 	PMINFO_PKGINFO_GET_AUTHOR = 0x0008,
 	PMINFO_PKGINFO_GET_DESCRIPTION = 0x0010,
 	PMINFO_PKGINFO_GET_PRIVILEGE = 0x0020,
-	PMINFO_PKGINFO_GET_ALL = 0x003F
+	PMINFO_PKGINFO_GET_APPDEFINED_PRIVILEGE = 0x0040,
+	PMINFO_PKGINFO_GET_ALL = 0x007F
 } pkgmgrinfo_pkginfo_get_option;
 
 /**
@@ -303,6 +304,23 @@ typedef int (*pkgmgrinfo_app_category_list_cb) (const char *category_name,
  * @see  pkgmgrinfo_pkginfo_foreach_privilege()
  */
 typedef int (*pkgmgrinfo_pkg_privilege_list_cb) (const char *privilege_name,
+							void *user_data);
+
+/**
+ * @fn int (*pkgmgrinfo_pkg_appdefined_privilege_list_cb) (const char *privilege_name, const char *license_path, void *user_data)
+ *
+ * @brief Specifies the type of function passed to pkgmgrinfo_pkginfo_foreach_appdefined_privilege()
+ *
+ * @param[in] privilege_name the name of the privilege
+ * @param[in] license_path the path of the license
+ * @param[in] user_data user data passed to pkgmgrinfo_pkginfo_foreach_appdefined_privilege()
+ *
+ * @return 0 if success, negative value(<0) if fail. Callback is not called if return value is negative.\n
+ *
+ * @see  pkgmgrinfo_pkginfo_foreach_appdefined_privilege()
+ */
+typedef int (*pkgmgrinfo_pkg_appdefined_privilege_list_cb) (const char *privilege_name,
+							const char *license_path,
 							void *user_data);
 
 /**

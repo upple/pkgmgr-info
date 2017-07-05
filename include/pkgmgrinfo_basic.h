@@ -108,6 +108,12 @@ typedef struct privilege_x {
 	char *value;
 } privilege_x;
 
+typedef struct appdefined_privilege_x {
+	char *type;
+	char *value;
+	char *license;
+} appdefined_privilege_x;
+
 typedef struct application_x {
 	char *appid;	/*attr*/
 	char *exec;	/*attr*/
@@ -208,6 +214,8 @@ typedef struct package_x {
 	GList *description;		/**< package description, element*/
 	GList *license;		/**< package license, no xml part*/
 	GList *privileges;	/**< package privileges, element*/
+	GList *appdefined_privileges;	/**<package appdefined privileges, element*/
+	GList *provides_appdefined_privileges;	/**<package providing appdefined privileges, element*/
 	GList *application;		/**< package's application, element*/
 	GList *compatibility;		/**< package compatibility, element*/
 	GList *deviceprofile;		/**< package device profile, element*/

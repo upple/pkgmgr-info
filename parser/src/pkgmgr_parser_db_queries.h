@@ -74,6 +74,16 @@
 	"  FOREIGN KEY(package)\n" \
 	"  REFERENCES package_info(package) ON DELETE CASCADE)"
 
+#define QUERY_CREATE_TABLE_PACKAGE_APPDEFINED_PRIVILEGE_INFO \
+	"CREATE TABLE IF NOT EXISTS package_appdefined_privilege_info (\n" \
+	"  package TEXT NOT NULL,\n" \
+	"  privilege TEXT NOT NULL,\n" \
+	"  license TEXT,\n" \
+	"  type TEXT NOT NULL,\n" \
+	"  PRIMARY KEY(package, privilege, type)\n" \
+	"  FOREIGN KEY(package)\n" \
+	"  REFERENCES package_info(package) ON DELETE CASCADE)"
+
 #define QUERY_CREATE_TABLE_PACKAGE_UPDATE_INFO \
 	"CREATE TABLE IF NOT EXISTS package_update_info (\n" \
 	"  package TEXT NOT NULL,\n" \

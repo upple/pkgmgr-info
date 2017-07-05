@@ -298,6 +298,7 @@ static const char *parser_init_queries[] = {
 	QUERY_CREATE_TABLE_PACKAGE_INFO,
 	QUERY_CREATE_TABLE_PACKAGE_LOCALIZED_INFO,
 	QUERY_CREATE_TABLE_PACKAGE_PRIVILEGE_INFO,
+	QUERY_CREATE_TABLE_PACKAGE_APPDEFINED_PRIVILEGE_INFO,
 	QUERY_CREATE_TABLE_PACKAGE_UPDATE_INFO,
 	QUERY_CREATE_TABLE_PACKAGE_APP_INFO,
 	QUERY_CREATE_TABLE_PACKAGE_APP_LOCALIZED_INFO,
@@ -1560,6 +1561,50 @@ static int __insert_package_privilege_info(sqlite3 *db, manifest_x *mfx)
 	return 0;
 }
 
+static int __insert_package_appdefined_privilege_info(sqlite3 *db,
+		manifest_x *mfx)
+{
+	static const char query[] =
+		"INSERT INTO package_appdefined_privilege_info "
+		"(package, privilege, license, type) "
+		"VALUES (?, ?, ?, ?)";
+	int ret;
+	sqlite3_stmt *stmt;
+	int idx;
+	GList *tmp;
+	appdefined_privilege_x *priv;
+
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	if (ret != SQLITE_OK) {
+		_LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return -1;
+	}
+
+	for (tmp = mfx->appdefined_privileges; tmp; tmp = tmp->next) {
+		priv = (appdefined_privilege_x *)tmp->data;
+		if (priv == NULL)
+			continue;
+
+		idx = 1;
+		__BIND_TEXT(db, stmt, idx++, mfx->package);
+		__BIND_TEXT(db, stmt, idx++, priv->value);
+		__BIND_TEXT(db, stmt, idx++, priv->license);
+		__BIND_TEXT(db, stmt, idx++, priv->type);
+
+		ret = sqlite3_step(stmt);
+		if (ret != SQLITE_DONE) {
+			_LOGE("step failed: %s", sqlite3_errmsg(db));
+			sqlite3_finalize(stmt);
+			return -1;
+		}
+		sqlite3_reset(stmt);
+	}
+
+	sqlite3_finalize(stmt);
+
+	return 0;
+}
+
 /* _PRODUCT_LAUNCHING_ENHANCED_
  *  app->indicatordisplay, app->portraitimg, app->landscapeimg,
  *  app->guestmode_appstatus
@@ -1895,6 +1940,8 @@ static int __insert_package_info(sqlite3 *db, manifest_x *mfx)
 	if (__insert_application_info(db, mfx))
 		return -1;
 	if (__insert_package_privilege_info(db, mfx))
+		return -1;
+	if (__insert_package_appdefined_privilege_info(db, mfx))
 		return -1;
 
 	return 0;
