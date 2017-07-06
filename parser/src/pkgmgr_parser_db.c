@@ -191,11 +191,8 @@ static int __set_db_version(sqlite3 *db)
 	static const char query_raw[] = "PRAGMA user_version=";
 	char query[BUFSIZE];
 	int ret;
-	int version;
 
-	version = atoi(TIZEN_MAJOR_VER) * 10000 + atoi(TIZEN_MINOR_VER) * 100 +
-		atoi(TIZEN_PATCH_VER);
-	snprintf(query, sizeof(query), "%s%d", query_raw, version);
+	snprintf(query, sizeof(query), "%s%d", query_raw, PKG_DB_VERSION);
 
 	ret = sqlite3_exec(db, query, NULL, NULL, NULL);
 	if (ret != SQLITE_OK) {
