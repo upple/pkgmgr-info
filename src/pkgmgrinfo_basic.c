@@ -233,7 +233,7 @@ static void __ps_free_datacontrol(gpointer data)
 	if (datacontrol->trusted)
 		free((void *)datacontrol->trusted);
 	if (datacontrol->privileges)
-		g_list_free_full(datacontrol->privileges, __ps_free_privilege);
+		g_list_free_full(datacontrol->privileges, free);
 	free((void *)datacontrol);
 }
 

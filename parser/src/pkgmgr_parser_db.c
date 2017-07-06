@@ -707,6 +707,7 @@ static int __insert_app_data_control_privilege_info(sqlite3 *db,
 	sqlite3_stmt *stmt;
 	int idx;
 	GList *privileges;
+	char *priv;
 
 	if (datacontrol == NULL)
 		return 0;
@@ -719,13 +720,13 @@ static int __insert_app_data_control_privilege_info(sqlite3 *db,
 
 	for (privileges = datacontrol->privileges; privileges;
 			privileges = privileges->next) {
-		privilege_x *priv = (privilege_x *)privileges->data;
+		priv = (char *)privileges->data;
 		if (priv == NULL)
 			continue;
 
 		idx = 1;
 		__BIND_TEXT(db, stmt, idx++, datacontrol->providerid);
-		__BIND_TEXT(db, stmt, idx++, priv->value);
+		__BIND_TEXT(db, stmt, idx++, priv);
 		__BIND_TEXT(db, stmt, idx++, datacontrol->type);
 
 		ret = sqlite3_step(stmt);
