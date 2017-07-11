@@ -165,6 +165,8 @@ extern "C" {
 #define	PMINFO_APPINFO_PROP_APP_SUPPORT_DISABLE	"PMINFO_APPINFO_PROP_APP_SUPPORT_DISABLE"
  /** Boolean property for filtering based on app info*/
 #define	PMINFO_APPINFO_PROP_APP_CHECK_STORAGE	"PMINFO_APPINFO_PROP_APP_CHECK_STORAGE"
+/** Boolean property for filtering based on app info*/
+#define	PMINFO_APPINFO_PROP_PKG_DISABLE	"PMINFO_APPINFO_PROP_PKG_DISABLE"
 
  /** will be updated*/
  /** string property for filtering based on pkg info*/

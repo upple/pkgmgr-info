@@ -126,7 +126,8 @@ static struct _appinfo_bool_map_t appinfo_bool_prop_map[] = {
 	{E_PMINFO_APPINFO_PROP_APP_UI_GADGET,		PMINFO_APPINFO_PROP_APP_UI_GADGET},
 	{E_PMINFO_APPINFO_PROP_APP_SUPPORT_DISABLE,		PMINFO_APPINFO_PROP_APP_SUPPORT_DISABLE},
 	{E_PMINFO_APPINFO_PROP_APP_DISABLE,		PMINFO_APPINFO_PROP_APP_DISABLE},
-	{E_PMINFO_APPINFO_PROP_APP_CHECK_STORAGE,		PMINFO_APPINFO_PROP_APP_CHECK_STORAGE}
+	{E_PMINFO_APPINFO_PROP_APP_CHECK_STORAGE,		PMINFO_APPINFO_PROP_APP_CHECK_STORAGE},
+	{E_PMINFO_APPINFO_PROP_PKG_DISABLE,		PMINFO_APPINFO_PROP_PKG_DISABLE}
 };
 
 inline pkgmgrinfo_pkginfo_filter_prop_str _pminfo_pkginfo_convert_to_prop_str(const char *property)
@@ -403,6 +404,11 @@ int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **p
 		break;
 	case E_PMINFO_APPINFO_PROP_APP_SUPPORT_DISABLE:
 		snprintf(buf, MAX_QUERY_LEN, "ai.app_support_disable=? COLLATE NOCASE");
+		break;
+	case E_PMINFO_APPINFO_PROP_PKG_DISABLE:
+		snprintf(buf, MAX_QUERY_LEN,
+				"ai.package IN (SELECT package FROM " \
+				"package_info WHERE package_disable=?)");
 		break;
 	case E_PMINFO_APPINFO_PROP_APP_SUPPORT_MODE:
 		snprintf(buf, sizeof(buf), "ai.app_support_mode=?");

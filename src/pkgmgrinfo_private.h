@@ -145,7 +145,8 @@ typedef enum _pkgmgrinfo_appinfo_filter_prop_bool {
 	E_PMINFO_APPINFO_PROP_APP_DISABLE,
 	E_PMINFO_APPINFO_PROP_APP_SUPPORT_DISABLE,
 	E_PMINFO_APPINFO_PROP_APP_CHECK_STORAGE,
-	E_PMINFO_APPINFO_PROP_APP_MAX_BOOL = E_PMINFO_APPINFO_PROP_APP_CHECK_STORAGE
+	E_PMINFO_APPINFO_PROP_PKG_DISABLE,
+	E_PMINFO_APPINFO_PROP_APP_MAX_BOOL = E_PMINFO_APPINFO_PROP_PKG_DISABLE
 } pkgmgrinfo_appinfo_filter_prop_bool;
 
 /*Integer properties for filtering based on app info*/
@@ -175,6 +176,11 @@ typedef enum _pkgmgrinfo_appinfo_join_flag {
 	E_PMINFO_APPINFO_JOIN_APP_CONTROL = 0x0004,
 	E_PMINFO_APPINFO_JOIN_METADATA = 0x0008,
 } pkgmgrinfo_appinfo_join_flag;
+
+typedef enum _pkgmgrinfo_appinfo_disable_type {
+	E_APPINFO_DISABLE_TYPE_PKG = 0,
+	E_APPINFO_DISABLE_TYPE_APP
+} pkgmgrinfo_appinfo_disable_type;
 
 typedef struct _pkgmgr_pkginfo_x {
 	uid_t uid;
