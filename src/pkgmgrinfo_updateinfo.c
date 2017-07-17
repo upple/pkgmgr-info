@@ -264,7 +264,8 @@ static int _get_pkg_updateinfo_from_db(const char *pkgid,
 			return -1;
 		}
 		update_info->type = convert_type;
-		*update_info_list = g_slist_append(*update_info_list, update_info);
+		*update_info_list = g_slist_prepend(*update_info_list,
+				update_info);
 	}
 
 	free(dbpath);
@@ -319,17 +320,11 @@ API int pkgmgrinfo_updateinfo_usr_foreach_updateinfo(uid_t uid,
 		pkgmgrinfo_foreach_updateinfo_cb callback, void *user_data)
 {
 	int ret;
-	GSList *info_list;
+	GSList *info_list = NULL;
 	GSList *tmp_list;
 
 	if (callback == NULL)
 		return PMINFO_R_EINVAL;
-
-	info_list = calloc(1, sizeof(updateinfo_x));
-	if (info_list == NULL) {
-		_LOGE("Out of memory");
-		return PMINFO_R_ERROR;
-	}
 
 	ret = _get_pkg_updateinfo_from_db(NULL, &info_list, uid);
 	if (ret != 0) {
