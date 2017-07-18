@@ -678,7 +678,7 @@ static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
 				PMINFO_PKGINFO_GET_ALL, list);
 
 	if (!g_hash_table_size(list)) {
-		_LOGI("pkginfo for [%s] is not existed for user [%d]",
+		_LOGD("pkginfo for [%s] is not existed for user [%d]",
 				pkgid, uid);
 		g_hash_table_destroy(list);
 		free(locale);
@@ -807,7 +807,7 @@ API int pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(const char *pkgid,
 	}
 
 	if (!g_hash_table_size(list)) {
-		_LOGI("disabled pkginfo for [%s] is not existed for user [%d]",
+		_LOGD("disabled pkginfo for [%s] is not existed for user [%d]",
 				pkgid, uid);
 		g_hash_table_destroy(list);
 		free(locale);

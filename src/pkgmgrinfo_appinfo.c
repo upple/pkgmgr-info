@@ -761,7 +761,7 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
 				PMINFO_APPINFO_GET_ALL, list);
 
 	if (!g_hash_table_size(list)) {
-		_LOGI("appinfo for [%s] is not existed for user [%d]",
+		_LOGD("appinfo for [%s] is not existed for user [%d]",
 				appid, uid);
 		g_hash_table_destroy(list);
 		free(locale);
