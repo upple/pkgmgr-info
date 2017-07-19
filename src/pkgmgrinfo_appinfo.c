@@ -57,7 +57,6 @@ static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 	const char *locale, uid_t uid, char **query, GList **bind_params)
 {
 	int joined = 0;
-	size_t len = 0;
 	char *condition = NULL;
 	char buf[MAX_QUERY_LEN] = { '\0' };
 	char tmp_query[MAX_QUERY_LEN] = { '\0' };
@@ -65,65 +64,48 @@ static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 
 	if (!filter)
 		return PMINFO_R_OK;
-	strncat(buf, " WHERE 1=1", MAX_QUERY_LEN - len - 1);
-	len += strlen(" WHERE 1=1");
+	strncat(buf, " WHERE 1=1", sizeof(buf) - strlen(buf) - 1);
 
 	for (list = filter->list; list; list = list->next) {
 		joined |= __get_filter_condition(list->data, uid, &condition, bind_params);
 		if (condition == NULL)
 			continue;
 
-		strncat(buf, " AND ", MAX_QUERY_LEN - len - 1);
-		len += strlen(" AND ");
+		strncat(buf, " AND ", sizeof(buf) - strlen(buf) - 1);
 
-		strncat(buf, condition, sizeof(buf) - len - 1);
-		len += strlen(condition);
+		strncat(buf, condition, sizeof(buf) - strlen(buf) - 1);
 		free(condition);
 		condition = NULL;
 	}
 
-	if (filter->list_metadata) {
-		strncat(buf, " AND (", MAX_QUERY_LEN - len - 1);
-		len += strlen(" AND (");
-	}
+	if (filter->list_metadata)
+		strncat(buf, " AND (", sizeof(buf) - strlen(buf) - 1);
 	for (list = filter->list_metadata; list; list = list->next) {
 		joined |= __get_metadata_filter_condition(list->data,
 				&condition, bind_params);
 		if (condition == NULL)
 			continue;
-		strncat(buf, condition, sizeof(buf) - len - 1);
-		len += strlen(condition);
+		strncat(buf, condition, sizeof(buf) - strlen(buf) - 1);
 		free(condition);
 		condition = NULL;
 
-		strncat(buf, " OR ", MAX_QUERY_LEN - len - 1);
-		len += strlen(" OR ");
+		strncat(buf, " OR ", sizeof(buf) - strlen(buf) - 1);
 	}
-	if (filter->list_metadata) {
-		strncat(buf, "1=0)", MAX_QUERY_LEN - len - 1);
-		len += strlen("1=0)");
-	}
+	if (filter->list_metadata)
+		strncat(buf, "1=0)", sizeof(buf) - strlen(buf) - 1);
 
 	if (joined & E_PMINFO_APPINFO_JOIN_LOCALIZED_INFO) {
-		strncat(tmp_query, join_localized_info, MAX_QUERY_LEN - len - 1);
-		len += strlen(join_localized_info);
+		strncat(tmp_query, join_localized_info, sizeof(tmp_query) - strlen(tmp_query) - 1);
 		*bind_params = g_list_append(*bind_params, strdup(locale));
 	}
-	if (joined & E_PMINFO_APPINFO_JOIN_CATEGORY) {
-		strncat(tmp_query, join_category, MAX_QUERY_LEN - len - 1);
-		len += strlen(join_category);
-	}
-	if (joined & E_PMINFO_APPINFO_JOIN_APP_CONTROL) {
-		strncat(tmp_query, join_app_control, MAX_QUERY_LEN - len - 1);
-		len += strlen(join_app_control);
-	}
-	if (joined & E_PMINFO_APPINFO_JOIN_METADATA) {
-		strncat(tmp_query, join_metadata, MAX_QUERY_LEN - len - 1);
-		len += strlen(join_metadata);
-	}
+	if (joined & E_PMINFO_APPINFO_JOIN_CATEGORY)
+		strncat(tmp_query, join_category, sizeof(tmp_query) - strlen(tmp_query) - 1);
+	if (joined & E_PMINFO_APPINFO_JOIN_APP_CONTROL)
+		strncat(tmp_query, join_app_control, sizeof(tmp_query) - strlen(tmp_query) - 1);
+	if (joined & E_PMINFO_APPINFO_JOIN_METADATA)
+		strncat(tmp_query, join_metadata, sizeof(tmp_query) - strlen(tmp_query) - 1);
 
-	strncat(tmp_query, buf, MAX_QUERY_LEN - len - 1);
-	len += strlen(buf);
+	strncat(tmp_query, buf, sizeof(tmp_query) - strlen(tmp_query) - 1);
 
 	*query = strdup(tmp_query);
 	if (*query == NULL)
@@ -487,7 +469,6 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		"ON (ai.app_id=ui.app_id AND ui.uid=?)";
 	int ret = PMINFO_R_ERROR;
 	int idx;
-	int len = 0;
 	char *dbpath;
 	char *bg_category_str = NULL;
 	char *constraint = NULL;
@@ -513,23 +494,18 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 	}
 	free(dbpath);
 
-	len = strlen(query_raw);
 	snprintf(query, MAX_QUERY_LEN - 1, "%s", query_raw);
 
 	if (flag & PMINFO_APPINFO_GET_BASICINFO) {
-		strncat(query, query_basic, MAX_QUERY_LEN - len - 1);
-		len += strlen(query_basic);
-		strncat(query, query_uid_info, MAX_QUERY_LEN - len - 1);
-		len += strlen(query_uid_info);
+		strncat(query, query_basic, sizeof(query) - strlen(query) - 1);
+		strncat(query, query_uid_info, sizeof(query) - strlen(query) - 1);
 	}
 	if (flag & PMINFO_APPINFO_GET_LABEL) {
-		strncat(query, query_label, MAX_QUERY_LEN - len - 1);
-		len += strlen(query_label);
+		strncat(query, query_label, sizeof(query) - strlen(query) - 1);
 		bind_params = g_list_append(bind_params, strdup(locale));
 	}
 	if (flag & PMINFO_APPINFO_GET_ICON) {
-		strncat(query, query_icon, MAX_QUERY_LEN - len - 1);
-		len += strlen(query_icon);
+		strncat(query, query_icon, sizeof(query) - strlen(query) - 1);
 		bind_params = g_list_append(bind_params, strdup(locale));
 	}
 
@@ -543,14 +519,12 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		LOGE("Failed to get WHERE clause");
 		goto catch;
 	}
-	strncat(query, query_from_clause, MAX_QUERY_LEN - len - 1);
-	len += strlen(query_from_clause);
+	strncat(query, query_from_clause, sizeof(query) - strlen(query) - 1);
 
-	strncat(query, query_uid_info_clause, MAX_QUERY_LEN - len - 1);
-	len += strlen(query_uid_info_clause);
+	strncat(query, query_uid_info_clause, sizeof(query) - strlen(query) - 1);
 
 	if (constraint)
-		strncat(query, constraint, MAX_QUERY_LEN - len - 1);
+		strncat(query, constraint, sizeof(query) - strlen(query) - 1);
 
 	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
 	if (ret != SQLITE_OK) {

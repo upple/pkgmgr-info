@@ -246,7 +246,6 @@ int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **p
 	char *value;
 	char *ptr = NULL;
 	char *saveptr = NULL;
-	size_t len = 0;
 
 	switch (node->prop) {
 	case E_PMINFO_PKGINFO_PROP_PACKAGE_ID:
@@ -345,16 +344,13 @@ int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **p
 			free(value);
 			return 0;
 		}
-		strncat(buf, "?", MAX_QUERY_LEN - len - 1);
-		len += strlen("?");
+		strncat(buf, "?", sizeof(buf) - strlen(buf) - 1);
 		*params = g_list_append(*params, strdup(ptr));
 		while ((ptr = strtok_r(NULL, ",", &saveptr))) {
-			strncat(buf, ", ?", MAX_QUERY_LEN - len - 1);
-			len += strlen(", ?");
+			strncat(buf, ", ?", sizeof(buf) - strlen(buf) - 1);
 			*params = g_list_append(*params, strdup(ptr));
 		}
-		strncat(buf, ")", MAX_QUERY_LEN - len - 1);
-		len += strlen("?");
+		strncat(buf, ")", sizeof(buf) - strlen(buf) - 1);
 		*condition = strdup(buf);
 		flag = E_PMINFO_APPINFO_JOIN_CATEGORY;
 		free(value);
@@ -432,17 +428,12 @@ int __get_metadata_filter_condition(gpointer data, char **condition,
 {
 	pkgmgrinfo_metadata_node_x *node = (pkgmgrinfo_metadata_node_x *)data;
 	char buf[MAX_QUERY_LEN];
-	size_t len = 0;
 
 	snprintf(buf, sizeof(buf), "(package_app_app_metadata.md_key=?");
-	len += strlen("(package_app_app_metadata.md_key=?");
-	if (node->value) {
+	if (node->value)
 		strncat(buf, " AND package_app_app_metadata.md_value=?",
-				sizeof(buf) - len - 1);
-		len += strlen(" AND package_app_app_metadata.md_value=?");
-	}
-	strncat(buf, ")", sizeof(buf) - len - 1);
-	len += strlen(")");
+				sizeof(buf) - strlen(buf) - 1);
+	strncat(buf, ")", sizeof(buf) - strlen(buf) - 1);
 
 	*condition = strdup(buf);
 	*params = g_list_append(*params, strdup(node->key));

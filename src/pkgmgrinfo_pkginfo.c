@@ -234,39 +234,32 @@ static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 	char buf[MAX_QUERY_LEN] = { '\0' };
 	char buf2[MAX_QUERY_LEN] = { '\0' };
 	char *condition = NULL;
-	size_t len = 0;
 	GSList *list = NULL;
 
 	if (filter == NULL)
 		return PMINFO_R_OK;
 
-	strncat(buf, " WHERE 1=1 ", MAX_QUERY_LEN - len - 1);
-	len += strlen(" WHERE 1=1 ");
+	snprintf(buf, sizeof(buf), "%s", " WHERE 1=1 ");
 	for (list = filter->list; list; list = list->next) {
 		joined |= __get_filter_condition(list->data, uid, &condition,
 				bind_params);
 		if (condition == NULL)
 			continue;
 
-		strncat(buf, " AND ", MAX_QUERY_LEN - len - 1);
-		len += strlen(" AND ");
+		strncat(buf, " AND ", sizeof(buf) - strlen(buf) - 1);
 
-		strncat(buf, condition, sizeof(buf) - len - 1);
-		len += strlen(condition);
+		strncat(buf, condition, sizeof(buf) - strlen(buf) - 1);
 		free(condition);
 		condition = NULL;
 	}
 
 	if (joined & E_PMINFO_PKGINFO_JOIN_LOCALIZED_INFO) {
-		strncat(buf2, join_localized_info, MAX_QUERY_LEN - len - 1);
-		len += strlen(join_localized_info);
+		strncat(buf2, join_localized_info, sizeof(buf2) - strlen(buf2) - 1);
 		*bind_params = g_list_append(*bind_params, strdup(locale));
 	}
-	if (joined & E_PMINFO_PKGINFO_JOIN_PRIVILEGE_INFO) {
-		strncat(buf2, join_privilege_info, MAX_QUERY_LEN - len - 1);
-		len += strlen(join_privilege_info);
-	}
-	strncat(buf2, buf, MAX_QUERY_LEN - len - 1);
+	if (joined & E_PMINFO_PKGINFO_JOIN_PRIVILEGE_INFO)
+		strncat(buf2, join_privilege_info, sizeof(buf2) - strlen(buf2) - 1);
+	strncat(buf2, buf, sizeof(buf2) - strlen(buf2) - 1);
 
 	*query = strdup(buf2);
 	if (*query == NULL)
@@ -365,7 +358,6 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 	static const char query_from_clause[] = " FROM package_info as pi";
 	int ret = PMINFO_R_ERROR;
 	int idx = 0;
-	int query_len = 0;
 	char *dbpath;
 	char *tmp_record = NULL;
 	char *constraints = NULL;
@@ -403,34 +395,25 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 
 	is_check_storage = __check_package_storage_status(tmp_filter);
 
-	query_len = strlen(query_raw);
 	snprintf(query, MAX_QUERY_LEN - 1, "%s", query_raw);
-	if (flag & PMINFO_APPINFO_GET_BASICINFO) {
-		strncat(query, query_basic, MAX_QUERY_LEN - query_len - 1);
-		query_len += strlen(query_basic);
-	}
-	if (flag & PMINFO_PKGINFO_GET_AUTHOR) {
-		strncat(query, query_author, MAX_QUERY_LEN - query_len - 1);
-		query_len += strlen(query_author);
-	}
+	if (flag & PMINFO_APPINFO_GET_BASICINFO)
+		strncat(query, query_basic, sizeof(query) - strlen(query) - 1);
+	if (flag & PMINFO_PKGINFO_GET_AUTHOR)
+		strncat(query, query_author, sizeof(query) - strlen(query) - 1);
 	if (flag & PMINFO_PKGINFO_GET_LABEL) {
-		strncat(query, query_label, MAX_QUERY_LEN - query_len - 1);
-		query_len += strlen(query_label);
+		strncat(query, query_label, sizeof(query) - strlen(query) - 1);
 		bind_params = g_list_append(bind_params, strdup(locale));
 	}
 	if (flag & PMINFO_PKGINFO_GET_ICON) {
-		strncat(query, query_icon, MAX_QUERY_LEN - query_len - 1);
-		query_len += strlen(query_icon);
+		strncat(query, query_icon, sizeof(query) - strlen(query) - 1);
 		bind_params = g_list_append(bind_params, strdup(locale));
 	}
 	if (flag & PMINFO_PKGINFO_GET_DESCRIPTION) {
-		strncat(query, query_description, MAX_QUERY_LEN - query_len - 1);
-		query_len += strlen(query_description);
+		strncat(query, query_description, sizeof(query) - strlen(query) - 1);
 		bind_params = g_list_append(bind_params, strdup(locale));
 	}
 
-	strncat(query, query_from_clause, MAX_QUERY_LEN - query_len - 1);
-	query_len += strlen(query_from_clause);
+	strncat(query, query_from_clause, sizeof(query) - strlen(query) - 1);
 
 	ret = _get_filtered_query(tmp_filter, locale, uid, &constraints, &bind_params);
 	if (ret != PMINFO_R_OK) {
@@ -439,7 +422,7 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 	}
 
 	if (constraints)
-		strncat(query, constraints, MAX_QUERY_LEN - query_len - 1);
+		strncat(query, constraints, sizeof(query) - strlen(query) - 1);
 
 	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
 	if (ret != SQLITE_OK) {
