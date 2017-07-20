@@ -1529,8 +1529,6 @@ API int pkgmgrinfo_pkginfo_is_movable(pkgmgrinfo_pkginfo_h handle, bool *movable
 	val = (char *)info->pkg_info->installlocation;
 	if (strcmp(val, "internal-only") == 0)
 		*movable = 0;
-	else if (strcmp(val, "prefer-external") == 0)
-		*movable = 1;
 	else
 		*movable = 1;
 
