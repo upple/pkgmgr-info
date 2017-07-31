@@ -451,6 +451,7 @@ typedef enum {
 typedef enum {
 	INSTALL_INTERNAL = 0,		/**< Internal Installation*/
 	INSTALL_EXTERNAL,		/**< External Installation*/
+	INSTALL_EXTENDED,		/**< Extended Installation*/
 } INSTALL_LOCATION;
 
 /**
