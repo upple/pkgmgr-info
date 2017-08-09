@@ -2172,43 +2172,117 @@ API int pkgmgrinfo_appinfo_get_installed_time(pkgmgrinfo_appinfo_h handle, int *
 	return PMINFO_R_OK;
 }
 
+static int _appinfo_get_datacontrol_info(sqlite3 *db, const char *providerid,
+		const char *type, char **appid, char **access)
+{
+	static const char query[] =
+		"SELECT app_id, access FROM package_app_data_control "
+		"WHERE providerid=? AND type=?";
+	int ret;
+	sqlite3_stmt *stmt;
+
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	if (ret != SQLITE_OK) {
+		LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
+
+	ret = sqlite3_bind_text(stmt, 1, providerid, -1, SQLITE_STATIC);
+	if (ret != SQLITE_OK) {
+		LOGE("bind failed: %s", sqlite3_errmsg(db));
+		sqlite3_finalize(stmt);
+		return PMINFO_R_ERROR;
+	}
+
+	ret = sqlite3_bind_text(stmt, 2, type, -1, SQLITE_STATIC);
+	if (ret != SQLITE_OK) {
+		LOGE("bind failed: %s", sqlite3_errmsg(db));
+		sqlite3_finalize(stmt);
+		return PMINFO_R_ERROR;
+	}
+
+	ret = sqlite3_step(stmt);
+	if (ret != SQLITE_ROW) {
+		sqlite3_finalize(stmt);
+		if (ret == SQLITE_DONE) {
+			return PMINFO_R_ENOENT;
+		} else {
+			LOGE("step error: %s", sqlite3_errmsg(db));
+			return PMINFO_R_ERROR;
+		}
+	}
+
+	*appid = strdup((char *)sqlite3_column_text(stmt, 0));
+	if (*appid == NULL) {
+		LOGE("out of memory");
+		sqlite3_finalize(stmt);
+		return PMINFO_R_ERROR;
+	}
+	*access = strdup((char *)sqlite3_column_text(stmt, 1));
+	if (*access == NULL) {
+		LOGE("out of memory");
+		free(*appid);
+		sqlite3_finalize(stmt);
+		return PMINFO_R_ERROR;
+	}
+
+	sqlite3_finalize(stmt);
+
+	return PMINFO_R_OK;
+}
+
+static int _pkgmgrinfo_appinfo_get_datacontrol_info(uid_t uid,
+		const char *providerid, const char *type,
+		char **appid, char **access)
+{
+	int ret;
+	char *dbpath;
+	sqlite3 *db;
+
+	dbpath = getUserPkgParserDBPathUID(GLOBAL_USER);
+	if (dbpath == NULL)
+		return PMINFO_R_ERROR;
+
+	ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
+	free(dbpath);
+	if (ret != SQLITE_OK) {
+		LOGE("open db failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
+
+	ret = _appinfo_get_datacontrol_info(db, providerid, type, appid,
+			access);
+	sqlite3_close_v2(db);
+
+	return ret;
+}
+
 API int pkgmgrinfo_appinfo_usr_get_datacontrol_info(const char *providerid,
 		const char *type, uid_t uid, char **appid, char **access)
 {
-	retvm_if(providerid == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
-	retvm_if(type == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
-	retvm_if(appid == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
-	retvm_if(access == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+	int ret;
 
-	int ret = PMINFO_R_OK;
-	char *query = NULL;
-	sqlite3_stmt *stmt = NULL;
+	if (providerid == NULL || type == NULL || appid == NULL ||
+			access == NULL) {
+		LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
 
-	/*open db*/
-	ret = __open_manifest_db(uid, true);
-	retvm_if(ret != SQLITE_OK, ret = PMINFO_R_ERROR, "connect db [%s] failed!", MANIFEST_DB);
+	ret = _pkgmgrinfo_appinfo_get_datacontrol_info(GLOBAL_USER, providerid,
+			type, appid, access);
+	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
+		ret = _pkgmgrinfo_appinfo_get_datacontrol_info(uid, providerid,
+				type, appid, access);
 
-	/*Start constructing query*/
-	query = sqlite3_mprintf("select * from package_app_data_control where providerid=%Q and type=%Q", providerid, type);
-	tryvm_if(query == NULL, ret = PMINFO_R_ERROR, "Out of memory");
+	/* FIXME: It should return PMINFO_R_ENOENT but to keep previous
+	 * implementation, return PMINFO_R_ERROR. This should be
+	 * modified later...
+	 */
+	if (ret == PMINFO_R_ENOENT) {
+		LOGE("no datacontrol info of %s", providerid);
+		ret = PMINFO_R_ERROR;
+	}
 
-	/*prepare query*/
-	ret = sqlite3_prepare_v2(GET_DB(manifest_db), query, strlen(query), &stmt, NULL);
-	tryvm_if(ret != PMINFO_R_OK, ret = PMINFO_R_ERROR, "sqlite3_prepare_v2 failed[%s]\n", query);
-
-	/*step query*/
-	ret = sqlite3_step(stmt);
-	tryvm_if((ret != SQLITE_ROW) || (ret == SQLITE_DONE), ret = PMINFO_R_ERROR, "No records found");
-
-	*appid = strdup((char *)sqlite3_column_text(stmt, 0));
-	*access = strdup((char *)sqlite3_column_text(stmt, 2));
-
-	ret = PMINFO_R_OK;
-
-catch:
-	sqlite3_free(query);
-	sqlite3_finalize(stmt);
-	__close_manifest_db();
 	return ret;
 }
 
@@ -2219,39 +2293,100 @@ API int pkgmgrinfo_appinfo_get_datacontrol_info(const char *providerid,
 			type, _getuid(), appid, access);
 }
 
-API int pkgmgrinfo_appinfo_usr_get_datacontrol_appid(const char *providerid, uid_t uid, char **appid)
+static int _appinfo_get_datacontrol_appid(sqlite3 *db, const char *providerid,
+		char **appid)
 {
-	retvm_if(providerid == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
-	retvm_if(appid == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+	static const char query[] =
+		"SELECT app_id FROM package_app_data_control "
+		"WHERE providerid=?";
+	int ret;
+	sqlite3_stmt *stmt;
 
-	int ret = PMINFO_R_OK;
-	char *query = NULL;
-	sqlite3_stmt *stmt = NULL;
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	if (ret != SQLITE_OK) {
+		LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
 
-	/*open db*/
-	ret = __open_manifest_db(uid, true);
-	retvm_if(ret != SQLITE_OK, ret = PMINFO_R_ERROR, "connect db [%s] failed!", MANIFEST_DB);
+	ret = sqlite3_bind_text(stmt, 1, providerid, -1, SQLITE_STATIC);
+	if (ret != SQLITE_OK) {
+		LOGE("bind failed: %s", sqlite3_errmsg(db));
+		sqlite3_finalize(stmt);
+		return PMINFO_R_ERROR;
+	}
 
-	/*Start constructing query*/
-	query = sqlite3_mprintf("select * from package_app_data_control where providerid=%Q", providerid);
-	tryvm_if(query == NULL, ret = PMINFO_R_ERROR, "Out of memory");
-
-	/*prepare query*/
-	ret = sqlite3_prepare_v2(GET_DB(manifest_db), query, strlen(query), &stmt, NULL);
-	tryvm_if(ret != PMINFO_R_OK, ret = PMINFO_R_ERROR, "sqlite3_prepare_v2 failed[%s]\n", query);
-
-	/*step query*/
 	ret = sqlite3_step(stmt);
-	tryvm_if((ret != SQLITE_ROW) || (ret == SQLITE_DONE), ret = PMINFO_R_ERROR, "No records found");
+	if (ret != SQLITE_ROW) {
+		sqlite3_finalize(stmt);
+		if (ret == SQLITE_DONE) {
+			return PMINFO_R_ENOENT;
+		} else {
+			LOGE("step error: %s", sqlite3_errmsg(db));
+			return PMINFO_R_ERROR;
+		}
+	}
 
 	*appid = strdup((char *)sqlite3_column_text(stmt, 0));
 
-	ret = PMINFO_R_OK;
-
-catch:
-	sqlite3_free(query);
 	sqlite3_finalize(stmt);
-	__close_manifest_db();
+
+	if (*appid == NULL) {
+		LOGE("out of memory");
+		return PMINFO_R_ERROR;
+	}
+
+	return PMINFO_R_OK;
+}
+
+static int _pkgmgrinfo_appinfo_get_datacontrol_appid(uid_t uid,
+		const char *providerid, char **appid)
+{
+	int ret;
+	char *dbpath;
+	sqlite3 *db;
+
+	dbpath = getUserPkgParserDBPathUID(GLOBAL_USER);
+	if (dbpath == NULL)
+		return PMINFO_R_ERROR;
+
+	ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
+	free(dbpath);
+	if (ret != SQLITE_OK) {
+		LOGE("open db failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
+
+	ret = _appinfo_get_datacontrol_appid(db, providerid, appid);
+	sqlite3_close_v2(db);
+
+	return ret;
+}
+
+API int pkgmgrinfo_appinfo_usr_get_datacontrol_appid(const char *providerid,
+		uid_t uid, char **appid)
+{
+	int ret;
+
+	if (providerid == NULL || appid == NULL) {
+		LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	ret = _pkgmgrinfo_appinfo_get_datacontrol_appid(GLOBAL_USER, providerid,
+			appid);
+	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
+		ret = _pkgmgrinfo_appinfo_get_datacontrol_appid(uid, providerid,
+				appid);
+
+	/* FIXME: It should return PMINFO_R_ENOENT but to keep previous
+	 * implementation, return PMINFO_R_ERROR. This should be
+	 * modified later...
+	 */
+	if (ret == PMINFO_R_ENOENT) {
+		LOGE("no datacontrol appid of %s", providerid);
+		ret = PMINFO_R_ERROR;
+	}
+
 	return ret;
 }
 
@@ -2260,41 +2395,113 @@ API int pkgmgrinfo_appinfo_get_datacontrol_appid(const char *providerid, char **
 	return pkgmgrinfo_appinfo_usr_get_datacontrol_appid(providerid, _getuid(), appid);
 }
 
-API int pkgmgrinfo_appinfo_usr_get_datacontrol_trusted_info(const char *providerid,
-		const char *type, uid_t uid, char **appid, bool *is_trusted)
+static int _appinfo_get_datacontrol_trusted_info(sqlite3 *db,
+		const char *providerid, const char *type, char **appid,
+		bool *is_trusted)
 {
-	retvm_if(providerid == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
-	retvm_if(appid == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+	static const char query[] =
+		"SELECT app_id, trusted FROM package_app_data_control "
+		"WHERE providerid=? AND type=?";
+	int ret;
+	sqlite3_stmt *stmt;
 
-	int ret = PMINFO_R_OK;
-	char *query = NULL;
-	sqlite3_stmt *stmt = NULL;
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	if (ret != SQLITE_OK) {
+		LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
 
-	/*open db*/
-	ret = __open_manifest_db(uid, true);
-	retvm_if(ret != SQLITE_OK, ret = PMINFO_R_ERROR, "connect db [%s] failed!", MANIFEST_DB);
+	ret = sqlite3_bind_text(stmt, 1, providerid, -1, SQLITE_STATIC);
+	if (ret != SQLITE_OK) {
+		LOGE("bind failed: %s", sqlite3_errmsg(db));
+		sqlite3_finalize(stmt);
+		return PMINFO_R_ERROR;
+	}
 
-	/*Start constructing query*/
-	query = sqlite3_mprintf("SELECT app_id, trusted FROM package_app_data_control WHERE providerid=%Q AND type=%Q", providerid, type);
-	tryvm_if(query == NULL, ret = PMINFO_R_ERROR, "Out of memory");
+	ret = sqlite3_bind_text(stmt, 2, type, -1, SQLITE_STATIC);
+	if (ret != SQLITE_OK) {
+		LOGE("bind failed: %s", sqlite3_errmsg(db));
+		sqlite3_finalize(stmt);
+		return PMINFO_R_ERROR;
+	}
 
-	/*prepare query*/
-	ret = sqlite3_prepare_v2(GET_DB(manifest_db), query, strlen(query), &stmt, NULL);
-	tryvm_if(ret != PMINFO_R_OK, ret = PMINFO_R_ERROR, "sqlite3_prepare_v2 failed[%s]\n", query);
-
-	/*step query*/
 	ret = sqlite3_step(stmt);
-	tryvm_if((ret != SQLITE_ROW) || (ret == SQLITE_DONE), ret = PMINFO_R_ERROR, "No records found");
+	if (ret != SQLITE_ROW) {
+		sqlite3_finalize(stmt);
+		if (ret == SQLITE_DONE) {
+			return PMINFO_R_ENOENT;
+		} else {
+			LOGE("step error: %s", sqlite3_errmsg(db));
+			return PMINFO_R_ERROR;
+		}
+	}
 
-	_save_column_str(stmt, 0, appid);
+	*appid = strdup((char *)sqlite3_column_text(stmt, 0));
 	*is_trusted = _get_bool_value((char *)sqlite3_column_text(stmt, 1));
 
-	ret = PMINFO_R_OK;
-
-catch:
-	sqlite3_free(query);
 	sqlite3_finalize(stmt);
-	__close_manifest_db();
+
+	if (*appid == NULL) {
+		LOGE("out of memory");
+		return PMINFO_R_ERROR;
+	}
+
+	return PMINFO_R_OK;
+}
+
+static int _pkgmgrinfo_appinfo_get_datacontrol_trusted_info(uid_t uid,
+		const char *providerid, const char *type, char **appid,
+		bool *is_trusted)
+{
+	int ret;
+	char *dbpath;
+	sqlite3 *db;
+
+	dbpath = getUserPkgParserDBPathUID(GLOBAL_USER);
+	if (dbpath == NULL)
+		return PMINFO_R_ERROR;
+
+	ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
+	free(dbpath);
+	if (ret != SQLITE_OK) {
+		LOGE("open db failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
+
+	ret = _appinfo_get_datacontrol_trusted_info(db, providerid, type, appid,
+			is_trusted);
+	sqlite3_close_v2(db);
+
+	return ret;
+}
+
+API int pkgmgrinfo_appinfo_usr_get_datacontrol_trusted_info(
+		const char *providerid, const char *type, uid_t uid,
+		char **appid, bool *is_trusted)
+{
+	int ret;
+
+	if (providerid == NULL || type == NULL || appid == NULL ||
+			is_trusted == NULL) {
+		LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	ret = _pkgmgrinfo_appinfo_get_datacontrol_trusted_info(GLOBAL_USER,
+			providerid, type, appid, is_trusted);
+	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
+		ret = _pkgmgrinfo_appinfo_get_datacontrol_trusted_info(uid,
+				providerid, type, appid, is_trusted);
+
+	/* FIXME: It should return PMINFO_R_ENOENT but to keep previous
+	 * implementation, return PMINFO_R_ERROR. This should be
+	 * modified later...
+	 */
+	if (ret == PMINFO_R_ENOENT) {
+		LOGE("no datacontrol trusted info of %s", providerid);
+		ret = PMINFO_R_ERROR;
+	}
+
 	return ret;
 }
 
@@ -2305,51 +2512,107 @@ API int pkgmgrinfo_appinfo_get_datacontrol_trsuted_info(const char *providerid,
 			type, _getuid(), appid, is_trusted);
 }
 
-API int pkgmgrinfo_appinfo_usr_foreach_datacontrol_privileges(const char *providerid, const char *type,
-		pkgmgrinfo_pkg_privilege_list_cb privilege_func, void *user_data, uid_t uid)
+static int _appinfo_foreach_datacontrol_privileges(sqlite3 *db,
+		const char *providerid, const char *type,
+		pkgmgrinfo_pkg_privilege_list_cb callback, void *user_data)
 {
-	retvm_if(providerid == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
-	retvm_if(privilege_func == NULL, PMINFO_R_EINVAL, "Callback function is NULL");
+	static const char query[] =
+		"SELECT privilege FROM package_app_data_control_privilege "
+		"WHERE providerid=? AND type=?";
+	int ret;
+	sqlite3_stmt *stmt;
+	int count = 0;
 
-	int ret = PMINFO_R_OK;
-	char *query = NULL;
-	sqlite3_stmt *stmt = NULL;
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	if (ret != SQLITE_OK) {
+		LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
 
-	/*open db*/
-	ret = __open_manifest_db(uid, true);
-	retvm_if(ret != SQLITE_OK, ret = PMINFO_R_ERROR, "connect db [%s] failed!", MANIFEST_DB);
+	ret = sqlite3_bind_text(stmt, 1, providerid, -1, SQLITE_STATIC);
+	if (ret != SQLITE_OK) {
+		LOGE("bind failed: %s", sqlite3_errmsg(db));
+		sqlite3_finalize(stmt);
+		return PMINFO_R_ERROR;
+	}
 
-	/*Start constructing query*/
-	query = sqlite3_mprintf("SELECT privilege FROM package_app_data_control_privilege "
-			"WHERE providerid=%Q AND type=%Q", providerid, type);
-	tryvm_if(query == NULL, ret = PMINFO_R_ERROR, "Out of memory");
-
-	/*prepare query*/
-	ret = sqlite3_prepare_v2(GET_DB(manifest_db), query, strlen(query), &stmt, NULL);
-	tryvm_if(ret != PMINFO_R_OK, ret = PMINFO_R_ERROR, "sqlite3_prepare_v2 failed[%s]\n", query);
+	ret = sqlite3_bind_text(stmt, 2, type, -1, SQLITE_STATIC);
+	if (ret != SQLITE_OK) {
+		LOGE("bind failed: %s", sqlite3_errmsg(db));
+		sqlite3_finalize(stmt);
+		return PMINFO_R_ERROR;
+	}
 
 	while (sqlite3_step(stmt) == SQLITE_ROW) {
-		char *privilege;
-		privilege = (char *)sqlite3_column_text(stmt, 0);
-		ret = privilege_func(privilege, user_data);
+		count++;
+		ret = callback((const char *)sqlite3_column_text(stmt, 0),
+				user_data);
 		if (ret < 0)
 			break;
 	}
 
-	ret = PMINFO_R_OK;
-
-catch:
-	sqlite3_free(query);
 	sqlite3_finalize(stmt);
-	__close_manifest_db();
+
+	return count ? PMINFO_R_OK : PMINFO_R_ENOENT;
+}
+
+static int _pkgmgrinfo_appinfo_foreach_datacontrol_privileges(uid_t uid,
+		const char *providerid, const char *type,
+		pkgmgrinfo_pkg_privilege_list_cb callback, void *user_data)
+{
+	int ret;
+	char *dbpath;
+	sqlite3 *db;
+
+	dbpath = getUserPkgParserDBPathUID(GLOBAL_USER);
+	if (dbpath == NULL)
+		return PMINFO_R_ERROR;
+
+	ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
+	free(dbpath);
+	if (ret != SQLITE_OK) {
+		LOGE("open db failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
+
+	ret = _appinfo_foreach_datacontrol_privileges(db, providerid, type,
+			callback, user_data);
+	sqlite3_close_v2(db);
+
 	return ret;
 }
 
-API int pkgmgrinfo_appinfo_foreach_datacontrol_privileges(const char *providerid, const char *type,
-		pkgmgrinfo_pkg_privilege_list_cb privilege_func, void *user_data)
+API int pkgmgrinfo_appinfo_usr_foreach_datacontrol_privileges(
+		const char *providerid, const char *type,
+		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
+		void *user_data, uid_t uid)
 {
-	return pkgmgrinfo_appinfo_usr_foreach_datacontrol_privileges(providerid, type, privilege_func,
-			user_data, _getuid());
+	int ret;
+
+	if (providerid == NULL || type == NULL || privilege_func == NULL) {
+		LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	ret = _pkgmgrinfo_appinfo_foreach_datacontrol_privileges(GLOBAL_USER,
+			providerid, type, privilege_func, user_data);
+	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
+		ret = _pkgmgrinfo_appinfo_foreach_datacontrol_privileges(uid,
+				providerid, type, privilege_func, user_data);
+
+	if (ret == PMINFO_R_ENOENT)
+		ret = PMINFO_R_OK;
+
+	return ret;
+}
+
+API int pkgmgrinfo_appinfo_foreach_datacontrol_privileges(
+		const char *providerid, const char *type,
+		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
+		void *user_data)
+{
+	return pkgmgrinfo_appinfo_usr_foreach_datacontrol_privileges(
+			providerid, type, privilege_func, user_data, _getuid());
 }
 
 API int pkgmgrinfo_appinfo_get_support_mode(pkgmgrinfo_appinfo_h  handle, int *support_mode)
@@ -2416,18 +2679,82 @@ API int pkgmgrinfo_appinfo_foreach_metadata(pkgmgrinfo_appinfo_h handle,
 	return PMINFO_R_OK;
 }
 
+static int _appinfo_foreach_appcontrol_privileges(sqlite3 *db,
+		const char *appid, const char *app_control,
+		pkgmgrinfo_pkg_privilege_list_cb callback, void *user_data)
+{
+	static const char query[] =
+		"SELECT privilege FROM package_app_app_control_privilege "
+		"WHERE app_id=? AND app_control=?";
+	int ret;
+	sqlite3_stmt *stmt;
+	int count = 0;
+
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	if (ret != SQLITE_OK) {
+		LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
+
+	ret = sqlite3_bind_text(stmt, 1, appid, -1, SQLITE_STATIC);
+	if (ret != SQLITE_OK) {
+		LOGE("bind failed: %s", sqlite3_errmsg(db));
+		sqlite3_finalize(stmt);
+		return PMINFO_R_ERROR;
+	}
+
+	ret = sqlite3_bind_text(stmt, 2, app_control, -1, SQLITE_STATIC);
+	if (ret != SQLITE_OK) {
+		LOGE("bind failed: %s", sqlite3_errmsg(db));
+		sqlite3_finalize(stmt);
+		return PMINFO_R_ERROR;
+	}
+
+	while (sqlite3_step(stmt) == SQLITE_ROW) {
+		count++;
+		ret = callback((const char *)sqlite3_column_text(stmt, 0),
+				user_data);
+		if (ret < 0)
+			break;
+	}
+
+	sqlite3_finalize(stmt);
+
+	return count ? PMINFO_R_OK : PMINFO_R_ENOENT;
+}
+
+static int _pkgmgrinfo_appinfo_foreach_appcontrol_privileges(uid_t uid,
+		const char *appid, const char *app_control,
+		pkgmgrinfo_pkg_privilege_list_cb callback, void *user_data)
+{
+	int ret;
+	char *dbpath;
+	sqlite3 *db;
+
+	dbpath = getUserPkgParserDBPathUID(uid);
+	if (dbpath == NULL)
+		return PMINFO_R_ERROR;
+
+	ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
+	free(dbpath);
+	if (ret != SQLITE_OK) {
+		LOGE("open db failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
+
+	ret = _appinfo_foreach_appcontrol_privileges(db, appid, app_control,
+			callback, user_data);
+	sqlite3_close_v2(db);
+
+	return ret;
+}
+
 API int pkgmgrinfo_appinfo_usr_foreach_appcontrol_privileges(const char *appid,
 		const char *operation, const char *uri, const char *mime,
 		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
 		void *user_data, uid_t uid)
 {
-	static const char query_raw[] =
-		"SELECT privilege FROM package_app_app_control_privilege "
-		"WHERE app_id=%Q AND app_control=%Q";
 	int ret;
-	char *query;
-	sqlite3_stmt *stmt;
-	char *privilege;
 	char app_control[BUFSIZE];
 
 	if (appid == NULL || operation == NULL || privilege_func == NULL) {
@@ -2438,39 +2765,16 @@ API int pkgmgrinfo_appinfo_usr_foreach_appcontrol_privileges(const char *appid,
 	snprintf(app_control, sizeof(app_control), "%s|%s|%s", operation,
 			uri ? uri : "NULL", mime ? mime : "NULL");
 
-	ret = __open_manifest_db(uid, true);
-	if (ret != SQLITE_OK) {
-		LOGE("open db failed");
-		return PMINFO_R_ERROR;
-	}
+	ret = _pkgmgrinfo_appinfo_foreach_appcontrol_privileges(GLOBAL_USER,
+			appid, app_control, privilege_func, user_data);
+	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
+		ret = _pkgmgrinfo_appinfo_foreach_appcontrol_privileges(uid,
+				appid, app_control, privilege_func, user_data);
 
-	query = sqlite3_mprintf(query_raw, appid, app_control);
-	if (query == NULL) {
-		LOGE("out of memory");
-		__close_manifest_db();
-		return PMINFO_R_ERROR;
-	}
+	if (ret == PMINFO_R_ENOENT)
+		ret = PMINFO_R_OK;
 
-	ret = sqlite3_prepare_v2(GET_DB(manifest_db), query, strlen(query),
-			&stmt, NULL);
-	sqlite3_free(query);
-	if (ret != PMINFO_R_OK) {
-		LOGE("prepare failed: %s", sqlite3_errmsg(GET_DB(manifest_db)));
-		__close_manifest_db();
-		return PMINFO_R_ERROR;
-	}
-
-	while (sqlite3_step(stmt) == SQLITE_ROW) {
-		privilege = (char *)sqlite3_column_text(stmt, 0);
-		ret = privilege_func(privilege, user_data);
-		if (ret < 0)
-			break;
-	}
-
-	sqlite3_finalize(stmt);
-	__close_manifest_db();
-
-	return PMINFO_R_OK;
+	return ret;
 }
 
 API int pkgmgrinfo_appinfo_foreach_appcontrol_privileges(const char *appid,
