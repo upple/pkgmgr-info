@@ -186,19 +186,36 @@ static const char *__get_cert_db_path(void)
 	return tzplatform_mkpath(TZ_SYS_DB, ".pkgmgr_cert.db");
 }
 
+#define DB_VERSION_PATH SYSCONFDIR "/package-manager/pkg_db_version.txt"
 static int __set_db_version(sqlite3 *db)
 {
-	static const char query_raw[] = "PRAGMA user_version=";
-	char query[BUFSIZE];
 	int ret;
+	FILE *fp = NULL;
+	char version[PKG_STRING_LEN_MAX] = { 0 };
+	char *query = NULL;
 
-	snprintf(query, sizeof(query), "%s%d", query_raw, PKG_DB_VERSION);
+	fp = fopen(DB_VERSION_PATH, "r");
+	retvm_if(fp == NULL, -1, "Failed to open db version file");
+	if (fgets(version, sizeof(version), fp) == NULL) {
+		_LOGE("Failed to get version information");
+		fclose(fp);
+		return -1;
+	}
+	fclose(fp);
+
+	query = sqlite3_mprintf("PRAGMA user_version=%Q", version);
+	if (!query) {
+		_LOGE("Out of memory");
+		return -1;
+	}
 
 	ret = sqlite3_exec(db, query, NULL, NULL, NULL);
 	if (ret != SQLITE_OK) {
 		_LOGE("exec failed: %s", sqlite3_errmsg(db));
+		sqlite3_free(query);
 		return -1;
 	}
+	sqlite3_free(query);
 
 	return 0;
 }
