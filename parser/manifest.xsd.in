@@ -211,7 +211,6 @@
   </xs:element>
   <xs:element name="trust-anchor">
     <xs:complexType>
-      <xs:attribute name="pkg-certs-dir" type="xs:string"/>
       <xs:attribute name="use-system-certs" type="xs:string"/>
     </xs:complexType>
   </xs:element>
