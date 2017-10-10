@@ -512,7 +512,13 @@ static int _pkginfo_save_cert_info(sqlite3 *db, const char *pkgid,
 	}
 
 	idx = 1;
-	sqlite3_bind_text(stmt, idx++, pkgid, -1, SQLITE_STATIC);
+	ret = sqlite3_bind_text(stmt, idx++, pkgid, -1, SQLITE_STATIC);
+	if (ret != SQLITE_OK) {
+		_LOGE("bind failed: %s", sqlite3_errmsg(db));
+		sqlite3_finalize(stmt);
+		return PMINFO_R_ERROR;
+	}
+
 	for (i = 0; i < MAX_CERT_TYPE; i++) {
 		if (sqlite3_bind_text(stmt, idx++, cert_info[i], -1,
 				SQLITE_STATIC)) {
@@ -531,7 +537,13 @@ static int _pkginfo_save_cert_info(sqlite3 *db, const char *pkgid,
 			_LOGE("prepare error: %s", sqlite3_errmsg(db));
 			return PMINFO_R_ERROR;
 		}
-		sqlite3_bind_text(stmt, 1, pkgid, -1, SQLITE_STATIC);
+
+		if (sqlite3_bind_text(stmt, 1, pkgid, -1, SQLITE_STATIC)) {
+			_LOGE("bind error: %s", sqlite3_errmsg(db));
+			sqlite3_finalize(stmt);
+			return PMINFO_R_ERROR;
+		}
+
 		ret = sqlite3_step(stmt);
 		sqlite3_finalize(stmt);
 	}

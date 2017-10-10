@@ -470,6 +470,9 @@ static int __ps_process_appcontrol(xmlTextReaderPtr reader, GList **appcontrol)
 		node = xmlTextReaderConstName(reader);
 		if (!node) {
 			_LOGD("xmlTextReaderConstName value is NULL\n");
+			g_list_free_full(operations, free);
+			g_list_free_full(uris, free);
+			g_list_free_full(mimes, free);
 			return -1;
 		}
 
@@ -1346,7 +1349,10 @@ static void *__open_lib_handle(char *tag)
 	retvm_if(!lib_path, NULL, "lib_path get fail");
 
 	lib_handle = dlopen(lib_path, RTLD_LAZY);
-	retvm_if(lib_handle == NULL, NULL, "dlopen is failed lib_path[%s]", lib_path);
+	if (lib_handle == NULL)
+		_LOGE("dlopen is failed lib_path[%s]", lib_path);
+
+	free(lib_path);
 
 	return lib_handle;
 }
@@ -1662,12 +1668,13 @@ static int __run_metadata_parser_prestep(manifest_x *mfx, char *md_key, ACTION_T
 		tag_exist = 0;
 	}
 
+	free(md_tag);
+
 	return 0;
 END:
 	__metadata_parser_clear_dir_list(md_list);
 
-	if (md_tag)
-		free(md_tag);
+	free(md_tag);
 
 	return ret;
 }
@@ -1880,12 +1887,13 @@ static int __run_category_parser_prestep(manifest_x *mfx, char *category_key, AC
 		tag_exist = 0;
 	}
 
+	free(category_tag);
+
 	return 0;
 END:
 	__category_parser_clear_dir_list(category_list);
 
-	if (category_tag)
-		free(category_tag);
+	free(category_tag);
 
 	return ret;
 }
@@ -1932,7 +1940,11 @@ DEPRECATED API int pkgmgr_parser_parse_manifest_for_installation(const char *man
 	__ps_process_tag(mfx, tagv);
 
 	ret = pkgmgr_parser_insert_manifest_info_in_db(mfx);
-	retvm_if(ret == PMINFO_R_ERROR, PMINFO_R_ERROR, "DB Insert failed");
+	if (ret == PMINFO_R_ERROR) {
+		_LOGE("DB Insert failed");
+		pkgmgr_parser_free_manifest_xml(mfx);
+		return PMINFO_R_ERROR;
+	}
 
 	_LOGD("DB Insert Success\n");
 
@@ -2054,14 +2066,18 @@ DEPRECATED API int pkgmgr_parser_parse_manifest_for_upgrade(const char *manifest
 
 	/*Delete from cert table*/
 	ret = pkgmgrinfo_delete_certinfo(mfx->package);
-	if (ret) {
+	if (ret != PMINFO_R_OK) {
 		_LOGD("Cert Info  DB Delete Failed\n");
 		pkgmgr_parser_free_manifest_xml(mfx);
-		return -1;
+		return PMINFO_R_ERROR;
 	}
 
 	ret = pkgmgr_parser_update_manifest_info_in_db(mfx);
-	retvm_if(ret == PMINFO_R_ERROR, PMINFO_R_ERROR, "DB Insert failed");
+	if (ret != PMINFO_R_OK) {
+		_LOGD("DB Insert failed\n");
+		pkgmgr_parser_free_manifest_xml(mfx);
+		return PMINFO_R_ERROR;
+	}
 
 	_LOGD("DB Update Success\n");
 
@@ -2130,14 +2146,19 @@ DEPRECATED API int pkgmgr_parser_parse_usr_manifest_for_upgrade(const char *mani
 
 	/*Delete from cert table*/
 	ret = pkgmgrinfo_delete_certinfo(mfx->package);
-	if (ret) {
+	if (ret != PMINFO_R_OK) {
 		_LOGD("Cert Info  DB Delete Failed\n");
 		pkgmgr_parser_free_manifest_xml(mfx);
-		return -1;
+		return PMINFO_R_ERROR;
 	}
 
 	ret = pkgmgr_parser_update_manifest_info_in_usr_db(mfx, uid);
-	retvm_if(ret == PMINFO_R_ERROR, PMINFO_R_ERROR, "DB Insert failed");
+	if (ret != PMINFO_R_OK) {
+		_LOGD("DB Insert failed\n");
+		pkgmgr_parser_free_manifest_xml(mfx);
+		return PMINFO_R_ERROR;
+	}
+
 	_LOGD("DB Update Success\n");
 
 	__ps_process_tag_parser(mfx, manifest, ACTION_UPGRADE);

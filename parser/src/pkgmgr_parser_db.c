@@ -1043,6 +1043,7 @@ static int __insert_splashscreen_info(sqlite3 *db, application_x *app)
 	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
 	if (ret != SQLITE_OK) {
 		_LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		g_list_free(ss_list);
 		return -1;
 	}
 
@@ -1063,6 +1064,7 @@ static int __insert_splashscreen_info(sqlite3 *db, application_x *app)
 		if (ret != SQLITE_DONE) {
 			_LOGE("step failed: %s", sqlite3_errmsg(db));
 			sqlite3_finalize(stmt);
+			g_list_free(ss_list);
 			return -1;
 		}
 
@@ -1070,6 +1072,7 @@ static int __insert_splashscreen_info(sqlite3 *db, application_x *app)
 	}
 
 	sqlite3_finalize(stmt);
+	g_list_free(ss_list);
 
 	return 0;
 }

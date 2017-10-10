@@ -243,6 +243,7 @@ static int _get_pkg_updateinfo_from_db(const char *pkgid,
 	}
 
 	while (sqlite3_step(stmt) == SQLITE_ROW) {
+		type = NULL;
 		update_info = calloc(1, sizeof(updateinfo_x));
 		if (update_info == NULL) {
 			_LOGE("Out of memory");
@@ -256,6 +257,7 @@ static int _get_pkg_updateinfo_from_db(const char *pkgid,
 		_save_column_str(stmt, idx++, &update_info->version);
 		_save_column_str(stmt, idx, &type);
 		ret = __convert_update_type(type, &convert_type);
+		free(type);
 		if (ret != 0) {
 			__free_update_info(update_info);
 			free(dbpath);

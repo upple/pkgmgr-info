@@ -160,6 +160,11 @@ static void __parse_appcontrol(GList **appcontrol, char *appcontrol_str)
 		return;
 
 	dup = strdup(appcontrol_str);
+	if (dup == NULL) {
+		_LOGE("out of memory");
+		return;
+	}
+
 	do {
 		ac = calloc(1, sizeof(appcontrol_x));
 		if (ac == NULL) {
@@ -613,6 +618,8 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 						strcasecmp(tmp_record, "false") == 0) {
 					free(info->is_disabled);
 					info->is_disabled = tmp_record;
+				} else {
+					free(tmp_record);
 				}
 			}
 			tmp_record = NULL;
@@ -622,6 +629,8 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 						strcasecmp(tmp_record, "false") == 0) {
 					free(info->splash_screen_display);
 					info->splash_screen_display = tmp_record;
+				} else {
+					free(tmp_record);
 				}
 			}
 		}
