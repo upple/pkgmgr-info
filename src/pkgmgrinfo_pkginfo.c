@@ -699,7 +699,8 @@ static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
 	if (locale == NULL)
 		return PMINFO_R_ERROR;
 
-	list = g_hash_table_new(g_str_hash, g_str_equal);
+	list = g_hash_table_new_full(g_str_hash, g_str_equal, NULL,
+			__free_packages);
 	if (list == NULL) {
 		free(locale);
 		return PMINFO_R_ERROR;
@@ -738,6 +739,7 @@ static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
 	info->locale = locale;
 
 	/* just free list only */
+	g_hash_table_steal(list, (gconstpointer)pkgid);
 	g_hash_table_destroy(list);
 
 	*handle = info;
@@ -826,7 +828,8 @@ API int pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(const char *pkgid,
 		return PMINFO_R_ERROR;
 	}
 
-	list = g_hash_table_new(g_str_hash, g_str_equal);
+	list = g_hash_table_new_full(g_str_hash, g_str_equal, NULL,
+			__free_packages);
 	if (list == NULL) {
 		pkgmgrinfo_pkginfo_filter_destroy(filter);
 		free(locale);
@@ -867,6 +870,7 @@ API int pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(const char *pkgid,
 	info->locale = locale;
 
 	/* just free list only */
+	g_hash_table_steal(list, (gconstpointer)pkgid);
 	g_hash_table_destroy(list);
 
 	*handle = info;

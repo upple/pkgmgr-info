@@ -721,7 +721,8 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
 	if (locale == NULL)
 		return PMINFO_R_ERROR;
 
-	list = g_hash_table_new(g_str_hash, g_str_equal);
+	list = g_hash_table_new_full(g_str_hash, g_str_equal, NULL,
+			__free_applications);
 	if (list == NULL) {
 		free(locale);
 		return PMINFO_R_ERROR;
@@ -760,6 +761,7 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
 	info->package = strdup(info->app_info->package);
 
 	/* just free list only */
+	g_hash_table_steal(list, (gconstpointer)appid);
 	g_hash_table_destroy(list);
 
 	*handle = info;
