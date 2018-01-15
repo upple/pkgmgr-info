@@ -238,6 +238,7 @@ static int _get_pkg_updateinfo_from_db(const char *pkgid,
 	if (ret != SQLITE_OK) {
 		_LOGE("Don't execute query = %s error message = %s\n", query,
 		sqlite3_errmsg(db));
+		sqlite3_close_v2(db);
 		free(dbpath);
 		return -1;
 	}
