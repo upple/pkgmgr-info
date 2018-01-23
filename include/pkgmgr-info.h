@@ -4288,7 +4288,7 @@ int pkgmgrinfo_appinfo_foreach_metadata(pkgmgrinfo_appinfo_h handle,
 
 /**
  * @fn	int pkgmgrinfo_appinfo_foreach_appcontrol_privileges(const char *appid,
- *			const char *operation, const char *uri, const char *mime,
+ *			const char *operation,
  *			pkgmgrinfo_pkg_privilege_list_cb privilege_func,
  *			void *user_data);
  * @brief	This API gets the list of privileges for a particular
@@ -4298,8 +4298,6 @@ int pkgmgrinfo_appinfo_foreach_metadata(pkgmgrinfo_appinfo_h handle,
  * @par Sync (or) Async : Synchronous API
  * @param[in]	appid		application id
  * @param[in]	operation	operation of appcontrol
- * @param[in]	uri		uri of appcontrol
- * @param[in]	mime		mime of appcontrol
  * @param[in]	privilege_func	callback function for list
  * @param[in]	user_data	user data to be passed to callback function
  * @return	0 if success, error code(<0) if fail
@@ -4308,11 +4306,11 @@ int pkgmgrinfo_appinfo_foreach_metadata(pkgmgrinfo_appinfo_h handle,
  * @retval	PMINFO_R_ERROR	internal error
  */
 int pkgmgrinfo_appinfo_usr_foreach_appcontrol_privileges(const char *appid,
-		const char *operation, const char *uri, const char *mime,
+		const char *operation,
 		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
 		void *user_data, uid_t uid);
 int pkgmgrinfo_appinfo_foreach_appcontrol_privileges(const char *appid,
-		const char *operation, const char *uri, const char *mime,
+		const char *operation,
 		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
 		void *user_data);
 
