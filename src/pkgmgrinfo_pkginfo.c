@@ -248,6 +248,7 @@ static int _pkginfo_get_appdefined_privilege(sqlite3 *db, const char *pkgid,
 		privilege = calloc(1, sizeof(appdefined_privilege_x));
 		if (!privilege) {
 			LOGE("failed to alloc memory");
+			sqlite3_finalize(stmt);
 			return PMINFO_R_ERROR;
 		}
 		_save_column_str(stmt, 0, &privilege->value);
