@@ -1,8 +1,6 @@
 [Unit]
 Description=Package DB Recovery Service
 DefaultDependencies=false
-Requires=tizen-system-env.service
-After=tizen-system-env.service
 Before=ac.service
 
 [Service]
