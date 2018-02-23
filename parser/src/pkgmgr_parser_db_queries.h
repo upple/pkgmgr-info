@@ -155,6 +155,7 @@
 	"CREATE TABLE IF NOT EXISTS package_app_app_control (\n" \
 	"  app_id TEXT NOT NULL,\n" \
 	"  app_control TEXT NOT NULL,\n" \
+	"  visibility TEXT NOT NULL DEFAULT 'local-only',\n" \
 	"  PRIMARY KEY(app_id,app_control)\n" \
 	"  FOREIGN KEY(app_id)\n" \
 	"  REFERENCES package_app_info(app_id) ON DELETE CASCADE)"

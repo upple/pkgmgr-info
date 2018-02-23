@@ -81,6 +81,7 @@ typedef struct appcontrol_x {
 	char *operation;
 	char *uri;
 	char *mime;
+	char *visibility;
 	GList *privileges;
 } appcontrol_x;
 

@@ -103,6 +103,13 @@
       <xs:enumeration value="wgt"/>
     </xs:restriction>
   </xs:simpleType>
+  <xs:simpleType name="AppControlVisibilityType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="local-only"/>
+      <xs:enumeration value="remote-only"/>
+      <xs:enumeration value="both"/>
+    </xs:restriction>
+  </xs:simpleType>
 
   <xs:element name="author">
     <xs:complexType mixed="true">
@@ -339,6 +346,7 @@
         <xs:element ref="packages:mime"/>
         <xs:element ref="packages:subapp"/>
       </xs:choice>
+      <xs:attribute name="visibility" type="packages:AppControlVisibilityType"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="category">

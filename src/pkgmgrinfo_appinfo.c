@@ -2825,7 +2825,32 @@ API int pkgmgrinfo_appinfo_foreach_appcontrol(pkgmgrinfo_appinfo_h handle,
 
 	for (tmp = info->app_info->appcontrol; tmp; tmp = tmp->next) {
 		appcontrol = (appcontrol_x *)tmp->data;
-		if (appcontrol == NULL)
+		if (appcontrol == NULL || !strcasecmp(appcontrol->visibility, "remote-only"))
+			continue;
+		ret = appcontrol_func(appcontrol->operation, appcontrol->uri, appcontrol->mime, user_data);
+		if (ret < 0)
+			break;
+	}
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_appinfo_foreach_remote_appcontrol(pkgmgrinfo_appinfo_h handle,
+			pkgmgrinfo_app_control_list_cb appcontrol_func, void *user_data)
+{
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "appinfo handle is NULL");
+	retvm_if(appcontrol_func == NULL, PMINFO_R_EINVAL, "Callback function is NULL");
+	int ret;
+	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
+	appcontrol_x *appcontrol;
+	GList *tmp;
+
+	if (info->app_info == NULL)
+		return PMINFO_R_ERROR;
+
+	for (tmp = info->app_info->appcontrol; tmp; tmp = tmp->next) {
+		appcontrol = (appcontrol_x *)tmp->data;
+		if (appcontrol == NULL || !strcasecmp(appcontrol->visibility, "local-only"))
 			continue;
 		ret = appcontrol_func(appcontrol->operation, appcontrol->uri, appcontrol->mime, user_data);
 		if (ret < 0)

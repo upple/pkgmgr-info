@@ -626,8 +626,9 @@ static int __insert_appcontrol_privilege_info(sqlite3 *db, const char *appid,
 static int __insert_appcontrol_info(sqlite3 *db, application_x *app)
 {
 	static const char query[] =
-		"INSERT INTO package_app_app_control (app_id, app_control) "
-		"VALUES (?, ?)";
+		"INSERT INTO package_app_app_control (app_id, app_control,"
+		"  visibility) "
+		"VALUES (?, ?, ?)";
 	int ret;
 	sqlite3_stmt *stmt;
 	int idx;
@@ -658,6 +659,7 @@ static int __insert_appcontrol_info(sqlite3 *db, application_x *app)
 					ac->mime : "NULL") : "NULL");
 		__BIND_TEXT(db, stmt, idx++, app->appid);
 		__BIND_TEXT(db, stmt, idx++, app_control);
+		__BIND_TEXT(db, stmt, idx++, ac->visibility);
 
 		ret = sqlite3_step(stmt);
 		if (ret != SQLITE_DONE) {
