@@ -128,7 +128,8 @@ typedef enum _pkgmgrinfo_appinfo_filter_prop_str {
 	E_PMINFO_APPINFO_PROP_APP_SCREENREADER,
 	E_PMINFO_APPINFO_PROP_APP_PACKAGE,
 	E_PMINFO_APPINFO_PROP_APP_INSTALLED_STORAGE,
-	E_PMINFO_APPINFO_PROP_APP_MAX_STR = E_PMINFO_APPINFO_PROP_APP_INSTALLED_STORAGE
+	E_PMINFO_APPINFO_PROP_PRIVILEGE,
+	E_PMINFO_APPINFO_PROP_APP_MAX_STR = E_PMINFO_APPINFO_PROP_PRIVILEGE
 } pkgmgrinfo_appinfo_filter_prop_str;
 
 /*Boolean properties for filtering based on app info*/
@@ -174,6 +175,7 @@ typedef enum _pkgmgrinfo_appinfo_join_flag {
 	E_PMINFO_APPINFO_JOIN_CATEGORY = 0x0002,
 	E_PMINFO_APPINFO_JOIN_APP_CONTROL = 0x0004,
 	E_PMINFO_APPINFO_JOIN_METADATA = 0x0008,
+	E_PMINFO_APPINFO_JOIN_PRIVILEGE = 0x0010,
 } pkgmgrinfo_appinfo_join_flag;
 
 typedef enum _pkgmgrinfo_appinfo_disable_type {
