@@ -453,8 +453,9 @@ API int pkgmgr_parser_create_and_initialize_db(uid_t uid)
 	if (pkgmgr_parser_initialize_parser_db(uid))
 		return PM_PARSER_R_ERROR;
 
-	if (pkgmgr_parser_initialize_cert_db())
-		return PM_PARSER_R_ERROR;
+	if (uid == OWNER_ROOT || uid == GLOBAL_USER)
+		if (pkgmgr_parser_initialize_cert_db())
+			return PM_PARSER_R_ERROR;
 
 	return PM_PARSER_R_OK;
 }

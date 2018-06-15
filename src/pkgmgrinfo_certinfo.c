@@ -125,7 +125,7 @@ API int pkgmgrinfo_pkginfo_compare_usr_pkg_cert_info(const char *lhs_package_id,
 	}
 
 	/* open unified global cert db */
-	dbpath = getUserPkgCertDBPathUID(GLOBAL_USER);
+	dbpath = getUserPkgCertDBPath();
 	if (dbpath == NULL)
 		return PMINFO_R_ERROR;
 
@@ -363,7 +363,7 @@ static int _pkginfo_get_certinfo(const char *pkgid, pkgmgr_certinfo_x *info)
 	char *dbpath;
 
 	/* open unified global cert db */
-	dbpath = getUserPkgCertDBPathUID(GLOBAL_USER);
+	dbpath = getUserPkgCertDBPath();
 	if (dbpath == NULL)
 		return PMINFO_R_ERROR;
 
@@ -620,7 +620,7 @@ API int pkgmgrinfo_save_certinfo(const char *pkgid, pkgmgrinfo_instcertinfo_h ha
 	_check_create_cert_db();
 
 	/* open unified global cert db */
-	dbpath = getUserPkgCertDBPathUID(GLOBAL_USER);
+	dbpath = getUserPkgCertDBPath();
 	if (dbpath == NULL)
 		return PMINFO_R_ERROR;
 
@@ -731,7 +731,7 @@ API int pkgmgrinfo_delete_usr_certinfo(const char *pkgid, uid_t uid)
 	}
 
 	/* open unified global cert db */
-	dbpath = getUserPkgCertDBPathUID(GLOBAL_USER);
+	dbpath = getUserPkgCertDBPath();
 	if (dbpath == NULL)
 		return PMINFO_R_ERROR;
 
