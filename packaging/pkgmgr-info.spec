@@ -74,6 +74,7 @@ ln -sf ../pkg-db-recovery.service %{buildroot}%{_unitdir}/multi-user.target.want
 %defattr(-,root,root,-)
 %{_libdir}/libpkgmgr-info.so.*
 %{_bindir}/pkg-db-recovery
+%{_bindir}/pkg-db-creator
 %{_unitdir}/pkg-db-recovery.service
 %{_unitdir}/multi-user.target.wants/pkg-db-recovery.service
 

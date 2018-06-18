@@ -53,6 +53,7 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 # This library is for installer backend
 AUX_SOURCE_DIRECTORY(src PARSER_SRCS)
 add_library(pkgmgr_parser SHARED ${PARSER_SRCS})
+
 set_target_properties(pkgmgr_parser PROPERTIES SOVERSION ${MAJORVER})
 set_target_properties(pkgmgr_parser PROPERTIES VERSION ${FULLVER})
 set_target_properties(pkgmgr_parser PROPERTIES COMPILE_FLAGS "${parser_pkgs_CFLAGS_str}")

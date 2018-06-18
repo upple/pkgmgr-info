@@ -4,8 +4,8 @@ DefaultDependencies=false
 Before=ac.service
 
 [Service]
-User=app_fw
-Group=app_fw
+User=root
+Group=root
 SmackProcessLabel=System
 ExecStart=/usr/bin/pkg-db-recovery
 
