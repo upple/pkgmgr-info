@@ -14,7 +14,6 @@
 #include <sqlite3.h>
 
 #include <tzplatform_config.h>
-#include <db-util.h>
 
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_debug.h"
@@ -256,8 +255,7 @@ API int pkgmgrinfo_pkginfo_set_usr_installed_storage(const char *pkgid, INSTALL_
 		return PMINFO_R_ERROR;
 	}
 
-	ret = db_util_open_with_options(db_path, &pkgmgr_parser_db,
-			SQLITE_OPEN_READWRITE, NULL);
+	ret = __open_db(db_path, &pkgmgr_parser_db, SQLITE_OPEN_READWRITE);
 	if (ret != SQLITE_OK) {
 		_LOGE("connect db failed!");
 		free(db_path);
@@ -305,7 +303,7 @@ API int pkgmgrinfo_pkginfo_set_usr_installed_storage(const char *pkgid, INSTALL_
 
 	ret = PMINFO_R_OK;
 catch:
-	sqlite3_close(pkgmgr_parser_db);
+	sqlite3_close_v2(pkgmgr_parser_db);
 	sqlite3_free(query);
 	return ret;
 }
