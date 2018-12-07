@@ -718,8 +718,8 @@ catch:
 		pkgmgrinfo_basic_free_application(info);
 
 	g_list_free_full(bind_params, free);
-	sqlite3_close_v2(db);
 	sqlite3_finalize(stmt);
+	sqlite3_close_v2(db);
 
 	return ret;
 }

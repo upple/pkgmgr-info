@@ -604,9 +604,8 @@ catch:
 		pkgmgrinfo_pkginfo_filter_destroy(tmp_filter);
 
 	g_list_free_full(bind_params, free);
+	sqlite3_finalize(stmt);
 	sqlite3_close_v2(db);
-	if (stmt)
-		sqlite3_finalize(stmt);
 
 	return ret;
 }

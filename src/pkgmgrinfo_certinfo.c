@@ -630,7 +630,7 @@ API int pkgmgrinfo_save_certinfo(const char *pkgid, pkgmgrinfo_instcertinfo_h ha
 	}
 	free(dbpath);
 
-	ret = sqlite3_exec(db, "BEGIN EXCLUSIVE", NULL, NULL, NULL);
+	ret = sqlite3_exec(db, "BEGIN DEFERRED", NULL, NULL, NULL);
 	if (ret != SQLITE_OK) {
 		_LOGE("failed to begin transaction");
 		sqlite3_close_v2(db);
@@ -741,7 +741,7 @@ API int pkgmgrinfo_delete_usr_certinfo(const char *pkgid, uid_t uid)
 	}
 	free(dbpath);
 
-	ret = sqlite3_exec(db, "BEGIN EXCLUSIVE", NULL, NULL, NULL);
+	ret = sqlite3_exec(db, "BEGIN DEFERRED", NULL, NULL, NULL);
 	if (ret != SQLITE_OK) {
 		_LOGE("failed to begin transaction");
 		sqlite3_close_v2(db);

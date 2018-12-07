@@ -114,7 +114,7 @@ static const char *__get_bool(char *value, bool is_true)
 
 #define __BEGIN_TRANSACTION(db)                                                \
 do {                                                                           \
-	if (sqlite3_exec(db, "BEGIN EXCLUSIVE", NULL, NULL, NULL) !=           \
+	if (sqlite3_exec(db, "BEGIN DEFERRED", NULL, NULL, NULL) !=           \
 			SQLITE_OK) {                                           \
 		_LOGE("begin transaction failed: %s", sqlite3_errmsg(db));     \
 		sqlite3_close_v2(db);                                          \
