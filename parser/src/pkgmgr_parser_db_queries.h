@@ -250,6 +250,13 @@
 	"  FOREIGN KEY(package)\n" \
 	"  REFERENCES package_info(package) ON DELETE CASCADE)"
 
+#define QUERY_CREATE_TABLE_PACKAGE_PLUGIN_INFO \
+	"CREATE TABLE IF NOT EXISTS package_plugin_info (\n" \
+	"  pkgid TEXT NOT NULL,\n" \
+	"  appid TEXT,\n" \
+	"  plugin_type TEXT NOT NULL,\n" \
+	"  plugin_name TEXT NOT NULL)"
+
 /* FIXME: duplicated at pkgmgrinfo_db.c */
 #define QUERY_CREATE_TABLE_PACKAGE_CERT_INDEX_INFO \
 	"CREATE TABLE IF NOT EXISTS package_cert_index_info (\n" \

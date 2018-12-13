@@ -91,6 +91,13 @@ typedef struct compatibility_x {
 	char *text;
 } compatibility_x;
 
+typedef struct plugin_x {
+	char *pkgid;
+	char *appid;
+	char *plugin_type;
+	char *plugin_name;
+} plugin_x;
+
 typedef struct datacontrol_x {
 	char *providerid;
 	char *access;
@@ -233,6 +240,7 @@ typedef struct package_x {
 	GList *compatibility;		/**< package compatibility, element*/
 	GList *deviceprofile;		/**< package device profile, element*/
 	GList *dependencies;		/**< package dependencies, element*/
+	GList *plugin;		/**< plugin execution list, no xml part*/
 } package_x;
 
 typedef struct updateinfo_x {

@@ -85,6 +85,22 @@ static void __ps_free_compatibility(gpointer data)
 	free((void *)compatibility);
 }
 
+static void __ps_free_plugin_info(gpointer data)
+{
+	plugin_x *plugin = (plugin_x *)data;
+	if (plugin == NULL)
+		return;
+	if (plugin->pkgid)
+		free((void *)plugin->pkgid);
+	if (plugin->appid)
+		free((void *)plugin->appid);
+	if (plugin->plugin_type)
+		free((void *)plugin->plugin_type);
+	if (plugin->plugin_name)
+		free((void *)plugin->plugin_name);
+	free((void *)plugin);
+}
+
 static void __ps_free_appcontrol(gpointer data)
 {
 	appcontrol_x *appcontrol = (appcontrol_x *)data;
@@ -501,6 +517,8 @@ API void pkgmgrinfo_basic_free_package(package_x *package)
 	g_list_free_full(package->deviceprofile, free);
 	/*Free Dependencies*/
 	g_list_free_full(package->dependencies, __ps_free_dependency);
+	/*Free Plugin execution history*/
+	g_list_free_full(package->plugin, __ps_free_plugin_info);
 	free((void *)package);
 }
 
