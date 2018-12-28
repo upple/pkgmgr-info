@@ -711,6 +711,9 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 	ret = PMINFO_R_OK;
 
 catch:
+	sqlite3_finalize(stmt);
+	sqlite3_close_v2(db);
+
 	if (constraint)
 		free(constraint);
 
@@ -718,8 +721,6 @@ catch:
 		pkgmgrinfo_basic_free_application(info);
 
 	g_list_free_full(bind_params, free);
-	sqlite3_finalize(stmt);
-	sqlite3_close_v2(db);
 
 	return ret;
 }

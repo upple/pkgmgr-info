@@ -594,6 +594,9 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 	ret = PMINFO_R_OK;
 
 catch:
+	sqlite3_finalize(stmt);
+	sqlite3_close_v2(db);
+
 	if (constraints)
 		free(constraints);
 
@@ -604,8 +607,6 @@ catch:
 		pkgmgrinfo_pkginfo_filter_destroy(tmp_filter);
 
 	g_list_free_full(bind_params, free);
-	sqlite3_finalize(stmt);
-	sqlite3_close_v2(db);
 
 	return ret;
 }
