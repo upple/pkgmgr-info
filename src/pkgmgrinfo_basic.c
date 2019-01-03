@@ -260,6 +260,20 @@ static void __ps_free_datacontrol(gpointer data)
 	free((void *)datacontrol);
 }
 
+static void __ps_free_dependency(gpointer data)
+{
+	dependency_x *dependency = (dependency_x *)data;
+	if (dependency == NULL)
+		return;
+	if (dependency->depends_on)
+		free((void *)dependency->depends_on);
+	if (dependency->type)
+		free((void *)dependency->type);
+	if (dependency->required_version)
+		free((void *)dependency->required_version);
+	free((void *)dependency);
+}
+
 static void __ps_free_application(gpointer data)
 {
 	application_x *application = (application_x *)data;
@@ -485,6 +499,8 @@ API void pkgmgrinfo_basic_free_package(package_x *package)
 	g_list_free_full(package->compatibility, __ps_free_compatibility);
 	/*Free Device profiles*/
 	g_list_free_full(package->deviceprofile, free);
+	/*Free Dependencies*/
+	g_list_free_full(package->dependencies, __ps_free_dependency);
 	free((void *)package);
 }
 

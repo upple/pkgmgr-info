@@ -120,6 +120,12 @@ typedef struct appdefined_privilege_x {
 	char *license;
 } appdefined_privilege_x;
 
+typedef struct dependency_x {
+	char *depends_on;
+	char *type;
+	char *required_version;
+} dependency_x;
+
 typedef struct application_x {
 	char *appid;	/*attr*/
 	char *exec;	/*attr*/
@@ -226,6 +232,7 @@ typedef struct package_x {
 	GList *application;		/**< package's application, element*/
 	GList *compatibility;		/**< package compatibility, element*/
 	GList *deviceprofile;		/**< package device profile, element*/
+	GList *dependencies;		/**< package dependencies, element*/
 } package_x;
 
 typedef struct updateinfo_x {

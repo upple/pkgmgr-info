@@ -240,6 +240,16 @@
 	"  FOREIGN KEY(app_id)\n" \
 	"  REFERENCES package_app_info(app_id) ON DELETE CASCADE)"
 
+#define QUERY_CREATE_TABLE_PACKAGE_DEPENDENCY_INFO \
+	"CREATE TABLE IF NOT EXISTS package_dependency_info (\n" \
+	"  package TEXT NOT NULL,\n" \
+	"  depends_on TEXT NOT NULL,\n" \
+	"  type TEXT NOT NULL,\n" \
+	"  required_version TEXT,\n" \
+	"  PRIMARY KEY(package, depends_on),\n" \
+	"  FOREIGN KEY(package)\n" \
+	"  REFERENCES package_info(package) ON DELETE CASCADE)"
+
 /* FIXME: duplicated at pkgmgrinfo_db.c */
 #define QUERY_CREATE_TABLE_PACKAGE_CERT_INDEX_INFO \
 	"CREATE TABLE IF NOT EXISTS package_cert_index_info (\n" \

@@ -329,6 +329,7 @@ static const char *parser_init_queries[] = {
 	QUERY_CREATE_TABLE_PACKAGE_APP_INFO_FOR_UID,
 	QUERY_CREATE_TRIGGER_UPDATE_PACKAGE_APP_INFO_FOR_UID,
 	QUERY_CREATE_TABLE_PACKAGE_APP_SPLASH_SCREEN,
+	QUERY_CREATE_TABLE_PACKAGE_DEPENDENCY_INFO,
 	NULL,
 };
 
@@ -1748,6 +1749,49 @@ static int __insert_package_appdefined_privilege_info(sqlite3 *db,
 	return 0;
 }
 
+static int __insert_package_dependency_info(sqlite3 *db, manifest_x *mfx)
+{
+	static const char query[] =
+		"INSERT INTO package_dependency_info"
+		"  (package, depends_on, type, required_version) "
+		"VALUES (?, ?, ?, ?)";
+	int ret;
+	sqlite3_stmt *stmt;
+	int idx;
+	GList *tmp;
+	dependency_x *dep;
+
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	if (ret != SQLITE_OK) {
+		_LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return -1;
+	}
+
+	for (tmp = mfx->dependencies; tmp; tmp = tmp->next) {
+		dep = (dependency_x *)tmp->data;
+		if (dep == NULL)
+			continue;
+
+		idx = 1;
+		__BIND_TEXT(db, stmt, idx++, mfx->package);
+		__BIND_TEXT(db, stmt, idx++, dep->depends_on);
+		__BIND_TEXT(db, stmt, idx++, dep->type);
+		__BIND_TEXT(db, stmt, idx++, dep->required_version);
+
+		ret = sqlite3_step(stmt);
+		if (ret != SQLITE_DONE) {
+			_LOGE("step failed: %s", sqlite3_errmsg(db));
+			sqlite3_finalize(stmt);
+			return -1;
+		}
+		sqlite3_reset(stmt);
+	}
+
+	sqlite3_finalize(stmt);
+
+	return 0;
+}
+
 /* _PRODUCT_LAUNCHING_ENHANCED_
  *  app->indicatordisplay, app->portraitimg, app->landscapeimg,
  *  app->guestmode_appstatus
@@ -2090,6 +2134,8 @@ static int __insert_package_info(sqlite3 *db, manifest_x *mfx)
 	if (__insert_package_privilege_info(db, mfx))
 		return -1;
 	if (__insert_package_appdefined_privilege_info(db, mfx))
+		return -1;
+	if (__insert_package_dependency_info(db, mfx))
 		return -1;
 
 	return 0;

@@ -111,7 +111,8 @@ typedef enum {
 	PMINFO_PKGINFO_GET_DESCRIPTION = 0x0010,
 	PMINFO_PKGINFO_GET_PRIVILEGE = 0x0020,
 	PMINFO_PKGINFO_GET_APPDEFINED_PRIVILEGE = 0x0040,
-	PMINFO_PKGINFO_GET_ALL = 0x007F
+	PMINFO_PKGINFO_GET_DEPENDENCY = 0x0080,
+	PMINFO_PKGINFO_GET_ALL = 0x00FF
 } pkgmgrinfo_pkginfo_get_option;
 
 /**
@@ -322,6 +323,24 @@ typedef int (*pkgmgrinfo_pkg_privilege_list_cb) (const char *privilege_name,
 typedef int (*pkgmgrinfo_pkg_appdefined_privilege_list_cb) (const char *privilege_name,
 							const char *license_path,
 							void *user_data);
+/**
+ * @fn int (*pkgmgrinfo_pkg_dependency_list_cb) (const char *pkgid, const char *type, const char *required_version, void *user_data)
+ *
+ * @brief Specifies the dependency info of given package passed to pkgmgrinfo_pkginfo_foreach_dependency() or pkgmgrinfo_pkginfo_foreach_required_by()
+ *
+ * @param[in] pkgid the pkgid which has dependency with given package
+ * @param[in] type type of dependency
+ * @param[in] required_version required version of dependency
+ * @param[in] user_data user data passed
+ *
+ * @return 0 if success, negative value(<0) if fail. Callback is not called if return value is negative.\n
+ *
+ * @see  pkgmgrinfo_pkginfo_foreach_dependency()
+ * @see  pkgmgrinfo_pkginfo_foreach_required_by()
+ */
+typedef int (*pkgmgrinfo_pkg_dependency_list_cb) (const char *pkgid,
+		const char *type, const char *required_version,
+		void *user_data);
 
 /**
  * @fn int (*pkgmgrinfo_app_metadata_list_cb) (const char *metadata_key, const char *metadata_value, void *user_data)
