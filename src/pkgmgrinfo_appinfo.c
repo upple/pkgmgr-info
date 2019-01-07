@@ -155,7 +155,7 @@ static int _appinfo_get_category(sqlite3 *db, const char *appid,
 }
 
 static void __parse_appcontrol(GList **appcontrol, char *appcontrol_str,
-		char *visibility)
+		char *visibility, char *id)
 {
 	char *dup;
 	char *token;
@@ -187,6 +187,7 @@ static void __parse_appcontrol(GList **appcontrol, char *appcontrol_str,
 		if (token && strcmp(token, "NULL"))
 			ac->mime = strdup(token);
 		ac->visibility = strdup(visibility);
+		ac->id = strdup(id);
 		*appcontrol = g_list_append(*appcontrol, ac);
 	} while ((token = strtok_r(NULL, ";", &ptr)));
 
@@ -204,6 +205,7 @@ static int _appinfo_get_app_control(sqlite3 *db, const char *appid,
 	sqlite3_stmt *stmt;
 	char *str;
 	char *visibility;
+	char *id;
 
 	query = sqlite3_mprintf(query_raw, appid);
 	if (query == NULL) {
@@ -221,12 +223,15 @@ static int _appinfo_get_app_control(sqlite3 *db, const char *appid,
 	while (sqlite3_step(stmt) == SQLITE_ROW) {
 		str = NULL;
 		visibility = NULL;
+		id = NULL;
 		_save_column_str(stmt, 0, &str);
 		_save_column_str(stmt, 0, &visibility);
+		_save_column_str(stmt, 0, &id);
 		/* TODO: revise */
-		__parse_appcontrol(appcontrol, str, visibility);
+		__parse_appcontrol(appcontrol, str, visibility, id);
 		free(str);
 		free(visibility);
+		free(id);
 	}
 
 	sqlite3_finalize(stmt);
@@ -3621,5 +3626,62 @@ API int pkgmgrinfo_appinfo_is_guestmode_visibility(pkgmgrinfo_appinfo_h handle, 
 
 	val = info->app_info->guestmode_visibility;
 	*status = _get_bool_value(val);
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_appinfo_foreach_appcontrol_v2(pkgmgrinfo_appinfo_h handle,
+		pkgmgrinfo_app_control_list_cb_v2 appcontrol_func,
+		void *user_data)
+{
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "appinfo handle is NULL");
+	retvm_if(appcontrol_func == NULL, PMINFO_R_EINVAL, "Callback function is NULL");
+	int ret;
+	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
+	appcontrol_x *appcontrol;
+	GList *tmp;
+
+	if (info->app_info == NULL)
+		return PMINFO_R_ERROR;
+
+	for (tmp = info->app_info->appcontrol; tmp; tmp = tmp->next) {
+		appcontrol = (appcontrol_x *)tmp->data;
+		if (appcontrol == NULL ||
+				!strcasecmp(appcontrol->visibility, "remote-only"))
+			continue;
+		ret = appcontrol_func(appcontrol->operation, appcontrol->uri,
+				appcontrol->mime, appcontrol->id, user_data);
+		if (ret < 0)
+			break;
+	}
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_appinfo_foreach_remote_appcontrol_v2(
+		pkgmgrinfo_appinfo_h handle,
+		pkgmgrinfo_app_control_list_cb_v2 appcontrol_func,
+		void *user_data)
+{
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "appinfo handle is NULL");
+	retvm_if(appcontrol_func == NULL, PMINFO_R_EINVAL, "Callback function is NULL");
+	int ret;
+	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
+	appcontrol_x *appcontrol;
+	GList *tmp;
+
+	if (info->app_info == NULL)
+		return PMINFO_R_ERROR;
+
+	for (tmp = info->app_info->appcontrol; tmp; tmp = tmp->next) {
+		appcontrol = (appcontrol_x *)tmp->data;
+		if (appcontrol == NULL ||
+				!strcasecmp(appcontrol->visibility, "local-only"))
+			continue;
+		ret = appcontrol_func(appcontrol->operation, appcontrol->uri,
+				appcontrol->mime, appcontrol->id, user_data);
+		if (ret < 0)
+			break;
+	}
+
 	return PMINFO_R_OK;
 }
