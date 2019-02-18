@@ -84,6 +84,7 @@
       <xs:attribute name="appid" use="required" type="xs:string"/>
       <xs:attribute name="exec" use="required"/>
       <xs:attribute name="ambient-support" type="xs:boolean"/>
+      <xs:attribute name="api-version" type="xs:string"/>
       <xs:anyAttribute namespace="##any" processContents="lax"/>
     </xs:complexType>
   </xs:element>
@@ -113,6 +114,7 @@
       <xs:attribute name="permission-type" type="xs:string"/>
       <xs:attribute name="component-type" type="xs:string"/>
       <xs:attribute name="nodisplay" type="xs:boolean"/>
+      <xs:attribute name="api-version" type="xs:string"/>
       <xs:anyAttribute namespace="##any" processContents="lax"/>
     </xs:complexType>
   </xs:element>
@@ -163,6 +165,7 @@
       <xs:attribute name="ui-gadget" type="xs:boolean"/>
       <xs:attribute name="launch_mode" type="xs:string"/>
       <xs:attribute name="splash-screen-display" type="xs:boolean"/>
+      <xs:attribute name="api-version" type="xs:string"/>
       <xs:anyAttribute namespace="##any" processContents="lax"/>
     </xs:complexType>
   </xs:element>
@@ -178,6 +181,7 @@
       <xs:attribute name="multiple" type="xs:boolean"/>
       <xs:attribute name="nodisplay" type="xs:boolean"/>
       <xs:attribute name="type" use="required" type="xs:string"/>
+      <xs:attribute name="api-version" type="xs:string"/>
       <xs:anyAttribute namespace="##any" processContents="lax"/>
     </xs:complexType>
   </xs:element>
@@ -200,6 +204,7 @@
       <xs:attribute name="update-period" type="xs:nonNegativeInteger"/>
       <xs:attribute name="max-instance" type="xs:nonNegativeInteger"/>
       <xs:attribute name="preview" type="xs:string"/>
+      <xs:attribute name="api-version" type="xs:string"/>
       <xs:anyAttribute namespace="##any" processContents="lax"/>
     </xs:complexType>
   </xs:element>
@@ -391,6 +396,7 @@
       <xs:attribute name="appid" use="required" type="xs:string"/>
       <xs:attribute name="exec" use="required"/>
       <xs:attribute name="type" use="required" type="xs:string"/>
+      <xs:attribute name="api-version" type="xs:string"/>
       <xs:anyAttribute namespace="##any" processContents="lax"/>
     </xs:complexType>
   </xs:element>

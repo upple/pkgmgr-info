@@ -2028,7 +2028,7 @@ static int __insert_application_info(sqlite3 *db, manifest_x *mfx)
 		__BIND_INT(db, stmt, idx++, bg_category);
 		__BIND_TEXT(db, stmt, idx++, mfx->type ? mfx->type : "tpk");
 		__BIND_TEXT(db, stmt, idx++, mfx->root_path);
-		__BIND_TEXT(db, stmt, idx++, mfx->api_version);
+		__BIND_TEXT(db, stmt, idx++, app->api_version);
 		__BIND_TEXT(db, stmt, idx++, effective_appid);
 		__BIND_TEXT(db, stmt, idx++,
 				__get_bool(app->splash_screen_display, true));
