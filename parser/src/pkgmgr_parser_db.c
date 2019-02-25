@@ -343,11 +343,23 @@ static const char *cert_init_queries[] = {
 	NULL
 };
 
-static int __initialize_db(sqlite3 *db, const char *dbpath, uid_t uid)
+static int __create_tables(sqlite3 *db, const char **queries)
 {
 	int ret;
-	const char **queries;
 	int i;
+	for (i = 0; queries[i] != NULL; i++) {
+		ret = sqlite3_exec(db, queries[i], NULL, NULL, NULL);
+		if (ret != SQLITE_OK) {
+			_LOGE("exec failed: %s", sqlite3_errmsg(db));
+			return -1;
+		}
+	}
+	return 0;
+}
+
+static int __initialize_db(sqlite3 *db, const char *dbpath, uid_t uid)
+{
+	const char **queries;
 
 	if (__set_db_version(db))
 		return -1;
@@ -361,13 +373,9 @@ static int __initialize_db(sqlite3 *db, const char *dbpath, uid_t uid)
 		return -1;
 	}
 
-	for (i = 0; queries[i] != NULL; i++) {
-		ret = sqlite3_exec(db, queries[i], NULL, NULL, NULL);
-		if (ret != SQLITE_OK) {
-			_LOGE("exec failed: %s", sqlite3_errmsg(db));
-			return -1;
-		}
-	}
+	__BEGIN_TRANSACTION(db);
+	__DO_TRANSACTION(db, __create_tables(db, queries));
+	__END_TRANSACTION(db);
 
 	if (__set_db_permission(dbpath, uid))
 		_LOGE("failed to set db permission");
