@@ -225,6 +225,12 @@ typedef struct _pkgmgrinfo_appcontrol_x {
 	char **subapp;
 } pkgmgrinfo_appcontrol_x;
 
+/* for component-based-application */
+typedef struct _pkgmgr_compinfo_x {
+	const char *appid;
+	component_x *comp_info;
+} pkgmgr_compinfo_x;
+
 typedef struct _db_handle {
 	sqlite3 *dbHandle;
 	int ref;
