@@ -24,10 +24,17 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+#include <dlog.h>
 #include <tzplatform_config.h>
 
 #include "pkgmgr-info.h"
 #include "pkgmgr_parser_db.h"
+
+#ifdef LOG_TAG
+#undef LOG_TAG
+#endif
+
+#define LOG_TAG "PKG_DB_CREATOR"
 
 #ifndef OWNER_ROOT
 #define OWNER_ROOT 0
@@ -55,12 +62,12 @@ static int _remove_db(uid_t uid)
 
 	parser_db = getUserPkgParserDBPathUID(uid);
 	if (!parser_db) {
-		printf("Failed to get parser db path\n");
+		LOGE("Failed to get parser db path");
 		return -1;
 	}
 
 	if (_remove_file(parser_db) != 0) {
-		printf("Failed to remove parser db[%s]\n", parser_db);
+		LOGE("Failed to remove parser db[%s]", parser_db);
 		free(parser_db);
 		return -1;
 	}
@@ -68,7 +75,7 @@ static int _remove_db(uid_t uid)
 	snprintf(journal_path, sizeof(journal_path), "%s-journal", parser_db);
 	free(parser_db);
 	if (_remove_file(journal_path) != 0) {
-		printf("Failed to remove journal[%s]\n", journal_path);
+		LOGE("Failed to remove journal[%s]", journal_path);
 		return -1;
 	}
 
@@ -77,12 +84,12 @@ static int _remove_db(uid_t uid)
 
 	cert_db = getUserPkgCertDBPath();
 	if (!cert_db) {
-		printf("Failed to get cet db path\n");
+		LOGE("Failed to get cet db path");
 		return -1;
 	}
 
 	if (_remove_file(cert_db) != 0) {
-		printf("Failed to remove parser db[%s]\n", cert_db);
+		LOGE("Failed to remove parser db[%s]", cert_db);
 		free(cert_db);
 		return -1;
 	}
@@ -90,7 +97,7 @@ static int _remove_db(uid_t uid)
 	snprintf(journal_path, sizeof(journal_path), "%s-journal", cert_db);
 	free(cert_db);
 	if (_remove_file(journal_path) != 0) {
-		printf("Failed to remove journal[%s]\n", journal_path);
+		LOGE("Failed to remove journal[%s]", journal_path);
 		return -1;
 	}
 
@@ -103,23 +110,23 @@ int main(int argc, char *argv[])
 	int ret = 0;
 
 	if ((int)getuid() > OWNER_ROOT) {
-		printf("This cmd is not allowed for regular user\n");
+		LOGE("This cmd is not allowed for regular user");
 		return -1;
 	}
 
 	if (argc == 1) {
-		printf("argument should be provided\n");
+		LOGE("argument should be provided");
 		return -1;
 	}
 
 	uid = atoi(argv[1]);
 	ret = _remove_db((uid_t)uid);
 	if (ret != 0)
-		printf("failed to remove database for uid[%d]\n", uid);
+		LOGE("failed to remove database for uid[%d]", uid);
 
 	ret = pkgmgr_parser_initialize_parser_db((uid_t)uid);
 	if (ret != 0) {
-		printf("failed to create parser db for uid [%d], err[%d]\n", uid, ret);
+		LOGE("failed to create parser db for uid [%d], err[%d]", uid, ret);
 		return -1;
 
 	}
@@ -127,7 +134,7 @@ int main(int argc, char *argv[])
 	if (uid == 0) {
 		ret = pkgmgr_parser_initialize_cert_db();
 		if (ret != 0) {
-			printf("failed to create cert db for uid [%d], err[%d]\n", uid, ret);
+			LOGE("failed to create cert db for uid [%d], err[%d]", uid, ret);
 			return -1;
 		}
 	}

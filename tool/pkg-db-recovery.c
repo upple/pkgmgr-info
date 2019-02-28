@@ -34,10 +34,17 @@
 #include <pwd.h>
 #include <unistd.h>
 
+#include <dlog.h>
 #include <sqlite3.h>
 #include <tzplatform_config.h>
 
 #include <pkgmgr_parser_db.h>
+
+#ifdef LOG_TAG
+#undef LOG_TAG
+#endif
+
+#define LOG_TAG "PKG_DB_RECOVERY"
 
 #ifndef APPFW_USER
 #define APPFW_USER "app_fw"
@@ -66,12 +73,25 @@ static char *__get_dbpath(uid_t uid)
 
 	db_path = tzplatform_getenv(TZ_SYS_DB);
 	if (db_path == NULL) {
-		printf("Failed to get TZ_SYS_DB path");
+		LOGE("Failed to get TZ_SYS_DB path");
 		return NULL;
 	}
 
 	snprintf(path, sizeof(path), "%s/user/%d/.pkgmgr_parser.db", db_path, uid);
 	return strdup(path);
+}
+
+#define BUSY_WAITING_USEC (1000000 / 10 / 2) /* 0.05 sec */
+#define BUSY_WAITING_MAX 100 /* wait for max 5 sec */
+static int __db_busy_handler(void *data, int count)
+{
+	if (count < BUSY_WAITING_MAX) {
+		usleep(BUSY_WAITING_USEC);
+		return 1;
+	} else {
+		/* sqlite3_prepare_v2 will return SQLITE_BUSY */
+		return 0;
+	}
 }
 
 static bool __integrity_check(const char *db_path)
@@ -86,31 +106,39 @@ static bool __integrity_check(const char *db_path)
 	ret = sqlite3_open_v2(db_path, &db,
 			SQLITE_OPEN_READWRITE, NULL);
 	if (ret != SQLITE_OK) {
-		printf("Failed to open db\n");
+		LOGE("Failed to open db");
 		return false;
+	}
+
+	ret = sqlite3_busy_handler(db, __db_busy_handler, NULL);
+	if (ret != SQLITE_OK) {
+		LOGE("failed to register busy handler: %s",
+				sqlite3_errmsg(db));
+		sqlite3_close_v2(db);
+		return ret;
 	}
 
 	ret = sqlite3_prepare_v2(db, integrity_check_query,
 			strlen(integrity_check_query), &stmt, NULL);
 	if (ret != SQLITE_OK) {
-		printf("Failed to check integrity_check : %s\n", sqlite3_errmsg(db));
+		LOGE("Failed to check integrity_check : %s", sqlite3_errmsg(db));
 		goto err;
 	}
 
 	ret = sqlite3_step(stmt);
 	if (ret != SQLITE_ROW) {
-		printf("Failed to check integrity db :%s\n", sqlite3_errmsg(db));
+		LOGE("Failed to check integrity db :%s", sqlite3_errmsg(db));
 		goto err;
 	}
 
 	check_result = (const char *)sqlite3_column_text(stmt, 0);
 	if (!check_result) {
-		printf("Failed to check integrity db :%s\n", sqlite3_errmsg(db));
+		LOGE("Failed to check integrity db :%s", sqlite3_errmsg(db));
 		goto err;
 	}
 
 	if (strcasecmp(check_result, "ok") != 0) {
-		printf("db corrupted :%s\n", db_path);
+		LOGE("db corrupted :%s", db_path);
 		goto err;
 	}
 
@@ -139,9 +167,9 @@ static bool __change_owner(const char *files[2], uid_t uid)
 		ret = getpwnam_r(APPFW_USER, &pwd, buf, sizeof(buf), &result);
 		if (result == NULL) {
 			if (ret == 0)
-				printf("no such user: %d\n", uid);
+				LOGE("no such user: %d", uid);
 			else
-				printf("getpwnam_r failed: %d", errno);
+				LOGE("getpwnam_r failed: %d", errno);
 			return false;
 		}
 		uid = pwd.pw_uid;
@@ -150,32 +178,32 @@ static bool __change_owner(const char *files[2], uid_t uid)
 	ret = getpwuid_r(uid, &pwd, buf, sizeof(buf), &result);
 	if (result == NULL) {
 		if (ret == 0)
-			printf("no such user: %d\n", uid);
+			LOGE("no such user: %d", uid);
 		else
-			printf("getpwuid_r failed: %d\n", errno);
+			LOGE("getpwuid_r failed: %d", errno);
 		return false;
 	}
 
 	for (i = 0; i < 2; i++) {
 		fd = open(files[i], O_RDONLY);
 		if (fd == -1) {
-			printf("open %s failed: %d\n", files[i], errno);
+			LOGE("open %s failed: %d", files[i], errno);
 			return false;
 		}
 		ret = fstat(fd, &sb);
 		if (ret == -1) {
-			printf("stat %s failed: %d\n", files[i], errno);
+			LOGE("stat %s failed: %d", files[i], errno);
 			close(fd);
 			return false;
 		}
 		if (S_ISLNK(sb.st_mode)) {
-			printf("%s is symlink!\n", files[i]);
+			LOGE("%s is symlink!", files[i]);
 			close(fd);
 			return false;
 		}
 		ret = fchown(fd, uid, pwd.pw_gid);
 		if (ret == -1) {
-			printf("fchown %s failed: %d\n", files[i], errno);
+			LOGE("fchown %s failed: %d", files[i], errno);
 			close(fd);
 			return false;
 		}
@@ -185,7 +213,7 @@ static bool __change_owner(const char *files[2], uid_t uid)
 			mode |= S_IWOTH;
 		ret = fchmod(fd, mode);
 		if (ret == -1) {
-			printf("fchmod %s failed: %d\n", files[i], errno);
+			LOGE("fchmod %s failed: %d", files[i], errno);
 			close(fd);
 			return false;;
 		}
@@ -210,7 +238,7 @@ static void __change_permission(uid_t uid)
 		files[1] = journal_file;
 
 		if (!__change_owner(files, uid)) {
-			printf("Failed to change ownership\n");
+			LOGE("Failed to change ownership");
 			return;
 		}
 
@@ -219,7 +247,7 @@ static void __change_permission(uid_t uid)
 				"%s-journal", PKGMGR_CERT_DB_FILE);
 		files[1] = journal_file;
 		if (!__change_owner(files, uid)) {
-			printf("Failed to change ownership\n");
+			LOGE("Failed to change ownership");
 			return;
 		}
 	} else {
@@ -240,7 +268,7 @@ static void __change_permission(uid_t uid)
 		files[1] = journal_file;
 
 		if (!__change_owner(files, uid)) {
-			printf("Failed to change ownership\n");
+			LOGE("Failed to change ownership");
 			return;
 		}
 	}
@@ -328,7 +356,7 @@ static void __check_user_db()
 		if (!tmp_info)
 			continue;
 		if (!__integrity_check(tmp_info->db_path)) {
-			printf("User db for %d has corrupted\n", (int)tmp_info->uid);
+			LOGE("User db for %d has corrupted", (int)tmp_info->uid);
 			__initdb(tmp_info->uid);
 		}
 	}
@@ -355,7 +383,7 @@ static void _get_user_list()
 
 	db_path = tzplatform_getenv(TZ_SYS_DB);
 	if (db_path == NULL) {
-		printf("Failed to get TZ_SYS_DB path");
+		LOGE("Failed to get TZ_SYS_DB path");
 		return;
 	}
 
@@ -368,7 +396,7 @@ static void _get_user_list()
 
 		ret = stat(abs_dirname, &stats);
 		if (ret != 0) {
-			printf("failed to stat: %d (%s)", errno, abs_dirname);
+			LOGE("failed to stat: %d (%s)", errno, abs_dirname);
 			continue;
 		}
 
@@ -397,11 +425,11 @@ static void _get_user_list()
 static void _check_db()
 {
 	if (!__integrity_check(PKGMGR_CERT_DB_FILE)) {
-		printf("Cert db corrupted. restore entire pkgmgr db\n");
+		LOGE("Cert db corrupted. restore entire pkgmgr db");
 		__initdb_all();
 		return;
 	} else if (!__integrity_check(PKGMGR_PARSER_DB_FILE)) {
-		printf("Global parser db corrupted. restore entire pkgmgr db\n");
+		LOGE("Global parser db corrupted. restore entire pkgmgr db");
 		__initdb_all();
 		return;
 	}
@@ -412,7 +440,7 @@ static void _check_db()
 int main(int argc, char *argv[])
 {
 	if ((int)getuid() > REGULAR_USER) {
-		printf("This cmd is not allowed for regular user\n");
+		LOGE("This cmd is not allowed for regular user");
 		return -1;
 	}
 

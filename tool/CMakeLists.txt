@@ -6,10 +6,10 @@ CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
 SET(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
 
 ### Get required CFLAGS, LDFLAGS from pkg-config
-SET(PKG_DB_RECOVERY pkg-db-recovery)
+SET(PKG_DB_RECOVERY "pkg-db-recovery")
 SET(PKG_DB_CREATOR "pkg-db-creator")
 include(FindPkgConfig)
-pkg_check_modules(TOOL_DEPS REQUIRED glib-2.0 sqlite3 libtzplatform-config)
+pkg_check_modules(TOOL_DEPS REQUIRED glib-2.0 sqlite3 libtzplatform-config dlog)
 
 FOREACH(FLAG ${TOOL_DEPS_CFLAGS})
 	SET(${CMAKE_C_FLAGS} "${CMAKE_C_FLAGS} ${FLAG}")
