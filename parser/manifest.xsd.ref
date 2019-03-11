@@ -27,6 +27,7 @@
         <xs:element ref="packages:feature"/>
         <xs:element ref="packages:trust-anchor"/>
         <xs:element ref="packages:component-based-application"/>
+        <xs:element ref="packages:dependencies"/>
       </xs:choice>
       <xs:attribute name="storeclient-id" type="xs:string"/>
       <xs:attribute name="install-location" type="packages:InstallLocationType"/>
@@ -461,6 +462,19 @@
   <xs:element name="service-component">
     <xs:complexType>
       <xs:attribute name="id" use="required" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dependencies">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded" minOccurs="0">
+        <xs:element ref="packages:dependency"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dependency">
+    <xs:complexType mixed="true">
+      <xs:attribute name="type" use="required" type="xs:string"/>
+      <xs:attribute name="required-version" type="xs:string"/>
     </xs:complexType>
   </xs:element>
 </xs:schema>
