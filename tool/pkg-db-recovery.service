@@ -4,6 +4,8 @@ DefaultDependencies=false
 Before=ac.service
 
 [Service]
+Type=oneshot
+RemainAfterExit=yes
 SmackProcessLabel=System
 ExecStart=/usr/bin/pkg-db-recovery
 
