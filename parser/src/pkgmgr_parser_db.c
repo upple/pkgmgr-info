@@ -2017,7 +2017,8 @@ static int __insert_application_info(sqlite3 *db, manifest_x *mfx)
 				__get_bool(app->process_pool, false));
 		__BIND_TEXT(db, stmt, idx++, app->launch_mode);
 		__BIND_TEXT(db, stmt, idx++, __get_bool(app->ui_gadget, false));
-		__BIND_TEXT(db, stmt, idx++, app->support_mode);
+		__BIND_TEXT(db, stmt, idx++,
+				app->support_mode ? app->support_mode : "0");
 		__BIND_TEXT(db, stmt, idx++,
 				__get_bool(mfx->support_disable, false));
 		__BIND_TEXT(db, stmt, idx++, app->component_type);
@@ -2250,7 +2251,8 @@ static int __insert_package_info(sqlite3 *db, manifest_x *mfx)
 	__BIND_TEXT(db, stmt, idx++, mfx->root_path);
 	__BIND_TEXT(db, stmt, idx++, mfx->external_path);
 	__BIND_TEXT(db, stmt, idx++, mfx->csc_path);
-	__BIND_TEXT(db, stmt, idx++, mfx->support_mode);
+	__BIND_TEXT(db, stmt, idx++,
+			mfx->support_mode ? mfx->support_mode : "0");
 	__BIND_TEXT(db, stmt, idx++, __get_bool(mfx->support_disable, false));
 
 	ret = sqlite3_step(stmt);
