@@ -225,11 +225,6 @@ typedef void *pkgmgrinfo_appcontrol_h;
 typedef void *pkgmgrinfo_archiveinfo_h;
 
 /**
- * @brief A handle to get component information
- */
-typedef void *pkgmgrinfo_compinfo_h;
-
-/**
  * @brief type definition.
  */
 typedef void pkgmgrinfo_client;
@@ -453,21 +448,6 @@ typedef int (*pkgmgrinfo_app_splash_screen_list_cb)(const char *src,
 		const char *type, const char *orientation,
 		const char *indicatordisplay, const char *operation,
 		const char *color_depth, void *user_data);
-
-/**
- * @fn int (*pkgmgrinfo_component_info_list_cb)(
- *              const pkgmgrinfo_compinfo_h handle, void *user_data);
- * @brief Specifies the type of function passed to pkgmgrinfo_appinfo_foreach_component_info()
- *
- * @param[in]   handle          The handle of the component info
- * @param[in]   user_data       The user data passed from pkgmgrinfo_appinfo_foreach_component_info()
- *
- * @return 0 if success, negative value(<0) if fail. Callback is not called if return value is negative.\n
- *
- * @see pkgmgrinfo_appinfo_foreach_component_info()
- */
-typedef int (*pkgmgrinfo_component_info_list_cb)(
-		const pkgmgrinfo_compinfo_h handle, void *user_data);
 
 /**
  * @brief Install Location Types
