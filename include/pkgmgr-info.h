@@ -1950,7 +1950,7 @@ int pkgmgrinfo_pkginfo_is_readonly(pkgmgrinfo_pkginfo_h handle, bool *readonly);
 
 /**
  * @fn int pkgmgrinfo_pkginfo_is_update(pkgmgrinfo_pkginfo_h handle, bool *update)
- * @brief	This API gets the package 'upate' value from the package ID
+ * @brief	This API gets the package 'update' value from the package ID
  *
  * @par		This API is for package-manager client application
  * @par Sync (or) Async : Synchronous API
