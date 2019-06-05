@@ -97,6 +97,7 @@ static int __db_busy_handler(void *data, int count)
 static bool __integrity_check(const char *db_path)
 {
 	int ret = -1;
+	int persist_wal = 1;
 	sqlite3_stmt *stmt = NULL;
 	const char *check_result;
 	static const char integrity_check_query[] =
@@ -113,6 +114,14 @@ static bool __integrity_check(const char *db_path)
 	ret = sqlite3_busy_handler(db, __db_busy_handler, NULL);
 	if (ret != SQLITE_OK) {
 		LOGE("failed to register busy handler: %s",
+				sqlite3_errmsg(db));
+		sqlite3_close_v2(db);
+		return ret;
+	}
+
+	ret = sqlite3_file_control(db, NULL, SQLITE_FCNTL_PERSIST_WAL, &persist_wal);
+	if (ret != SQLITE_OK) {
+		LOGE("failed to sqlite3_file_control: %s",
 				sqlite3_errmsg(db));
 		sqlite3_close_v2(db);
 		return ret;
