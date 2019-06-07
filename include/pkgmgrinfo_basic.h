@@ -67,11 +67,6 @@ typedef struct license_x {
 	char *lang;
 } license_x;
 
-typedef struct condition_x {
-	char *name;
-	char *text;
-} condition_x;
-
 typedef struct notification_x {
 	char *name;
 	char *text;
