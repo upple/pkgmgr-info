@@ -10,5 +10,4 @@ SmackProcessLabel=System
 ExecStart=/usr/bin/pkg-db-recovery
 
 [Install]
-WantedBy=multi-user.target
-
+WantedBy=basic.target

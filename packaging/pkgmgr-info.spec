@@ -57,8 +57,8 @@ MAJORVER=`echo %{version} | awk 'BEGIN {FS="."}{print $1}'`
 %install
 %make_install
 
-mkdir -p %{buildroot}%{_unitdir}/multi-user.target.wants
-ln -sf ../pkg-db-recovery.service %{buildroot}%{_unitdir}/multi-user.target.wants/pkg-db-recovery.service
+mkdir -p %{buildroot}%{_unitdir}/basic.target.wants
+ln -sf ../pkg-db-recovery.service %{buildroot}%{_unitdir}/basic.target.wants/pkg-db-recovery.service
 
 %post
 /sbin/ldconfig
@@ -77,7 +77,7 @@ ln -sf ../pkg-db-recovery.service %{buildroot}%{_unitdir}/multi-user.target.want
 %{_bindir}/pkg-db-recovery
 %{_bindir}/pkg-db-creator
 %{_unitdir}/pkg-db-recovery.service
-%{_unitdir}/multi-user.target.wants/pkg-db-recovery.service
+%{_unitdir}/basic.target.wants/pkg-db-recovery.service
 
 %files devel
 %manifest %{name}.manifest
