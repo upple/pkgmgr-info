@@ -1,6 +1,6 @@
 [Unit]
 Description=Package DB Recovery Service
-DefaultDependencies=false
+DefaultDependencies=no
 Before=ac.service
 
 [Service]
