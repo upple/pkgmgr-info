@@ -575,8 +575,10 @@ int __open_db(const char *path, sqlite3 **db, int flags)
 	int no_checkpoint = 1;
 
 	ret = sqlite3_open_v2(path, db, flags, NULL);
-	if (ret != SQLITE_OK)
+	if (ret != SQLITE_OK) {
+		sqlite3_close_v2(*db);
 		return ret;
+	}
 
 	ret = sqlite3_busy_handler(*db, __db_busy_handler, NULL);
 	if (ret != SQLITE_OK) {

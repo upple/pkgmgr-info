@@ -541,6 +541,7 @@ API int pkgmgr_parser_initialize_parser_db(uid_t uid)
 			SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, NULL);
 	if (ret != SQLITE_OK) {
 		_LOGE("open db failed: %d", ret);
+		sqlite3_close_v2(db);
 		return PM_PARSER_R_ERROR;
 	}
 
@@ -577,6 +578,7 @@ API int pkgmgr_parser_initialize_cert_db(void)
 			SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, NULL);
 	if (ret != SQLITE_OK) {
 		_LOGE("open db failed: %d", ret);
+		sqlite3_close_v2(db);
 		return PM_PARSER_R_ERROR;
 	}
 
@@ -647,8 +649,10 @@ static int __open_db(uid_t uid, const char *path, sqlite3 **db, int flags)
 	int persist_wal = 1;
 
 	ret = sqlite3_open_v2(path, db, flags, NULL);
-	if (ret != SQLITE_OK)
+	if (ret != SQLITE_OK) {
+		sqlite3_close_v2(*db);
 		return ret;
+	}
 
 	ret = sqlite3_busy_handler(*db, __db_busy_handler, (void *)path);
 	if (ret != SQLITE_OK) {

@@ -108,6 +108,7 @@ static bool __integrity_check(const char *db_path)
 			SQLITE_OPEN_READWRITE, NULL);
 	if (ret != SQLITE_OK) {
 		LOGE("Failed to open db");
+		sqlite3_close_v2(db);
 		return false;
 	}
 
