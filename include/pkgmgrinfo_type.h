@@ -326,7 +326,7 @@ typedef int (*pkgmgrinfo_pkg_appdefined_privilege_list_cb) (const char *privileg
 /**
  * @fn int (*pkgmgrinfo_pkg_dependency_list_cb) (const char *from, const char *to, const char *type, const char *required_version, void *user_data)
  *
- * @brief Specifies the dependency info of given package passed to pkgmgrinfo_pkginfo_foreach_dependency() or pkgmgrinfo_pkginfo_foreach_required_by()
+ * @brief Specifies the dependency info of given package passed to pkgmgrinfo_pkginfo_foreach_dependency(), pkgmgrinfo_pkginfo_foreach_required_by(), pkgmgrinfo_archiveinfo_foreach_dependency()
  *
  * @param[in] from the pkgid which depends other package
  * @param[in] to the pkgid which has dependency with given package
@@ -448,6 +448,8 @@ typedef int (*pkgmgrinfo_app_splash_screen_list_cb)(const char *src,
 		const char *type, const char *orientation,
 		const char *indicatordisplay, const char *operation,
 		const char *color_depth, void *user_data);
+
+
 
 /**
  * @brief Install Location Types
