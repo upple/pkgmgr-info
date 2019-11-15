@@ -621,6 +621,7 @@ static int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 			info->background_category = __get_background_category(
 					bg_category_str);
 			free(bg_category_str);
+			bg_category_str = NULL;
 		}
 
 		info->for_all_users =
