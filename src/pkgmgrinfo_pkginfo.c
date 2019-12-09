@@ -253,6 +253,11 @@ static int _pkginfo_get_privilege(sqlite3 *db, const char *pkgid,
 
 	while (sqlite3_step(stmt) == SQLITE_ROW) {
 		privilege = calloc(1, sizeof(privilege_x));
+		if (!privilege) {
+			LOGE("failed to alloc memory");
+			sqlite3_finalize(stmt);
+			return PMINFO_R_ERROR;
+		}
 		_save_column_str(stmt, 0, &privilege->value);
 		_save_column_str(stmt, 1, &privilege->type);
 		*privileges = g_list_append(*privileges,

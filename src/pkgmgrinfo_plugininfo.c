@@ -125,11 +125,11 @@ API int pkgmgrinfo_plugininfo_foreach_plugininfo(const char *pkgid,
 		if (ret != 0)
 			break;
 	}
-	g_list_free_full(plugin_list, _free_plugin);
 
 catch:
 	sqlite3_finalize(stmt);
 	sqlite3_close_v2(db);
+	g_list_free_full(plugin_list, _free_plugin);
 
 	return ret;
 
