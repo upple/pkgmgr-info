@@ -791,6 +791,7 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
 				appid, uid);
 		g_hash_table_destroy(list);
 		free(locale);
+		free(info);
 		return PMINFO_R_ENOENT;
 	}
 	info->locale = locale;
@@ -799,6 +800,7 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
 		_LOGE("out of memory");
 		g_hash_table_destroy(list);
 		free(locale);
+		free(info);
 		return PMINFO_R_ERROR;
 	}
 
