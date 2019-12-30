@@ -22,6 +22,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/smack.h>
+#include <sys/sysmacros.h>
 #include <linux/limits.h>
 #include <unistd.h>
 #include <pwd.h>
