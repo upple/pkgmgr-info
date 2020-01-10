@@ -1364,8 +1364,12 @@ static gint __check_icon_resolution(const char *orig_icon_path,
 			strlen(orig_icon_path) - (strlen(icon_filename) - 1),
 			"%s", orig_icon_path);
 	for (i = 0; i < 2; i++) {
-		snprintf(modified_iconpath, BUFSIZE - 1, "%s/%s%s",
+		ret = snprintf(modified_iconpath, BUFSIZE - 1, "%s/%s%s",
 				icon_path, dpi_path[i], icon_filename);
+		if (ret < 0 || ret > BUFSIZE -1) {
+			_LOGE("snprintf fail");
+			return -1;
+		}
 		if (access(modified_iconpath, F_OK) != -1) {
 			/* if exists, return modified icon path */
 			*new_icon_path = strdup(modified_iconpath);

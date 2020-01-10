@@ -1323,6 +1323,7 @@ static char *__get_parser_plugin(const char *type)
 	char buffer[1024] = { 0 };
 	char temp_path[1024] = { 0 };
 	char *path = NULL;
+	int ret = -1;
 
 	if (type == NULL) {
 		_LOGE("invalid argument\n");
@@ -1357,7 +1358,11 @@ static char *__get_parser_plugin(const char *type)
 		return NULL;
 	}
 
-	snprintf(temp_path, sizeof(temp_path) - 1, "%slib%s.so", path, type);
+	ret = snprintf(temp_path, sizeof(temp_path) - 1, "%slib%s.so", path, type);
+	if (ret < 0 || ret > sizeof(temp_path) -1) {
+		_LOGE("snprintf fail");
+		return NULL;
+	}
 
 	return strdup(temp_path);
 }
@@ -1649,7 +1654,12 @@ static int __run_metadata_parser_prestep(manifest_x *mfx, char *md_key, ACTION_T
 				continue;
 			/* get glist of metadata key and value combination */
 			memset(buffer, 0x00, 1024);
-			snprintf(buffer, 1024, "%s/", md_key);
+			ret = snprintf(buffer, 1024, "%s/", md_key);
+			if (ret < 0 || ret > 1024) {
+				_LOGD("snprintf fail\n");
+				ret = -1;
+				goto END;
+			}
 			if ((md->key && md->value) && (strncmp(md->key, md_key, strlen(md_key)) == 0) && (strncmp(buffer, md->key, strlen(buffer)) == 0)) {
 				md_detail = (__metadata_t*) calloc(1, sizeof(__metadata_t));
 				if (md_detail == NULL) {
@@ -1876,7 +1886,12 @@ static int __run_category_parser_prestep(manifest_x *mfx, char *category_key, AC
 			category = (const char *)category_tmp->data;
 			/* get glist of category key and value combination */
 			memset(buffer, 0x00, 1024);
-			snprintf(buffer, 1024, "%s/", category_key);
+			ret = snprintf(buffer, 1024, "%s/", category_key);
+			if (ret < 0 || ret > 1024) {
+				_LOGD("snprintf fail\n");
+				ret = -1;
+				goto END;
+			}
 			if ((category) && (strncmp(category, category_key, strlen(category_key)) == 0)) {
 				category_detail = (__category_t*) calloc(1, sizeof(__category_t));
 				if (category_detail == NULL) {
