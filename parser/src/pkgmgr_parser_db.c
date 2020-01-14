@@ -438,7 +438,7 @@ static void __check_db_lock(const char *dbpath)
 	int pid;
 	unsigned int maj;
 	unsigned int min;
-	ino_t ino;
+	unsigned long long ino;
 	char cmdline[BUFSIZE];
 	char name[BUFSIZE];
 	size_t len;
@@ -454,7 +454,7 @@ static void __check_db_lock(const char *dbpath)
 		return;
 	}
 
-	while (fscanf(fp, "%*s %*s %*s %5s %d %x:%x:%lu %*s %*s",
+	while (fscanf(fp, "%*s %*s %*s %5s %d %x:%x:%llu %*s %*s",
 				type, &pid, &maj, &min, &ino) != EOF) {
 		if (maj != major(sb.st_dev) || min != minor(sb.st_dev) ||
 				ino != sb.st_ino || pid == getpid() ||
