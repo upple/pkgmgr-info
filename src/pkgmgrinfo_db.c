@@ -179,8 +179,7 @@ API char *getUserPkgParserDBPathUID(uid_t uid)
 			tzplatform_reset_user();
 		}
 		/* just allow certain users to create the dbspace directory if needed. */
-		if (uid_caller == ROOT_UID || uid_caller == APPFW_UID ||
-				uid_caller == uid)
+		if (uid_caller == ROOT_UID || uid_caller == APPFW_UID)
 			_mkdir_for_user(db_path, uid, gid);
 	}
 	free(db_path);
