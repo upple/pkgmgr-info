@@ -131,7 +131,7 @@ int main(int argc, char *argv[])
 
 	}
 
-	if (uid == 0) {
+	if (uid == GLOBAL_USER || uid == OWNER_ROOT) {
 		ret = pkgmgr_parser_initialize_cert_db();
 		if (ret != 0) {
 			LOGE("failed to create cert db for uid [%d], err[%d]", uid, ret);
