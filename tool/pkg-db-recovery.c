@@ -315,6 +315,10 @@ static void _get_user_list()
 
 	snprintf(traverse_path, sizeof(traverse_path), "%s/user", db_path);
 	dir = opendir(traverse_path);
+	if (!dir) {
+		LOGE("Failed to open dir: %d (%s)", errno, traverse_path);
+		return;
+	}
 
 	while ((ent = readdir(dir)) != NULL) {
 		ret = snprintf(abs_dirname, PATH_MAX, "%s/%s", traverse_path,
