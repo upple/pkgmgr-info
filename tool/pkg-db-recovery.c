@@ -350,7 +350,7 @@ static void _get_user_list()
 
 		info->uid = uid;
 		info->db_path = __get_dbpath(uid);
-		user_info_list = g_list_append(user_info_list, info);
+		user_info_list = g_list_prepend(user_info_list, info);
 	}
 
 	closedir(dir);

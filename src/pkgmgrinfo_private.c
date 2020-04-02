@@ -463,7 +463,7 @@ int _add_icon_info_into_list(const char *locale, char *value, GList **icon)
 	}
 	info->text = value;
 	info->lang = strdup(locale);
-	*icon = g_list_append(*icon, info);
+	*icon = g_list_prepend(*icon, info);
 
 	return PMINFO_R_OK;
 }
@@ -479,7 +479,7 @@ int _add_label_info_into_list(const char *locale, char *value, GList **label)
 	}
 	info->text = value;
 	info->lang = strdup(locale);
-	*label = g_list_append(*label, info);
+	*label = g_list_prepend(*label, info);
 
 	return PMINFO_R_OK;
 }

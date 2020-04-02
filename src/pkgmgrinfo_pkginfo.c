@@ -176,7 +176,7 @@ static int _pkginfo_add_description_info_into_list(const char *locale,
 	}
 	info->lang = strdup(locale);
 	info->text = record;
-	*description = g_list_append(*description, info);
+	*description = g_list_prepend(*description, info);
 
 	return PMINFO_R_OK;
 }
@@ -217,7 +217,7 @@ static int _pkginfo_get_plugin_execution_info(sqlite3 *db, const char *pkgid,
 		_save_column_str(stmt, 0, &plugin->appid);
 		_save_column_str(stmt, 1, &plugin->plugin_type);
 		_save_column_str(stmt, 2, &plugin->plugin_name);
-		*plugins = g_list_append(*plugins,
+		*plugins = g_list_prepend(*plugins,
 				(gpointer)plugin);
 	}
 
@@ -260,7 +260,7 @@ static int _pkginfo_get_privilege(sqlite3 *db, const char *pkgid,
 		}
 		_save_column_str(stmt, 0, &privilege->value);
 		_save_column_str(stmt, 1, &privilege->type);
-		*privileges = g_list_append(*privileges,
+		*privileges = g_list_prepend(*privileges,
 				(gpointer)privilege);
 	}
 
@@ -304,7 +304,7 @@ static int _pkginfo_get_appdefined_privilege(sqlite3 *db, const char *pkgid,
 		_save_column_str(stmt, 0, &privilege->value);
 		_save_column_str(stmt, 1, &privilege->license);
 		_save_column_str(stmt, 2, &privilege->type);
-		*privileges = g_list_append(*privileges,
+		*privileges = g_list_prepend(*privileges,
 				(gpointer)privilege);
 	}
 
@@ -347,7 +347,7 @@ static int _pkginfo_get_dependency(sqlite3 *db, const char *pkgid,
 		_save_column_str(stmt, 0, &dependency->depends_on);
 		_save_column_str(stmt, 1, &dependency->type);
 		_save_column_str(stmt, 2, &dependency->required_version);
-		*dependencies = g_list_append(*dependencies,
+		*dependencies = g_list_prepend(*dependencies,
 				(gpointer)dependency);
 	}
 
@@ -631,7 +631,7 @@ static int _pkginfo_get_packages(uid_t uid, const char *locale,
 			_save_column_str(stmt, idx++, &author->text);
 			_save_column_str(stmt, idx++, &author->email);
 			_save_column_str(stmt, idx++, &author->href);
-			info->author = g_list_append(info->author, author);
+			info->author = g_list_prepend(info->author, author);
 		}
 
 		if (flag & PMINFO_PKGINFO_GET_LABEL) {
@@ -2225,7 +2225,7 @@ static int _get_depends_on(sqlite3 *db, const char *pkgid, GQueue **queue,
 		_save_column_str(stmt, 2, &req->type);
 		_save_column_str(stmt, 3, &req->version);
 
-		*pkg_list = g_list_append(*pkg_list, req);
+		*pkg_list = g_list_prepend(*pkg_list, req);
 		g_queue_push_tail(*queue, strdup(req->from));
 	}
 

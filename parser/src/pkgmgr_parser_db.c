@@ -1117,7 +1117,7 @@ static void __find_appcontrol_splashscreen_with_dpi(gpointer data,
 	if (__check_dpi(ss->dpi, dpi) != 0)
 		return;
 
-	*list = g_list_append(*list, ss);
+	*list = g_list_prepend(*list, ss);
 }
 
 static void __find_appcontrol_splashscreen(gpointer data, gpointer user_data)
@@ -1138,7 +1138,7 @@ static void __find_appcontrol_splashscreen(gpointer data, gpointer user_data)
 			return;
 	}
 
-	*list = g_list_append(*list, ss);
+	*list = g_list_prepend(*list, ss);
 }
 
 static GList *__find_splashscreens(GList *splashscreens)
@@ -1156,10 +1156,10 @@ static GList *__find_splashscreens(GList *splashscreens)
 
 	ss = __find_default_splashscreen(splashscreens, "portrait");
 	if (ss)
-		list = g_list_append(list, ss);
+		list = g_list_prepend(list, ss);
 	ss = __find_default_splashscreen(splashscreens, "landscape");
 	if (ss)
-		list = g_list_append(list, ss);
+		list = g_list_prepend(list, ss);
 
 	return list;
 }

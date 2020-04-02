@@ -147,7 +147,7 @@ static int _appinfo_get_category(sqlite3 *db, const char *appid,
 		val = NULL;
 		_save_column_str(stmt, 0, &val);
 		if (val)
-			*category = g_list_append(*category, (gpointer)val);
+			*category = g_list_prepend(*category, (gpointer)val);
 	}
 
 	sqlite3_finalize(stmt);
@@ -189,7 +189,7 @@ static void __parse_appcontrol(GList **appcontrol, char *appcontrol_str,
 			ac->mime = strdup(token);
 		ac->visibility = strdup(visibility);
 		ac->id = strdup(id);
-		*appcontrol = g_list_append(*appcontrol, ac);
+		*appcontrol = g_list_prepend(*appcontrol, ac);
 	} while ((token = strtok_r(NULL, ";", &ptr)));
 
 	free(dup);
@@ -277,7 +277,7 @@ static int _appinfo_get_metadata(sqlite3 *db, const char *appid,
 		idx = 0;
 		_save_column_str(stmt, idx++, &info->key);
 		_save_column_str(stmt, idx++, &info->value);
-		*metadata = g_list_append(*metadata, info);
+		*metadata = g_list_prepend(*metadata, info);
 	}
 
 	sqlite3_finalize(stmt);
@@ -325,7 +325,7 @@ static int _appinfo_get_splashscreens(sqlite3 *db, const char *appid,
 		_save_column_str(stmt, idx++, &info->indicatordisplay);
 		_save_column_str(stmt, idx++, &info->operation);
 		_save_column_str(stmt, idx++, &info->color_depth);
-		*splashscreens = g_list_append(*splashscreens, info);
+		*splashscreens = g_list_prepend(*splashscreens, info);
 	}
 
 	sqlite3_finalize(stmt);
@@ -345,30 +345,30 @@ static GList *__get_background_category(const char *value)
 		return NULL;
 
 	if (convert_value & APP_BG_CATEGORY_USER_DISABLE_TRUE_VAL)
-		category_list = g_list_append(category_list, strdup(APP_BG_CATEGORY_USER_DISABLE_TRUE_STR));
+		category_list = g_list_prepend(category_list, strdup(APP_BG_CATEGORY_USER_DISABLE_TRUE_STR));
 	else
-		category_list = g_list_append(category_list, strdup(APP_BG_CATEGORY_USER_DISABLE_FALSE_STR));
+		category_list = g_list_prepend(category_list, strdup(APP_BG_CATEGORY_USER_DISABLE_FALSE_STR));
 
 	if (convert_value & APP_BG_CATEGORY_MEDIA_VAL)
-		category_list = g_list_append(category_list, strdup(APP_BG_CATEGORY_MEDIA_STR));
+		category_list = g_list_prepend(category_list, strdup(APP_BG_CATEGORY_MEDIA_STR));
 
 	if (convert_value & APP_BG_CATEGORY_DOWNLOAD_VAL)
-		category_list = g_list_append(category_list, strdup(APP_BG_CATEGORY_DOWNLOAD_STR));
+		category_list = g_list_prepend(category_list, strdup(APP_BG_CATEGORY_DOWNLOAD_STR));
 
 	if (convert_value & APP_BG_CATEGORY_BGNETWORK_VAL)
-		category_list = g_list_append(category_list, strdup(APP_BG_CATEGORY_BGNETWORK_STR));
+		category_list = g_list_prepend(category_list, strdup(APP_BG_CATEGORY_BGNETWORK_STR));
 
 	if (convert_value & APP_BG_CATEGORY_LOCATION_VAL)
-		category_list = g_list_append(category_list, strdup(APP_BG_CATEGORY_LOCATION_STR));
+		category_list = g_list_prepend(category_list, strdup(APP_BG_CATEGORY_LOCATION_STR));
 
 	if (convert_value & APP_BG_CATEGORY_SENSOR_VAL)
-		category_list = g_list_append(category_list, strdup(APP_BG_CATEGORY_SENSOR_STR));
+		category_list = g_list_prepend(category_list, strdup(APP_BG_CATEGORY_SENSOR_STR));
 
 	if (convert_value & APP_BG_CATEGORY_IOTCOMM_VAL)
-		category_list = g_list_append(category_list, strdup(APP_BG_CATEGORY_IOTCOMM_STR));
+		category_list = g_list_prepend(category_list, strdup(APP_BG_CATEGORY_IOTCOMM_STR));
 
 	if (convert_value & APP_BG_CATEGORY_SYSTEM_VAL)
-		category_list = g_list_append(category_list, strdup(APP_BG_CATEGORY_SYSTEM));
+		category_list = g_list_prepend(category_list, strdup(APP_BG_CATEGORY_SYSTEM));
 
 	return category_list;
 

@@ -113,7 +113,7 @@ API int pkgmgrinfo_plugininfo_foreach_plugininfo(const char *pkgid,
 		if (appid) {
 			plugin->appid = strdup(appid);
 		}
-		plugin_list = g_list_append(plugin_list, plugin);
+		plugin_list = g_list_prepend(plugin_list, plugin);
 	}
 
 	for (tmp_list = plugin_list; tmp_list != NULL; tmp_list = tmp_list->next) {
