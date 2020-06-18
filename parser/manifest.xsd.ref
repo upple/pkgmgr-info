@@ -472,9 +472,15 @@
   </xs:element>
   <xs:element name="dependency">
     <xs:complexType mixed="true">
-      <xs:attribute name="type" use="required" type="xs:string"/>
+      <xs:attribute name="type" use="required" type="xs:DependencyType"/>
       <xs:attribute name="required-version" type="xs:string"/>
       <xs:anyAttribute namespace="##any" processContents="lax"/>
     </xs:complexType>
   </xs:element>
+  <xs:simpleType name="DependencyType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="requires"/>
+      <xs:enumeration value="wants"/>
+    </xs:restriction>
+  </xs:simpleType>
 </xs:schema>
