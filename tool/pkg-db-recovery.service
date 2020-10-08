@@ -2,6 +2,7 @@
 Description=Package DB Recovery Service
 DefaultDependencies=no
 Before=ac.service
+Requires=local-fs.target
 After=systemd-tmpfiles-setup.service local-fs.target
 
 [Service]
