@@ -138,6 +138,7 @@
       <xs:choice maxOccurs="unbounded" minOccurs="0">
         <xs:element ref="packages:label"/>
         <xs:element ref="packages:icon"/>
+        <xs:element ref="packages:res-control"/>
       </xs:choice>
       <xs:attribute name="appid" use="required" type="xs:string"/>
       <xs:attribute name="exec" use="required"/>
@@ -159,6 +160,7 @@
         <xs:element ref="packages:permission"/>
         <xs:element ref="packages:datacontrol"/>
         <xs:element ref="packages:background-category"/>
+        <xs:element ref="packages:res-control"/>
       </xs:choice>
       <xs:attribute name="appid" use="required" type="xs:string"/>
       <xs:attribute name="auto-restart" type="xs:boolean"/>
@@ -187,6 +189,7 @@
         <xs:element ref="packages:datacontrol"/>
         <xs:element ref="packages:background-category"/>
         <xs:element ref="packages:splash-screens"/>
+        <xs:element ref="packages:res-control"/>
       </xs:choice>
       <xs:attribute name="appid" use="required" type="xs:string"/>
       <xs:attribute name="exec" use="required"/>
@@ -227,6 +230,7 @@
       <xs:choice maxOccurs="unbounded">
         <xs:element ref="packages:label"/>
         <xs:element ref="packages:icon"/>
+        <xs:element ref="packages:res-control"/>
       </xs:choice>
       <xs:attribute name="appid" use="required" type="xs:string"/>
       <xs:attribute name="exec" use="required" type="xs:NCName"/>
@@ -246,6 +250,7 @@
         <xs:element ref="packages:label"/>
         <xs:element ref="packages:icon"/>
         <xs:element ref="packages:support-size"/>
+        <xs:element ref="packages:res-control"/>
       </xs:choice>
       <xs:attribute name="appid" use="required" type="xs:ID"/>
       <xs:attribute name="exec" use="required"/>
@@ -450,6 +455,7 @@
         <xs:element ref="packages:label"/>
         <xs:element ref="packages:metadata"/>
         <xs:element ref="packages:background-category"/>
+        <xs:element ref="packages:res-control"/>
 	<xs:element ref="packages:app-control"/>
 	<xs:element ref="packages:category"/>
 	<xs:element ref="packages:datacontrol"/>
@@ -483,4 +489,10 @@
       <xs:enumeration value="wants"/>
     </xs:restriction>
   </xs:simpleType>
+  <xs:element name="res-control">
+    <xs:attribute name="resource-type" type="xs:string"/>
+    <xs:attribute name="min-res-version" type="xs:string"/>
+    <xs:attribute name="max-res-version" type="xs:string"/>
+    <xs:attribute name="auto-close" type="xs:string"/>
+  </xs:element>
 </xs:schema>
