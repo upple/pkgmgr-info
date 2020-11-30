@@ -2686,49 +2686,6 @@ int pkgmgrinfo_appinfo_get_usr_list(pkgmgrinfo_pkginfo_h handle, pkgmgrinfo_app_
 							pkgmgrinfo_app_list_cb app_func, void *user_data, uid_t uid);
 
 /**
- * @fn	int pkgmgrinfo_appinfo_get_applist_for_amd(pkgmgrinfo_app_list_cb app_func, void *user_data);
- * @brief	This API gets list of installed applications from all packages with  minimum informaion.
- *
- * @par		This API is for package-manager client application
- * @par Sync (or) Async : Synchronous API
- * @param[in]	app_func		iteration function for list
- * @param[in] user_data	user data to be passed to callback function
- * @return	0 if success, error code(<0) if fail
- * @retval	PMINFO_R_OK	success
- * @retval	PMINFO_R_EINVAL	invalid argument
- * @retval	PMINFO_R_ERROR	internal error
- * @pre		None
- * @post		None
- * @code
-int app_list_cb(pkgmgrinfo_appinfo_h handle, void *user_data)
-{
-	char *pkgid1 = NULL;
-	char *pkgid2 = NULL;
-	pkgid1 = (char *)user_data;
-	pkgmgrinfo_appinfo_get_pkgid(handle, &pkgid2);
-	if (strcmp(pkgid1, pkgid2) == 0) {
-		return -1;
-	} else {
-		return 0;
-	}
-}
-
-static int list_apps()
-{
-	int ret = 0;
-	char *name = "helloworld";
-	ret = pkgmgrinfo_appinfo_get_applist_for_amd(app_list_cb, (void *)name);
-	if (ret != PMINFO_R_OK) {
-		return -1;
-	}
-	return 0;
-}
- * @endcode
- */
-int pkgmgrinfo_appinfo_get_usr_applist_for_amd(pkgmgrinfo_app_list_cb app_func, uid_t uid, void *user_data);
-int pkgmgrinfo_appinfo_get_applist_for_amd(pkgmgrinfo_app_list_cb app_func, void *user_data);
-
-/**
  * @fn	int pkgmgrinfo_appinfo_get_installed_list(pkgmgrinfo_app_list_cb app_func, void *user_data);
  * @brief	This API gets list of installed applications from all packages.
  *
@@ -3313,222 +3270,6 @@ static int get_app_type(const char *appid)
  * @endcode
  */
 int pkgmgrinfo_appinfo_get_apptype(pkgmgrinfo_appinfo_h  handle, char **app_type);
-
-/**
- * @fn int pkgmgrinfo_appinfo_get_operation(pkgmgrinfo_appcontrol_h  handle,
-										int *operation_count, char ***operation)
- * @brief	This API gets the list of operation of the application
- *
- * @par		This API is for package-manager client application
- * @par Sync (or) Async : Synchronous API
- *
- * @param[in] handle		pointer to the appcontrol handle.
- * @param[out] operation_count		pointer to hold number of operations
- * @param[out] operation		pointer to hold list of operations
- * @return	0 if success, error code(<0) if fail
- * @retval	PMINFO_R_OK	success
- * @retval	PMINFO_R_EINVAL	invalid argument
- * @retval	PMINFO_R_ERROR	internal error
- * @pre		pkgmgrinfo_appinfo_get_appinfo()
- * @post		pkgmgrinfo_appinfo_destroy_appinfo()
- * @see		pkgmgrinfo_appinfo_get_uri()
- * @see		pkgmgrinfo_appinfo_get_mime()
- * @code
-int appcontrol_func(pkgmgrinfo_appcontrol_h handle, void *user_data)
-{
-	int oc = 0;
-	int i = 0;
-	char **operation;
-	pkgmgrinfo_appinfo_get_operation(handle, &oc, &operation);
-	for (i = 0; i < oc; i++) {
-		if (strcmp(operation[i], (char *)user_data) == 0)
-			return -1;
-		else
-			return 0;
-	}
-}
-
-static int check_operation(const char *appid, char *operation)
-{
-	int ret = 0;
-	pkgmgrinfo_appinfo_h handle;
-	ret = pkgmgrinfo_appinfo_get_appinfo(appid, &handle);
-	if (ret != PMINFO_R_OK)
-		return -1;
-	ret = pkgmgrinfo_appinfo_foreach_appcontrol(handle, appcontrol_func, (void *)operation);
-	if (ret != PMINFO_R_OK) {
-		pkgmgrinfo_appinfo_destroy_appinfo(handle);
-		return -1;
-	}
-	pkgmgrinfo_appinfo_destroy_appinfo(handle);
-	return 0;
-}
- * @endcode
- */
-int pkgmgrinfo_appinfo_get_operation(pkgmgrinfo_appcontrol_h  handle,
-										int *operation_count, char ***operation);
-
-/**
- * @fn int pkgmgrinfo_appinfo_get_uri(pkgmgrinfo_appcontrol_h  handle,
-										int *uri_count, char ***uri)
- * @brief	This API gets the list of uri of the application
- *
- * @par		This API is for package-manager client application
- * @par Sync (or) Async : Synchronous API
- *
- * @param[in] handle		pointer to the appcontrol handle.
- * @param[out] uri_count		pointer to hold number of uris
- * @param[out] uri		pointer to hold list of uris
- * @return	0 if success, error code(<0) if fail
- * @retval	PMINFO_R_OK	success
- * @retval	PMINFO_R_EINVAL	invalid argument
- * @retval	PMINFO_R_ERROR	internal error
- * @pre		pkgmgrinfo_appinfo_get_appinfo()
- * @post		pkgmgrinfo_appinfo_destroy_appinfo()
- * @see		pkgmgrinfo_appinfo_get_operation()
- * @see		pkgmgrinfo_appinfo_get_mime()
- * @code
-int appcontrol_func(pkgmgrinfo_appcontrol_h handle, void *user_data)
-{
-	int uc = 0;
-	int i = 0;
-	char **uri;
-	pkgmgrinfo_appinfo_get_uri(handle, &uc, &uri);
-	for (i = 0; i < uc; i++) {
-		if (strcmp(uri[i], (char *)user_data) == 0)
-			return -1;
-		else
-			return 0;
-	}
-}
-
-static int check_uri(const char *appid, char *uri)
-{
-	int ret = 0;
-	pkgmgrinfo_appinfo_h handle;
-	ret = pkgmgrinfo_appinfo_get_appinfo(appid, &handle);
-	if (ret != PMINFO_R_OK)
-		return -1;
-	ret = pkgmgrinfo_appinfo_foreach_appcontrol(handle, appcontrol_func, (void *)uri);
-	if (ret != PMINFO_R_OK) {
-		pkgmgrinfo_appinfo_destroy_appinfo(handle);
-		return -1;
-	}
-	pkgmgrinfo_appinfo_destroy_appinfo(handle);
-	return 0;
-}
- * @endcode
- */
-int pkgmgrinfo_appinfo_get_uri(pkgmgrinfo_appcontrol_h  handle,
-										int *uri_count, char ***uri);
-
-/**
- * @fn int pkgmgrinfo_appinfo_get_mime(pkgmgrinfo_appcontrol_h  handle,
-										int *mime_count, char ***mime)
- * @brief	This API gets the list of mime of the application
- *
- * @par		This API is for package-manager client application
- * @par Sync (or) Async : Synchronous API
- *
- * @param[in] handle		pointer to the appcontrol handle.
- * @param[out] mime_count		pointer to hold number of mimes
- * @param[out] mime		pointer to hold list of mimes
- * @return	0 if success, error code(<0) if fail
- * @retval	PMINFO_R_OK	success
- * @retval	PMINFO_R_EINVAL	invalid argument
- * @retval	PMINFO_R_ERROR	internal error
- * @pre		pkgmgrinfo_appinfo_get_appinfo()
- * @post		pkgmgrinfo_appinfo_destroy_appinfo()
- * @see		pkgmgrinfo_appinfo_get_uri()
- * @see		pkgmgrinfo_appinfo_get_operation()
- * @code
-int appcontrol_func(pkgmgrinfo_appcontrol_h handle, void *user_data)
-{
-	int mc = 0;
-	int i = 0;
-	char **mime;
-	pkgmgrinfo_appinfo_get_operation(handle, &mc, &mime);
-	for (i = 0; i < mc; i++) {
-		if (strcmp(mime[i], (char *)user_data) == 0)
-			return -1;
-		else
-			return 0;
-	}
-}
-
-static int check_mime(const char *appid, char *mime)
-{
-	int ret = 0;
-	pkgmgrinfo_appinfo_h handle;
-	ret = pkgmgrinfo_appinfo_get_appinfo(appid, &handle);
-	if (ret != PMINFO_R_OK)
-		return -1;
-	ret = pkgmgrinfo_appinfo_foreach_appcontrol(handle, appcontrol_func, (void *)mime);
-	if (ret != PMINFO_R_OK) {
-		pkgmgrinfo_appinfo_destroy_appinfo(handle);
-		return -1;
-	}
-	pkgmgrinfo_appinfo_destroy_appinfo(handle);
-	return 0;
-}
- * @endcode
- */
-int pkgmgrinfo_appinfo_get_mime(pkgmgrinfo_appcontrol_h  handle,
-										int *mime_count, char ***mime);
-
-/**
- * @fn int pkgmgrinfo_appinfo_get_subapp(pkgmgrinfo_appcontrol_h  handle,
-										int *subapp_count, char ***subapp)
- * @brief	This API gets the list of subapp of the application
- *
- * @par		This API is for package-manager client application
- * @par Sync (or) Async : Synchronous API
- *
- * @param[in] handle		pointer to the appcontrol handle.
- * @param[out] subapp_count		pointer to hold number of subapp
- * @param[out] subapp		pointer to hold list of subapp
- * @return	0 if success, error code(<0) if fail
- * @retval	PMINFO_R_OK	success
- * @retval	PMINFO_R_EINVAL	invalid argument
- * @retval	PMINFO_R_ERROR	internal error
- * @pre		pkgmgrinfo_appinfo_get_appinfo()
- * @post		pkgmgrinfo_appinfo_destroy_appinfo()
- * @see		pkgmgrinfo_appinfo_get_uri()
- * @see		pkgmgrinfo_appinfo_get_operation()
- * @code
-int appcontrol_func(pkgmgrinfo_appcontrol_h handle, void *user_data)
-{
-	int sc = 0;
-	int i = 0;
-	char **subapp = NULL;
-	pkgmgrinfo_appinfo_get_subapp(handle, &sc, &subapp);
-	for (i = 0; i < sc; i++) {
-		if (strcmp(subapp[i], (char *)user_data) == 0)
-			return -1;
-		else
-			return 0;
-	}
-}
-
-static int check_subapp(const char *appid, char *subapp)
-{
-	int ret = 0;
-	pkgmgrinfo_appinfo_h handle = NULL;
-	ret = pkgmgrinfo_appinfo_get_appinfo(appid, &handle);
-	if (ret != PMINFO_R_OK)
-		return -1;
-	ret = pkgmgrinfo_appinfo_foreach_appcontrol(handle, appcontrol_func, (void *)subapp);
-	if (ret != PMINFO_R_OK) {
-		pkgmgrinfo_appinfo_destroy_appinfo(handle);
-		return -1;
-	}
-	pkgmgrinfo_appinfo_destroy_appinfo(handle);
-	return 0;
-}
- * @endcode
- */
-int pkgmgrinfo_appinfo_get_subapp(pkgmgrinfo_appcontrol_h  handle,
-						int *subapp_count, char ***subapp);
 
 /**
  * @fn int pkgmgrinfo_appinfo_get_notification_icon(pkgmgrinfo_appinfo_h handle, char **icon)
@@ -4448,18 +4189,15 @@ int pkgmgrinfo_appinfo_foreach_appcontrol_privileges(const char *appid,
  * @pre		pkgmgrinfo_appinfo_get_appinfo()
  * @post		pkgmgrinfo_appinfo_destroy_appinfo()
  * @code
-int appcontrol_func(pkgmgrinfo_appcontrol_h handle, void *user_data)
+int appcontrol_func(const char *operation, const char *uri, const char *mime, void *user_data)
 {
-	int oc = 0;
 	int i = 0;
 	char **operation;
-	pkgmgrinfo_appinfo_get_operation(handle, &oc, &operation);
-	for (i = 0; i < oc; i++) {
-		if (strcmp(operation[i], (char *)user_data) == 0)
-			return -1;
-		else
-			return 0;
-	}
+	char *compare_data = (char *)user_data;
+	if (strcmp(operation, compare_data) == 0)
+		return -1;
+	else
+	  return 0;
 }
 
 static int check_operation(const char *appid, char *operation)
@@ -6242,25 +5980,6 @@ static int set_cert_in_db(const char *pkgid)
  * @endcode
  */
 int pkgmgrinfo_destroy_certinfo_set_handle(pkgmgrinfo_instcertinfo_h handle);
-
-/**
- * @fn int pkgmgrinfo_datacontrol_get_info(const char *providerid, const char * type, char **appid, char **access)
- * @brief	This API gets the datacontrol info
- *
- * @par		This API is for package-manager client application
- * @par Sync (or) Async : Synchronous API
- *
- * @param[in] providerid		pointer to the providerid of dataconltrol.
- * @param[in] type			pointer to the type of dataconltrol.
- * @param[out] appid			pointer to hold appid, need to free after using
- * @param[out] access			pointer to hold access, need to free after using
- * @return	0 if success, error code(<0) if fail
- * @retval	PMINFO_R_OK	success
- * @retval	PMINFO_R_EINVAL	invalid argument
- * @retval	PMINFO_R_ERROR	internal error
- * @endcode
- */
-int pkgmgrinfo_datacontrol_get_info(const char *providerid, const char * type, char **appid, char **access);
 
 /**
  * @fn int pkgmgrinfo_appinfo_is_guestmode_appstatus(pkgmgrinfo_appinfo_h handle, bool *status)

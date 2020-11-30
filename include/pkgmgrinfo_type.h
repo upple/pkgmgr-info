@@ -215,11 +215,6 @@ typedef void *pkgmgrinfo_appinfo_filter_h;
 typedef void *pkgmgrinfo_appinfo_metadata_filter_h;
 
 /**
- * @brief A handle to get appcontrol information
- */
-typedef void *pkgmgrinfo_appcontrol_h;
-
-/**
  * @brief A handle to get package archive information
  */
 typedef void *pkgmgrinfo_archiveinfo_h;
@@ -379,11 +374,13 @@ typedef int (*pkgmgrinfo_app_metadata_list_cb) (const char *metadata_key,
 							const char *metadata_value, void *user_data);
 
 /**
- * @fn int (*pkgmgrinfo_app_control_list_cb) (pkgmgrinfo_appcontrol_h handle, void *user_data)
+ * @fn int (*pkgmgrinfo_app_control_list_cb) (const char *operation, const char *uri, const char *mime, void *user_data);
  *
  * @brief Specifies the type of function passed to pkgmgrinfo_appinfo_foreach_appcontrol()
  *
- * @param[in] handle the appcontrol handle to be used to get operation, uri and mime info
+ * @param[in] operation The operation of the app-control
+ * @param[in] uri       The URI of the app-control
+ * @param[in] mime      The MIME-Type of the app-control
  * @param[in] user_data user data passed to pkgmgrinfo_appinfo_foreach_appcontrol()
  *
  * @return 0 if success, negative value(<0) if fail. Callback is not called if return value is negative.\n
