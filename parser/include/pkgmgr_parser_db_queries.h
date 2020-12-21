@@ -225,7 +225,7 @@
 	"    (SELECT package_app_info.app_splash_screen_display FROM\n" \
 	"       package_app_info, package_app_info_for_uid\n" \
         "     WHERE package_app_info.app_id=NEW.app_id) AND is_disabled='false';\n" \
-	"END;"
+	"END"
 
 #define QUERY_CREATE_TABLE_PACKAGE_APP_SPLASH_SCREEN \
 	"CREATE TABLE IF NOT EXISTS package_app_splash_screen (\n" \
@@ -284,7 +284,7 @@
 	"WHEN (NEW.package_count = 0)\n" \
 	"BEGIN\n" \
 	"  DELETE FROM package_cert_info WHERE package=OLD.package;\n" \
-	"END;"
+	"END"
 
 #define QUERY_CREATE_TRIGGER_UPDATE_CERT_INFO2 \
 	"CREATE TRIGGER IF NOT EXISTS update_cert_info2\n" \
@@ -302,7 +302,7 @@
 	"    OR cert_id = OLD.dist2_root_cert\n" \
 	"    OR cert_id = OLD.dist2_im_cert\n" \
 	"    OR cert_id = OLD.dist2_signer_cert;\n" \
-	"END;"
+	"END"
 
 #define QUERY_CREATE_TRIGGER_DELETE_CERT_INFO \
 	"CREATE TRIGGER IF NOT EXISTS delete_cert_info\n" \
@@ -319,7 +319,7 @@
 	"    OR cert_id = OLD.dist2_root_cert\n" \
 	"    OR cert_id = OLD.dist2_im_cert\n" \
 	"    OR cert_id = OLD.dist2_signer_cert;\n" \
-	"END;"
+	"END"
 
 #define QUERY_CREATE_TRIGGER_UPDATE_CERT_INDEX_INFO \
 	"CREATE TRIGGER IF NOT EXISTS update_cert_index_info\n" \
@@ -328,6 +328,70 @@
 	"       WHERE cert_id = OLD.cert_id) = 0)\n"\
 	"BEGIN\n" \
 	"  DELETE FROM package_cert_index_info WHERE cert_id = OLD.cert_id;\n" \
-	"END;"
+	"END"
+
+const char *PARSER_TABLES[] = {
+	"package_info",
+	"package_localized_info",
+	"package_privilege_info",
+	"package_appdefined_privilege_info",
+	"package_update_info",
+	"package_app_info",
+	"package_app_localized_info",
+	"package_app_app_control",
+	"package_app_app_control_privilege",
+	"package_app_app_category",
+	"package_app_app_metadata",
+	"package_app_data_control",
+	"package_app_data_control_privilege",
+	"package_app_info_for_uid",
+	"update_package_appinfo_for_uid",
+	"package_app_splash_screen",
+	"package_dependency_info",
+	"package_plugin_info",
+	NULL,
+};
+
+const char *CERT_TABLES[] = {
+	"package_cert_info",
+	"package_cert_index_info",
+	"update_cert_info",
+	"update_cert_info2",
+	"delete_cert_info",
+	"update_cert_index_info",
+	NULL,
+};
+
+const char *PARSER_INIT_QUERIES[] = {
+	QUERY_CREATE_TABLE_PACKAGE_INFO,
+	QUERY_CREATE_TABLE_PACKAGE_LOCALIZED_INFO,
+	QUERY_CREATE_TABLE_PACKAGE_PRIVILEGE_INFO,
+	QUERY_CREATE_TABLE_PACKAGE_APPDEFINED_PRIVILEGE_INFO,
+	QUERY_CREATE_TABLE_PACKAGE_UPDATE_INFO,
+	QUERY_CREATE_TABLE_PACKAGE_APP_INFO,
+	QUERY_CREATE_TABLE_PACKAGE_APP_LOCALIZED_INFO,
+	QUERY_CREATE_TABLE_PACKAGE_APP_APP_CONTROL,
+	QUERY_CREATE_TABLE_PACKAGE_APP_APP_CONTROL_PRIVILEGE,
+	QUERY_CREATE_TABLE_PACKAGE_APP_APP_CATEGORY,
+	QUERY_CREATE_TABLE_PACKAGE_APP_APP_METADATA,
+	QUERY_CREATE_TABLE_PACKAGE_APP_DATA_CONTROL,
+	QUERY_CREATE_TABLE_PACKAGE_APP_DATA_CONTROL_PRIVILEGE,
+	QUERY_CREATE_TABLE_PACKAGE_APP_INFO_FOR_UID,
+	QUERY_CREATE_TRIGGER_UPDATE_PACKAGE_APP_INFO_FOR_UID,
+	QUERY_CREATE_TABLE_PACKAGE_APP_SPLASH_SCREEN,
+	QUERY_CREATE_TABLE_PACKAGE_DEPENDENCY_INFO,
+	QUERY_CREATE_TABLE_PACKAGE_PLUGIN_INFO,
+	NULL,
+};
+
+const char *CERT_INIT_QUERIES[] = {
+	QUERY_CREATE_TABLE_PACKAGE_CERT_INFO,
+	QUERY_CREATE_TABLE_PACKAGE_CERT_INDEX_INFO,
+	QUERY_CREATE_TRIGGER_UPDATE_CERT_INFO,
+	QUERY_CREATE_TRIGGER_UPDATE_CERT_INFO2,
+	QUERY_CREATE_TRIGGER_DELETE_CERT_INFO,
+	QUERY_CREATE_TRIGGER_UPDATE_CERT_INDEX_INFO,
+	NULL
+};
 
 #endif  /* __PKGMGR_PARSER_DB_QUERIES_H__ */

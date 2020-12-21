@@ -39,6 +39,7 @@
 #include <tzplatform_config.h>
 
 #include <pkgmgr_parser_db.h>
+#include <pkgmgr_parser_db_queries.h>
 
 #ifdef LOG_TAG
 #undef LOG_TAG
@@ -356,6 +357,90 @@ static void _get_user_list()
 	closedir(dir);
 }
 
+static bool __check_db_schema(const char *db_path,
+		const char **db_tables, const char **init_queries) {
+	int ret = -1;
+	int i;
+	sqlite3_stmt *stmt = NULL;
+	const char *check_result;
+	char *schema_in_library, *schema_in_db;
+	static const char table_schema_query[] =
+			"SELECT sql from sqlite_master WHERE name=?";
+	char buf[BUFSIZE];
+	sqlite3 *db;
+
+	ret = sqlite3_open_v2(db_path, &db,
+			SQLITE_OPEN_READONLY, NULL);
+	if (ret != SQLITE_OK) {
+		LOGE("Failed to open db");
+		sqlite3_close_v2(db);
+		return false;
+	}
+
+	ret = sqlite3_busy_handler(db, __db_busy_handler, NULL);
+	if (ret != SQLITE_OK) {
+		LOGE("failed to register busy handler: %s",
+				sqlite3_errmsg(db));
+		sqlite3_close_v2(db);
+		return ret;
+	}
+	for (i = 0; db_tables[i] != NULL; i++) {
+		ret = sqlite3_prepare_v2(db, table_schema_query,
+				strlen(table_schema_query), &stmt, NULL);
+		if (ret != SQLITE_OK) {
+			LOGE("Failed to check db schema : %s",
+					sqlite3_errmsg(db));
+			goto err;
+		}
+
+		ret = sqlite3_bind_text(stmt, 1,
+				db_tables[i],-1, SQLITE_STATIC);
+
+		ret = sqlite3_step(stmt);
+		if (ret != SQLITE_ROW) {
+			LOGE("Failed to check db schema :%s",
+					sqlite3_errmsg(db));
+			goto err;
+		}
+
+		check_result = (const char *)sqlite3_column_text(stmt, 0);
+		if (!check_result) {
+			LOGE("Failed to check db schema :%s",
+					sqlite3_errmsg(db));
+			goto err;
+		}
+
+		schema_in_library = strstr(init_queries[i], db_tables[i]);
+		if (schema_in_library == NULL) {
+			LOGE("Failed to get initialization query from library");
+			goto err;
+		}
+		schema_in_db = strstr(check_result, db_tables[i]);
+		if (schema_in_db == NULL) {
+			LOGE("Failed to get initialization query from db");
+			goto err;
+		}
+
+		ret = strcmp(schema_in_library, schema_in_db);
+		if (ret != 0) {
+			LOGE("Broken schema detected in table[%s], query[%s]",
+					db_tables[i], schema_in_db);
+			goto err;
+		}
+
+		sqlite3_finalize(stmt);
+		stmt = NULL;
+	}
+
+	sqlite3_close(db);
+	return true;
+
+err:
+	sqlite3_finalize(stmt);
+	sqlite3_close(db);
+	return false;
+}
+
 static void _check_db()
 {
 	int need_recovery = false;
@@ -368,6 +453,14 @@ static void _check_db()
 		need_recovery = true;
 	} else if (__check_aborted(GLOBAL_USER)) {
 		LOGE("Previous recovery was aborted. restore entire pkgmgr db");
+		need_recovery = true;
+	} else if (!__check_db_schema(PKGMGR_PARSER_DB_FILE,
+			PARSER_TABLES, PARSER_INIT_QUERIES)) {
+		LOGE("Global parser db schema was broken. restore entire pkgmgr db");
+		need_recovery = true;
+	} else if (!__check_db_schema(PKGMGR_CERT_DB_FILE,
+			CERT_TABLES, CERT_INIT_QUERIES)) {
+		LOGE("Cert db schema was broken. restore entire pkgmgr db");
 		need_recovery = true;
 	}
 
