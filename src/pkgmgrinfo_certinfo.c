@@ -29,16 +29,6 @@ typedef struct _pkgmgr_instcertinfo_x {
 	int cert_id[MAX_CERT_TYPE];		/*certificate ID in index table*/
 } pkgmgr_instcertinfo_x;
 
-typedef struct _pkgmgr_certindexinfo_x {
-	int cert_id;
-	int cert_ref_count;
-} pkgmgr_certindexinfo_x;
-
-typedef struct _pkgmgr_cert_x {
-	char *pkgid;
-	int cert_id;
-} pkgmgr_cert_x;
-
 API int pkgmgrinfo_pkginfo_create_certinfo(pkgmgrinfo_certinfo_h *handle)
 {
 	retvm_if(handle == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
