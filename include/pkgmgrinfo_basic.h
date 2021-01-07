@@ -129,6 +129,18 @@ typedef struct dependency_x {
 	char *required_version;
 } dependency_x;
 
+typedef struct res_allowed_package_x {
+	char *allowed_package;
+	GList *required_privileges;
+} res_allowed_package_x;
+
+typedef struct res_control_x {
+	char *res_type;
+	char *min_res_version;
+	char *max_res_version;
+	char *auto_close;
+} res_control_x;
+
 typedef struct application_x {
 	char *appid;	/*attr*/
 	char *exec;	/*attr*/
@@ -193,6 +205,7 @@ typedef struct application_x {
 	GList *background_category; /*element*/
 	GList *appcontrol; /*element*/
 	GList *splashscreens; /*element*/
+	GList *res_control; /*element*/
 } application_x;
 
 typedef struct package_x {
@@ -226,6 +239,8 @@ typedef struct package_x {
 	char *external_path; /**< external storage path if exists, no xml part*/
 	char *use_system_certs;	/**< use system certificates, attr*/
 	char *locale;	/*no xml part*/
+	char *res_type;	/**< res type, attr*/
+	char *res_version;	/**< res version, attr*/
 	GList *icon;		/**< package icon, element*/
 	GList *label;		/**< package label, element*/
 	GList *author;		/**< package author, element*/
@@ -239,6 +254,7 @@ typedef struct package_x {
 	GList *deviceprofile;		/**< package device profile, element*/
 	GList *dependencies;		/**< package dependencies, element*/
 	GList *plugin;		/**< plugin execution list, no xml part*/
+	GList *res_allowed_packages;		/**< res allowed packages, element*/
 } package_x;
 
 typedef struct updateinfo_x {

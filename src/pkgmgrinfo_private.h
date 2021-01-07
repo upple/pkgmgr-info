@@ -90,7 +90,8 @@ typedef enum _pkgmgrinfo_pkginfo_filter_prop_str {
 	E_PMINFO_PKGINFO_PROP_PACKAGE_AUTHOR_EMAIL,
 	E_PMINFO_PKGINFO_PROP_PACKAGE_AUTHOR_HREF,
 	E_PMINFO_PKGINFO_PROP_PACKAGE_PRIVILEGE,
-	E_PMINFO_PKGINFO_PROP_PACKAGE_MAX_STR = E_PMINFO_PKGINFO_PROP_PACKAGE_PRIVILEGE
+	E_PMINFO_PKGINFO_PROP_PACKAGE_RES_TYPE,
+	E_PMINFO_PKGINFO_PROP_PACKAGE_MAX_STR = E_PMINFO_PKGINFO_PROP_PACKAGE_RES_TYPE
 } pkgmgrinfo_pkginfo_filter_prop_str;
 
 /*Boolean properties for filtering based on package info*/
@@ -172,6 +173,7 @@ typedef enum _pkgmgrinfo_pkginfo_filter_prop_range {
 typedef enum _pkgmgrinfo_pkginfo_join_flag {
 	E_PMINFO_PKGINFO_JOIN_LOCALIZED_INFO = 0x0001,
 	E_PMINFO_PKGINFO_JOIN_PRIVILEGE_INFO = 0x0002,
+	E_PMINFO_PKGINFO_JOIN_RES_INFO = 0x0004,
 } pkgmgrinfo_pkginfo_join_flag;
 
 typedef enum _pkgmgrinfo_appinfo_join_flag {

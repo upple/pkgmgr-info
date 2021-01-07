@@ -100,7 +100,8 @@ typedef enum {
 	PMINFO_APPINFO_GET_APP_CONTROL = 0x0010,
 	PMINFO_APPINFO_GET_METADATA = 0x0020,
 	PMINFO_APPINFO_GET_SPLASH_SCREEN = 0x0040,
-	PMINFO_APPINFO_GET_ALL = 0x007F
+	PMINFO_APPINFO_GET_RES_CONTROL = 0x0080,
+	PMINFO_APPINFO_GET_ALL = 0x00FF
 } pkgmgrinfo_appinfo_get_option;
 
 typedef enum {
@@ -112,7 +113,8 @@ typedef enum {
 	PMINFO_PKGINFO_GET_PRIVILEGE = 0x0020,
 	PMINFO_PKGINFO_GET_APPDEFINED_PRIVILEGE = 0x0040,
 	PMINFO_PKGINFO_GET_DEPENDENCY = 0x0080,
-	PMINFO_PKGINFO_GET_ALL = 0x00FF
+	PMINFO_PKGINFO_GET_RES_INFO = 0x0100,
+	PMINFO_PKGINFO_GET_ALL = 0x01FF
 } pkgmgrinfo_pkginfo_get_option;
 
 /**
@@ -218,6 +220,11 @@ typedef void *pkgmgrinfo_appinfo_metadata_filter_h;
  * @brief A handle to get package archive information
  */
 typedef void *pkgmgrinfo_archiveinfo_h;
+
+/**
+ * @brief A handle to get allowed package required privilege
+ */
+typedef void *required_privilege_h;
 
 /**
  * @brief type definition.
@@ -358,6 +365,25 @@ typedef int (*pkgmgrinfo_plugin_list_cb) (const char *pkgid, const char *appid,
 		void *user_data);
 
 /**
+ * @fn int (*pkgmgrinfo_res_allowed_package_list_cb) (
+		const char *allowed_package,
+		required_privilege_h privilege_handle, void *user_data);
+ *
+ * @brief Specifies the type of function passed to pkgmgrinfo_pkginfo_foreach_res_allowed_package()
+ *
+ * @param[in] allowed_package the name of the package
+ * @param[in] privilege_handle the required privilege handle of the package
+ * @param[in] user_data user data passed to pkgmgrinfo_pkginfo_foreach_res_allowed_package()
+ *
+ * @return 0 if success, negative value(<0) if fail. Callback is not called if return value is negative.\n
+ *
+ * @see  pkgmgrinfo_pkginfo_foreach_res_allowed_package()
+ */
+typedef int (*pkgmgrinfo_res_allowed_package_list_cb) (
+		const char *allowed_package,
+		required_privilege_h privilege_handle, void *user_data);
+
+/**
  * @fn int (*pkgmgrinfo_app_metadata_list_cb) (const char *metadata_key, const char *metadata_value, void *user_data)
  *
  * @brief Specifies the type of function passed to pkgmgrinfo_appinfo_foreach_metadata()
@@ -445,6 +471,27 @@ typedef int (*pkgmgrinfo_app_splash_screen_list_cb)(const char *src,
 		const char *type, const char *orientation,
 		const char *indicatordisplay, const char *operation,
 		const char *color_depth, void *user_data);
+
+/**
+ * @fn int (*pkgmgrinfo_app_res_control_list_cb) (const char *res_type,
+		const char *min_res_version, const char *max_res_version,
+		const char *auto_close, void *user_data);
+ * @brief Specifies the type of function passed to pkgmgrinfo_appinfo_foreach_res_control()
+ *
+ * @param[in] res_type the resource type of the res_control
+ * @param[in] min_res_version the minimum resource version of the res_control
+ * @param[in] max_res_version the maximum resource version of the res_control
+ * @param[in] auto_close the auto close of the res_control
+ * @param[in] user_data user data passed to pkgmgrinfo_appinfo_foreach_res_control()
+ *
+ * @return 0 if success, negative value(<0) if fail, Callback is not called if return value is negative.\n
+ *
+ * @see	pkgmgrinfo_appinfo_foreach_res_control()
+ */
+
+typedef int (*pkgmgrinfo_app_res_control_list_cb) (const char *res_type,
+		const char *min_res_version, const char *max_res_version,
+		const char *auto_close, void *user_data);
 
 
 

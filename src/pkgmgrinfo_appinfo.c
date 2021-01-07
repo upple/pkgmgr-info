@@ -425,6 +425,30 @@ static gpointer __copy_splashscreens(gconstpointer src, gpointer data)
 	return splashscreen;
 }
 
+static gpointer __copy_res_control(gconstpointer src, gpointer data)
+{
+	res_control_x *tmp = (res_control_x *)src;
+	res_control_x *res_control;
+
+	res_control = (res_control_x *)calloc(1, sizeof(res_control_x));
+	if (res_control == NULL) {
+		LOGE("memory alloc failed");
+		*(int *)data = -1;
+		return NULL;
+	}
+
+	if (tmp->res_type)
+		res_control->res_type = strdup(tmp->res_type);
+	if (tmp->min_res_version)
+		res_control->min_res_version = strdup(tmp->min_res_version);
+	if (tmp->max_res_version)
+		res_control->max_res_version = strdup(tmp->max_res_version);
+	if (tmp->auto_close)
+		res_control->auto_close = strdup(tmp->auto_close);
+
+	return res_control;
+}
+
 static int _appinfo_copy_appinfo(
 		application_x **application, application_x *data)
 {
@@ -571,6 +595,14 @@ static int _appinfo_copy_appinfo(
 	ret = 0;
 	app_info->splashscreens = g_list_copy_deep(data->splashscreens,
 			__copy_splashscreens, &ret);
+	if (ret < 0) {
+		LOGE("memory alloc failed");
+		pkgmgrinfo_basic_free_application(app_info);
+		return PMINFO_R_ERROR;
+	}
+
+	ret = 0;
+	app_info->res_control = g_list_copy_deep(data->res_control, __copy_res_control, &ret);
 	if (ret < 0) {
 		LOGE("memory alloc failed");
 		pkgmgrinfo_basic_free_application(app_info);
@@ -1874,6 +1906,36 @@ API int pkgmgrinfo_appinfo_foreach_splash_screen(pkgmgrinfo_appinfo_h handle,
 			break;
 	}
 
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_appinfo_foreach_res_control(pkgmgrinfo_appinfo_h handle,
+		pkgmgrinfo_app_res_control_list_cb res_control_func,
+		void *user_data)
+{
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "appinfo handle is NULL");
+	retvm_if(res_control_func == NULL, PMINFO_R_EINVAL,
+			"Callback function is NULL");
+	int ret = -1;
+	res_control_x *res_control;
+	GList *tmp;
+	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
+
+	if (info->app_info == NULL)
+		return PMINFO_R_ERROR;
+
+	for (tmp = info->app_info->res_control; tmp; tmp = tmp->next) {
+		res_control = (res_control_x *)tmp->data;
+		if (res_control == NULL)
+			continue;
+		ret = res_control_func(res_control->res_type,
+				res_control->min_res_version,
+				res_control->max_res_version,
+				res_control->auto_close,
+				user_data);
+		if (ret < 0)
+			break;
+	}
 	return PMINFO_R_OK;
 }
 

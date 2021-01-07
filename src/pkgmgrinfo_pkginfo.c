@@ -886,6 +886,46 @@ API int pkgmgrinfo_pkginfo_get_csc_path(pkgmgrinfo_pkginfo_h handle, char **path
 	return PMINFO_R_OK;
 }
 
+API int pkgmgrinfo_pkginfo_get_res_type(pkgmgrinfo_pkginfo_h handle,
+		char **res_type)
+{
+	pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
+
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
+	retvm_if(res_type == NULL, PMINFO_R_EINVAL,
+			"Argument supplied to hold return value is NULL\n");
+
+	if (info->pkg_info == NULL)
+		return PMINFO_R_ERROR;
+
+	if (info->pkg_info->res_type == NULL)
+		return PMINFO_R_ENOENT;
+
+	*res_type = (char *)info->pkg_info->res_type;
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_pkginfo_get_res_version(pkgmgrinfo_pkginfo_h handle,
+		char **res_version)
+{
+	pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
+
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
+	retvm_if(res_version == NULL, PMINFO_R_EINVAL,
+			"Argument supplied to hold return value is NULL\n");
+
+	if (info->pkg_info == NULL)
+		return PMINFO_R_ERROR;
+
+	if (info->pkg_info->res_version == NULL)
+		return PMINFO_R_ENOENT;
+
+	*res_version = (char *)info->pkg_info->res_version;
+
+	return PMINFO_R_OK;
+}
+
 API int pkgmgrinfo_pkginfo_get_support_mode(pkgmgrinfo_pkginfo_h handle, int *support_mode)
 {
 	retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
@@ -1498,6 +1538,63 @@ API int pkgmgrinfo_pkginfo_foreach_depends_on(pkgmgrinfo_pkginfo_h handle,
 			break;
 	}
 	g_list_free_full(pkg_list, __free_depends_on);
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_pkginfo_foreach_res_allowed_package(
+		pkgmgrinfo_pkginfo_h handle,
+		pkgmgrinfo_res_allowed_package_list_cb res_allowed_package_cb,
+		void *user_data)
+{
+	int ret;
+	pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
+	GList *res_pkgs;
+	res_allowed_package_x *res_allowed_package;
+
+	if (handle == NULL || res_allowed_package_cb == NULL) {
+		LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	if (info->pkg_info == NULL)
+		return PMINFO_R_ERROR;
+
+	for (res_pkgs = info->pkg_info->res_allowed_packages; res_pkgs;
+			res_pkgs = res_pkgs->next) {
+		res_allowed_package = (res_allowed_package_x *)res_pkgs->data;
+		if (res_allowed_package == NULL)
+			continue;
+
+		ret = res_allowed_package_cb(
+				res_allowed_package->allowed_package,
+				res_allowed_package->required_privileges,
+				user_data);
+		if (ret < 0)
+			return PMINFO_R_OK;
+	}
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_pkginfo_foreach_required_privilege(
+		required_privilege_h handle,
+		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
+		void *user_data)
+{
+	int ret;
+	GList *privs;
+
+	if (privilege_func == NULL) {
+		LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	for (privs = (GList *)handle; privs; privs = privs->next) {
+		ret = privilege_func((char *)privs->data, user_data);
+		if (ret < 0)
+			return PMINFO_R_OK;
+	}
 
 	return PMINFO_R_OK;
 }

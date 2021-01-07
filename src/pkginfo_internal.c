@@ -115,6 +115,9 @@ static const char join_localized_info[] =
 static const char join_privilege_info[] =
 	" LEFT OUTER JOIN package_privilege_info"
 	"  ON pi.package=package_privilege_info.package";
+static const char join_res_info[] =
+	" LEFT OUTER JOIN package_res_info"
+	"  ON pi.package=package_res_info.package";
 
 static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 		const char *locale, uid_t uid,
@@ -151,6 +154,9 @@ static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 	}
 	if (joined & E_PMINFO_PKGINFO_JOIN_PRIVILEGE_INFO)
 		strncat(buf2, join_privilege_info,
+				sizeof(buf2) - strlen(buf2) - 1);
+	if (joined & E_PMINFO_PKGINFO_JOIN_RES_INFO)
+		strncat(buf2, join_res_info,
 				sizeof(buf2) - strlen(buf2) - 1);
 
 	size = strlen(buf2) + strlen(buf) + 1;
@@ -396,6 +402,122 @@ static int _pkginfo_get_dependency(sqlite3 *db, const char *pkgid,
 	return PMINFO_R_OK;
 }
 
+static int _pkginfo_get_res_allowed_packages(sqlite3 *db, const char *pkgid,
+		GList **allowed_packages)
+{
+	static const char query_raw[] =
+		"SELECT DISTINCT allowed_package, required_privilege "
+		"FROM package_res_allowed_package WHERE package=%Q";
+	int ret;
+	char *query;
+	char *package;
+	char *privilege;
+	sqlite3_stmt *stmt;
+	res_allowed_package_x *allowed_package_x;
+	GList *l;
+
+	query = sqlite3_mprintf(query_raw, pkgid);
+	if (query == NULL) {
+		LOGE("out of memory");
+		return PMINFO_R_ERROR;
+	}
+
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	sqlite3_free(query);
+	if (ret != SQLITE_OK) {
+		LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
+
+	while (sqlite3_step(stmt) == SQLITE_ROW) {
+		allowed_package_x = NULL;
+		package = NULL;
+		privilege = NULL;
+
+		_save_column_str(stmt, 0, &package);
+		if (!package)
+			continue;
+
+		for (l = *allowed_packages; l; l = l->next) {
+			allowed_package_x = (res_allowed_package_x *)l->data;
+			if (!strcmp(package, (char *)l->data))
+				break;
+			allowed_package_x = NULL;
+		}
+
+		if (allowed_package_x) {
+			free(package);
+		} else {
+			allowed_package_x = calloc(1,
+					sizeof(res_allowed_package_x));
+			if (allowed_package_x == NULL) {
+				LOGE("failed to alloc memory");
+				sqlite3_finalize(stmt);
+				free(package);
+				return PMINFO_R_ERROR;
+			}
+			allowed_package_x->allowed_package = package;
+			*allowed_packages = g_list_prepend(*allowed_packages,
+					(gpointer)allowed_package_x);
+		}
+
+		_save_column_str(stmt, 1, &privilege);
+		if (!privilege)
+			continue;
+
+		allowed_package_x->required_privileges = g_list_prepend(
+				allowed_package_x->required_privileges,
+				privilege);
+	}
+
+	sqlite3_finalize(stmt);
+
+	return PMINFO_R_OK;
+}
+
+static int _pkginfo_get_res_info(sqlite3 *db, const char *pkgid,
+		char **res_type, char **res_version,
+		GList **res_allowed_packages)
+{
+	static const char query_raw[] =
+		"SELECT DISTINCT res_type, res_version "
+		"FROM package_res_info WHERE package=%Q";
+	int ret;
+	char *query;
+	sqlite3_stmt *stmt;
+
+	query = sqlite3_mprintf(query_raw, pkgid);
+	if (query == NULL) {
+		LOGE("out of memory");
+		return PMINFO_R_ERROR;
+	}
+
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	sqlite3_free(query);
+	if (ret != SQLITE_OK) {
+		LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
+
+	if (sqlite3_step(stmt) != SQLITE_ROW) {
+		sqlite3_finalize(stmt);
+		return PMINFO_R_OK;
+	}
+
+	_save_column_str(stmt, 0, res_type);
+	_save_column_str(stmt, 1, res_version);
+
+	if (_pkginfo_get_res_allowed_packages(db, pkgid,
+			res_allowed_packages) != PMINFO_R_OK) {
+		sqlite3_finalize(stmt);
+		return PMINFO_R_ERROR;
+	}
+
+	sqlite3_finalize(stmt);
+
+	return PMINFO_R_OK;
+}
+
 static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 		pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages)
 {
@@ -424,6 +546,10 @@ static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 		", COALESCE("
 		"(SELECT package_description FROM package_localized_info WHERE pi.package=package AND package_locale=?), "
 		"(SELECT package_description FROM package_localized_info WHERE pi.package=package AND package_locale='No Locale'))";
+	static const char query_res_type[] =
+		", (SELECT res_type FROM package_res_info WHERE pi.package=package)";
+	static const char query_res_version[] =
+		", (SELECT res_version FROM package_res_info WHERE pi.package=package)";
 	static const char query_from_clause[] = " FROM package_info as pi";
 	int ret = PMINFO_R_ERROR;
 	int idx = 0;
@@ -461,6 +587,12 @@ static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 		strncat(query, query_description,
 				sizeof(query) - strlen(query) - 1);
 		bind_params = g_list_append(bind_params, strdup(locale));
+	}
+	if (flag & PMINFO_PKGINFO_GET_RES_INFO) {
+		strncat(query, query_res_type,
+				sizeof(query) - strlen(query) - 1);
+		strncat(query, query_res_version,
+				sizeof(query) - strlen(query) - 1);
 	}
 
 	strncat(query, query_from_clause, sizeof(query) - strlen(query) - 1);
@@ -604,6 +736,16 @@ static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 		if (flag & PMINFO_PKGINFO_GET_DEPENDENCY) {
 			if (_pkginfo_get_dependency(db, info->package,
 						&info->dependencies)) {
+				ret = PMINFO_R_ERROR;
+				goto catch;
+			}
+		}
+
+		if (flag & PMINFO_PKGINFO_GET_RES_INFO) {
+			if (_pkginfo_get_res_info(db, info->package,
+					&info->res_type,
+					&info->res_version,
+					&info->res_allowed_packages) < 0) {
 				ret = PMINFO_R_ERROR;
 				goto catch;
 			}
@@ -1622,6 +1764,53 @@ static int __insert_app_localized_info(sqlite3 *db, application_x *app)
 	return 0;
 }
 
+static int __insert_app_res_control(sqlite3 *db, application_x *app)
+{
+	static const char query[] =
+		"INSERT INTO package_app_res_control (app_id, res_type,"
+		"  min_res_version, max_res_version, auto_close) "
+		"VALUES (?, ?, ?, ?, ?)";
+	int ret;
+	sqlite3_stmt *stmt;
+	int idx;
+	GList *tmp;
+	res_control_x *rc;
+
+	if (app->res_control == NULL)
+		return 0;
+
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	if (ret != SQLITE_OK) {
+		_LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return -1;
+	}
+
+	for (tmp = app->res_control; tmp; tmp = tmp->next) {
+		rc = (res_control_x *)tmp->data;
+		if (rc == NULL)
+			continue;
+		idx = 1;
+		__BIND_TEXT(db, stmt, idx++, app->appid);
+		__BIND_TEXT(db, stmt, idx++, rc->res_type);
+		__BIND_TEXT(db, stmt, idx++, rc->min_res_version);
+		__BIND_TEXT(db, stmt, idx++, rc->max_res_version);
+		__BIND_TEXT(db, stmt, idx++, rc->auto_close);
+
+		ret = sqlite3_step(stmt);
+		if (ret != SQLITE_DONE) {
+			_LOGE("step failed: %s", sqlite3_errmsg(db));
+			sqlite3_finalize(stmt);
+			return -1;
+		}
+
+		sqlite3_reset(stmt);
+	}
+
+	sqlite3_finalize(stmt);
+
+	return 0;
+}
+
 static int __insert_package_privilege_info(sqlite3 *db, manifest_x *mfx)
 {
 	static const char query[] =
@@ -2028,6 +2217,114 @@ static int __convert_background_category(GList *category_list)
 	return ret;
 }
 
+static int __insert_package_res_info_allowed_package(sqlite3 *db,
+		const char *pkgid, GList *rap_list)
+{
+	static const char query[] =
+		"INSERT INTO package_res_allowed_package (package,"
+		"  allowed_package, required_privilege) VALUES (?, ?, ?)";
+	int ret;
+	int idx;
+	sqlite3_stmt *stmt;
+	GList *tmp;
+	GList *priv_list;
+	res_allowed_package_x *rap;
+
+	if (rap_list == NULL)
+		return 0;
+
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	if (ret != SQLITE_OK) {
+		_LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return -1;
+	}
+
+	for (tmp = rap_list; tmp; tmp = tmp->next) {
+		rap = (res_allowed_package_x *)tmp->data;
+		if (rap == NULL)
+			continue;
+
+		if (!rap->required_privileges) {
+			idx = 1;
+			__BIND_TEXT(db, stmt, idx++, pkgid);
+			__BIND_TEXT(db, stmt, idx++, rap->allowed_package);
+			__BIND_TEXT(db, stmt, idx++, NULL);
+
+			ret = sqlite3_step(stmt);
+			if (ret != SQLITE_DONE) {
+				_LOGE("step failed: %s", sqlite3_errmsg(db));
+				sqlite3_finalize(stmt);
+				return -1;
+			}
+
+			sqlite3_reset(stmt);
+			continue;
+		}
+
+		for (priv_list = rap->required_privileges; priv_list;
+				priv_list = priv_list->next) {
+			idx = 1;
+			__BIND_TEXT(db, stmt, idx++, pkgid);
+			__BIND_TEXT(db, stmt, idx++, rap->allowed_package);
+			__BIND_TEXT(db, stmt, idx++, (char *)priv_list->data);
+
+			ret = sqlite3_step(stmt);
+			if (ret != SQLITE_DONE) {
+				_LOGE("step failed: %s", sqlite3_errmsg(db));
+				sqlite3_finalize(stmt);
+				return -1;
+			}
+
+			sqlite3_reset(stmt);
+		}
+	}
+
+	sqlite3_finalize(stmt);
+
+	return 0;
+}
+
+static int __insert_package_res_info(sqlite3 *db, manifest_x *mfx)
+{
+	static const char query[] =
+		"INSERT INTO package_res_info (package, res_type,"
+		"  res_version) VALUES (?, ?, ?)";
+	int ret;
+	sqlite3_stmt *stmt;
+	int idx;
+
+	if (mfx->res_type == NULL || mfx->res_version == NULL)
+		return 0;
+
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	if (ret != SQLITE_OK) {
+		_LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return -1;
+	}
+
+	idx = 1;
+	__BIND_TEXT(db, stmt, idx++, mfx->package);
+	__BIND_TEXT(db, stmt, idx++, mfx->res_type);
+	__BIND_TEXT(db, stmt, idx++, mfx->res_version);
+
+	ret = sqlite3_step(stmt);
+	if (ret != SQLITE_DONE) {
+		_LOGE("step failed: %s", sqlite3_errmsg(db));
+		sqlite3_finalize(stmt);
+		return -1;
+	}
+
+	if (__insert_package_res_info_allowed_package(db, mfx->package,
+			mfx->res_allowed_packages) < 0) {
+		sqlite3_finalize(stmt);
+		return -1;
+	}
+
+	sqlite3_finalize(stmt);
+
+	return 0;
+}
+
 static int __insert_application_info(sqlite3 *db, manifest_x *mfx)
 {
 	static const char query[] =
@@ -2175,6 +2472,10 @@ static int __insert_application_info(sqlite3 *db, manifest_x *mfx)
 		}
 		g_list_free(ss_list);
 		if (__insert_app_localized_info(db, app)) {
+			sqlite3_finalize(stmt);
+			return -1;
+		}
+		if (__insert_app_res_control(db, app)) {
 			sqlite3_finalize(stmt);
 			return -1;
 		}
@@ -2370,6 +2671,8 @@ static int __insert_package_info(sqlite3 *db, manifest_x *mfx)
 	if (__insert_package_appdefined_privilege_info(db, mfx))
 		return -1;
 	if (__insert_package_dependency_info(db, mfx))
+		return -1;
+	if (__insert_package_res_info(db, mfx))
 		return -1;
 
 	return 0;

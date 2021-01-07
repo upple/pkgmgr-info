@@ -246,6 +246,51 @@ static int _appinfo_get_category(sqlite3 *db,
 	return PMINFO_R_OK;
 }
 
+static int _appinfo_get_res_control(sqlite3 *db, const char *appid,
+		GList **res_control)
+{
+	static const char query_raw[] =
+		"SELECT res_type, min_res_version, max_res_version, auto_close "
+		"FROM package_app_res_control WHERE app_id=%Q";
+	int ret;
+	char *query;
+	sqlite3_stmt *stmt;
+	int idx;
+	res_control_x *info;
+
+	query = sqlite3_mprintf(query_raw, appid);
+	if (query == NULL) {
+		LOGE("out of memory");
+		return PMINFO_R_ERROR;
+	}
+
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	sqlite3_free(query);
+	if (ret != SQLITE_OK) {
+		LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
+
+	while (sqlite3_step(stmt) == SQLITE_ROW) {
+		info = calloc(1, sizeof(res_control_x));
+		if (info == NULL) {
+			LOGE("out of memory");
+			sqlite3_finalize(stmt);
+			return PMINFO_R_ERROR;
+		}
+		idx = 0;
+		_save_column_str(stmt, idx++, &info->res_type);
+		_save_column_str(stmt, idx++, &info->min_res_version);
+		_save_column_str(stmt, idx++, &info->max_res_version);
+		_save_column_str(stmt, idx++, &info->auto_close);
+		*res_control = g_list_prepend(*res_control, info);
+	}
+
+	sqlite3_finalize(stmt);
+
+	return PMINFO_R_OK;
+}
+
 static GList *__get_background_category(const char *value)
 {
 	GList *category_list = NULL;
@@ -684,6 +729,14 @@ static int _appinfo_get_applications(sqlite3 *db, uid_t db_uid, uid_t uid,
 		if (flag & PMINFO_APPINFO_GET_SPLASH_SCREEN) {
 			if (_appinfo_get_splashscreens(db, info->appid,
 					&info->splashscreens)) {
+				ret = PMINFO_R_ERROR;
+				goto catch;
+			}
+		}
+
+		if (flag & PMINFO_APPINFO_GET_RES_CONTROL) {
+			if (_appinfo_get_res_control(db, info->appid,
+					&info->res_control)) {
 				ret = PMINFO_R_ERROR;
 				goto catch;
 			}

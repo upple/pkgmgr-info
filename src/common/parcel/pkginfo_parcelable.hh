@@ -42,6 +42,7 @@ class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
   void WriteDeviceprofile(tizen_base::Parcel* parcel, GList* deviceprofile) const;
   void WriteDependencies(tizen_base::Parcel* parcel, GList* dependencies) const;
   void WritePlugin(tizen_base::Parcel* parcel, GList* plugin) const;
+  void WriteResAllowedPackages(tizen_base::Parcel* parcel, GList* plugin) const;
   void WritePackage(tizen_base::Parcel* parcel, package_x *package) const;
   void ReadIcon(tizen_base::Parcel* parcel, GList** list);
   void ReadLabel(tizen_base::Parcel* parcel, GList** list);
@@ -56,6 +57,7 @@ class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
   void ReadDeviceprofile(tizen_base::Parcel* parcel, GList** list);
   void ReadDependencies(tizen_base::Parcel* parcel, GList** list);
   void ReadPlugin(tizen_base::Parcel* parcel, GList** list);
+  void ReadResAllowedPackages(tizen_base::Parcel* parcel, GList** list);
   package_x *ReadPackage(tizen_base::Parcel* parcel);
 
   std::vector<package_x *> pkg_list_;

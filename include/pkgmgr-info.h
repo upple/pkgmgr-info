@@ -92,6 +92,8 @@ extern "C" {
 #define	PMINFO_PKGINFO_PROP_PACKAGE_AUTHOR_HREF		"PMINFO_PKGINFO_PROP_PACKAGE_AUTHOR_HREF"
  /** String property for filtering based on package info*/
 #define	PMINFO_PKGINFO_PROP_PACKAGE_PRIVILEGE		"PMINFO_PKGINFO_PROP_PACKAGE_PRIVILEGE"
+ /** String property for filtering based on package info*/
+#define	PMINFO_PKGINFO_PROP_PACKAGE_RES_TYPE		"PMINFO_PKGINFO_PROP_PACKAGE_RES_TYPE"
 
  /** Boolean property for filtering based on package info*/
 #define	PMINFO_PKGINFO_PROP_PACKAGE_REMOVABLE		"PMINFO_PKGINFO_PROP_PACKAGE_REMOVABLE"
@@ -1646,6 +1648,78 @@ static int get_csc_path(const char *pkgid)
  * @endcode
  */
 int pkgmgrinfo_pkginfo_get_csc_path(pkgmgrinfo_pkginfo_h handle, char **path);
+
+/**
+ * @fn int pkgmgrinfo_pkginfo_get_res_type(pkgmgrinfo_pkginfo_h handle, char **res_type)
+ * @brief	This API gets the resource type of package
+ *
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in]	handle		pointer to package info handle
+ * @param[out]	res_type	pointer to hold resource type of package
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @retval	PMINFO_R_ERROR	internal error
+ * @code
+static int get_res_type(const char *pkgid)
+{
+	int ret = 0;
+	char *res_type = 0;
+	pkgmgrinfo_pkginfo_h handle;
+	ret = pkgmgrinfo_pkginfo_get_pkginfo(pkgid, &handle);
+	if (ret != PMINFO_R_OK)
+		return -1;
+
+	ret = pkgmgrinfo_pkginfo_get_res_type(handle, &res_type);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
+		return -1;
+	}
+	printf("res_type : %s\n", res_type);
+	pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
+
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_pkginfo_get_res_type(pkgmgrinfo_pkginfo_h handle, char **res_type);
+
+/**
+ * @fn int pkgmgrinfo_pkginfo_get_res_version(pkgmgrinfo_pkginfo_h handle, char **res_version)
+ * @brief	This API gets the resource version of package
+ *
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in]	handle		pointer to package info handle
+ * @param[out]	res_version	pointer to hold resource version of package
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @retval	PMINFO_R_ERROR	internal error
+ * @code
+static int get_res_version(const char *pkgid)
+{
+	int ret = 0;
+	char *res_version = 0;
+	pkgmgrinfo_pkginfo_h handle;
+	ret = pkgmgrinfo_pkginfo_get_pkginfo(pkgid, &handle);
+	if (ret != PMINFO_R_OK)
+		return -1;
+
+	ret = pkgmgrinfo_pkginfo_get_res_version(handle, &res_version);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
+		return -1;
+	}
+	printf("res_version : %s\n", res_version);
+	pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
+
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_pkginfo_get_res_version(pkgmgrinfo_pkginfo_h handle, char **res_version);
 
 /**
  * @fn int pkgmgrinfo_pkginfo_get_support_mode(pkgmgrinfo_pkginfo_h handle, int *support_mode)
@@ -4251,6 +4325,52 @@ int pkgmgrinfo_appinfo_foreach_splash_screen(pkgmgrinfo_appinfo_h handle,
 		pkgmgrinfo_app_splash_screen_list_cb splash_screen_func, void *user_data);
 
 /**
+ * @fn	int pkgmgrinfo_appinfo_foreach_res_control(pkgmgrinfo_appinfo_h handle,
+			pkgmgrinfo_app_res_control_list_cb res_control_func, void *user_data);
+ * @brief	This API gets the list of resource control for a particular application
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ * @param[in]	handle			pointer to the application info handle.
+ * @param[in]	res_control_func	callback function for list
+ * @param[in]	user_data		user data to be passed to callback function
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @retval	PMINFO_R_ERROR	internal error
+ * @pre		pkgmgrinfo_appinfo_get_appinfo()
+ * @post	pkgmgrinfo_appinfo_destroy_appinfo()
+ * @code
+int res_control_func(const char *res_type,
+		const char *min_res_version, const char *max_res_version,
+		const char *auto_close, void *user_data)
+{
+	printf("res_type : %s\n", res_type);
+	return 0;
+}
+
+static int list_res_control(const char *appid, char *key)
+{
+	int ret = 0;
+	pkgmgrinfo_appinfo_h handle;
+	ret = pkgmgrinfo_appinfo_get_appinfo(appid, &handle);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	ret = pkgmgrinfo_appinfo_foreach_res_control(handle, res_control_func, NULL);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_appinfo_destroy_appinfo(handle);
+		return -1;
+	}
+	pkgmgrinfo_appinfo_destroy_appinfo(handle);
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_appinfo_foreach_res_control(pkgmgrinfo_appinfo_h handle,
+		pkgmgrinfo_app_res_control_list_cb res_control_func,
+		void *user_data);
+
+/**
  * @fn int pkgmgrinfo_appinfo_is_nodisplay(pkgmgrinfo_appinfo_h handle, bool *nodisplay)
  * @brief	This API gets the application 'nodisplay' value from the app ID
  *
@@ -6149,6 +6269,113 @@ static int list_depends_on(const char *package)
  */
 int pkgmgrinfo_pkginfo_foreach_depends_on(pkgmgrinfo_pkginfo_h handle,
 		pkgmgrinfo_pkg_dependency_list_cb dependency_cb,
+		void *user_data);
+
+/**
+ * @fn	int pkgmgrinfo_pkginfo_foreach_res_allowed_package(pkgmgrinfo_pkginfo_h handle,
+		pkgmgrinfo_res_allowed_package_list_cb res_allowed_package_cb,
+		void *user_data)
+ * @brief	This API gets the list of allowed package for a particular package
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ * @param[in]	handle			pointer to the package info handle.
+ * @param[in]	res_allowed_package_cb	callback function for list
+ * @param[in]	user_data		user data to be passed to callback function
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @retval	PMINFO_R_ERROR	internal error
+ * @pre		pkgmgrinfo_pkginfo_get_pkginfo()
+ * @post	pkgmgrinfo_pkginfo_destroy_pkginfo()
+ * @code
+int res_allowed_package_cb(const char *allowed_package,
+		required_privilege_h handle, void *user_data)
+{
+	printf("allowed package : %s", allowed_package);
+
+	return 0;
+}
+
+static int list_res_allowed_package(const char *package)
+{
+	int ret = 0;
+	pkgmgrinfo_pkginfo_h handle;
+	ret = pkgmgrinfo_pkginfo_get_pkginfo(package, &handle);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	ret = pkgmgrinfo_pkginfo_foreach_res_allowed_package(handle, res_allowed_package_cb, NULL);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
+		return -1;
+	}
+	pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_pkginfo_foreach_res_allowed_package(pkgmgrinfo_pkginfo_h handle,
+		pkgmgrinfo_res_allowed_package_list_cb res_allowed_package_cb,
+		void *user_data);
+
+/**
+ * @fn	int pkgmgrinfo_pkginfo_foreach_required_privilege(
+		required_privilege_h handle,
+		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
+		void *user_data)
+ * @brief	This API gets the list of allowed package's required privileges
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ * @param[in]	handle			pointer to the required privilege handle.
+ * @param[in]	privilege_func		callback function for list
+ * @param[in]	user_data		user data to be passed to callback function
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @pre		pkgmgrinfo_pkginfo_foreach_res_allowed_package()
+ * @post	None
+ * @code
+int privilege_func(const char *privilege_name, void *user_data)
+{
+	printf("required privilege : %s", privilege_name);
+
+	return 0;
+}
+
+int res_allowed_package_cb(const char *allowed_package,
+		required_privilege_h handle, void *user_data)
+{
+	int ret = 0;
+	printf("allowed package : %s", allowed_package);
+
+	ret = pkgmgrinfo_pkginfo_foreach_required_privilege(handle, privilege_func, user_data);
+	if (ret != PMINFO_R_OK)
+		return -1;
+
+	return 0;
+}
+
+static int list_res_allowed_package(const char *package)
+{
+	int ret = 0;
+	pkgmgrinfo_pkginfo_h handle;
+	ret = pkgmgrinfo_pkginfo_get_pkginfo(package, &handle);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	ret = pkgmgrinfo_pkginfo_foreach_res_allowed_package(handle, res_allowed_package_cb, NULL);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
+		return -1;
+	}
+	pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_pkginfo_foreach_required_privilege(
+		required_privilege_h handle,
+		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
 		void *user_data);
 
 /**

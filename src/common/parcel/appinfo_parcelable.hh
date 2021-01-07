@@ -39,6 +39,7 @@ class EXPORT_API AppInfoParcelable : public AbstractParcelable {
   void WriteBackgroundCategory(tizen_base::Parcel* parcel, GList* backgroundcategory) const;
   void WriteAppcontrol(tizen_base::Parcel* parcel, GList* appcontrol) const;
   void WriteSplashscreens(tizen_base::Parcel* parcel, GList* splashscreens) const;
+  void WriteResControl(tizen_base::Parcel* parcel, GList* splashscreens) const;
   bool WriteApplication(tizen_base::Parcel* parcel, application_x *application) const;
   void ReadLabel(tizen_base::Parcel* parcel, GList** list);
   void ReadIcon(tizen_base::Parcel* parcel, GList** list);
@@ -53,6 +54,7 @@ class EXPORT_API AppInfoParcelable : public AbstractParcelable {
   void ReadBackgroundCategory(tizen_base::Parcel* parcel, GList** list);
   void ReadAppcontrol(tizen_base::Parcel* parcel, GList** list);
   void ReadSplashscreens(tizen_base::Parcel* parcel, GList** list);
+  void ReadResControl(tizen_base::Parcel* parcel, GList** list);
   application_x *ReadApplication(tizen_base::Parcel* parcel);
 
   std::vector<application_x *> app_list_;

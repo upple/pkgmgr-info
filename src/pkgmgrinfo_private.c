@@ -52,7 +52,8 @@ static struct _pkginfo_str_map_t pkginfo_str_prop_map[] = {
 	{E_PMINFO_PKGINFO_PROP_PACKAGE_AUTHOR_NAME,	PMINFO_PKGINFO_PROP_PACKAGE_AUTHOR_NAME},
 	{E_PMINFO_PKGINFO_PROP_PACKAGE_AUTHOR_EMAIL,	PMINFO_PKGINFO_PROP_PACKAGE_AUTHOR_EMAIL},
 	{E_PMINFO_PKGINFO_PROP_PACKAGE_AUTHOR_HREF,	PMINFO_PKGINFO_PROP_PACKAGE_AUTHOR_HREF},
-	{E_PMINFO_PKGINFO_PROP_PACKAGE_PRIVILEGE,	PMINFO_PKGINFO_PROP_PACKAGE_PRIVILEGE}
+	{E_PMINFO_PKGINFO_PROP_PACKAGE_PRIVILEGE,	PMINFO_PKGINFO_PROP_PACKAGE_PRIVILEGE},
+	{E_PMINFO_PKGINFO_PROP_PACKAGE_RES_TYPE,	PMINFO_PKGINFO_PROP_PACKAGE_RES_TYPE}
 };
 
 struct _pkginfo_int_map_t {
@@ -318,7 +319,19 @@ API int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList
 	case E_PMINFO_PKGINFO_PROP_PACKAGE_SYSTEM:
 		snprintf(buf, sizeof(buf), "pi.package_system=? COLLATE NOCASE");
 		break;
-
+	case E_PMINFO_PKGINFO_PROP_PACKAGE_RES_TYPE:
+		if (node->value == NULL || strlen(node->value) == 0) {
+			*condition = strdup("package_res_info.res_type IS NOT NULL COLLATE NOCASE");
+			if (*condition == NULL) {
+				_LOGE("out of memeory");
+				return 0;
+			}
+			return E_PMINFO_PKGINFO_JOIN_RES_INFO;
+		} else {
+			snprintf(buf, sizeof(buf), "package_res_info.res_type=? COLLATE NOCASE");
+			flag = E_PMINFO_PKGINFO_JOIN_RES_INFO;
+			break;
+		}
 	case E_PMINFO_APPINFO_PROP_APP_ID:
 		snprintf(buf, sizeof(buf), "ai.app_id=?");
 		break;

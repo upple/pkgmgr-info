@@ -111,6 +111,17 @@ static void __ps_free_plugin_info(gpointer data)
 	free((void *)plugin);
 }
 
+static void __ps_free_res_allowed_packages(gpointer data)
+{
+	res_allowed_package_x *allowed_package = (res_allowed_package_x *)data;
+
+	if (allowed_package == NULL)
+		return;
+	g_list_free_full(allowed_package->required_privileges, free);
+	free((void *)allowed_package->allowed_package);
+	free((void *)allowed_package);
+}
+
 static void __ps_free_appcontrol(gpointer data)
 {
 	appcontrol_x *appcontrol = (appcontrol_x *)data;
@@ -313,6 +324,19 @@ static void __ps_free_dependency(gpointer data)
 	free((void *)dependency);
 }
 
+static void __ps_free_res_control(gpointer data)
+{
+	res_control_x *res_control = (res_control_x *)data;
+
+	if (res_control == NULL)
+		return;
+	free((void *)res_control->res_type);
+	free((void *)res_control->min_res_version);
+	free((void *)res_control->max_res_version);
+	free((void *)res_control->auto_close);
+	free((void *)res_control);
+}
+
 static void __ps_free_application(gpointer data)
 {
 	application_x *application = (application_x *)data;
@@ -447,6 +471,8 @@ static void __ps_free_application(gpointer data)
 	g_list_free_full(application->background_category, free);
 	/*Free SplashScreen*/
 	g_list_free_full(application->splashscreens, __ps_free_splashscreen);
+	/*Free ResControl*/
+	g_list_free_full(application->res_control, __ps_free_res_control);
 
 	free((void *)application);
 }
@@ -552,6 +578,8 @@ API void pkgmgrinfo_basic_free_package(package_x *package)
 	g_list_free_full(package->dependencies, __ps_free_dependency);
 	/*Free Plugin execution history*/
 	g_list_free_full(package->plugin, __ps_free_plugin_info);
+	/*Free resource allowed packages*/
+	g_list_free_full(package->res_allowed_packages, __ps_free_res_allowed_packages);
 	free((void *)package);
 }
 

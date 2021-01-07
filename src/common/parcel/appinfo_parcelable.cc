@@ -155,6 +155,20 @@ void AppInfoParcelable::WriteSplashscreens(tizen_base::Parcel* parcel,
   }
 }
 
+void AppInfoParcelable::WriteResControl(tizen_base::Parcel* parcel,
+    GList* res_control) const {
+  int size = g_list_length(res_control);
+  WriteInt(parcel, size);
+
+  for (GList* tmp = res_control; tmp; tmp = tmp->next) {
+    res_control_x* ptr = reinterpret_cast<res_control_x*>(tmp->data);
+    WriteString(parcel, ptr->res_type);
+    WriteString(parcel, ptr->min_res_version);
+    WriteString(parcel, ptr->max_res_version);
+    WriteString(parcel, ptr->auto_close);
+  }
+}
+
 void AppInfoParcelable::ReadLabel(tizen_base::Parcel* parcel, GList** list) {
   int size = 0;
   ReadInt(parcel, &size);
@@ -299,6 +313,7 @@ void AppInfoParcelable::ReadAppcontrol(
     *list = g_list_append(*list, appcontrol);
   }
 }
+
 void AppInfoParcelable::ReadSplashscreens(
     tizen_base::Parcel* parcel, GList** list) {
   int size = 0;
@@ -316,6 +331,23 @@ void AppInfoParcelable::ReadSplashscreens(
     ReadString(parcel, &splashscreen->color_depth);
 
     *list = g_list_append(*list, splashscreen);
+  }
+}
+
+void AppInfoParcelable::ReadResControl(
+    tizen_base::Parcel* parcel, GList** list) {
+  int size = 0;
+  ReadInt(parcel, &size);
+
+  for (int i = 0; i < size; ++i) {
+    res_control_x* res_control =
+        reinterpret_cast<res_control_x*>(calloc(1, sizeof(res_control_x)));
+    ReadString(parcel, &res_control->res_type);
+    ReadString(parcel, &res_control->min_res_version);
+    ReadString(parcel, &res_control->max_res_version);
+    ReadString(parcel, &res_control->auto_close);
+
+    *list = g_list_prepend(*list, res_control);
   }
 }
 
@@ -407,6 +439,7 @@ application_x *AppInfoParcelable::ReadApplication(tizen_base::Parcel* parcel) {
   ReadBackgroundCategory(parcel, &application->background_category);
   ReadAppcontrol(parcel, &application->appcontrol);
   ReadSplashscreens(parcel, &application->splashscreens);
+  ReadResControl(parcel, &application->res_control);
 
   return application;
 }
@@ -473,6 +506,7 @@ bool AppInfoParcelable::WriteApplication(tizen_base::Parcel* parcel,
   WriteBackgroundCategory(parcel, application->background_category);
   WriteAppcontrol(parcel, application->appcontrol);
   WriteSplashscreens(parcel, application->splashscreens);
+  WriteResControl(parcel, application->res_control);
 
   return true;
 }

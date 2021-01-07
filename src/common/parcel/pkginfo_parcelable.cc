@@ -181,6 +181,22 @@ void PkgInfoParcelable::WritePlugin(tizen_base::Parcel* parcel,
   }
 }
 
+void PkgInfoParcelable::WriteResAllowedPackages(tizen_base::Parcel* parcel,
+    GList* res_allowed_packages) const {
+  int size = g_list_length(res_allowed_packages);
+  WriteInt(parcel, size);
+
+  for (GList* tmp = res_allowed_packages; tmp; tmp = tmp->next) {
+    res_allowed_package_x* ptr =
+        reinterpret_cast<res_allowed_package_x*>(tmp->data);
+    WriteString(parcel, ptr->allowed_package);
+
+    WriteInt(parcel, g_list_length(ptr->required_privileges));
+    for (GList *priv = ptr->required_privileges; priv; priv = priv->next)
+      WriteString(parcel, reinterpret_cast<char *>(priv->data));
+  }
+}
+
 void PkgInfoParcelable::WritePackage(tizen_base::Parcel* parcel,
     package_x *package) const {
   WriteString(parcel, package->for_all_users);
@@ -213,6 +229,8 @@ void PkgInfoParcelable::WritePackage(tizen_base::Parcel* parcel,
   WriteString(parcel, package->external_path);
   WriteString(parcel, package->use_system_certs);
   WriteString(parcel, package->locale);
+  WriteString(parcel, package->res_type);
+  WriteString(parcel, package->res_version);
   WriteIcon(parcel, package->icon);
   WriteLabel(parcel, package->label);
   WriteAuthor(parcel, package->author);
@@ -225,6 +243,7 @@ void PkgInfoParcelable::WritePackage(tizen_base::Parcel* parcel,
   WriteDeviceprofile(parcel, package->deviceprofile);
   WriteDependencies(parcel, package->dependencies);
   WritePlugin(parcel, package->plugin);
+  WriteResAllowedPackages(parcel, package->res_allowed_packages);
 }
 
 void PkgInfoParcelable::ReadIcon(tizen_base::Parcel* parcel, GList** list) {
@@ -403,6 +422,31 @@ void PkgInfoParcelable::ReadPlugin(tizen_base::Parcel* parcel, GList** list) {
   }
 }
 
+void PkgInfoParcelable::ReadResAllowedPackages(tizen_base::Parcel* parcel,
+    GList** list) {
+  int size = 0;
+  ReadInt(parcel, &size);
+
+  for (int i = 0; i < size; ++i) {
+    res_allowed_package_x* res_allowed_package =
+        reinterpret_cast<res_allowed_package_x*>(
+            calloc(1, sizeof(res_allowed_package_x)));
+    ReadString(parcel, &res_allowed_package->allowed_package);
+
+    int priv_len;
+    GList *priv_list = nullptr;
+    ReadInt(parcel, &priv_len);
+    for (int i = 0; i < priv_len; ++i) {
+      char *priv = nullptr;
+      ReadString(parcel, &priv);
+      priv_list = g_list_prepend(priv_list, priv);
+    }
+    res_allowed_package->required_privileges = priv_list;
+
+    *list = g_list_prepend(*list, res_allowed_package);
+  }
+}
+
 package_x *PkgInfoParcelable::ReadPackage(tizen_base::Parcel* parcel) {
   package_x* package =
       reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
@@ -437,6 +481,8 @@ package_x *PkgInfoParcelable::ReadPackage(tizen_base::Parcel* parcel) {
   ReadString(parcel, &package->external_path);
   ReadString(parcel, &package->use_system_certs);
   ReadString(parcel, &package->locale);
+  ReadString(parcel, &package->res_type);
+  ReadString(parcel, &package->res_version);
   ReadIcon(parcel, &package->icon);
   ReadLabel(parcel, &package->label);
   ReadAuthor(parcel, &package->author);
@@ -449,6 +495,7 @@ package_x *PkgInfoParcelable::ReadPackage(tizen_base::Parcel* parcel) {
   ReadDeviceprofile(parcel, &package->deviceprofile);
   ReadDependencies(parcel, &package->dependencies);
   ReadPlugin(parcel, &package->plugin);
+  ReadResAllowedPackages(parcel, &package->res_allowed_packages);
 
   return package;
 }

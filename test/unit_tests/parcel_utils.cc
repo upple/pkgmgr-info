@@ -168,6 +168,15 @@ application_x *GetTestApplication(std::string appid) {
   application->splashscreens =
       g_list_append(application->splashscreens, splashscreen);
 
+  res_control_x* res_control =
+      reinterpret_cast<res_control_x*>(calloc(1, sizeof(res_control_x)));
+  res_control->res_type = strdup("test_res_type");
+  res_control->min_res_version = strdup("1.0.0");
+  res_control->max_res_version = strdup("2.0.0");
+  res_control->auto_close = strdup("true");
+  application->res_control =
+      g_list_append(application->res_control, res_control);
+
   return application;
 }
 
@@ -475,6 +484,17 @@ package_x *GetTestPackage(std::string pkgid) {
 
   package->plugin = g_list_append(package->plugin, plugin);
 
+  res_allowed_package_x* allowed_package =
+      reinterpret_cast<res_allowed_package_x*>(calloc(1,
+          sizeof(res_allowed_package_x)));
+  allowed_package->allowed_package = strdup("test_allowed_package");
+  allowed_package->required_privileges = g_list_append(
+      allowed_package->required_privileges,
+          strdup("test_required_privilege1"));
+
+  package->res_allowed_packages =
+      g_list_append(package->res_allowed_packages, allowed_package);
+
   package->application = g_list_append(package->application,
       GetTestApplication("test_app1"));
   package->application = g_list_append(package->application,
@@ -617,6 +637,28 @@ bool IsEqualPackage(package_x *packageA, package_x *packageB) {
     STR_EQ(plugin_a->pkgid, plugin_b->pkgid);
     STR_EQ(plugin_a->plugin_name, plugin_b->plugin_name);
     STR_EQ(plugin_a->plugin_type, plugin_b->plugin_type);
+  }
+
+  INT_EQ(g_list_length(packageA->res_allowed_packages),
+      g_list_length(packageB->res_allowed_packages));
+  for (GList* a = packageA->res_allowed_packages,
+      *b = packageB->res_allowed_packages; a && b; a = a->next, b = b->next) {
+    res_allowed_package_x* allowed_package_a =
+        reinterpret_cast<res_allowed_package_x*>(a->data);
+    res_allowed_package_x* allowed_package_b =
+        reinterpret_cast<res_allowed_package_x*>(b->data);
+    STR_EQ(allowed_package_a->allowed_package,
+        allowed_package_b->allowed_package);
+
+    INT_EQ(g_list_length(allowed_package_a->required_privileges),
+        g_list_length(allowed_package_b->required_privileges));
+
+    for (GList* a = allowed_package_a->required_privileges,
+        *b = allowed_package_b->required_privileges; a && b;
+        a = a->next, b = b->next) {
+      STR_EQ(reinterpret_cast<char*>(a->data),
+          reinterpret_cast<char*>(b->data));
+    }
   }
 
   INT_EQ(g_list_length(packageA->application),
