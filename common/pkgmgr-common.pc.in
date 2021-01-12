@@ -1,0 +1,13 @@
+# Package Information for pkg-config
+
+prefix=/usr
+exec_prefix=${prefix}
+libdir=@LIB_INSTALL_DIR@
+includedir=${prefix}/include
+
+Name: pkgmgr-common
+Description: Library for pkgmgr-info-server
+Version: @FULLVER@
+Requires: libsystemd
+Libs: -L${libdir} -lpkgmgr_common
+Cflags: -I${includedir} -DSYSCONFDIR=\"@SYSCONFDIR@-common\"
