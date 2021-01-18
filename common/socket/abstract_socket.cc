@@ -25,7 +25,8 @@
 
 namespace pkgmgr_common {
 
-AbstractSocket::AbstractSocket(std::string path) : path_(std::move(path)), fd_(-1) {
+AbstractSocket::AbstractSocket(std::string path)
+    : path_(std::move(path)), fd_(-1) {
   Create();
 }
 

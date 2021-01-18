@@ -41,7 +41,6 @@ class AbstractSocket {
  protected:
   std::string path_;
   int fd_;
-  struct sockaddr_un addr_;
 };
 
 }  // pkgmgr_common
