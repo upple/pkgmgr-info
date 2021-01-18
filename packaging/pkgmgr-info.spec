@@ -76,6 +76,7 @@ ln -sf ../pkg-db-recovery.service %{buildroot}%{_unitdir}/basic.target.wants/pkg
 %{_libdir}/libpkgmgr-info.so.*
 %{_bindir}/pkg-db-recovery
 %{_bindir}/pkg-db-creator
+%{_bindir}/pkginfo-server
 %{_unitdir}/pkg-db-recovery.service
 %{_unitdir}/basic.target.wants/pkg-db-recovery.service
 
