@@ -43,4 +43,4 @@ class AbstractSocket {
   int fd_;
 };
 
-}  // pkgmgr_common
+}  // namespace pkgmgr_common

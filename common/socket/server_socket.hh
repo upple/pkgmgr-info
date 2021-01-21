@@ -37,4 +37,4 @@ class ServerSocket: public AbstractSocket {
   int Listen();
 };
 
-}  // pkgmgr_common
+}  // namespace pkgmgr_common

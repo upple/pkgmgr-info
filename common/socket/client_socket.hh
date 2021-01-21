@@ -34,4 +34,4 @@ class ClientSocket: public AbstractSocket {
   int Connect();
 };
 
-}  // pkgmgr_common
+}  // namespace pkgmgr_common
