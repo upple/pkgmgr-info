@@ -1,6 +1,4 @@
-CMAKE_MINIMUM_REQUIRED(VERSION 2.8)
-
-PROJECT(pkgmgr-common C CXX)
+CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
 
 INCLUDE(FindPkgConfig)
 pkg_check_modules(pkgs REQUIRED libsystemd)
