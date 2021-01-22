@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 
+#ifndef COMMON_ABSTRACT_SOCKET_HH_
+#define COMMON_ABSTRACT_SOCKET_HH_
+
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <sys/un.h>
@@ -44,3 +47,5 @@ class AbstractSocket {
 };
 
 }  // namespace pkgmgr_common
+
+#endif  // COMMON_ABSTRACT_SOCKET_HH_

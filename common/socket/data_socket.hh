@@ -14,7 +14,9 @@
  * limitations under the License.
  */
 
-#pragma once
+#ifndef COMMON_DATA_SOCKET_HH_
+#define COMMON_DATA_SOCKET_HH_
+
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <sys/un.h>
@@ -35,3 +37,5 @@ class DataSocket: public AbstractSocket {
 };
 
 }  // namespace pkgmgr_common
+
+#endif  // COMMON_DATA_SOCKET_HH_
