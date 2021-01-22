@@ -39,6 +39,7 @@ ADD_SUBDIRECTORY(parser)
 ADD_SUBDIRECTORY(tool)
 ADD_SUBDIRECTORY(plugin_list)
 ADD_SUBDIRECTORY(src)
+ADD_SUBDIRECTORY(common)
 
 CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/pkgmgr-info.pc.in ${CMAKE_BINARY_DIR}/pkgmgr-info.pc @ONLY)
 CONFIGURE_FILE(pkg_db_version.txt.in pkg_db_version.txt @ONLY)

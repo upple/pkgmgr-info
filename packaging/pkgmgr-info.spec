@@ -18,6 +18,7 @@ BuildRequires: pkgconfig(libsmack)
 BuildRequires: pkgconfig(bundle)
 BuildRequires: pkgconfig(capi-system-info)
 BuildRequires: pkgconfig(minizip)
+BuildRequires: pkgconfig(libsystemd)
 
 %description
 Packager Manager infomation api for packaging
@@ -43,6 +44,20 @@ Requires:	pkgconfig(libtzplatform-config)
 %description parser-devel
 Dev package for libpkgmgr-parser
 
+%package common
+Summary:    Library for pkgmgr-info-server
+Requires:   %{name} = %{version}-%{release}
+Requires:   pkgconfig(libsystemd)
+
+%description common
+Library for pkgmgr-info-server
+
+%package common-devel
+Summary:    Dev package for libpkgmgr_common
+Requires:   %{name}-common = %{version}-%{release}
+
+%description common-devel
+Dev package for libpkgmgr_common
 
 %prep
 %setup -q
@@ -105,3 +120,16 @@ ln -sf ../pkg-db-recovery.service %{buildroot}%{_unitdir}/basic.target.wants/pkg
 %{_includedir}/pkgmgr/*.h
 %{_libdir}/pkgconfig/pkgmgr-parser.pc
 %{_libdir}/libpkgmgr_parser.so
+
+%files common
+%manifest %{name}.manifest
+%license LICENSE
+%defattr(-,root,root,-)
+%{_libdir}/libpkgmgr_common.so*
+
+%files common-devel
+%manifest %{name}.manifest
+%defattr(-,root,root,-)
+%{_includedir}/pkgmgr-common/*.hh
+%{_libdir}/pkgconfig/pkgmgr-common.pc
+%{_libdir}/libpkgmgr_common.so
