@@ -52,10 +52,10 @@ class EXPORT_API AbstractDBHandler {
   void SetDBType(DBType type);
 
  private:
-   DBType db_type_ = DB_TPYE_NONE;
-   OperationType operation_type_ = OPERATION_TYPE_NONE;
-   uid_t uid_;
-   sqlite3* db_ = nullptr;
+  DBType db_type_ = DB_TPYE_NONE;
+  OperationType operation_type_ = OPERATION_TYPE_NONE;
+  uid_t uid_;
+  sqlite3* db_ = nullptr;
 };
 
 }  // namespace pkgmgr_common

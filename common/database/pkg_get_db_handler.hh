@@ -40,9 +40,9 @@ class EXPORT_API PkgGetDBHandler : public AbstractDBHandler{
   bool Execute() override;
 
  private:
-   pkgmgrinfo_filter_x* filter_ = nullptr;
-   std::list<package_x*> handle_list_;
-   uid_t uid_;
+  pkgmgrinfo_filter_x* filter_ = nullptr;
+  std::list<package_x*> handle_list_;
+  uid_t uid_;
 };
 
 }  // namespace pkgmgr_common
