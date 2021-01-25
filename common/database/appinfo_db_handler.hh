@@ -40,7 +40,7 @@ class EXPORT_API AppInfoDBHandler : public AbstractDBHandler{
   bool Execute() override;
 
  private:
-  pkgmgrinfo_filter_x* filter_;
+  pkgmgrinfo_filter_x* filter_ = nullptr;
   std::list<application_x*> handle_list_;
   uid_t uid_;
 };
