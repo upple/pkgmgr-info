@@ -1,0 +1,53 @@
+/*
+ * Copyright (c) 2021 Samsung Electronics Co., Ltd All Rights Reserved
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#ifndef QUERY_HANDLER_HH_
+#define QUERY_HANDLER_HH_
+
+#include <string>
+
+#include <sys/types.h>
+
+#include "abstract_db_handler.hh"
+#include "pkgmgrinfo_basic.h"
+#include "../../src/pkgmgrinfo_private.h"
+
+namespace pkgmgr_common {
+
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API QueryHandler : public AbstractDBHandler{
+ public:
+  QueryHandler(uid_t uid);
+  ~QueryHandler();
+  void SetQuery(std::string query);
+  bool BindString(std::string value);
+  bool BindInt(int value);
+  std::string GetString();
+  int GetInt();
+  int GetRecordCount();
+  bool Execute() override;
+
+ private:
+  uid_t uid_;
+  pkgmgr_certinfo_x* handle_ = nullptr;
+};
+
+}  // namespace pkgmgr_common
+
+#endif  // QUERY_HANDLER_HH_
