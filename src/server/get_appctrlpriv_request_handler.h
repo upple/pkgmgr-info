@@ -12,7 +12,7 @@
 namespace pkgmgr_server {
 namespace request_handler {
 
-class GetAppctrlprivRequestHandler : AbstractRequestHandler{
+class GetAppctrlprivRequestHandler : AbstractRequestHandler {
  public:
   bool HandleRequest(std::string data);
 

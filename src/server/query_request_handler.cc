@@ -9,9 +9,7 @@
 namespace pkgmgr_server {
 namespace request_handler {
 
-bool QueryRequestHandler::HandleRequest(std::string data) {
-  return true;
-}
+bool QueryRequestHandler::HandleRequest(std::string data) { return true; }
 
 std::string QueryRequestHandler::GetResult() {
   std::string tmp_result("tmp_result");
