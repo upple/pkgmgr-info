@@ -14,20 +14,15 @@
  * limitations under the License.
  */
 
-
 #include "pkg_get_db_handler.hh"
 
 namespace pkgmgr_common {
 PkgGetDBHandler::PkgGetDBHandler(uid_t uid)
-    : AbstractDBHandler(uid), uid_(uid) {
-}
+    : AbstractDBHandler(uid), uid_(uid) {}
 
-PkgGetDBHandler::~PkgGetDBHandler() {
-}
+PkgGetDBHandler::~PkgGetDBHandler() {}
 
-std::list<package_x*> PkgGetDBHandler::GetPkgHandle() {
-  return handle_list_;
-}
+std::list<package_x*> PkgGetDBHandler::GetPkgHandle() { return handle_list_; }
 
 void PkgGetDBHandler::SetFilter(pkgmgrinfo_filter_x* filter) {
   filter_ = filter;

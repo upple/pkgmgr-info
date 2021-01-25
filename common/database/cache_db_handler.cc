@@ -14,24 +14,16 @@
  * limitations under the License.
  */
 
-
 #include "cache_db_handler.hh"
 
 namespace pkgmgr_common {
-CacheDBHandler::CacheDBHandler(uid_t uid)
-    : AbstractDBHandler(uid), uid_(uid) {
-}
+CacheDBHandler::CacheDBHandler(uid_t uid) : AbstractDBHandler(uid), uid_(uid) {}
 
-CacheDBHandler::~CacheDBHandler() {
-}
+CacheDBHandler::~CacheDBHandler() {}
 
-bool CacheDBHandler::InitCacheDB() {
-  return true;
-}
+bool CacheDBHandler::InitCacheDB() { return true; }
 
-bool CacheDBHandler::RemoveCache(std::string pkgid) {
-  return true;
-}
+bool CacheDBHandler::RemoveCache(std::string pkgid) { return true; }
 
 bool CacheDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_READ);

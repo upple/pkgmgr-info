@@ -14,35 +14,20 @@
  * limitations under the License.
  */
 
-
 #include "query_handler.hh"
 
 namespace pkgmgr_common {
-QueryHandler::QueryHandler(uid_t uid)
-    : AbstractDBHandler(uid), uid_(uid) {
-}
+QueryHandler::QueryHandler(uid_t uid) : AbstractDBHandler(uid), uid_(uid) {}
 
-QueryHandler::~QueryHandler() {
-}
+QueryHandler::~QueryHandler() {}
 
-void QueryHandler::SetQuery(std::string query) {
-}
+void QueryHandler::SetQuery(std::string query) {}
 
-bool QueryHandler::BindString(std::string value) {
-  return true;
-}
-bool QueryHandler::BindInt(int value) {
-  return true;
-}
-std::string QueryHandler::GetString() {
-  return std::string();
-}
-int QueryHandler::GetInt() {
-  return 0;
-}
-int QueryHandler::GetRecordCount() {
-  return 0;
-}
+bool QueryHandler::BindString(std::string value) { return true; }
+bool QueryHandler::BindInt(int value) { return true; }
+std::string QueryHandler::GetString() { return std::string(); }
+int QueryHandler::GetInt() { return 0; }
+int QueryHandler::GetRecordCount() { return 0; }
 
 bool QueryHandler::Execute() {
   SetOpType(OPERATION_TYPE_READ);

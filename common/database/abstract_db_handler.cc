@@ -14,31 +14,21 @@
  * limitations under the License.
  */
 
-
 #include "abstract_db_handler.hh"
 
 namespace pkgmgr_common {
-AbstractDBHandler::AbstractDBHandler(uid_t uid) {
-  uid_ = uid;
-}
+AbstractDBHandler::AbstractDBHandler(uid_t uid) { uid_ = uid; }
 
-AbstractDBHandler::~AbstractDBHandler() {
-}
+AbstractDBHandler::~AbstractDBHandler() {}
 
-bool AbstractDBHandler::Connect() {
-  return true;
-}
+bool AbstractDBHandler::Connect() { return true; }
 
-sqlite3* AbstractDBHandler::GetConnection() {
-  return db_;
-}
+sqlite3* AbstractDBHandler::GetConnection() { return db_; }
 
 void AbstractDBHandler::SetOpType(OperationType type) {
   operation_type_ = type;
 }
 
-void AbstractDBHandler::SetDBType(DBType type) {
-  db_type_ = type;
-}
+void AbstractDBHandler::SetDBType(DBType type) { db_type_ = type; }
 
 }  // namespace pkgmgr_common
