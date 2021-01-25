@@ -13,14 +13,6 @@
 #include "pkgmgrinfo_private.h"
 #include "pkgmgr_parser.h"
 
-typedef struct _pkgmgr_certinfo_x {
-	int for_all_users;
-	char *pkgid;
-	char *cert_value;
-	char *cert_info[MAX_CERT_TYPE];	/*certificate info*/
-	int cert_id[MAX_CERT_TYPE];		/*certificate ID in index table*/
-} pkgmgr_certinfo_x;
-
 API int pkgmgrinfo_pkginfo_create_certinfo(pkgmgrinfo_certinfo_h *handle)
 {
 	retvm_if(handle == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
