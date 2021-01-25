@@ -48,3 +48,4 @@ class EXPORT_API PkgGetDBHandler : public AbstractDBHandler{
 }  // namespace pkgmgr_common
 
 #endif  // PKG_GET_DB_HANDLER_HH_
+

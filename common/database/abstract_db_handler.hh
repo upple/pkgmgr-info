@@ -59,3 +59,4 @@ class EXPORT_API AbstractDBHandler {
 }  // namespace pkgmgr_common
 
 #endif  // ABSTRACT_DB_HANDLER_HH_
+

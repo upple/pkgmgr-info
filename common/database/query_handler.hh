@@ -51,3 +51,4 @@ class EXPORT_API QueryHandler : public AbstractDBHandler{
 }  // namespace pkgmgr_common
 
 #endif  // QUERY_HANDLER_HH_
+

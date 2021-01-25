@@ -46,3 +46,4 @@ class EXPORT_API CertSetDBHandler : public AbstractDBHandler{
 }  // namespace pkgmgr_common
 
 #endif  // CERT_SET_DB_HANDLER_HH_
+

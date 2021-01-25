@@ -46,3 +46,4 @@ class EXPORT_API CacheDBHandler : public AbstractDBHandler{
 }  // namespace pkgmgr_common
 
 #endif  // CACHE_DB_HANDLER_HH_
+
