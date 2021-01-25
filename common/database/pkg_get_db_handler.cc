@@ -34,8 +34,8 @@ void PkgGetDBHandler::SetFilter(pkgmgrinfo_filter_x* filter) {
 }
 
 bool PkgGetDBHandler::Execute() {
-  SetOpType(OperationType::READ);
-  SetDBType(DBType::FILE_PKGDB);
+  SetOpType(OPERATION_TYPE_READ);
+  SetDBType(DB_TPYE_FILE_PKGDB);
   return true;
 }
 

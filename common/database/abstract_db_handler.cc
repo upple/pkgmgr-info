@@ -34,7 +34,7 @@ sqlite3* AbstractDBHandler::GetConnection() {
 }
 
 void AbstractDBHandler::SetOpType(OperationType type) {
- operation_type_ = type;
+  operation_type_ = type;
 }
 
 void AbstractDBHandler::SetDBType(DBType type) {

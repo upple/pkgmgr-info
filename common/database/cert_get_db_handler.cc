@@ -34,8 +34,8 @@ void CertGetDBHandler::SetPkgID(std::string pkgid) {
 }
 
 bool CertGetDBHandler::Execute() {
-  SetOpType(OperationType::READ);
-  SetDBType(DBType::FILE_CERTDB);
+  SetOpType(OPERATION_TYPE_READ);
+  SetDBType(DB_TPYE_FILE_CERTDB);
   return true;
 }
 
