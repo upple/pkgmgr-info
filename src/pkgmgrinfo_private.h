@@ -225,6 +225,14 @@ typedef struct _pkgmgrinfo_appcontrol_x {
 	char **subapp;
 } pkgmgrinfo_appcontrol_x;
 
+typedef struct _pkgmgr_certinfo_x {
+	int for_all_users;
+	char *pkgid;
+	char *cert_value;
+	char *cert_info[MAX_CERT_TYPE];	/*certificate info*/
+	int cert_id[MAX_CERT_TYPE];		/*certificate ID in index table*/
+} pkgmgr_certinfo_x;
+
 typedef struct _db_handle {
 	sqlite3 *dbHandle;
 	int ref;

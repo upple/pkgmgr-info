@@ -13,27 +13,26 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-//#include "certinfo_parcel.hh"
-//
-//#include <vector>
-//
-//#include "../../src/pkgmgrinfo_private.h"
-//
-//namespace pkgmgr_common {
-//namespace parcel {
-//
-//std::unique_ptr<pkgmgr_certinfo_x> CertInfoParcel::GetCertInfo() {
-//  return nullptr;
-//}
-//
-//bool CertInfoParcel::SetCertInfo(std::unique_ptr<pkgmgr_certinfo_x> certinfo) {
-//  return true;
-//}
-//
-//std::unique_ptr<AbstractParcel> CertInfoParcel::Deserialize(std::vector<unsigned char> data) {
-//  return nullptr;
-//}
-//
-//}  // namespace parcel
-//}  // namespace pkgmgr_common
-//
+#include "certinfo_parcel.hh"
+
+#include <vector>
+
+#include "../../src/pkgmgrinfo_private.h"
+
+namespace pkgmgr_common {
+namespace parcel {
+
+std::unique_ptr<pkgmgr_certinfo_x> CertInfoParcel::GetCertInfo() {
+  return nullptr;
+}
+
+bool CertInfoParcel::SetCertInfo(std::unique_ptr<pkgmgr_certinfo_x> certinfo) {
+  return true;
+}
+
+std::unique_ptr<AbstractParcel> CertInfoParcel::Deserialize(std::vector<unsigned char> data) {
+  return nullptr;
+}
+
+}  // namespace parcel
+}  // namespace pkgmgr_common

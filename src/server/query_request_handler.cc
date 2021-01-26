@@ -1,0 +1,21 @@
+// Copyright (c) 2021 Samsung Electronics Co., Ltd All Rights Reserved
+// Use of this source code is governed by an apache-2.0 license that can be
+// found in the LICENSE file.
+
+#include "query_request_handler.h"
+
+#include <string>
+
+namespace pkgmgr_server {
+namespace request_handler {
+
+bool QueryRequestHandler::HandleRequest(std::string data) { return true; }
+
+std::string QueryRequestHandler::GetResult() {
+  std::string tmp_result("tmp_result");
+
+  return tmp_result;
+}
+
+}  // namespace request_handler
+}  // namespace pkgmgr_server
