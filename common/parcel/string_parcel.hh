@@ -14,7 +14,7 @@ namespace parcel {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-class StringParcel : AbstractParcel {
+class EXPORT_API StringParcel : AbstractParcel {
  public:
   bool SetQuery(std::string query);
   bool SetString(std::string result);
