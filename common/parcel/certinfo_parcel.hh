@@ -10,7 +10,11 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-class CertInfoParcel : AbstractParcel {
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API CertInfoParcel : AbstractParcel {
  public:
   std::unique_ptr<pkgmgr_certinfo_x> GetCertInfo();
   bool SetCertInfo(std::unique_ptr<pkgmgr_certinfo_x> certinfo);

@@ -10,7 +10,11 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-class PkgInfoParcel : AbstractParcel {
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API PkgInfoParcel : AbstractParcel {
  public:
   std::vector<std::unique_ptr<pkgmgr_pkginfo_x>> GetPkgInfoList();
   bool SetPkgInfoList(std::vector<std::unique_ptr<pkgmgr_pkginfo_x>> packages);

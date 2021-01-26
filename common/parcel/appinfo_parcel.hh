@@ -10,7 +10,11 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-class AppInfoParcel : AbstractParcel {
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API AppInfoParcel : AbstractParcel {
  public:
   std::vector<std::unique_ptr<pkgmgr_appinfo_x>> GetAppInfoList();
   bool SetAppInfoList(

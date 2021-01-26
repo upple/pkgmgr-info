@@ -7,7 +7,11 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-class AbstractParcel {
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API AbstractParcel {
  public:
   const std::vector<unsigned char>& Serialize();
   virtual std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);

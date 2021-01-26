@@ -10,7 +10,11 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-class FilterParcel : AbstractParcel {
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API FilterParcel : AbstractParcel {
  public:
   std::unique_ptr<pkgmgrinfo_filter_x> GetFilter();
   bool SetFilter(std::unique_ptr<pkgmgrinfo_filter_x> filter);

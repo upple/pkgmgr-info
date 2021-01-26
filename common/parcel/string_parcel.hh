@@ -10,6 +10,10 @@
 namespace pkgmgr_common {
 namespace parcel {
 
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
 class StringParcel : AbstractParcel {
  public:
   bool SetQuery(std::string query);

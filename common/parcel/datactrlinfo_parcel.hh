@@ -10,7 +10,11 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-class DataCtrlInfoParcel : AbstractParcel {
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API DataCtrlInfoParcel : AbstractParcel {
  public:
   bool SetDataCtrlInfoQuery(std::string providerid, std::string type);
   std::string GetQueryProviderID();

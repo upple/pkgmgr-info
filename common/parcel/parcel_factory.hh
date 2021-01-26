@@ -8,7 +8,11 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-class ParcelFactory {
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API ParcelFactory {
  public:
   std::unique_ptr<AbstractParcel> CreateParcel();
 };

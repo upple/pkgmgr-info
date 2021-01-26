@@ -10,7 +10,11 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-class AppCtrlPrivInfoParcel : AbstractParcel {
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API AppCtrlPrivInfoParcel : AbstractParcel {
  public:
   bool SetAppCtrlPrivQuery(std::string app_id);
   std::string GetQueryAppID();
