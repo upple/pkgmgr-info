@@ -5,8 +5,6 @@
 
 #include <memory>
 
-#include "../../src/pkgmgrinfo_private.h"
-
 namespace pkgmgr_common {
 namespace parcel {
 
