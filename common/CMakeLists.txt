@@ -57,4 +57,8 @@ INSTALL(DIRECTORY ${CMAKE_SOURCE_DIR}/common/database/  DESTINATION include/pkgm
   FILES_MATCHING
   PATTERN "*.hh"
 )
+INSTALL(DIRECTORY ${CMAKE_SOURCE_DIR}/common/parcel/  DESTINATION include/pkgmgr-common
+  FILES_MATCHING
+  PATTERN "*.hh"
+)
 
