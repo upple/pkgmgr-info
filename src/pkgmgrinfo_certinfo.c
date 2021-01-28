@@ -13,762 +13,739 @@
 #include "pkgmgrinfo_private.h"
 #include "pkgmgr_parser.h"
 
-API int pkgmgrinfo_pkginfo_create_certinfo(pkgmgrinfo_certinfo_h *handle)
-{
-	retvm_if(handle == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
-	pkgmgr_certinfo_x *certinfo = NULL;
-	certinfo = calloc(1, sizeof(pkgmgr_certinfo_x));
-	*handle = NULL;
-	retvm_if(certinfo == NULL, PMINFO_R_ERROR, "Malloc Failed\n");
-	*handle = (void *)certinfo;
-	return PMINFO_R_OK;
+API int pkgmgrinfo_pkginfo_create_certinfo(pkgmgrinfo_certinfo_h *handle) {
+  retvm_if(handle == NULL, PMINFO_R_EINVAL,
+           "Argument supplied to hold return value is NULL\n");
+  pkgmgr_certinfo_x *certinfo = NULL;
+  certinfo = calloc(1, sizeof(pkgmgr_certinfo_x));
+  *handle = NULL;
+  retvm_if(certinfo == NULL, PMINFO_R_ERROR, "Malloc Failed\n");
+  *handle = (void *)certinfo;
+  return PMINFO_R_OK;
 }
 
-static int _pkginfo_compare_certinfo(sqlite3 *db, const char *l_pkgid,
-		const char *r_pkgid,
-		pkgmgrinfo_cert_compare_result_type_e *result)
-{
-	static const char query[] =
-		"SELECT COALESCE(author_signer_cert, -1) FROM package_cert_info "
-		"WHERE package=?";
-	int ret;
-	sqlite3_stmt *stmt;
-	const char *pkgid[2];
-	int certid[2] = {-1, -1};
-	int i;
+static int _pkginfo_compare_certinfo(
+    sqlite3 *db, const char *l_pkgid, const char *r_pkgid,
+    pkgmgrinfo_cert_compare_result_type_e *result) {
+  static const char query[] =
+      "SELECT COALESCE(author_signer_cert, -1) FROM package_cert_info "
+      "WHERE package=?";
+  int ret;
+  sqlite3_stmt *stmt;
+  const char *pkgid[2];
+  int certid[2] = {-1, -1};
+  int i;
 
-	pkgid[0] = l_pkgid;
-	pkgid[1] = r_pkgid;
+  pkgid[0] = l_pkgid;
+  pkgid[1] = r_pkgid;
 
-	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
-	if (ret != SQLITE_OK) {
-		_LOGE("prepare error: %s", sqlite3_errmsg(db));
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+  if (ret != SQLITE_OK) {
+    _LOGE("prepare error: %s", sqlite3_errmsg(db));
+    return PMINFO_R_ERROR;
+  }
 
-	for (i = 0; i < 2; i++) {
-		ret = sqlite3_bind_text(stmt, 1, pkgid[i], -1, SQLITE_STATIC);
-		if (ret != SQLITE_OK) {
-			_LOGE("bind error: %s", sqlite3_errmsg(db));
-			sqlite3_finalize(stmt);
-			return PMINFO_R_ERROR;
-		}
+  for (i = 0; i < 2; i++) {
+    ret = sqlite3_bind_text(stmt, 1, pkgid[i], -1, SQLITE_STATIC);
+    if (ret != SQLITE_OK) {
+      _LOGE("bind error: %s", sqlite3_errmsg(db));
+      sqlite3_finalize(stmt);
+      return PMINFO_R_ERROR;
+    }
 
-		ret = sqlite3_step(stmt);
-		if (ret == SQLITE_ROW) {
-			_save_column_int(stmt, 0, &certid[i]);
-		} else if (ret != SQLITE_DONE) {
-			_LOGE("step error: %s", sqlite3_errmsg(db));
-			sqlite3_finalize(stmt);
-			return PMINFO_R_ERROR;
-		}
+    ret = sqlite3_step(stmt);
+    if (ret == SQLITE_ROW) {
+      _save_column_int(stmt, 0, &certid[i]);
+    } else if (ret != SQLITE_DONE) {
+      _LOGE("step error: %s", sqlite3_errmsg(db));
+      sqlite3_finalize(stmt);
+      return PMINFO_R_ERROR;
+    }
 
-		sqlite3_reset(stmt);
-		sqlite3_clear_bindings(stmt);
-	}
+    sqlite3_reset(stmt);
+    sqlite3_clear_bindings(stmt);
+  }
 
-	if (certid[0] == -1 && certid[1] == -1)
-		*result = PMINFO_CERT_COMPARE_BOTH_NO_CERT;
-	else if (certid[0] == -1)
-		*result = PMINFO_CERT_COMPARE_LHS_NO_CERT;
-	else if (certid[1] == -1)
-		*result = PMINFO_CERT_COMPARE_RHS_NO_CERT;
-	else if (certid[0] == certid[1])
-		*result = PMINFO_CERT_COMPARE_MATCH;
-	else
-		*result = PMINFO_CERT_COMPARE_MISMATCH;
+  if (certid[0] == -1 && certid[1] == -1)
+    *result = PMINFO_CERT_COMPARE_BOTH_NO_CERT;
+  else if (certid[0] == -1)
+    *result = PMINFO_CERT_COMPARE_LHS_NO_CERT;
+  else if (certid[1] == -1)
+    *result = PMINFO_CERT_COMPARE_RHS_NO_CERT;
+  else if (certid[0] == certid[1])
+    *result = PMINFO_CERT_COMPARE_MATCH;
+  else
+    *result = PMINFO_CERT_COMPARE_MISMATCH;
 
-	sqlite3_finalize(stmt);
-	return PMINFO_R_OK;
+  sqlite3_finalize(stmt);
+  return PMINFO_R_OK;
 }
 
-API int pkgmgrinfo_pkginfo_compare_usr_pkg_cert_info(const char *lhs_package_id,
-		const char *rhs_package_id, uid_t uid,
-		pkgmgrinfo_cert_compare_result_type_e *compare_result)
-{
-	int ret;
-	sqlite3 *db;
-	char *dbpath;
+API int pkgmgrinfo_pkginfo_compare_usr_pkg_cert_info(
+    const char *lhs_package_id, const char *rhs_package_id, uid_t uid,
+    pkgmgrinfo_cert_compare_result_type_e *compare_result) {
+  int ret;
+  sqlite3 *db;
+  char *dbpath;
 
-	if (lhs_package_id == NULL || rhs_package_id == NULL ||
-			compare_result == NULL) {
-		_LOGE("invalid parameter");
-		return PMINFO_R_EINVAL;
-	}
+  if (lhs_package_id == NULL || rhs_package_id == NULL ||
+      compare_result == NULL) {
+    _LOGE("invalid parameter");
+    return PMINFO_R_EINVAL;
+  }
 
-	/* open unified global cert db */
-	dbpath = getUserPkgCertDBPath();
-	if (dbpath == NULL)
-		return PMINFO_R_ERROR;
+  /* open unified global cert db */
+  dbpath = getUserPkgCertDBPath();
+  if (dbpath == NULL) return PMINFO_R_ERROR;
 
-	ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
-	if (ret != SQLITE_OK) {
-		_LOGE("failed to open db: %d", ret);
-		free(dbpath);
-		return PMINFO_R_ERROR;
-	}
-	free(dbpath);
+  ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
+  if (ret != SQLITE_OK) {
+    _LOGE("failed to open db: %d", ret);
+    free(dbpath);
+    return PMINFO_R_ERROR;
+  }
+  free(dbpath);
 
-	if (_pkginfo_compare_certinfo(db, lhs_package_id, rhs_package_id,
-				compare_result)) {
-		_LOGE("failed to compare certinfo");
-		sqlite3_close_v2(db);
-		return PMINFO_R_ERROR;
-	}
+  if (_pkginfo_compare_certinfo(db, lhs_package_id, rhs_package_id,
+                                compare_result)) {
+    _LOGE("failed to compare certinfo");
+    sqlite3_close_v2(db);
+    return PMINFO_R_ERROR;
+  }
 
-	sqlite3_close_v2(db);
+  sqlite3_close_v2(db);
 
-	return PMINFO_R_OK;
+  return PMINFO_R_OK;
 }
 
-API int pkgmgrinfo_pkginfo_compare_pkg_cert_info(const char *lhs_package_id, const char *rhs_package_id, pkgmgrinfo_cert_compare_result_type_e *compare_result)
-{
-	return pkgmgrinfo_pkginfo_compare_usr_pkg_cert_info(lhs_package_id, rhs_package_id, _getuid(), compare_result);
+API int pkgmgrinfo_pkginfo_compare_pkg_cert_info(
+    const char *lhs_package_id, const char *rhs_package_id,
+    pkgmgrinfo_cert_compare_result_type_e *compare_result) {
+  return pkgmgrinfo_pkginfo_compare_usr_pkg_cert_info(
+      lhs_package_id, rhs_package_id, _getuid(), compare_result);
 }
 
 static int _pkginfo_get_pkgid_from_appid(uid_t uid, const char *appid,
-		char **pkgid)
-{
-	static const char query[] =
-		"SELECT package FROM package_app_info WHERE app_id=?";
-	int ret;
-	sqlite3 *db;
-	char *dbpath;
-	sqlite3_stmt *stmt;
+                                         char **pkgid) {
+  static const char query[] =
+      "SELECT package FROM package_app_info WHERE app_id=?";
+  int ret;
+  sqlite3 *db;
+  char *dbpath;
+  sqlite3_stmt *stmt;
 
-	dbpath = getUserPkgParserDBPathUID(uid);
-	if (dbpath == NULL)
-		return PMINFO_R_ERROR;
+  dbpath = getUserPkgParserDBPathUID(uid);
+  if (dbpath == NULL) return PMINFO_R_ERROR;
 
-	ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
-	if (ret != SQLITE_OK) {
-		_LOGE("failed to open db: %d", ret);
-		free(dbpath);
-		return PMINFO_R_ERROR;
-	}
-	free(dbpath);
+  ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
+  if (ret != SQLITE_OK) {
+    _LOGE("failed to open db: %d", ret);
+    free(dbpath);
+    return PMINFO_R_ERROR;
+  }
+  free(dbpath);
 
-	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
-	if (ret != SQLITE_OK) {
-		_LOGE("prepare error: %s", sqlite3_errmsg(db));
-		sqlite3_close_v2(db);
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+  if (ret != SQLITE_OK) {
+    _LOGE("prepare error: %s", sqlite3_errmsg(db));
+    sqlite3_close_v2(db);
+    return PMINFO_R_ERROR;
+  }
 
-	ret = sqlite3_bind_text(stmt, 1, appid, -1, SQLITE_STATIC);
-	if (ret != SQLITE_OK) {
-		_LOGE("bind error: %s", sqlite3_errmsg(db));
-		sqlite3_finalize(stmt);
-		sqlite3_close_v2(db);
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_bind_text(stmt, 1, appid, -1, SQLITE_STATIC);
+  if (ret != SQLITE_OK) {
+    _LOGE("bind error: %s", sqlite3_errmsg(db));
+    sqlite3_finalize(stmt);
+    sqlite3_close_v2(db);
+    return PMINFO_R_ERROR;
+  }
 
-	ret = sqlite3_step(stmt);
-	if (ret == SQLITE_ROW) {
-		_save_column_str(stmt, 0, pkgid);
-		ret = PMINFO_R_OK;
-	} else if (ret == SQLITE_DONE) {
-		_LOGI("cannot find pkgid of app %s for uid %d", appid, (int)uid);
-		ret = PMINFO_R_ENOENT;
-	} else {
-		_LOGE("step error: %s", sqlite3_errmsg(db));
-		ret = PMINFO_R_ERROR;
-	}
+  ret = sqlite3_step(stmt);
+  if (ret == SQLITE_ROW) {
+    _save_column_str(stmt, 0, pkgid);
+    ret = PMINFO_R_OK;
+  } else if (ret == SQLITE_DONE) {
+    _LOGI("cannot find pkgid of app %s for uid %d", appid, (int)uid);
+    ret = PMINFO_R_ENOENT;
+  } else {
+    _LOGE("step error: %s", sqlite3_errmsg(db));
+    ret = PMINFO_R_ERROR;
+  }
 
-	sqlite3_finalize(stmt);
-	sqlite3_close_v2(db);
+  sqlite3_finalize(stmt);
+  sqlite3_close_v2(db);
 
-	return ret;
+  return ret;
 }
 
-API int pkgmgrinfo_pkginfo_compare_usr_app_cert_info(const char *lhs_app_id,
-		const char *rhs_app_id, uid_t uid,
-		pkgmgrinfo_cert_compare_result_type_e *compare_result)
-{
-	int ret;
-	char *l_pkgid = NULL;
-	char *r_pkgid = NULL;
+API int pkgmgrinfo_pkginfo_compare_usr_app_cert_info(
+    const char *lhs_app_id, const char *rhs_app_id, uid_t uid,
+    pkgmgrinfo_cert_compare_result_type_e *compare_result) {
+  int ret;
+  char *l_pkgid = NULL;
+  char *r_pkgid = NULL;
 
-	if (lhs_app_id == NULL || rhs_app_id == NULL ||
-			compare_result == NULL) {
-		_LOGE("invalid parameter");
-		return PMINFO_R_EINVAL;
-	}
+  if (lhs_app_id == NULL || rhs_app_id == NULL || compare_result == NULL) {
+    _LOGE("invalid parameter");
+    return PMINFO_R_EINVAL;
+  }
 
-	ret = _pkginfo_get_pkgid_from_appid(uid, lhs_app_id, &l_pkgid);
-	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
-		ret = _pkginfo_get_pkgid_from_appid(GLOBAL_USER, lhs_app_id,
-				&l_pkgid);
+  ret = _pkginfo_get_pkgid_from_appid(uid, lhs_app_id, &l_pkgid);
+  if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
+    ret = _pkginfo_get_pkgid_from_appid(GLOBAL_USER, lhs_app_id, &l_pkgid);
 
-	if (ret != PMINFO_R_OK)
-		return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
-	ret = _pkginfo_get_pkgid_from_appid(uid, rhs_app_id, &r_pkgid);
-	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
-		ret = _pkginfo_get_pkgid_from_appid(GLOBAL_USER, rhs_app_id,
-				&r_pkgid);
+  ret = _pkginfo_get_pkgid_from_appid(uid, rhs_app_id, &r_pkgid);
+  if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
+    ret = _pkginfo_get_pkgid_from_appid(GLOBAL_USER, rhs_app_id, &r_pkgid);
 
-	if (ret != PMINFO_R_OK) {
-		free(l_pkgid);
-		return ret;
-	}
+  if (ret != PMINFO_R_OK) {
+    free(l_pkgid);
+    return ret;
+  }
 
-	ret = pkgmgrinfo_pkginfo_compare_usr_pkg_cert_info(l_pkgid, r_pkgid,
-			uid, compare_result);
+  ret = pkgmgrinfo_pkginfo_compare_usr_pkg_cert_info(l_pkgid, r_pkgid, uid,
+                                                     compare_result);
 
-	free(l_pkgid);
-	free(r_pkgid);
+  free(l_pkgid);
+  free(r_pkgid);
 
-	return ret;
+  return ret;
 }
 
-API int pkgmgrinfo_pkginfo_compare_app_cert_info(const char *lhs_app_id,
-		const char *rhs_app_id,
-		pkgmgrinfo_cert_compare_result_type_e *compare_result)
-{
-	return pkgmgrinfo_pkginfo_compare_usr_app_cert_info(lhs_app_id,
-			rhs_app_id, _getuid(), compare_result);
+API int pkgmgrinfo_pkginfo_compare_app_cert_info(
+    const char *lhs_app_id, const char *rhs_app_id,
+    pkgmgrinfo_cert_compare_result_type_e *compare_result) {
+  return pkgmgrinfo_pkginfo_compare_usr_app_cert_info(
+      lhs_app_id, rhs_app_id, _getuid(), compare_result);
 }
 
-static int _pkginfo_get_cert(sqlite3 *db, int cert_id[],
-		char *cert_info[])
-{
-	static const char query[] =
-		"SELECT cert_info FROM package_cert_index_info WHERE cert_id=?";
-	int ret;
-	sqlite3_stmt *stmt;
-	int i;
+static int _pkginfo_get_cert(sqlite3 *db, int cert_id[], char *cert_info[]) {
+  static const char query[] =
+      "SELECT cert_info FROM package_cert_index_info WHERE cert_id=?";
+  int ret;
+  sqlite3_stmt *stmt;
+  int i;
 
-	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
-	if (ret != SQLITE_OK) {
-		_LOGE("prepare failed: %s", sqlite3_errmsg(db));
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+  if (ret != SQLITE_OK) {
+    _LOGE("prepare failed: %s", sqlite3_errmsg(db));
+    return PMINFO_R_ERROR;
+  }
 
-	for (i = 0; i < MAX_CERT_TYPE; i++) {
-		ret = sqlite3_bind_int(stmt, 1, cert_id[i]);
-		if (ret != SQLITE_OK) {
-			sqlite3_finalize(stmt);
-			_LOGE("bind failed: %s", sqlite3_errmsg(db));
-			return PMINFO_R_ERROR;
-		}
+  for (i = 0; i < MAX_CERT_TYPE; i++) {
+    ret = sqlite3_bind_int(stmt, 1, cert_id[i]);
+    if (ret != SQLITE_OK) {
+      sqlite3_finalize(stmt);
+      _LOGE("bind failed: %s", sqlite3_errmsg(db));
+      return PMINFO_R_ERROR;
+    }
 
-		ret = sqlite3_step(stmt);
-		if (ret == SQLITE_DONE) {
-			sqlite3_reset(stmt);
-			sqlite3_clear_bindings(stmt);
-			continue;
-		} else if (ret != SQLITE_ROW) {
-			_LOGE("step failed: %s", sqlite3_errmsg(db));
-			sqlite3_finalize(stmt);
-			return PMINFO_R_ERROR;
-		}
+    ret = sqlite3_step(stmt);
+    if (ret == SQLITE_DONE) {
+      sqlite3_reset(stmt);
+      sqlite3_clear_bindings(stmt);
+      continue;
+    } else if (ret != SQLITE_ROW) {
+      _LOGE("step failed: %s", sqlite3_errmsg(db));
+      sqlite3_finalize(stmt);
+      return PMINFO_R_ERROR;
+    }
 
-		_save_column_str(stmt, 0, &cert_info[i]);
-		sqlite3_reset(stmt);
-		sqlite3_clear_bindings(stmt);
-	}
+    _save_column_str(stmt, 0, &cert_info[i]);
+    sqlite3_reset(stmt);
+    sqlite3_clear_bindings(stmt);
+  }
 
-	sqlite3_finalize(stmt);
+  sqlite3_finalize(stmt);
 
-	return PMINFO_R_OK;
+  return PMINFO_R_OK;
 }
 
-static int _pkginfo_get_certid(sqlite3 *db, const char *pkgid, int cert_id[])
-{
-	static const char query[] =
-		"SELECT author_root_cert, author_im_cert, author_signer_cert, "
-		"dist_root_cert, dist_im_cert, dist_signer_cert, "
-		"dist2_root_cert, dist2_im_cert, dist2_signer_cert "
-		"FROM package_cert_info WHERE package=?";
-	int ret;
-	sqlite3_stmt *stmt;
-	int idx;
+static int _pkginfo_get_certid(sqlite3 *db, const char *pkgid, int cert_id[]) {
+  static const char query[] =
+      "SELECT author_root_cert, author_im_cert, author_signer_cert, "
+      "dist_root_cert, dist_im_cert, dist_signer_cert, "
+      "dist2_root_cert, dist2_im_cert, dist2_signer_cert "
+      "FROM package_cert_info WHERE package=?";
+  int ret;
+  sqlite3_stmt *stmt;
+  int idx;
 
-	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
-	if (ret != SQLITE_OK) {
-		_LOGE("prepare failed: %s", sqlite3_errmsg(db));
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+  if (ret != SQLITE_OK) {
+    _LOGE("prepare failed: %s", sqlite3_errmsg(db));
+    return PMINFO_R_ERROR;
+  }
 
-	ret = sqlite3_bind_text(stmt, 1, pkgid, -1, SQLITE_STATIC);
-	if (ret != SQLITE_OK) {
-		_LOGE("bind failed: %s", sqlite3_errmsg(db));
-		sqlite3_finalize(stmt);
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_bind_text(stmt, 1, pkgid, -1, SQLITE_STATIC);
+  if (ret != SQLITE_OK) {
+    _LOGE("bind failed: %s", sqlite3_errmsg(db));
+    sqlite3_finalize(stmt);
+    return PMINFO_R_ERROR;
+  }
 
-	ret = sqlite3_step(stmt);
-	if (ret == SQLITE_DONE) {
-		sqlite3_finalize(stmt);
-		return PMINFO_R_ENOENT;
-	} else if (ret != SQLITE_ROW) {
-		_LOGE("step failed: %s", sqlite3_errmsg(db));
-		sqlite3_finalize(stmt);
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_step(stmt);
+  if (ret == SQLITE_DONE) {
+    sqlite3_finalize(stmt);
+    return PMINFO_R_ENOENT;
+  } else if (ret != SQLITE_ROW) {
+    _LOGE("step failed: %s", sqlite3_errmsg(db));
+    sqlite3_finalize(stmt);
+    return PMINFO_R_ERROR;
+  }
 
-	idx = 0;
-	_save_column_int(stmt, idx++, &cert_id[PMINFO_AUTHOR_ROOT_CERT]);
-	_save_column_int(stmt, idx++,
-			&cert_id[PMINFO_AUTHOR_INTERMEDIATE_CERT]);
-	_save_column_int(stmt, idx++, &cert_id[PMINFO_AUTHOR_SIGNER_CERT]);
-	_save_column_int(stmt, idx++, &cert_id[PMINFO_DISTRIBUTOR_ROOT_CERT]);
-	_save_column_int(stmt, idx++,
-			&cert_id[PMINFO_DISTRIBUTOR_INTERMEDIATE_CERT]);
-	_save_column_int(stmt, idx++, &cert_id[PMINFO_DISTRIBUTOR_SIGNER_CERT]);
-	_save_column_int(stmt, idx++, &cert_id[PMINFO_DISTRIBUTOR2_ROOT_CERT]);
-	_save_column_int(stmt, idx++,
-			&cert_id[PMINFO_DISTRIBUTOR2_INTERMEDIATE_CERT]);
-	_save_column_int(stmt, idx++,
-			&cert_id[PMINFO_DISTRIBUTOR2_SIGNER_CERT]);
+  idx = 0;
+  _save_column_int(stmt, idx++, &cert_id[PMINFO_AUTHOR_ROOT_CERT]);
+  _save_column_int(stmt, idx++, &cert_id[PMINFO_AUTHOR_INTERMEDIATE_CERT]);
+  _save_column_int(stmt, idx++, &cert_id[PMINFO_AUTHOR_SIGNER_CERT]);
+  _save_column_int(stmt, idx++, &cert_id[PMINFO_DISTRIBUTOR_ROOT_CERT]);
+  _save_column_int(stmt, idx++, &cert_id[PMINFO_DISTRIBUTOR_INTERMEDIATE_CERT]);
+  _save_column_int(stmt, idx++, &cert_id[PMINFO_DISTRIBUTOR_SIGNER_CERT]);
+  _save_column_int(stmt, idx++, &cert_id[PMINFO_DISTRIBUTOR2_ROOT_CERT]);
+  _save_column_int(stmt, idx++,
+                   &cert_id[PMINFO_DISTRIBUTOR2_INTERMEDIATE_CERT]);
+  _save_column_int(stmt, idx++, &cert_id[PMINFO_DISTRIBUTOR2_SIGNER_CERT]);
 
-	sqlite3_finalize(stmt);
+  sqlite3_finalize(stmt);
 
-	return PMINFO_R_OK;
+  return PMINFO_R_OK;
 }
 
-static int _pkginfo_get_certinfo(const char *pkgid, pkgmgr_certinfo_x *info)
-{
-	int ret;
-	sqlite3 *db;
-	char *dbpath;
+static int _pkginfo_get_certinfo(const char *pkgid, pkgmgr_certinfo_x *info) {
+  int ret;
+  sqlite3 *db;
+  char *dbpath;
 
-	/* open unified global cert db */
-	dbpath = getUserPkgCertDBPath();
-	if (dbpath == NULL)
-		return PMINFO_R_ERROR;
+  /* open unified global cert db */
+  dbpath = getUserPkgCertDBPath();
+  if (dbpath == NULL) return PMINFO_R_ERROR;
 
-	ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
-	if (ret != SQLITE_OK) {
-		_LOGE("failed to open db: %d", ret);
-		free(dbpath);
-		return PMINFO_R_ERROR;
-	}
-	free(dbpath);
+  ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
+  if (ret != SQLITE_OK) {
+    _LOGE("failed to open db: %d", ret);
+    free(dbpath);
+    return PMINFO_R_ERROR;
+  }
+  free(dbpath);
 
-	ret = _pkginfo_get_certid(db, pkgid, info->cert_id);
-	if (ret != PMINFO_R_OK) {
-		sqlite3_close_v2(db);
-		return ret;
-	}
+  ret = _pkginfo_get_certid(db, pkgid, info->cert_id);
+  if (ret != PMINFO_R_OK) {
+    sqlite3_close_v2(db);
+    return ret;
+  }
 
-	ret = _pkginfo_get_cert(db, info->cert_id, info->cert_info);
-	if (ret != PMINFO_R_OK) {
-		sqlite3_close_v2(db);
-		return ret;
-	}
+  ret = _pkginfo_get_cert(db, info->cert_id, info->cert_info);
+  if (ret != PMINFO_R_OK) {
+    sqlite3_close_v2(db);
+    return ret;
+  }
 
-	sqlite3_close_v2(db);
+  sqlite3_close_v2(db);
 
-	return PMINFO_R_OK;
+  return PMINFO_R_OK;
 }
 
-API int pkgmgrinfo_pkginfo_load_certinfo(const char *pkgid, pkgmgrinfo_certinfo_h handle, uid_t uid)
-{
-	int ret;
-	pkgmgr_certinfo_x *info = (pkgmgr_certinfo_x *)handle;
+API int pkgmgrinfo_pkginfo_load_certinfo(const char *pkgid,
+                                         pkgmgrinfo_certinfo_h handle,
+                                         uid_t uid) {
+  int ret;
+  pkgmgr_certinfo_x *info = (pkgmgr_certinfo_x *)handle;
 
-	if (pkgid == NULL || handle == NULL) {
-		_LOGE("invalid parameter");
-		return PMINFO_R_EINVAL;
-	}
+  if (pkgid == NULL || handle == NULL) {
+    _LOGE("invalid parameter");
+    return PMINFO_R_EINVAL;
+  }
 
-	ret = _pkginfo_get_certinfo(pkgid, info);
-	if (ret != PMINFO_R_OK)
-		_LOGE("failed to get certinfo of %s ", pkgid);
+  ret = _pkginfo_get_certinfo(pkgid, info);
+  if (ret != PMINFO_R_OK) _LOGE("failed to get certinfo of %s ", pkgid);
 
-	return ret;
+  return ret;
 }
 
-API int pkgmgrinfo_pkginfo_get_cert_value(pkgmgrinfo_certinfo_h handle, pkgmgrinfo_cert_type cert_type, const char **cert_value)
-{
-	retvm_if(handle == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
-	retvm_if(cert_value == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
-	retvm_if(cert_type < PMINFO_AUTHOR_ROOT_CERT, PMINFO_R_EINVAL, "Invalid certificate type\n");
-	retvm_if(cert_type > PMINFO_DISTRIBUTOR2_SIGNER_CERT, PMINFO_R_EINVAL, "Invalid certificate type\n");
-	pkgmgr_certinfo_x *certinfo = NULL;
-	certinfo = (pkgmgr_certinfo_x *)handle;
-	if ((certinfo->cert_info)[cert_type])
-		*cert_value = (certinfo->cert_info)[cert_type];
-	else
-		*cert_value = NULL;
-	return PMINFO_R_OK;
+API int pkgmgrinfo_pkginfo_get_cert_value(pkgmgrinfo_certinfo_h handle,
+                                          pkgmgrinfo_cert_type cert_type,
+                                          const char **cert_value) {
+  retvm_if(handle == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
+  retvm_if(cert_value == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
+  retvm_if(cert_type < PMINFO_AUTHOR_ROOT_CERT, PMINFO_R_EINVAL,
+           "Invalid certificate type\n");
+  retvm_if(cert_type > PMINFO_DISTRIBUTOR2_SIGNER_CERT, PMINFO_R_EINVAL,
+           "Invalid certificate type\n");
+  pkgmgr_certinfo_x *certinfo = NULL;
+  certinfo = (pkgmgr_certinfo_x *)handle;
+  if ((certinfo->cert_info)[cert_type])
+    *cert_value = (certinfo->cert_info)[cert_type];
+  else
+    *cert_value = NULL;
+  return PMINFO_R_OK;
 }
 
-API int pkgmgrinfo_pkginfo_destroy_certinfo(pkgmgrinfo_certinfo_h handle)
-{
-	retvm_if(handle == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
-	int i = 0;
-	pkgmgr_certinfo_x *certinfo = NULL;
-	certinfo = (pkgmgr_certinfo_x *)handle;
-	if (certinfo->pkgid) {
-		free(certinfo->pkgid);
-		certinfo->pkgid = NULL;
-	}
-	for (i = 0; i < MAX_CERT_TYPE; i++) {
-		if ((certinfo->cert_info)[i]) {
-			free((certinfo->cert_info)[i]);
-			(certinfo->cert_info)[i] = NULL;
-		}
-	}
-	free(certinfo);
-	certinfo = NULL;
-	return PMINFO_R_OK;
+API int pkgmgrinfo_pkginfo_destroy_certinfo(pkgmgrinfo_certinfo_h handle) {
+  retvm_if(handle == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
+  int i = 0;
+  pkgmgr_certinfo_x *certinfo = NULL;
+  certinfo = (pkgmgr_certinfo_x *)handle;
+  if (certinfo->pkgid) {
+    free(certinfo->pkgid);
+    certinfo->pkgid = NULL;
+  }
+  for (i = 0; i < MAX_CERT_TYPE; i++) {
+    if ((certinfo->cert_info)[i]) {
+      free((certinfo->cert_info)[i]);
+      (certinfo->cert_info)[i] = NULL;
+    }
+  }
+  free(certinfo);
+  certinfo = NULL;
+  return PMINFO_R_OK;
 }
 
-API int pkgmgrinfo_create_certinfo_set_handle(pkgmgrinfo_instcertinfo_h *handle)
-{
-	retvm_if(handle == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
-	pkgmgr_certinfo_x *certinfo = NULL;
-	*handle = NULL;
-	certinfo = calloc(1, sizeof(pkgmgr_certinfo_x));
-	retvm_if(certinfo == NULL, PMINFO_R_ERROR, "Malloc Failed\n");
-	*handle = (void *)certinfo;
-	return PMINFO_R_OK;
+API int pkgmgrinfo_create_certinfo_set_handle(
+    pkgmgrinfo_instcertinfo_h *handle) {
+  retvm_if(handle == NULL, PMINFO_R_EINVAL,
+           "Argument supplied to hold return value is NULL\n");
+  pkgmgr_certinfo_x *certinfo = NULL;
+  *handle = NULL;
+  certinfo = calloc(1, sizeof(pkgmgr_certinfo_x));
+  retvm_if(certinfo == NULL, PMINFO_R_ERROR, "Malloc Failed\n");
+  *handle = (void *)certinfo;
+  return PMINFO_R_OK;
 }
 
-API int pkgmgrinfo_set_cert_value(pkgmgrinfo_instcertinfo_h handle, pkgmgrinfo_instcert_type cert_type, char *cert_value)
-{
-	retvm_if(handle == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
-	retvm_if(cert_value == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
-	retvm_if(cert_type < PMINFO_SET_AUTHOR_ROOT_CERT, PMINFO_R_EINVAL, "Invalid certificate type\n");
-	retvm_if(cert_type > PMINFO_SET_DISTRIBUTOR2_SIGNER_CERT, PMINFO_R_EINVAL, "Invalid certificate type\n");
-	pkgmgr_certinfo_x *certinfo = NULL;
-	certinfo = (pkgmgr_certinfo_x *)handle;
-	if (certinfo->cert_info[cert_type])
-		free(certinfo->cert_info[cert_type]);
-	(certinfo->cert_info)[cert_type] = strdup(cert_value);
-	return PMINFO_R_OK;
+API int pkgmgrinfo_set_cert_value(pkgmgrinfo_instcertinfo_h handle,
+                                  pkgmgrinfo_instcert_type cert_type,
+                                  char *cert_value) {
+  retvm_if(handle == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
+  retvm_if(cert_value == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
+  retvm_if(cert_type < PMINFO_SET_AUTHOR_ROOT_CERT, PMINFO_R_EINVAL,
+           "Invalid certificate type\n");
+  retvm_if(cert_type > PMINFO_SET_DISTRIBUTOR2_SIGNER_CERT, PMINFO_R_EINVAL,
+           "Invalid certificate type\n");
+  pkgmgr_certinfo_x *certinfo = NULL;
+  certinfo = (pkgmgr_certinfo_x *)handle;
+  if (certinfo->cert_info[cert_type]) free(certinfo->cert_info[cert_type]);
+  (certinfo->cert_info)[cert_type] = strdup(cert_value);
+  return PMINFO_R_OK;
 }
 
 static int _pkginfo_save_cert_info(sqlite3 *db, const char *pkgid,
-		char *cert_info[])
-{
-	static const char query_insert[] =
-		"INSERT INTO package_cert_info (package, package_count,"
-		" author_root_cert, author_im_cert, author_signer_cert,"
-		" dist_root_cert, dist_im_cert, dist_signer_cert,"
-		" dist2_root_cert, dist2_im_cert, dist2_signer_cert) "
-		"VALUES(?, 1,"
-		" (SELECT cert_id FROM package_cert_index_info"
-		"  WHERE cert_info=?),"
-		" (SELECT cert_id FROM package_cert_index_info"
-		"  WHERE cert_info=?),"
-		" (SELECT cert_id FROM package_cert_index_info"
-		"  WHERE cert_info=?),"
-		" (SELECT cert_id FROM package_cert_index_info"
-		"  WHERE cert_info=?),"
-		" (SELECT cert_id FROM package_cert_index_info"
-		"  WHERE cert_info=?),"
-		" (SELECT cert_id FROM package_cert_index_info"
-		"  WHERE cert_info=?),"
-		" (SELECT cert_id FROM package_cert_index_info"
-		"  WHERE cert_info=?),"
-		" (SELECT cert_id FROM package_cert_index_info"
-		"  WHERE cert_info=?),"
-		" (SELECT cert_id FROM package_cert_index_info"
-		"  WHERE cert_info=?))";
-	static const char query_update[] =
-		"UPDATE package_cert_info "
-		"SET package_count = package_count + 1 "
-		"WHERE package=?";
-	int ret;
-	sqlite3_stmt *stmt;
-	int i;
-	int idx;
+                                   char *cert_info[]) {
+  static const char query_insert[] =
+      "INSERT INTO package_cert_info (package, package_count,"
+      " author_root_cert, author_im_cert, author_signer_cert,"
+      " dist_root_cert, dist_im_cert, dist_signer_cert,"
+      " dist2_root_cert, dist2_im_cert, dist2_signer_cert) "
+      "VALUES(?, 1,"
+      " (SELECT cert_id FROM package_cert_index_info"
+      "  WHERE cert_info=?),"
+      " (SELECT cert_id FROM package_cert_index_info"
+      "  WHERE cert_info=?),"
+      " (SELECT cert_id FROM package_cert_index_info"
+      "  WHERE cert_info=?),"
+      " (SELECT cert_id FROM package_cert_index_info"
+      "  WHERE cert_info=?),"
+      " (SELECT cert_id FROM package_cert_index_info"
+      "  WHERE cert_info=?),"
+      " (SELECT cert_id FROM package_cert_index_info"
+      "  WHERE cert_info=?),"
+      " (SELECT cert_id FROM package_cert_index_info"
+      "  WHERE cert_info=?),"
+      " (SELECT cert_id FROM package_cert_index_info"
+      "  WHERE cert_info=?),"
+      " (SELECT cert_id FROM package_cert_index_info"
+      "  WHERE cert_info=?))";
+  static const char query_update[] =
+      "UPDATE package_cert_info "
+      "SET package_count = package_count + 1 "
+      "WHERE package=?";
+  int ret;
+  sqlite3_stmt *stmt;
+  int i;
+  int idx;
 
-	ret = sqlite3_prepare_v2(db, query_insert, strlen(query_insert),
-			&stmt, NULL);
-	if (ret != SQLITE_OK) {
-		_LOGE("prepare error: %s", sqlite3_errmsg(db));
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_prepare_v2(db, query_insert, strlen(query_insert), &stmt, NULL);
+  if (ret != SQLITE_OK) {
+    _LOGE("prepare error: %s", sqlite3_errmsg(db));
+    return PMINFO_R_ERROR;
+  }
 
-	idx = 1;
-	ret = sqlite3_bind_text(stmt, idx++, pkgid, -1, SQLITE_STATIC);
-	if (ret != SQLITE_OK) {
-		_LOGE("bind failed: %s", sqlite3_errmsg(db));
-		sqlite3_finalize(stmt);
-		return PMINFO_R_ERROR;
-	}
+  idx = 1;
+  ret = sqlite3_bind_text(stmt, idx++, pkgid, -1, SQLITE_STATIC);
+  if (ret != SQLITE_OK) {
+    _LOGE("bind failed: %s", sqlite3_errmsg(db));
+    sqlite3_finalize(stmt);
+    return PMINFO_R_ERROR;
+  }
 
-	for (i = 0; i < MAX_CERT_TYPE; i++) {
-		if (sqlite3_bind_text(stmt, idx++, cert_info[i], -1,
-				SQLITE_STATIC)) {
-			_LOGE("bind error: %s", sqlite3_errmsg(db));
-			sqlite3_finalize(stmt);
-			return PMINFO_R_ERROR;
-		}
-	}
+  for (i = 0; i < MAX_CERT_TYPE; i++) {
+    if (sqlite3_bind_text(stmt, idx++, cert_info[i], -1, SQLITE_STATIC)) {
+      _LOGE("bind error: %s", sqlite3_errmsg(db));
+      sqlite3_finalize(stmt);
+      return PMINFO_R_ERROR;
+    }
+  }
 
-	ret = sqlite3_step(stmt);
-	sqlite3_finalize(stmt);
-	if (ret == SQLITE_CONSTRAINT) {
-		ret = sqlite3_prepare_v2(db, query_update, strlen(query_update),
-				&stmt, NULL);
-		if (ret != SQLITE_OK) {
-			_LOGE("prepare error: %s", sqlite3_errmsg(db));
-			return PMINFO_R_ERROR;
-		}
+  ret = sqlite3_step(stmt);
+  sqlite3_finalize(stmt);
+  if (ret == SQLITE_CONSTRAINT) {
+    ret =
+        sqlite3_prepare_v2(db, query_update, strlen(query_update), &stmt, NULL);
+    if (ret != SQLITE_OK) {
+      _LOGE("prepare error: %s", sqlite3_errmsg(db));
+      return PMINFO_R_ERROR;
+    }
 
-		if (sqlite3_bind_text(stmt, 1, pkgid, -1, SQLITE_STATIC)) {
-			_LOGE("bind error: %s", sqlite3_errmsg(db));
-			sqlite3_finalize(stmt);
-			return PMINFO_R_ERROR;
-		}
+    if (sqlite3_bind_text(stmt, 1, pkgid, -1, SQLITE_STATIC)) {
+      _LOGE("bind error: %s", sqlite3_errmsg(db));
+      sqlite3_finalize(stmt);
+      return PMINFO_R_ERROR;
+    }
 
-		ret = sqlite3_step(stmt);
-		sqlite3_finalize(stmt);
-	}
+    ret = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+  }
 
-	if (ret != SQLITE_DONE) {
-		_LOGE("step error: %s", sqlite3_errmsg(db));
-		return PMINFO_R_ERROR;
-	}
+  if (ret != SQLITE_DONE) {
+    _LOGE("step error: %s", sqlite3_errmsg(db));
+    return PMINFO_R_ERROR;
+  }
 
-	return PMINFO_R_OK;
+  return PMINFO_R_OK;
 }
 
-static int _pkginfo_save_cert_index_info(sqlite3 *db, char *cert_info[])
-{
-	static const char query[] =
-		"INSERT OR REPLACE INTO package_cert_index_info "
-		"(cert_info, cert_id, cert_ref_count) "
-		"VALUES ( "
-		" ?, "
-		" (SELECT cert_id FROM package_cert_index_info "
-		"  WHERE cert_info=?), "
-		" COALESCE( "
-		"  ((SELECT cert_ref_count FROM package_cert_index_info "
-		"    WHERE cert_info=?) + 1), 1))";
-	int ret;
-	sqlite3_stmt *stmt;
-	int i;
-	int idx;
+static int _pkginfo_save_cert_index_info(sqlite3 *db, char *cert_info[]) {
+  static const char query[] =
+      "INSERT OR REPLACE INTO package_cert_index_info "
+      "(cert_info, cert_id, cert_ref_count) "
+      "VALUES ( "
+      " ?, "
+      " (SELECT cert_id FROM package_cert_index_info "
+      "  WHERE cert_info=?), "
+      " COALESCE( "
+      "  ((SELECT cert_ref_count FROM package_cert_index_info "
+      "    WHERE cert_info=?) + 1), 1))";
+  int ret;
+  sqlite3_stmt *stmt;
+  int i;
+  int idx;
 
-	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
-	if (ret != SQLITE_OK) {
-		_LOGE("prepare error: %s", sqlite3_errmsg(db));
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+  if (ret != SQLITE_OK) {
+    _LOGE("prepare error: %s", sqlite3_errmsg(db));
+    return PMINFO_R_ERROR;
+  }
 
-	for (i = 0; i < MAX_CERT_TYPE; i++) {
-		if (cert_info[i] == NULL)
-			continue;
-		idx = 1;
-		ret = sqlite3_bind_text(stmt, idx++, cert_info[i], -1, SQLITE_STATIC);
-		if (ret != SQLITE_OK) {
-			_LOGE("bind failed: %s", sqlite3_errmsg(db));
-			sqlite3_finalize(stmt);
-			return PMINFO_R_ERROR;
-		}
-		ret = sqlite3_bind_text(stmt, idx++, cert_info[i], -1, SQLITE_STATIC);
-		if (ret != SQLITE_OK) {
-			_LOGE("bind failed: %s", sqlite3_errmsg(db));
-			sqlite3_finalize(stmt);
-			return PMINFO_R_ERROR;
-		}
-		ret = sqlite3_bind_text(stmt, idx++, cert_info[i], -1, SQLITE_STATIC);
-		if (ret != SQLITE_OK) {
-			_LOGE("bind failed: %s", sqlite3_errmsg(db));
-			sqlite3_finalize(stmt);
-			return PMINFO_R_ERROR;
-		}
+  for (i = 0; i < MAX_CERT_TYPE; i++) {
+    if (cert_info[i] == NULL) continue;
+    idx = 1;
+    ret = sqlite3_bind_text(stmt, idx++, cert_info[i], -1, SQLITE_STATIC);
+    if (ret != SQLITE_OK) {
+      _LOGE("bind failed: %s", sqlite3_errmsg(db));
+      sqlite3_finalize(stmt);
+      return PMINFO_R_ERROR;
+    }
+    ret = sqlite3_bind_text(stmt, idx++, cert_info[i], -1, SQLITE_STATIC);
+    if (ret != SQLITE_OK) {
+      _LOGE("bind failed: %s", sqlite3_errmsg(db));
+      sqlite3_finalize(stmt);
+      return PMINFO_R_ERROR;
+    }
+    ret = sqlite3_bind_text(stmt, idx++, cert_info[i], -1, SQLITE_STATIC);
+    if (ret != SQLITE_OK) {
+      _LOGE("bind failed: %s", sqlite3_errmsg(db));
+      sqlite3_finalize(stmt);
+      return PMINFO_R_ERROR;
+    }
 
-		ret = sqlite3_step(stmt);
-		if (ret != SQLITE_DONE) {
-			_LOGE("step failed: %s", sqlite3_errmsg(db));
-			sqlite3_finalize(stmt);
-			return PMINFO_R_ERROR;
-		}
+    ret = sqlite3_step(stmt);
+    if (ret != SQLITE_DONE) {
+      _LOGE("step failed: %s", sqlite3_errmsg(db));
+      sqlite3_finalize(stmt);
+      return PMINFO_R_ERROR;
+    }
 
-		sqlite3_reset(stmt);
-		sqlite3_clear_bindings(stmt);
-	}
+    sqlite3_reset(stmt);
+    sqlite3_clear_bindings(stmt);
+  }
 
-	sqlite3_finalize(stmt);
+  sqlite3_finalize(stmt);
 
-	return PMINFO_R_OK;
+  return PMINFO_R_OK;
 }
 
-API int pkgmgrinfo_save_certinfo(const char *pkgid, pkgmgrinfo_instcertinfo_h handle, uid_t uid)
-{
-	int ret;
-	sqlite3 *db;
-	char *dbpath;
-	pkgmgr_certinfo_x *info = (pkgmgr_certinfo_x *)handle;
+API int pkgmgrinfo_save_certinfo(const char *pkgid,
+                                 pkgmgrinfo_instcertinfo_h handle, uid_t uid) {
+  int ret;
+  sqlite3 *db;
+  char *dbpath;
+  pkgmgr_certinfo_x *info = (pkgmgr_certinfo_x *)handle;
 
-	if (pkgid == NULL || handle == NULL) {
-		_LOGE("invalid parameter");
-		return PMINFO_R_EINVAL;
-	}
+  if (pkgid == NULL || handle == NULL) {
+    _LOGE("invalid parameter");
+    return PMINFO_R_EINVAL;
+  }
 
-	_check_create_cert_db();
+  _check_create_cert_db();
 
-	/* open unified global cert db */
-	dbpath = getUserPkgCertDBPath();
-	if (dbpath == NULL)
-		return PMINFO_R_ERROR;
+  /* open unified global cert db */
+  dbpath = getUserPkgCertDBPath();
+  if (dbpath == NULL) return PMINFO_R_ERROR;
 
-	ret = __open_db(dbpath, &db, SQLITE_OPEN_READWRITE);
-	if (ret != SQLITE_OK) {
-		_LOGE("failed to open db: %d", ret);
-		free(dbpath);
-		return PMINFO_R_ERROR;
-	}
-	free(dbpath);
+  ret = __open_db(dbpath, &db, SQLITE_OPEN_READWRITE);
+  if (ret != SQLITE_OK) {
+    _LOGE("failed to open db: %d", ret);
+    free(dbpath);
+    return PMINFO_R_ERROR;
+  }
+  free(dbpath);
 
-	ret = sqlite3_exec(db, "BEGIN DEFERRED", NULL, NULL, NULL);
-	if (ret != SQLITE_OK) {
-		_LOGE("failed to begin transaction");
-		sqlite3_close_v2(db);
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_exec(db, "BEGIN DEFERRED", NULL, NULL, NULL);
+  if (ret != SQLITE_OK) {
+    _LOGE("failed to begin transaction");
+    sqlite3_close_v2(db);
+    return PMINFO_R_ERROR;
+  }
 
-	if (_pkginfo_save_cert_index_info(db, info->cert_info)) {
-		_LOGE("failed to save cert index info, rollback now");
-		ret = sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
-		if (ret != SQLITE_OK)
-			LOGE("Rollback is failed. error(%s)", sqlite3_errmsg(db));
-		sqlite3_close_v2(db);
-		return PMINFO_R_ERROR;
-	}
+  if (_pkginfo_save_cert_index_info(db, info->cert_info)) {
+    _LOGE("failed to save cert index info, rollback now");
+    ret = sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
+    if (ret != SQLITE_OK)
+      LOGE("Rollback is failed. error(%s)", sqlite3_errmsg(db));
+    sqlite3_close_v2(db);
+    return PMINFO_R_ERROR;
+  }
 
-	if (_pkginfo_save_cert_info(db, pkgid, info->cert_info)) {
-		_LOGE("failed to save cert info, rollback now");
-		ret = sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
-		if (ret != SQLITE_OK)
-			LOGE("Rollback is failed. error(%s)", sqlite3_errmsg(db));
-		sqlite3_close_v2(db);
-		return PMINFO_R_ERROR;
-	}
+  if (_pkginfo_save_cert_info(db, pkgid, info->cert_info)) {
+    _LOGE("failed to save cert info, rollback now");
+    ret = sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
+    if (ret != SQLITE_OK)
+      LOGE("Rollback is failed. error(%s)", sqlite3_errmsg(db));
+    sqlite3_close_v2(db);
+    return PMINFO_R_ERROR;
+  }
 
-	ret = sqlite3_exec(db, "COMMIT", NULL, NULL, NULL);
-	if (ret != SQLITE_OK) {
-		_LOGE("failed to commit transaction, rollback now");
-		ret = sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
-		if (ret != SQLITE_OK)
-			LOGE("Rollback is failed. error(%s)", sqlite3_errmsg(db));
-		sqlite3_close_v2(db);
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_exec(db, "COMMIT", NULL, NULL, NULL);
+  if (ret != SQLITE_OK) {
+    _LOGE("failed to commit transaction, rollback now");
+    ret = sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
+    if (ret != SQLITE_OK)
+      LOGE("Rollback is failed. error(%s)", sqlite3_errmsg(db));
+    sqlite3_close_v2(db);
+    return PMINFO_R_ERROR;
+  }
 
-	sqlite3_close_v2(db);
+  sqlite3_close_v2(db);
 
-	return PMINFO_R_OK;
+  return PMINFO_R_OK;
 }
 
-API int pkgmgrinfo_destroy_certinfo_set_handle(pkgmgrinfo_instcertinfo_h handle)
-{
-	retvm_if(handle == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
-	int i = 0;
-	pkgmgr_certinfo_x *certinfo = NULL;
-	certinfo = (pkgmgr_certinfo_x *)handle;
-	if (certinfo->pkgid) {
-		free(certinfo->pkgid);
-		certinfo->pkgid = NULL;
-	}
-	for (i = 0; i < MAX_CERT_TYPE; i++) {
-		if ((certinfo->cert_info)[i]) {
-			free((certinfo->cert_info)[i]);
-			(certinfo->cert_info)[i] = NULL;
-		}
-	}
-	free(certinfo);
-	certinfo = NULL;
-	return PMINFO_R_OK;
+API int pkgmgrinfo_destroy_certinfo_set_handle(
+    pkgmgrinfo_instcertinfo_h handle) {
+  retvm_if(handle == NULL, PMINFO_R_EINVAL, "Argument supplied is NULL\n");
+  int i = 0;
+  pkgmgr_certinfo_x *certinfo = NULL;
+  certinfo = (pkgmgr_certinfo_x *)handle;
+  if (certinfo->pkgid) {
+    free(certinfo->pkgid);
+    certinfo->pkgid = NULL;
+  }
+  for (i = 0; i < MAX_CERT_TYPE; i++) {
+    if ((certinfo->cert_info)[i]) {
+      free((certinfo->cert_info)[i]);
+      (certinfo->cert_info)[i] = NULL;
+    }
+  }
+  free(certinfo);
+  certinfo = NULL;
+  return PMINFO_R_OK;
 }
 
-static int _pkginfo_delete_certinfo(sqlite3 *db, const char *pkgid)
-{
-	static const char query[] =
-		"UPDATE package_cert_info "
-		"SET package_count = package_count - 1 "
-		"WHERE package=?";
-	int ret;
-	sqlite3_stmt *stmt;
+static int _pkginfo_delete_certinfo(sqlite3 *db, const char *pkgid) {
+  static const char query[] =
+      "UPDATE package_cert_info "
+      "SET package_count = package_count - 1 "
+      "WHERE package=?";
+  int ret;
+  sqlite3_stmt *stmt;
 
-	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
-	if (ret != SQLITE_OK) {
-		_LOGE("prepare error: %s", sqlite3_errmsg(db));
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+  if (ret != SQLITE_OK) {
+    _LOGE("prepare error: %s", sqlite3_errmsg(db));
+    return PMINFO_R_ERROR;
+  }
 
-	ret = sqlite3_bind_text(stmt, 1, pkgid, -1, SQLITE_STATIC);
-	if (ret != SQLITE_OK) {
-		_LOGE("bind error: %s", sqlite3_errmsg(db));
-		sqlite3_finalize(stmt);
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_bind_text(stmt, 1, pkgid, -1, SQLITE_STATIC);
+  if (ret != SQLITE_OK) {
+    _LOGE("bind error: %s", sqlite3_errmsg(db));
+    sqlite3_finalize(stmt);
+    return PMINFO_R_ERROR;
+  }
 
-	ret = sqlite3_step(stmt);
-	sqlite3_finalize(stmt);
-	if (ret != SQLITE_DONE) {
-		_LOGE("step error: %s", sqlite3_errmsg(db));
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_step(stmt);
+  sqlite3_finalize(stmt);
+  if (ret != SQLITE_DONE) {
+    _LOGE("step error: %s", sqlite3_errmsg(db));
+    return PMINFO_R_ERROR;
+  }
 
-	return PMINFO_R_OK;
+  return PMINFO_R_OK;
 }
 
-API int pkgmgrinfo_delete_usr_certinfo(const char *pkgid, uid_t uid)
-{
-	int ret;
-	sqlite3 *db;
-	char *dbpath;
+API int pkgmgrinfo_delete_usr_certinfo(const char *pkgid, uid_t uid) {
+  int ret;
+  sqlite3 *db;
+  char *dbpath;
 
-	if (pkgid == NULL) {
-		_LOGE("invalid parameter");
-		return PMINFO_R_EINVAL;
-	}
+  if (pkgid == NULL) {
+    _LOGE("invalid parameter");
+    return PMINFO_R_EINVAL;
+  }
 
-	/* open unified global cert db */
-	dbpath = getUserPkgCertDBPath();
-	if (dbpath == NULL)
-		return PMINFO_R_ERROR;
+  /* open unified global cert db */
+  dbpath = getUserPkgCertDBPath();
+  if (dbpath == NULL) return PMINFO_R_ERROR;
 
-	ret = __open_db(dbpath, &db, SQLITE_OPEN_READWRITE);
-	if (ret != SQLITE_OK) {
-		_LOGE("failed to open db: %d", ret);
-		free(dbpath);
-		return PMINFO_R_ERROR;
-	}
-	free(dbpath);
+  ret = __open_db(dbpath, &db, SQLITE_OPEN_READWRITE);
+  if (ret != SQLITE_OK) {
+    _LOGE("failed to open db: %d", ret);
+    free(dbpath);
+    return PMINFO_R_ERROR;
+  }
+  free(dbpath);
 
-	ret = sqlite3_exec(db, "BEGIN DEFERRED", NULL, NULL, NULL);
-	if (ret != SQLITE_OK) {
-		_LOGE("failed to begin transaction");
-		sqlite3_close_v2(db);
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_exec(db, "BEGIN DEFERRED", NULL, NULL, NULL);
+  if (ret != SQLITE_OK) {
+    _LOGE("failed to begin transaction");
+    sqlite3_close_v2(db);
+    return PMINFO_R_ERROR;
+  }
 
-	if (_pkginfo_delete_certinfo(db, pkgid)) {
-		_LOGE("failed to delete certinfo of %s, rollback now", pkgid);
-		ret = sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
-		if (ret != SQLITE_OK)
-			LOGE("Rollback is failed. error(%s)", sqlite3_errmsg(db));
-		sqlite3_close_v2(db);
-		return PMINFO_R_ERROR;
-	}
+  if (_pkginfo_delete_certinfo(db, pkgid)) {
+    _LOGE("failed to delete certinfo of %s, rollback now", pkgid);
+    ret = sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
+    if (ret != SQLITE_OK)
+      LOGE("Rollback is failed. error(%s)", sqlite3_errmsg(db));
+    sqlite3_close_v2(db);
+    return PMINFO_R_ERROR;
+  }
 
-	ret = sqlite3_exec(db, "COMMIT", NULL, NULL, NULL);
-	if (ret != SQLITE_OK) {
-		_LOGE("failed to commit transaction, rollback now");
-		ret = sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
-		if (ret != SQLITE_OK)
-			LOGE("Rollback is failed. error(%s)", sqlite3_errmsg(db));
-		sqlite3_close_v2(db);
-		return PMINFO_R_ERROR;
-	}
+  ret = sqlite3_exec(db, "COMMIT", NULL, NULL, NULL);
+  if (ret != SQLITE_OK) {
+    _LOGE("failed to commit transaction, rollback now");
+    ret = sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
+    if (ret != SQLITE_OK)
+      LOGE("Rollback is failed. error(%s)", sqlite3_errmsg(db));
+    sqlite3_close_v2(db);
+    return PMINFO_R_ERROR;
+  }
 
-	sqlite3_close_v2(db);
+  sqlite3_close_v2(db);
 
-	return PMINFO_R_OK;
+  return PMINFO_R_OK;
 }
 
-API int pkgmgrinfo_delete_certinfo(const char *pkgid)
-{
-	return pkgmgrinfo_delete_usr_certinfo(pkgid, _getuid());
+API int pkgmgrinfo_delete_certinfo(const char *pkgid) {
+  return pkgmgrinfo_delete_usr_certinfo(pkgid, _getuid());
 }
-

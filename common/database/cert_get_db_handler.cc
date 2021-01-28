@@ -14,20 +14,15 @@
  * limitations under the License.
  */
 
-
 #include "cert_get_db_handler.hh"
 
 namespace pkgmgr_common {
 CertGetDBHandler::CertGetDBHandler(uid_t uid)
-    : AbstractDBHandler(uid), uid_(uid) {
-}
+    : AbstractDBHandler(uid), uid_(uid) {}
 
-CertGetDBHandler::~CertGetDBHandler() {
-}
+CertGetDBHandler::~CertGetDBHandler() {}
 
-pkgmgr_certinfo_x* CertGetDBHandler::GetCertHandle() {
-  return handle_;
-}
+pkgmgr_certinfo_x* CertGetDBHandler::GetCertHandle() { return handle_; }
 
 void CertGetDBHandler::SetPkgID(std::string pkgid) {
   pkgid_ = std::move(pkgid);

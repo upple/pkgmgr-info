@@ -14,23 +14,16 @@
  * limitations under the License.
  */
 
-
 #include "pkg_set_db_handler.hh"
 
 namespace pkgmgr_common {
 PkgSetDBHandler::PkgSetDBHandler(uid_t uid)
-    : AbstractDBHandler(uid), uid_(uid) {
-}
+    : AbstractDBHandler(uid), uid_(uid) {}
 
-PkgSetDBHandler::~PkgSetDBHandler() {
-}
+PkgSetDBHandler::~PkgSetDBHandler() {}
 
-void PkgSetDBHandler::SetPkgInfo(package_x* package) {
-  package_ = package;
-}
-void PkgSetDBHandler::SetPkgID(std::string pkgid) {
-  pkgid = std::move(pkgid);
-}
+void PkgSetDBHandler::SetPkgInfo(package_x* package) { package_ = package; }
+void PkgSetDBHandler::SetPkgID(std::string pkgid) { pkgid = std::move(pkgid); }
 
 bool PkgSetDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_WRITE);

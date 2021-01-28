@@ -14,16 +14,13 @@
  * limitations under the License.
  */
 
-
 #include "appinfo_db_handler.hh"
 
 namespace pkgmgr_common {
 AppInfoDBHandler::AppInfoDBHandler(uid_t uid)
-    : AbstractDBHandler(uid), uid_(uid) {
-}
+    : AbstractDBHandler(uid), uid_(uid) {}
 
-AppInfoDBHandler::~AppInfoDBHandler() {
-}
+AppInfoDBHandler::~AppInfoDBHandler() {}
 
 std::list<application_x*> AppInfoDBHandler::GetAppHandle() {
   return handle_list_;
@@ -38,6 +35,5 @@ bool AppInfoDBHandler::Execute() {
   SetDBType(DB_TPYE_FILE_PKGDB);
   return true;
 }
-
 
 }  // namespace pkgmgr_common

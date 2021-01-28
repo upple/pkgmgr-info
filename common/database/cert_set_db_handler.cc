@@ -14,18 +14,15 @@
  * limitations under the License.
  */
 
-
 #include "cert_set_db_handler.hh"
 
 namespace pkgmgr_common {
 CertSetDBHandler::CertSetDBHandler(uid_t uid)
-    : AbstractDBHandler(uid), uid_(uid) {
-}
+    : AbstractDBHandler(uid), uid_(uid) {}
 
-CertSetDBHandler::~CertSetDBHandler() {
-}
+CertSetDBHandler::~CertSetDBHandler() {}
 
-void CertSetDBHandler::SetCertHandle (pkgmgr_certinfo_x* cert_info) {
+void CertSetDBHandler::SetCertHandle(pkgmgr_certinfo_x* cert_info) {
   handle_ = cert_info;
 }
 
