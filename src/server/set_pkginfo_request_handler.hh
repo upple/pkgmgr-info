@@ -2,17 +2,17 @@
 // Use of this source code is governed by an apache-2.0 license that can be
 // found in the LICENSE file.
 
-#ifndef SERVER_GET_PKGINFO_REQUEST_HANDLER_H_
-#define SERVER_GET_PKGINFO_REQUEST_HANDLER_H_
+#ifndef SERVER_SET_PKGINFO_REQUEST_HANDLER_HH_
+#define SERVER_SET_PKGINFO_REQUEST_HANDLER_HH_
 
-#include "abstract_request_handler.h"
+#include "abstract_request_handler.hh"
 
 #include <string>
 
 namespace pkgmgr_server {
 namespace request_handler {
 
-class GetPkginfoRequestHandler : AbstractRequestHandler {
+class SetPkginfoRequestHandler : AbstractRequestHandler {
  public:
   bool HandleRequest(std::string data);
 
@@ -22,4 +22,4 @@ class GetPkginfoRequestHandler : AbstractRequestHandler {
 }  // namespace request_handler
 }  // namespace pkgmgr_server
 
-#endif  // SERVER_GET_PKGINFO_REQUEST_HANDLER_H_
+#endif  // SERVER_SET_PKGINFO_REQUEST_HANDLER_HH_

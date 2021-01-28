@@ -2,7 +2,7 @@
 // Use of this source code is governed by an apache-2.0 license that can be
 // found in the LICENSE file.
 
-#include "query_request_handler.h"
+#include "query_request_handler.hh"
 
 #include <string>
 
