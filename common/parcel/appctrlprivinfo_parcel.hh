@@ -1,0 +1,29 @@
+#ifndef APPCTRLPRIVINFO_PARCEL_HH_
+#define APPCTRLPRIVINFO_PARCEL_HH_
+
+#include "abstract_parcel.hh"
+
+#include <vector>
+
+#include "../../src/pkgmgrinfo_private.h"
+
+namespace pkgmgr_common {
+namespace parcel {
+
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API AppCtrlPrivInfoParcel : AbstractParcel {
+ public:
+  bool SetAppCtrlPrivQuery(std::string app_id);
+  std::string GetQueryAppID();
+  bool SetResult(std::string app_control, std::string privilege);
+  std::vector<std::string> GetResultAppControl();
+  std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);
+};
+
+}  // namespace parcel
+}  // namespace pkgmgr_common
+
+#endif  // APPCTRLPRIVINFO_PARCEL_HH_

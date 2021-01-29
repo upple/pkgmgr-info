@@ -1,0 +1,29 @@
+#ifndef DATACTRLINFO_PARCEL_HH_
+#define DATACTRLINFO_PARCEL_HH_
+
+#include "abstract_parcel.hh"
+
+#include <vector>
+
+#include "../../src/pkgmgrinfo_private.h"
+
+namespace pkgmgr_common {
+namespace parcel {
+
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API DataCtrlInfoParcel : AbstractParcel {
+ public:
+  bool SetDataCtrlInfoQuery(std::string providerid, std::string type);
+  std::string GetQueryProviderID();
+  std::string GetQueryType();
+  std::vector<std::string> GetResultDataCtrlInfo();
+  std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);
+};
+
+}  // namespace parcel
+}  // namespace pkgmgr_common
+
+#endif  // DATACTRLINFO_PARCEL_HH_
