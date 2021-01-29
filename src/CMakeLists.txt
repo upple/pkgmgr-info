@@ -9,4 +9,5 @@ TARGET_LINK_LIBRARIES(pkgmgr-info pkgmgr_parser ${libpkgs_LDFLAGS})
 INSTALL(TARGETS pkgmgr-info DESTINATION ${LIB_INSTALL_DIR} COMPONENT RuntimeLibraries)
 
 ADD_SUBDIRECTORY(server)
+ADD_SUBDIRECTORY(common)
 #ADD_SUBDIRECTORY(client)
