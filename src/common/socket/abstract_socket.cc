@@ -30,12 +30,10 @@ AbstractSocket::AbstractSocket(std::string path)
   Create();
 }
 
-AbstractSocket::AbstractSocket(int fd) : fd_(fd) {
-}
+AbstractSocket::AbstractSocket(int fd) : fd_(fd) {}
 
 AbstractSocket::~AbstractSocket() {
-  if (fd_ > 0)
-    close(fd_);
+  if (fd_ > 0) close(fd_);
 }
 
 int AbstractSocket::SendData(const void* buf, unsigned int size) {
@@ -48,17 +46,11 @@ int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
   return 0;
 }
 
-int AbstractSocket::GetFd() {
-  return fd_;
-}
+int AbstractSocket::GetFd() { return fd_; }
 
-std::string AbstractSocket::GetPath() {
-  return path_;
-}
+std::string AbstractSocket::GetPath() { return path_; }
 
-void AbstractSocket::SetOption() {
-  /* TODO implement code */
-}
+void AbstractSocket::SetOption() { /* TODO implement code */ }
 
 int AbstractSocket::Create() {
   /* TODO implement code */

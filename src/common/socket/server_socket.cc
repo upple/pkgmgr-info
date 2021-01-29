@@ -25,17 +25,15 @@
 
 namespace pkgmgr_common {
 
-ServerSocket::ServerSocket(std::string path): AbstractSocket(std::move(path)) {
+ServerSocket::ServerSocket(std::string path) : AbstractSocket(std::move(path)) {
   /* TODO implement code */
 }
 
-ServerSocket::ServerSocket(int fd): AbstractSocket(fd) {
+ServerSocket::ServerSocket(int fd) : AbstractSocket(fd) {
   /* TODO implement code */
 }
 
-ServerSocket::~ServerSocket() {
-  /* TODO implement code */
-}
+ServerSocket::~ServerSocket() { /* TODO implement code */ }
 
 int ServerSocket::Bind() {
   /* TODO implement code */

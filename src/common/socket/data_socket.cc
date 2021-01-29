@@ -25,17 +25,15 @@
 
 namespace pkgmgr_common {
 
-DataSocket::DataSocket(std::string path): AbstractSocket(std::move(path)) {
+DataSocket::DataSocket(std::string path) : AbstractSocket(std::move(path)) {
   /* TODO implement code */
 }
 
-DataSocket::DataSocket(int fd): AbstractSocket(fd) {
+DataSocket::DataSocket(int fd) : AbstractSocket(fd) {
   /* TODO implement code */
 }
 
-DataSocket::~DataSocket() {
-  /* TODO implement code */
-}
+DataSocket::~DataSocket() { /* TODO implement code */ }
 
 int DataSocket::Connect() {
   /* TODO implement code */

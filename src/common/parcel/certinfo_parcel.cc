@@ -30,7 +30,8 @@ bool CertInfoParcel::SetCertInfo(std::unique_ptr<pkgmgr_certinfo_x> certinfo) {
   return true;
 }
 
-std::unique_ptr<AbstractParcel> CertInfoParcel::Deserialize(std::vector<unsigned char> data) {
+std::unique_ptr<AbstractParcel> CertInfoParcel::Deserialize(
+    std::vector<unsigned char> data) {
   return nullptr;
 }
 
