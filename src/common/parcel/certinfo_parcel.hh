@@ -16,6 +16,10 @@ namespace parcel {
 
 class EXPORT_API CertInfoParcel : AbstractParcel {
  public:
+  class EXPORT_API Factory : IFactory {
+   public:
+    std::unique_ptr<AbstractParcel> CreateParcel();
+  };
   std::unique_ptr<pkgmgr_certinfo_x> GetCertInfo();
   bool SetCertInfo(std::unique_ptr<pkgmgr_certinfo_x> certinfo);
   std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);

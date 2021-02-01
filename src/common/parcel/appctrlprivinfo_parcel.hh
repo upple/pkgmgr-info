@@ -16,6 +16,10 @@ namespace parcel {
 
 class EXPORT_API AppCtrlPrivInfoParcel : AbstractParcel {
  public:
+  class EXPORT_API Factory : IFactory {
+   public:
+    std::unique_ptr<AbstractParcel> CreateParcel();
+  };
   bool SetAppCtrlPrivQuery(std::string app_id);
   std::string GetQueryAppID();
   bool SetResult(std::string app_control, std::string privilege);

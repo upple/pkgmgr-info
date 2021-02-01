@@ -16,6 +16,10 @@ namespace parcel {
 
 class EXPORT_API AppInfoParcel : AbstractParcel {
  public:
+  class EXPORT_API Factory : IFactory {
+   public:
+    std::unique_ptr<AbstractParcel> CreateParcel();
+  };
   std::vector<std::unique_ptr<pkgmgr_appinfo_x>> GetAppInfoList();
   bool SetAppInfoList(
       std::vector<std::unique_ptr<pkgmgr_appinfo_x>> applications);

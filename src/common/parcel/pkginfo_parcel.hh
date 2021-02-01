@@ -16,6 +16,10 @@ namespace parcel {
 
 class EXPORT_API PkgInfoParcel : AbstractParcel {
  public:
+  class EXPORT_API Factory : IFactory {
+   public:
+    std::unique_ptr<AbstractParcel> CreateParcel();
+  };
   std::vector<std::unique_ptr<pkgmgr_pkginfo_x>> GetPkgInfoList();
   bool SetPkgInfoList(std::vector<std::unique_ptr<pkgmgr_pkginfo_x>> packages);
   std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);

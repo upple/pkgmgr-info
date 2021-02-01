@@ -16,6 +16,10 @@ namespace parcel {
 
 class EXPORT_API DataCtrlInfoParcel : AbstractParcel {
  public:
+  class EXPORT_API Factory : IFactory {
+   public:
+    std::unique_ptr<AbstractParcel> CreateParcel();
+  };
   bool SetDataCtrlInfoQuery(std::string providerid, std::string type);
   std::string GetQueryProviderID();
   std::string GetQueryType();

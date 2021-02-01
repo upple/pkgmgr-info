@@ -16,6 +16,10 @@ namespace parcel {
 
 class EXPORT_API FilterParcel : AbstractParcel {
  public:
+  class EXPORT_API Factory : IFactory {
+   public:
+    std::unique_ptr<AbstractParcel> CreateParcel();
+  };
   std::unique_ptr<pkgmgrinfo_filter_x> GetFilter();
   bool SetFilter(std::unique_ptr<pkgmgrinfo_filter_x> filter);
   std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);

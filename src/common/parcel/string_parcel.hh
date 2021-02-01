@@ -16,6 +16,10 @@ namespace parcel {
 
 class EXPORT_API StringParcel : AbstractParcel {
  public:
+  class EXPORT_API Factory : IFactory {
+   public:
+    std::unique_ptr<AbstractParcel> CreateParcel();
+  };
   bool SetQuery(std::string query);
   bool SetString(std::string result);
   bool SetInt(int result);

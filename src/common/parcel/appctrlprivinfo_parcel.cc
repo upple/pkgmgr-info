@@ -42,5 +42,9 @@ std::unique_ptr<AbstractParcel> AppCtrlPrivInfoParcel::Deserialize(
   return nullptr;
 }
 
+std::unique_ptr<AbstractParcel> AppCtrlPrivInfoParcel::Factory::CreateParcel() {
+  return nullptr;
+}
+
 }  // namespace parcel
 }  // namespace pkgmgr_common

@@ -36,5 +36,9 @@ std::unique_ptr<AbstractParcel> PkgInfoParcel::Deserialize(
   return nullptr;
 }
 
+std::unique_ptr<AbstractParcel> PkgInfoParcel::Factory::CreateParcel() {
+  return nullptr;
+}
+
 }  // namespace parcel
 }  // namespace pkgmgr_common
