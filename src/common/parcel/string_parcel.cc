@@ -24,30 +24,20 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-bool StringParcel::SetQuery(std::string query) {
-  return true;
-}
+bool StringParcel::SetQuery(std::string query) { return true; }
 
-bool StringParcel::SetString(std::string result) {
-  return true;
-}
+bool StringParcel::SetString(std::string result) { return true; }
 
-bool StringParcel::SetInt(int result) {
-  return true;
-}
+bool StringParcel::SetInt(int result) { return true; }
 
-std::string StringParcel::GetString() {
-  return {};
-}
+std::string StringParcel::GetString() { return {}; }
 
-int StringParcel::GetInt() {
-  return 0;
-}
+int StringParcel::GetInt() { return 0; }
 
-std::unique_ptr<AbstractParcel> StringParcel::Deserialize(std::vector<unsigned char> data) {
+std::unique_ptr<AbstractParcel> StringParcel::Deserialize(
+    std::vector<unsigned char> data) {
   return nullptr;
 }
-
 
 }  // namespace parcel
 }  // namespace pkgmgr_common

@@ -26,11 +26,10 @@ bool AppCtrlPrivInfoParcel::SetAppCtrlPrivQuery(std::string app_id) {
   return true;
 }
 
-std::string AppCtrlPrivInfoParcel::GetQueryAppID() {
-  return {};
-}
+std::string AppCtrlPrivInfoParcel::GetQueryAppID() { return {}; }
 
-bool AppCtrlPrivInfoParcel::SetResult(std::string app_control, std::string privilege) {
+bool AppCtrlPrivInfoParcel::SetResult(std::string app_control,
+                                      std::string privilege) {
   return true;
 }
 
@@ -38,10 +37,10 @@ std::vector<std::string> AppCtrlPrivInfoParcel::GetResultAppControl() {
   return {};
 }
 
-std::unique_ptr<AbstractParcel> AppCtrlPrivInfoParcel::Deserialize(std::vector<unsigned char> data) {
+std::unique_ptr<AbstractParcel> AppCtrlPrivInfoParcel::Deserialize(
+    std::vector<unsigned char> data) {
   return nullptr;
 }
-
 
 }  // namespace parcel
 }  // namespace pkgmgr_common

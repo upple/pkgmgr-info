@@ -25,17 +25,15 @@
 
 namespace pkgmgr_common {
 
-ClientSocket::ClientSocket(std::string path): AbstractSocket(std::move(path)) {
+ClientSocket::ClientSocket(std::string path) : AbstractSocket(std::move(path)) {
   /* TODO implement code */
 }
 
-ClientSocket::ClientSocket(int fd): AbstractSocket(fd) {
+ClientSocket::ClientSocket(int fd) : AbstractSocket(fd) {
   /* TODO implement code */
 }
 
-ClientSocket::~ClientSocket() {
-  /* TODO implement code */
-}
+ClientSocket::~ClientSocket() { /* TODO implement code */ }
 
 int ClientSocket::Connect() {
   /* TODO implement code */

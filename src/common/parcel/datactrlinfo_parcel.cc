@@ -22,26 +22,23 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-bool DataCtrlInfoParcel::SetDataCtrlInfoQuery(std::string providerid, std::string type) {
+bool DataCtrlInfoParcel::SetDataCtrlInfoQuery(std::string providerid,
+                                              std::string type) {
   return true;
 }
 
-std::string DataCtrlInfoParcel::GetQueryProviderID() {
-  return {};
-}
+std::string DataCtrlInfoParcel::GetQueryProviderID() { return {}; }
 
-std::string DataCtrlInfoParcel::GetQueryType() {
-  return {};
-}
+std::string DataCtrlInfoParcel::GetQueryType() { return {}; }
 
 std::vector<std::string> DataCtrlInfoParcel::GetResultDataCtrlInfo() {
   return {};
 }
 
-std::unique_ptr<AbstractParcel> DataCtrlInfoParcel::Deserialize(std::vector<unsigned char> data) {
+std::unique_ptr<AbstractParcel> DataCtrlInfoParcel::Deserialize(
+    std::vector<unsigned char> data) {
   return nullptr;
 }
-
 
 }  // namespace parcel
 }  // namespace pkgmgr_common

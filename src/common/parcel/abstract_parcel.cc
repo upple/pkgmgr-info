@@ -18,38 +18,24 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-bool AbstractParcel::WriteInt(int i) {
-  return true;
-}
+bool AbstractParcel::WriteInt(int i) { return true; }
 
-bool AbstractParcel::WriteString(const char* str) {
-  return true;
-}
+bool AbstractParcel::WriteString(const char* str) { return true; }
 
-bool AbstractParcel::ReadInt() {
-  return true;
-}
+bool AbstractParcel::ReadInt() { return true; }
 
-bool AbstractParcel::ReadString() {
-  return true;
-}
+bool AbstractParcel::ReadString() { return true; }
 
-const std::vector<unsigned char>& AbstractParcel::Serialize() {
-  return data_;
-}
+const std::vector<unsigned char>& AbstractParcel::Serialize() { return data_; }
 
 std::unique_ptr<AbstractParcel> AbstractParcel::Deserialize(
     std::vector<unsigned char> data) {
   return nullptr;
 }
 
-uid_t AbstractParcel::GetUid() {
-  return uid_;
-}
+uid_t AbstractParcel::GetUid() { return uid_; }
 
-void AbstractParcel::SetUid(uid_t uid) {
-  uid_ = uid;
-}
+void AbstractParcel::SetUid(uid_t uid) { uid_ = uid; }
 
 }  // namespace parcel
 }  // namespace pkgmgr_common

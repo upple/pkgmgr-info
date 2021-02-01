@@ -24,9 +24,7 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-std::unique_ptr<pkgmgrinfo_filter_x> FilterParcel::GetFilter() {
-  return {};
-}
+std::unique_ptr<pkgmgrinfo_filter_x> FilterParcel::GetFilter() { return {}; }
 
 bool FilterParcel::SetFilter(std::unique_ptr<pkgmgrinfo_filter_x> filter) {
   return true;
