@@ -94,6 +94,7 @@ ln -sf ../pkg-db-recovery.service %{buildroot}%{_unitdir}/basic.target.wants/pkg
 %{_bindir}/pkginfo-server
 %{_unitdir}/pkg-db-recovery.service
 %{_unitdir}/basic.target.wants/pkg-db-recovery.service
+%{_libdir}/libpkgmgr_client.so*
 
 %files devel
 %manifest %{name}.manifest
