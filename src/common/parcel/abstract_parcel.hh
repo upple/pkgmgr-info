@@ -13,6 +13,10 @@ namespace parcel {
 
 class EXPORT_API AbstractParcel {
  public:
+  class EXPORT_API IFactory {
+   public:
+    virtual std::unique_ptr<AbstractParcel> CreateParcel() = 0;
+  };
   const std::vector<unsigned char>& Serialize();
   virtual std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);
   uid_t GetUid();
