@@ -31,7 +31,7 @@ int QueryHandler::GetRecordCount() { return 0; }
 
 bool QueryHandler::Execute() {
   SetOpType(OPERATION_TYPE_READ);
-  SetDBType(DB_TPYE_FILE_PKGDB);
+  SetDBType(DB_TYPE_FILE_PKGDB);
   return true;
 }
 

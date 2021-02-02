@@ -28,7 +28,7 @@ void CertSetDBHandler::SetCertHandle(pkgmgr_certinfo_x* cert_info) {
 
 bool CertSetDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_WRITE);
-  SetDBType(DB_TPYE_FILE_CERTDB);
+  SetDBType(DB_TYPE_FILE_CERTDB);
   return true;
 }
 

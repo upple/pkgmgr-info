@@ -27,7 +27,7 @@ bool CacheDBHandler::RemoveCache(std::string pkgid) { return true; }
 
 bool CacheDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_READ);
-  SetDBType(DB_TPYE_MEMORY_PKGDB);
+  SetDBType(DB_TYPE_MEMORY_PKGDB);
   return true;
 }
 

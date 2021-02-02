@@ -27,7 +27,7 @@ void PkgSetDBHandler::SetPkgID(std::string pkgid) { pkgid = std::move(pkgid); }
 
 bool PkgSetDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_WRITE);
-  SetDBType(DB_TPYE_FILE_CERTDB);
+  SetDBType(DB_TYPE_FILE_CERTDB);
   return true;
 }
 

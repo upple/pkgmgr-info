@@ -29,11 +29,11 @@ namespace pkgmgr_common {
 class EXPORT_API AbstractDBHandler {
  public:
   enum DBType {
-    DB_TPYE_NONE,
-    DB_TPYE_FILE_PKGDB,
-    DB_TPYE_FILE_CERTDB,
-    DB_TPYE_MEMORY_PKGDB,
-    DB_TPYE_MEMORY_CERTDB,
+    DB_TYPE_NONE,
+    DB_TYPE_FILE_PKGDB,
+    DB_TYPE_FILE_CERTDB,
+    DB_TYPE_MEMORY_PKGDB,
+    DB_TYPE_MEMORY_CERTDB,
   };
   enum OperationType {
     OPERATION_TYPE_NONE,
@@ -52,7 +52,7 @@ class EXPORT_API AbstractDBHandler {
   void SetDBType(DBType type);
 
  private:
-  DBType db_type_ = DB_TPYE_NONE;
+  DBType db_type_ = DB_TYPE_NONE;
   OperationType operation_type_ = OPERATION_TYPE_NONE;
   uid_t uid_;
   sqlite3* db_ = nullptr;
