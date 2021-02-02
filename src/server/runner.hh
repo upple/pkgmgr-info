@@ -1,0 +1,41 @@
+/*
+ * Copyright (c) 2021 Samsung Electronics Co., Ltd All Rights Reserved
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#ifndef SERVER_RUNNER_HH_
+#define SERVER_RUNNER_HH_
+
+#include <memory>
+
+#include "../common/socket/abstract_socket.hh"
+#include "worker_thread.hh"
+
+namespace pkgmgr_server {
+
+class Runner {
+ public:
+  Runner(int thread_num);
+  ~Runner() = default;
+  void OnReceiveRequest(pkgmgr_common::AbstractSocket socket);
+  bool QueueRequest(pkgmgr_common::AbstractSocket socket);
+
+ private:
+  int thread_num_;
+  std::unique_ptr<WorkerThread> thread_pool_;
+};
+
+}  // namespace pkgmgr_server
+
+#endif  // SERVER_RUNNER_HH_
