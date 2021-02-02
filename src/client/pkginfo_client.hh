@@ -14,7 +14,8 @@ namespace pkgmgr_client {
 
 class PkgInfoClient {
  public:
-  PkgInfoClient(std::shared_ptr<pkgmgr_common::parcel::AbstractParcel> parcel, uid_t uid, std::shared_ptr<pkgmgr_common::parcel::ParcelFactory> factory);
+  PkgInfoClient(std::shared_ptr<pkgmgr_common::parcel::AbstractParcel> parcel,
+      uid_t uid, std::shared_ptr<pkgmgr_common::parcel::ParcelFactory> factory);
   bool SendRequest();
   std::shared_ptr<pkgmgr_common::parcel::AbstractParcel> GetResultParcel();
 
