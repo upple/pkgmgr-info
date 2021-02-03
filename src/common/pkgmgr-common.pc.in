@@ -10,4 +10,4 @@ Description: Library for pkgmgr-info-server
 Version: @FULLVER@
 Requires: libsystemd
 Libs: -L${libdir} -lpkgmgr_common
-Cflags: -I${includedir} -DSYSCONFDIR=\"@SYSCONFDIR@-common\"
+Cflags: -I${includedir}/pkgmgr-common
