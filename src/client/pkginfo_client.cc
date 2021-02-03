@@ -10,17 +10,14 @@
 
 namespace pkgmgr_client {
 PkgInfoClient::PkgInfoClient(
-    std::shared_ptr<pkgmgr_common::parcel::AbstractParcel> parcel,
-    uid_t uid,
+    std::shared_ptr<pkgmgr_common::parcel::AbstractParcel> parcel, uid_t uid,
     std::shared_ptr<pkgmgr_common::parcel::AbstractParcel::IFactory> factory)
-    : parcel_(parcel), uid_(uid), factory_(factory) {
-}
+    : parcel_(parcel), uid_(uid), factory_(factory) {}
 
-bool PkgInfoClient::SendRequest() {
-  return true;
-}
+bool PkgInfoClient::SendRequest() { return true; }
 
-std::shared_ptr<pkgmgr_common::parcel::AbstractParcel> PkgInfoClient::GetResultParcel() {
+std::shared_ptr<pkgmgr_common::parcel::AbstractParcel>
+PkgInfoClient::GetResultParcel() {
   return nullptr;
 }
 
