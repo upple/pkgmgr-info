@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef SERVER_PKGINFO_REQUEST_HH_
-#define SERVER_PKGINFO_REQUEST_HH_
+#ifndef SERVER_PKG_REQUEST_HH_
+#define SERVER_PKG_REQUEST_HH_
 
 namespace pkgmgr_server {
 
@@ -32,4 +32,4 @@ class PkgRequest {
 
 }  // namespace pkgmgr_server
 
-#endif  // SERVER_PKGINFO_REQUEST_HH_
+#endif  // SERVER_PKG_REQUEST_HH_
