@@ -4,7 +4,7 @@ ADD_LIBRARY(pkgmgr-info SHARED ${SRCS})
 
 SET_TARGET_PROPERTIES(pkgmgr-info PROPERTIES SOVERSION ${MAJORVER})
 SET_TARGET_PROPERTIES(pkgmgr-info PROPERTIES VERSION ${FULLVER})
-TARGET_LINK_LIBRARIES(pkgmgr-info pkgmgr_parser ${libpkgs_LDFLAGS})
+TARGET_LINK_LIBRARIES(pkgmgr-info pkgmgr_parser pkgmgr_common ${libpkgs_LDFLAGS})
 
 INSTALL(TARGETS pkgmgr-info DESTINATION ${LIB_INSTALL_DIR} COMPONENT RuntimeLibraries)
 
