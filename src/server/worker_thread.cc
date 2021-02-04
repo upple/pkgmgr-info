@@ -23,18 +23,14 @@
 
 namespace pkgmgr_server {
 
-WorkerThread::WorkerThread(int num) {
-  /* TODO implement code */
-}
+WorkerThread::WorkerThread(int num) { /* TODO implement code */ }
 
 bool WorkerThread::PushQueue(PkgRequest req) {
   /* TODO implement code */
   return true;
 }
 
-void Run() {
-  /* TODO implement code */
-}
+void Run() { /* TODO implement code */ }
 
 PkgRequest PopQueue() {
   /* TODO implement code */
