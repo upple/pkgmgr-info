@@ -1,7 +1,10 @@
 #include <stdlib.h>
 
 #include "pkgmgrinfo_basic.h"
-#include "pkgmgrinfo_private.h"
+
+#ifndef API
+#define API __attribute__ ((visibility("default")))
+#endif
 
 static void __ps_free_metadata(gpointer data)
 {
