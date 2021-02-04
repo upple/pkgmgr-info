@@ -14,7 +14,7 @@ namespace parcel {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-class EXPORT_API StringParcel : AbstractParcel {
+class EXPORT_API StringParcel : public AbstractParcel {
  public:
   class EXPORT_API Factory : IFactory {
    public:
