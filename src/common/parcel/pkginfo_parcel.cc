@@ -17,7 +17,7 @@
 
 #include <vector>
 
-#include "../../src/pkgmgrinfo_private.h"
+#include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
 namespace parcel {

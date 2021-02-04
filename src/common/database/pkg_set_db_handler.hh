@@ -24,7 +24,7 @@
 
 #include "abstract_db_handler.hh"
 #include "pkgmgrinfo_basic.h"
-#include "../../src/pkgmgrinfo_private.h"
+#include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
 

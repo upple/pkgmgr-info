@@ -132,7 +132,7 @@ static struct _appinfo_bool_map_t appinfo_bool_prop_map[] = {
 	{E_PMINFO_APPINFO_PROP_PKG_DISABLE,		PMINFO_APPINFO_PROP_PKG_DISABLE}
 };
 
-inline pkgmgrinfo_pkginfo_filter_prop_str _pminfo_pkginfo_convert_to_prop_str(const char *property)
+API pkgmgrinfo_pkginfo_filter_prop_str _pminfo_pkginfo_convert_to_prop_str(const char *property)
 {
 	int i = 0;
 	int max = 0;
@@ -150,7 +150,7 @@ inline pkgmgrinfo_pkginfo_filter_prop_str _pminfo_pkginfo_convert_to_prop_str(co
 	return prop;
 }
 
-inline pkgmgrinfo_pkginfo_filter_prop_int _pminfo_pkginfo_convert_to_prop_int(const char *property)
+API pkgmgrinfo_pkginfo_filter_prop_int _pminfo_pkginfo_convert_to_prop_int(const char *property)
 {
 	int i = 0;
 	int max = 0;
@@ -168,7 +168,7 @@ inline pkgmgrinfo_pkginfo_filter_prop_int _pminfo_pkginfo_convert_to_prop_int(co
 	return prop;
 }
 
-inline pkgmgrinfo_pkginfo_filter_prop_bool _pminfo_pkginfo_convert_to_prop_bool(const char *property)
+API pkgmgrinfo_pkginfo_filter_prop_bool _pminfo_pkginfo_convert_to_prop_bool(const char *property)
 {
 	int i = 0;
 	int max = 0;
@@ -186,7 +186,7 @@ inline pkgmgrinfo_pkginfo_filter_prop_bool _pminfo_pkginfo_convert_to_prop_bool(
 	return prop;
 }
 
-inline pkgmgrinfo_appinfo_filter_prop_str _pminfo_appinfo_convert_to_prop_str(const char *property)
+API pkgmgrinfo_appinfo_filter_prop_str _pminfo_appinfo_convert_to_prop_str(const char *property)
 {
 	int i = 0;
 	int max = 0;
@@ -204,7 +204,7 @@ inline pkgmgrinfo_appinfo_filter_prop_str _pminfo_appinfo_convert_to_prop_str(co
 	return prop;
 }
 
-inline pkgmgrinfo_appinfo_filter_prop_int _pminfo_appinfo_convert_to_prop_int(const char *property)
+API pkgmgrinfo_appinfo_filter_prop_int _pminfo_appinfo_convert_to_prop_int(const char *property)
 {
 	int i = 0;
 	int max = 0;
@@ -222,7 +222,7 @@ inline pkgmgrinfo_appinfo_filter_prop_int _pminfo_appinfo_convert_to_prop_int(co
 	return prop;
 }
 
-inline pkgmgrinfo_appinfo_filter_prop_bool _pminfo_appinfo_convert_to_prop_bool(const char *property)
+API pkgmgrinfo_appinfo_filter_prop_bool _pminfo_appinfo_convert_to_prop_bool(const char *property)
 {
 	int i = 0;
 	int max = 0;
@@ -240,7 +240,7 @@ inline pkgmgrinfo_appinfo_filter_prop_bool _pminfo_appinfo_convert_to_prop_bool(
 	return prop;
 }
 
-int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **params)
+API int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **params)
 {
 	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x *)data;
 	char buf[MAX_QUERY_LEN] = {'\0'};
@@ -432,7 +432,7 @@ int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **p
 	return flag;
 }
 
-int __get_metadata_filter_condition(gpointer data, char **condition,
+API int __get_metadata_filter_condition(gpointer data, char **condition,
 		GList **params)
 {
 	pkgmgrinfo_metadata_node_x *node = (pkgmgrinfo_metadata_node_x *)data;
@@ -452,7 +452,7 @@ int __get_metadata_filter_condition(gpointer data, char **condition,
 	return E_PMINFO_APPINFO_JOIN_METADATA;
 }
 
-int _add_icon_info_into_list(const char *locale, char *value, GList **icon)
+API int _add_icon_info_into_list(const char *locale, char *value, GList **icon)
 {
 	icon_x *info;
 
@@ -468,7 +468,7 @@ int _add_icon_info_into_list(const char *locale, char *value, GList **icon)
 	return PMINFO_R_OK;
 }
 
-int _add_label_info_into_list(const char *locale, char *value, GList **label)
+API int _add_label_info_into_list(const char *locale, char *value, GList **label)
 {
 	label_x *info;
 
@@ -484,7 +484,7 @@ int _add_label_info_into_list(const char *locale, char *value, GList **label)
 	return PMINFO_R_OK;
 }
 
-char *_get_system_locale(void)
+API char *_get_system_locale(void)
 {
 	char *lang;
 	char *locale;
@@ -517,7 +517,7 @@ char *_get_system_locale(void)
 	return locale;
 }
 
-int __pkginfo_check_installed_storage(package_x *pkginfo)
+API int __pkginfo_check_installed_storage(package_x *pkginfo)
 {
 	char buf[MAX_QUERY_LEN] = {'\0'};
 	int ret;
@@ -538,7 +538,7 @@ int __pkginfo_check_installed_storage(package_x *pkginfo)
 	return PMINFO_R_OK;
 }
 
-int __appinfo_check_installed_storage(application_x *appinfo)
+API int __appinfo_check_installed_storage(application_x *appinfo)
 {
 	retvm_if(appinfo->installed_storage == NULL, PMINFO_R_ERROR,
 			"installed_storage is NULL\n");
@@ -568,7 +568,7 @@ static int __db_busy_handler(void *data, int count)
 	}
 }
 
-int __open_db(const char *path, sqlite3 **db, int flags)
+API int __open_db(const char *path, sqlite3 **db, int flags)
 {
 	int ret;
 
@@ -601,7 +601,7 @@ struct type_map type_map[] = {
 	{ NULL, NULL}
 };
 
-char *__get_type_from_path(const char *pkg_path)
+API char *__get_type_from_path(const char *pkg_path)
 {
 	const char *type = NULL;
 	unzFile uf;
@@ -643,7 +643,7 @@ static const char *__get_library_path(const char *pkg_type)
 	return path;
 }
 
-pkg_plugin_set *__load_library(const char *pkg_type)
+API pkg_plugin_set *__load_library(const char *pkg_type)
 {
 	void *library_handle;
 	pkg_plugin_set *plugin_set;
@@ -711,7 +711,7 @@ pkg_plugin_set *__load_library(const char *pkg_type)
 	return plugin_set;
 }
 
-void __unload_library(const char *pkg_type)
+API void __unload_library(const char *pkg_type)
 {
 	pkg_plugin_set *plugin_set;
 
