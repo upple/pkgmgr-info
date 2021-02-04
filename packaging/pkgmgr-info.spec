@@ -127,11 +127,11 @@ ln -sf ../pkg-db-recovery.service %{buildroot}%{_unitdir}/basic.target.wants/pkg
 %license LICENSE
 %defattr(-,root,root,-)
 %{_libdir}/libpkgmgr_common.so*
-%{_includedir}/pkgmgr-common/*.hh
-%{_includedir}/pkgmgr-common/*.h
 
 %files common-devel
 %manifest %{name}.manifest
 %defattr(-,root,root,-)
 %{_libdir}/pkgconfig/pkgmgr-common.pc
 %{_libdir}/libpkgmgr_common.so
+%{_includedir}/pkgmgr-common/*.hh
+%{_includedir}/pkgmgr-common/*.h
