@@ -19,6 +19,12 @@ BuildRequires: pkgconfig(bundle)
 BuildRequires: pkgconfig(capi-system-info)
 BuildRequires: pkgconfig(minizip)
 BuildRequires: pkgconfig(libsystemd)
+BuildRequires: pkgconfig(gmock)
+
+%if 0%{?gcov:1}
+BuildRequires:  lcov
+BuildRequires:  zip
+%endif
 
 %description
 Packager Manager infomation api for packaging
@@ -64,16 +70,43 @@ Dev package for libpkgmgr_common
 cp %{SOURCE1001} .
 
 %build
+%if 0%{?gcov:1}
+export CFLAGS+=" -fprofile-arcs -ftest-coverage"
+export CXXFLAGS+=" -fprofile-arcs -ftest-coverage"
+export FFLAGS+=" -fprofile-arcs -ftest-coverage"
+export LDFLAGS+=" -lgcov"
+%endif
+
 MAJORVER=`echo %{version} | awk 'BEGIN {FS="."}{print $1}'`
 %cmake . -DFULLVER=%{version} -DMAJORVER=${MAJORVER} -DUNITDIR=%{_unitdir}
 
 %__make %{?jobs:-j%jobs}
+
+%if 0%{?gcov:1}
+mkdir -p gcov-obj
+find . -name '*.gcno' ! -path './gcov-obj/*' -exec cp '{}' gcov-obj ';'
+%endif
+
+%check
+export LD_LIBRARY_PATH=../../src/:../../src/client:../../src/common:../../src/server
+ctest -V
+%if 0%{?gcov:1}
+lcov -c --ignore-errors graph --no-external -q -d . -o tizen-theme-manager.info
+genhtml tizen-theme-manager.info -o tizen-theme-manager.out
+zip -r tizen-theme-manager.zip tizen-theme-manager.out
+install -m 0644 tizen-theme-manager.zip %{buildroot}%{_datadir}/gcov/
+%endif
 
 %install
 %make_install
 
 mkdir -p %{buildroot}%{_unitdir}/basic.target.wants
 ln -sf ../pkg-db-recovery.service %{buildroot}%{_unitdir}/basic.target.wants/pkg-db-recovery.service
+
+%if 0%{?gcov:1}
+mkdir -p %{buildroot}%{_datadir}/gcov/obj
+install -m 0644 gcov-obj/* %{buildroot}%{_datadir}/gcov/obj
+%endif
 
 %post
 /sbin/ldconfig
@@ -135,3 +168,21 @@ ln -sf ../pkg-db-recovery.service %{buildroot}%{_unitdir}/basic.target.wants/pkg
 %{_libdir}/libpkgmgr_common.so
 %{_includedir}/pkgmgr-common/*.hh
 %{_includedir}/pkgmgr-common/*.h
+
+#################################################
+# pkgmgr-info-gcov
+#################################################
+%if 0%{?gcov:1}
+%package gcov
+Summary:    Packager Manager information api (gcov)
+Group:      Application Framework/Testing
+
+%description gcov
+Packager Manager information api gcov objects
+%endif
+
+%if 0%{?gcov:1}
+%files gcov
+%defattr(-,root,root,-)
+%{_datadir}/gcov/*
+%endif
