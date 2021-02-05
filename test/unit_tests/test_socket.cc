@@ -36,5 +36,5 @@ class SocketTest : public ::testing::Test {
 
 TEST_F(SocketTest, ClientSocket) {
   ps::ClientSocket socket("test_path");
-  EXPECT_EQ(socket.Connect(), 0);
+  EXPECT_EQ(socket.GetPath(), "test_path");
 }
