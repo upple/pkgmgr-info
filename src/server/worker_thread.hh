@@ -26,7 +26,11 @@
 
 namespace pkgmgr_server {
 
-class WorkerThread {
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API WorkerThread {
  public:
   WorkerThread(int num);
   ~WorkerThread() = default;

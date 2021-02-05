@@ -19,7 +19,11 @@
 
 namespace pkgmgr_server {
 
-class PkgRequest {
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API PkgRequest {
  public:
   PkgRequest(int fd);
   char* GetData();

@@ -12,7 +12,11 @@
 namespace pkgmgr_server {
 namespace request_handler {
 
-class GetPkginfoRequestHandler : AbstractRequestHandler {
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API GetPkginfoRequestHandler : AbstractRequestHandler {
  public:
   bool HandleRequest(std::string data);
 

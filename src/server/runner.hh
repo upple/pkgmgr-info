@@ -24,7 +24,11 @@
 
 namespace pkgmgr_server {
 
-class Runner {
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API Runner {
  public:
   Runner(int thread_num);
   ~Runner() = default;
