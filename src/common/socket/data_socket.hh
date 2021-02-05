@@ -17,12 +17,6 @@
 #ifndef COMMON_DATA_SOCKET_HH_
 #define COMMON_DATA_SOCKET_HH_
 
-#include <sys/socket.h>
-#include <sys/types.h>
-#include <sys/un.h>
-
-#include <string>
-
 #include "abstract_socket.hh"
 
 namespace pkgmgr_common {
@@ -30,11 +24,8 @@ namespace socket {
 
 class EXPORT_API DataSocket: public AbstractSocket {
  public:
-  DataSocket(std::string path);
   DataSocket(int fd);
   ~DataSocket();
-
-  int Connect();
 };
 
 }  // namespace socket

@@ -17,10 +17,6 @@
 #ifndef COMMON_SERVER_SOCKET_HH_
 #define COMMON_SERVER_SOCKET_HH_
 
-#include <sys/socket.h>
-#include <sys/types.h>
-#include <sys/un.h>
-
 #include <string>
 
 #include "abstract_socket.hh"
@@ -31,7 +27,6 @@ namespace socket {
 class EXPORT_API ServerSocket: public AbstractSocket {
  public:
   ServerSocket(std::string path);
-  ServerSocket(int fd);
   ~ServerSocket();
 
   int Accept();

@@ -17,33 +17,74 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
+#include <sys/socket.h>
+#include <sys/types.h>
 #include <unistd.h>
 
-#include <algorithm>
-
+#include "debug.h"
 #include "abstract_socket.hh"
 
 namespace pkgmgr_common {
 namespace socket {
 
 AbstractSocket::AbstractSocket(std::string path)
-    : path_(std::move(path)), fd_(-1) {
-  Create();
-}
+    : path_(std::move(path)), fd_(-1), addr_{} {}
 
-AbstractSocket::AbstractSocket(int fd) : fd_(fd) {}
+AbstractSocket::AbstractSocket(int fd) : fd_(fd), addr_{} {}
 
 AbstractSocket::~AbstractSocket() {
-  if (fd_ > 0) close(fd_);
+  Destroy();
 }
 
 int AbstractSocket::SendData(const void* buf, unsigned int size) {
-  /* TODO implement code */
+  auto buffer = static_cast<const unsigned char*>(buf);
+  unsigned int left = size;
+  while (left) {
+    ssize_t send_byte = send(fd_, buffer, left, MSG_NOSIGNAL);
+    if (send_byte < 0) {
+      LOGE("send() is failed. fd(%d), errno(%d)", fd_, errno);
+      return -ECOMM;
+    }
+
+    left -= send_byte;
+    buffer += send_byte;
+  }
+
   return 0;
 }
 
 int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
-  /* TODO implement code */
+  bool is_blocking = true;
+  if (fcntl(fd_, F_GETFL, 0) & O_NONBLOCK)
+    is_blocking = false;
+
+  auto buffer = static_cast<unsigned char*>(buf);
+  unsigned int left = size;
+  while (left) {
+    ssize_t recv_byte = recv(fd_, buffer, left, 0);
+    if (recv_byte == 0) {
+      LOGW("Socket was disconnected. fd(%d)", fd_);
+      return -ECOMM;
+    } else if (recv_byte < 0) {
+      if (errno == EINTR) {
+        continue;
+      } else if (errno == EAGAIN) {
+        if (is_blocking) {
+          LOGE("Timed out. fd(%d)", fd_);
+          return -EAGAIN;
+        }
+
+        continue;
+      }
+
+      LOGE("recv() is failed. fd(%d), errno(%d)", fd_, errno);
+      return -ECOMM;
+    }
+
+    left -= recv_byte;
+    buffer += recv_byte;
+  }
+
   return 0;
 }
 
@@ -51,11 +92,33 @@ int AbstractSocket::GetFd() { return fd_; }
 
 std::string AbstractSocket::GetPath() { return path_; }
 
-void AbstractSocket::SetOption() { /* TODO implement code */ }
+void AbstractSocket::SetOption() {
+  int size = 2048;
+  int ret = setsockopt(fd_, SOL_SOCKET, SO_SNDBUF, &size, sizeof(size));
+  if (ret < 0) {
+    LOGE("setsockopt() is failed. fd(%d), errno(%d)", fd_, errno);
+    return;
+  }
+
+  ret = setsockopt(fd_, SOL_SOCKET, SO_RCVBUF, &size, sizeof(size));
+  if (ret < 0)
+    LOGE("setsockopt() is failed. fd(%d), errno(%d)", fd_, errno);
+}
 
 int AbstractSocket::Create() {
-  /* TODO implement code */
+  fd_ = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+  if (fd_ < 0) {
+    LOGE("socket() is failed. errno(%d)", errno);
+    return fd_;
+  }
+
+  addr_.sun_family = AF_UNIX;
+  snprintf(addr_.sun_path, sizeof(addr_.sun_path), "%s", path_.c_str());
   return 0;
+}
+
+void AbstractSocket::Destroy() {
+  if (fd_ > 0) close(fd_);
 }
 
 }  // namespace socket

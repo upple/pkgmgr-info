@@ -17,12 +17,6 @@
 #ifndef COMMON_CLIENT_SOCKET_HH_
 #define COMMON_CLIENT_SOCKET_HH_
 
-#include <sys/socket.h>
-#include <sys/types.h>
-#include <sys/un.h>
-
-#include <string>
-
 #include "abstract_socket.hh"
 
 namespace pkgmgr_common {
@@ -31,10 +25,11 @@ namespace socket {
 class EXPORT_API ClientSocket: public AbstractSocket {
  public:
   ClientSocket(std::string path);
-  ClientSocket(int fd);
   ~ClientSocket();
 
+ private:
   int Connect();
+  void SetTimeout(int timeout_msec);
 };
 
 }  // namespace socket

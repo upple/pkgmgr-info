@@ -14,31 +14,15 @@
  * limitations under the License.
  */
 
-#include <sys/socket.h>
-#include <sys/types.h>
-#include <sys/un.h>
-
-#include <algorithm>
-#include <string>
-
 #include "data_socket.hh"
 
 namespace pkgmgr_common {
 namespace socket {
 
-DataSocket::DataSocket(std::string path) : AbstractSocket(std::move(path)) {
-  /* TODO implement code */
-}
+DataSocket::DataSocket(int fd) : AbstractSocket(fd) {}
 
-DataSocket::DataSocket(int fd) : AbstractSocket(fd) {
-  /* TODO implement code */
-}
-
-DataSocket::~DataSocket() { /* TODO implement code */ }
-
-int DataSocket::Connect() {
-  /* TODO implement code */
-  return 0;
+DataSocket::~DataSocket() {
+  Destroy();
 }
 
 }  // namespace socket
