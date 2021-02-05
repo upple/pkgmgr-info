@@ -28,7 +28,7 @@
 namespace pkgmgr_common {
 namespace socket {
 
-class DataSocket: public AbstractSocket {
+class EXPORT_API DataSocket: public AbstractSocket {
  public:
   DataSocket(std::string path);
   DataSocket(int fd);
