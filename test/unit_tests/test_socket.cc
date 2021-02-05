@@ -27,11 +27,9 @@ namespace ps = pkgmgr_common::socket;
 
 class SocketTest : public ::testing::Test {
  public:
-  virtual void SetUp() {
-  }
+  virtual void SetUp() {}
 
-  virtual void TearDown() {
-  }
+  virtual void TearDown() {}
 };
 
 TEST_F(SocketTest, ClientSocket) {
