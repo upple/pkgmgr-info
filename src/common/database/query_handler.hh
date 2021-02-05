@@ -26,6 +26,7 @@
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
+namespace database {
 
 #ifndef EXPORT_API
 #define EXPORT_API __attribute__((visibility("default")))
@@ -48,6 +49,7 @@ class EXPORT_API QueryHandler : public AbstractDBHandler{
   pkgmgr_certinfo_x* handle_ = nullptr;
 };
 
+}  // namespace database
 }  // namespace pkgmgr_common
 
 #endif  // QUERY_HANDLER_HH_

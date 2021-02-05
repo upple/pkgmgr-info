@@ -24,6 +24,7 @@
 #include "abstract_socket.hh"
 
 namespace pkgmgr_common {
+namespace socket {
 
 AbstractSocket::AbstractSocket(std::string path)
     : path_(std::move(path)), fd_(-1) {
@@ -57,4 +58,5 @@ int AbstractSocket::Create() {
   return 0;
 }
 
+}  // namespace socket
 }  // namespace pkgmgr_common

@@ -24,6 +24,7 @@
 #include "data_socket.hh"
 
 namespace pkgmgr_common {
+namespace socket {
 
 DataSocket::DataSocket(std::string path) : AbstractSocket(std::move(path)) {
   /* TODO implement code */
@@ -40,4 +41,5 @@ int DataSocket::Connect() {
   return 0;
 }
 
+}  // namespace socket
 }  // namespace pkgmgr_common

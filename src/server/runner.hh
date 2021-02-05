@@ -28,8 +28,8 @@ class Runner {
  public:
   Runner(int thread_num);
   ~Runner() = default;
-  void OnReceiveRequest(pkgmgr_common::AbstractSocket socket);
-  bool QueueRequest(pkgmgr_common::AbstractSocket socket);
+  void OnReceiveRequest(pkgmgr_common::socket::AbstractSocket socket);
+  bool QueueRequest(pkgmgr_common::socket::AbstractSocket socket);
 
  private:
   int thread_num_;

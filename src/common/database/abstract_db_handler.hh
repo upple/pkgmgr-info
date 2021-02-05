@@ -21,6 +21,7 @@
 #include <sqlite3.h>
 
 namespace pkgmgr_common {
+namespace database {
 
 #ifndef EXPORT_API
 #define EXPORT_API __attribute__((visibility("default")))
@@ -58,6 +59,7 @@ class EXPORT_API AbstractDBHandler {
   sqlite3* db_ = nullptr;
 };
 
+}  // namespace database
 }  // namespace pkgmgr_common
 
 #endif  // ABSTRACT_DB_HANDLER_HH_

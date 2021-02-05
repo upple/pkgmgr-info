@@ -17,6 +17,8 @@
 #include "cache_db_handler.hh"
 
 namespace pkgmgr_common {
+namespace database {
+
 CacheDBHandler::CacheDBHandler(uid_t uid) : AbstractDBHandler(uid), uid_(uid) {}
 
 CacheDBHandler::~CacheDBHandler() {}
@@ -31,4 +33,5 @@ bool CacheDBHandler::Execute() {
   return true;
 }
 
+}  // namespace database
 }  // namespace pkgmgr_common

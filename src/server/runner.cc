@@ -25,11 +25,11 @@ Runner::Runner(int thread_num) : thread_num_(thread_num) {
   /* TODO implement code */
 }
 
-void Runner::OnReceiveRequest(pkgmgr_common::AbstractSocket socket) {
+void Runner::OnReceiveRequest(pkgmgr_common::socket::AbstractSocket socket) {
   /* TODO implement code */
 }
 
-bool Runner::QueueRequest(pkgmgr_common::AbstractSocket socket) {
+bool Runner::QueueRequest(pkgmgr_common::socket::AbstractSocket socket) {
   /* TODO implement code */
   return true;
 }

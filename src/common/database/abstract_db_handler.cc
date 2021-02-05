@@ -17,6 +17,8 @@
 #include "abstract_db_handler.hh"
 
 namespace pkgmgr_common {
+namespace database {
+
 AbstractDBHandler::AbstractDBHandler(uid_t uid) { uid_ = uid; }
 
 AbstractDBHandler::~AbstractDBHandler() {}
@@ -31,4 +33,5 @@ void AbstractDBHandler::SetOpType(OperationType type) {
 
 void AbstractDBHandler::SetDBType(DBType type) { db_type_ = type; }
 
+}  // namespace database
 }  // namespace pkgmgr_common

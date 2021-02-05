@@ -24,6 +24,7 @@
 #include "server_socket.hh"
 
 namespace pkgmgr_common {
+namespace socket {
 
 ServerSocket::ServerSocket(std::string path) : AbstractSocket(std::move(path)) {
   /* TODO implement code */
@@ -50,4 +51,5 @@ int ServerSocket::Accept() {
   return 0;
 }
 
+}  // namespace socket
 }  // namespace pkgmgr_common

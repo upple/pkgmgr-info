@@ -26,6 +26,7 @@
 #include "abstract_socket.hh"
 
 namespace pkgmgr_common {
+namespace socket {
 
 class DataSocket: public AbstractSocket {
  public:
@@ -36,6 +37,7 @@ class DataSocket: public AbstractSocket {
   int Connect();
 };
 
+}  // namespace socket
 }  // namespace pkgmgr_common
 
 #endif  // COMMON_DATA_SOCKET_HH_

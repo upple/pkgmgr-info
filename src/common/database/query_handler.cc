@@ -17,6 +17,8 @@
 #include "query_handler.hh"
 
 namespace pkgmgr_common {
+namespace database {
+
 QueryHandler::QueryHandler(uid_t uid) : AbstractDBHandler(uid), uid_(uid) {}
 
 QueryHandler::~QueryHandler() {}
@@ -35,4 +37,5 @@ bool QueryHandler::Execute() {
   return true;
 }
 
+}  // namespace database
 }  // namespace pkgmgr_common

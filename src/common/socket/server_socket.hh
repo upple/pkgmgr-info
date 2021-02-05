@@ -26,6 +26,7 @@
 #include "abstract_socket.hh"
 
 namespace pkgmgr_common {
+namespace socket {
 
 class ServerSocket: public AbstractSocket {
  public:
@@ -40,6 +41,7 @@ class ServerSocket: public AbstractSocket {
   int Listen();
 };
 
+}  // namespace socket
 }  // namespace pkgmgr_common
 
 #endif  // COMMON_SERVER_SOCKET_HH_

@@ -24,6 +24,7 @@
 #include <string>
 
 namespace pkgmgr_common {
+namespace socket {
 
 class AbstractSocket {
  public:
@@ -46,6 +47,7 @@ class AbstractSocket {
   int fd_;
 };
 
+}  // namespace socket
 }  // namespace pkgmgr_common
 
 #endif  // COMMON_ABSTRACT_SOCKET_HH_

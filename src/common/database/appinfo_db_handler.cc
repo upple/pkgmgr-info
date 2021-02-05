@@ -17,6 +17,8 @@
 #include "appinfo_db_handler.hh"
 
 namespace pkgmgr_common {
+namespace database {
+
 AppInfoDBHandler::AppInfoDBHandler(uid_t uid)
     : AbstractDBHandler(uid), uid_(uid) {}
 
@@ -36,4 +38,5 @@ bool AppInfoDBHandler::Execute() {
   return true;
 }
 
+}  // namespace database
 }  // namespace pkgmgr_common

@@ -24,6 +24,7 @@
 #include "client_socket.hh"
 
 namespace pkgmgr_common {
+namespace socket {
 
 ClientSocket::ClientSocket(std::string path) : AbstractSocket(std::move(path)) {
   /* TODO implement code */
@@ -40,4 +41,5 @@ int ClientSocket::Connect() {
   return 0;
 }
 
+}  // namespace socket
 }  // namespace pkgmgr_common

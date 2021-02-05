@@ -17,6 +17,8 @@
 #include "cert_get_db_handler.hh"
 
 namespace pkgmgr_common {
+namespace database {
+
 CertGetDBHandler::CertGetDBHandler(uid_t uid)
     : AbstractDBHandler(uid), uid_(uid) {}
 
@@ -34,4 +36,5 @@ bool CertGetDBHandler::Execute() {
   return true;
 }
 
+}  // namespace database
 }  // namespace pkgmgr_common

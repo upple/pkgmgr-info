@@ -17,6 +17,8 @@
 #include "pkg_get_db_handler.hh"
 
 namespace pkgmgr_common {
+namespace database {
+
 PkgGetDBHandler::PkgGetDBHandler(uid_t uid)
     : AbstractDBHandler(uid), uid_(uid) {}
 
@@ -34,4 +36,5 @@ bool PkgGetDBHandler::Execute() {
   return true;
 }
 
+}  // namespace database
 }  // namespace pkgmgr_common
