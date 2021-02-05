@@ -30,8 +30,7 @@ namespace socket {
 ClientSocket::ClientSocket(std::string path) : AbstractSocket(std::move(path)) {
   int retry_cnt = 2;
   int ret = Create();
-  if (ret < 0)
-    return;
+  if (ret < 0) return;
 
   do {
     ret = Connect();
@@ -39,29 +38,25 @@ ClientSocket::ClientSocket(std::string path) : AbstractSocket(std::move(path)) {
       break;
     } else if (ret < -1) {
       LOGE("Maybe peer not launched or peer dead. path(%s), fd(%d)",
-          GetPath().c_str(), GetFd());
+           GetPath().c_str(), GetFd());
       usleep(100 * 1000);
       --retry_cnt;
     } else if (ret < 0) {
-      LOGE("Failed to connect to socket(%s), fd(%d)",
-          GetPath().c_str(), GetFd());
+      LOGE("Failed to connect to socket(%s), fd(%d)", GetPath().c_str(),
+           GetFd());
       return;
     }
   } while (retry_cnt > 0);
 
-  if (retry_cnt == 0)
-    return;
+  if (retry_cnt == 0) return;
 
   SetTimeout(5);
 }
 
-ClientSocket::~ClientSocket() {
-  Destroy();
-}
+ClientSocket::~ClientSocket() { Destroy(); }
 
 void ClientSocket::SetTimeout(int timeout_msec) {
-  if (timeout_msec == -1)
-    timeout_msec = 5000;
+  if (timeout_msec == -1) timeout_msec = 5000;
 
   if (timeout_msec < 0) {
     LOGE("Invalid timeout_msec parameter");
@@ -69,24 +64,21 @@ void ClientSocket::SetTimeout(int timeout_msec) {
   }
 
   struct timeval timeout = {
-    .tv_sec = static_cast<time_t>(timeout_msec / 1000),
-    .tv_usec = static_cast<suseconds_t>((timeout_msec % 1000) * 1000)
-  };
+      .tv_sec = static_cast<time_t>(timeout_msec / 1000),
+      .tv_usec = static_cast<suseconds_t>((timeout_msec % 1000) * 1000)};
   int ret = setsockopt(fd_, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
-  if (ret < 0)
-    LOGE("setsockopt() is failed. fd(%d), errno(%d)", fd_, errno);
+  if (ret < 0) LOGE("setsockopt() is failed. fd(%d), errno(%d)", fd_, errno);
 }
 
 int ClientSocket::Connect() {
   int flags = fcntl(fd_, F_GETFL, 0);
   fcntl(fd_, F_SETFL, flags | O_NONBLOCK);
 
-  int ret = connect(fd_, reinterpret_cast<struct sockaddr*>(&addr_),
-      sizeof(addr_));
+  int ret =
+      connect(fd_, reinterpret_cast<struct sockaddr*>(&addr_), sizeof(addr_));
   fcntl(fd_, F_SETFL, flags);
   if (ret < 0) {
-    if (errno != EAGAIN && errno != EINPROGRESS)
-      return -2;
+    if (errno != EAGAIN && errno != EINPROGRESS) return -2;
   } else if (ret == 0) {
     SetOption();
     return 0;
@@ -96,7 +88,7 @@ int ClientSocket::Connect() {
   FD_ZERO(&readfds);
   FD_SET(fd_, &readfds);
   fd_set writefds = readfds;
-  struct timeval timeout = { 0, 100 * 1000 };
+  struct timeval timeout = {0, 100 * 1000};
   ret = select(fd_ + 1, &readfds, &writefds, NULL, &timeout);
   if (ret == 0) {
     errno = ETIMEDOUT;
@@ -106,8 +98,7 @@ int ClientSocket::Connect() {
   if (FD_ISSET(fd_, &readfds) || FD_ISSET(fd_, &writefds)) {
     int error = 0;
     socklen_t len = sizeof(error);
-    if (getsockopt(fd_, SOL_SOCKET, SO_ERROR, &error, &len) < 0)
-      return -1;
+    if (getsockopt(fd_, SOL_SOCKET, SO_ERROR, &error, &len) < 0) return -1;
   }
 
   return -1;

@@ -64,17 +64,13 @@ ServerSocket::ServerSocket(std::string path) : AbstractSocket(std::move(path)) {
   LOGD("Server socket is created(%s)", path_.c_str());
 }
 
-ServerSocket::~ServerSocket() {
-  Destroy();
-}
+ServerSocket::~ServerSocket() { Destroy(); }
 
 int ServerSocket::Bind() {
   return bind(fd_, reinterpret_cast<struct sockaddr*>(&addr_), sizeof(addr_));
 }
 
-int ServerSocket::Listen() {
-  return listen(fd_, 128);
-}
+int ServerSocket::Listen() { return listen(fd_, 128); }
 
 int ServerSocket::Accept() {
   int client_fd = accept(fd_, nullptr, nullptr);

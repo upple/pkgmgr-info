@@ -21,9 +21,7 @@ namespace socket {
 
 DataSocket::DataSocket(int fd) : AbstractSocket(fd) {}
 
-DataSocket::~DataSocket() {
-  Destroy();
-}
+DataSocket::~DataSocket() { Destroy(); }
 
 }  // namespace socket
 }  // namespace pkgmgr_common
