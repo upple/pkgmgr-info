@@ -4,6 +4,8 @@
 #include<memory>
 #include<vector>
 
+#include "request_type.hh"
+
 namespace pkgmgr_common {
 namespace parcel {
 
@@ -21,6 +23,7 @@ class EXPORT_API AbstractParcel {
   virtual std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);
   uid_t GetUid();
   void SetUid(uid_t uid);
+  ReqType GetReqType();
 
  protected:
   bool ReadString();
@@ -33,6 +36,7 @@ class EXPORT_API AbstractParcel {
  private:
   unsigned int reader_ = 0;
   uid_t uid_;
+  ReqType req_type_;
 };
 
 }  // namespace parcel

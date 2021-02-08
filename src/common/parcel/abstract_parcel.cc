@@ -37,5 +37,7 @@ uid_t AbstractParcel::GetUid() { return uid_; }
 
 void AbstractParcel::SetUid(uid_t uid) { uid_ = uid; }
 
+ReqType AbstractParcel::GetReqType() { return req_type_; }
+
 }  // namespace parcel
 }  // namespace pkgmgr_common
