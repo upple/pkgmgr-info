@@ -1,0 +1,628 @@
+/*
+ * Copyright (c) 2021 Samsung Electronics Co., Ltd.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#include "parcel_utils.hh"
+
+#include <cstdio>
+#include <iostream>
+
+#include "pkgmgrinfo_basic.h"
+
+bool IS_STR_EQ(const char *a, const char *b) {
+  if (a == nullptr && b == nullptr)
+    return true;
+  if (a == nullptr || b == nullptr)
+    return false;
+  return strcmp(a, b) == 0;
+}
+
+#define STR_EQ(str_a, str_b) do {                                              \
+    if (!IS_STR_EQ(str_a, str_b)) {                                            \
+      std::cout << #str_a << " is not equal to " << #str_b;                    \
+      return false;                                                            \
+    }                                                                          \
+    return true;                                                               \
+} while (0);
+
+application_x *GetTestApplication(std::string appid) {
+  application_x *application;
+  application = reinterpret_cast<application_x*>(calloc(1, sizeof(application_x)));
+
+  application->appid = strdup(appid.c_str());
+  application->exec = strdup("test_exec");
+  application->nodisplay = strdup("test_nodisplay");
+  application->multiple = strdup("test_multiple");
+  application->taskmanage = strdup("test_taskmanage");
+  application->type = strdup("test_type");
+  application->categories = strdup("test_categories");
+  application->extraid = strdup("test_extraid");
+  application->hwacceleration = strdup("test_hwacceleration");
+  application->screenreader = strdup("test_screenreader");
+  application->mainapp = strdup("test_mainapp");
+  application->package = strdup("test_package");
+  application->recentimage = strdup("test_recentimage");
+  application->launchcondition = strdup("test_launchcondition");
+  application->indicatordisplay = strdup("test_indicatordisplay");
+  application->portraitimg = strdup("test_portraitimg");
+  application->landscapeimg = strdup("test_landscapeimg");
+  application->effectimage_type = strdup("test_effectimage_type");
+  application->guestmode_visibility = strdup("test_guestmode_visibility");
+  application->component = strdup("test_component");
+  application->permission_type = strdup("test_permission_type");
+  application->component_type = strdup("test_component_type");
+  application->preload = strdup("test_preload");
+  application->submode = strdup("test_submode");
+  application->submode_mainid = strdup("test_submode_mainid");
+  application->process_pool = strdup("test_process_pool");
+  application->installed_storage = strdup("test_installed_storage");
+  application->autorestart = strdup("test_autorestart");
+  application->onboot = strdup("test_onboot");
+  application->support_disable = strdup("test_support_disable");
+  application->ui_gadget = strdup("test_ui_gadget");
+  application->launch_mode = strdup("test_launch_mode");
+  application->support_ambient = strdup("test_support_ambient");
+  application->setup_appid = strdup("test_setup_appid");
+  application->alias_appid = strdup("test_alias_appid");
+  application->effective_appid = strdup("test_effective_appid");
+  application->package_type = strdup("test_package_type");
+  application->tep_name = strdup("test_tep_name");
+  application->zip_mount_file = strdup("test_zip_mount_file");
+  application->root_path = strdup("test_root_path");
+  application->api_version = strdup("test_api_version");
+  application->for_all_users = strdup("test_for_all_users");
+  application->is_disabled = strdup("test_is_disabled");
+  application->splash_screen_display = strdup("test_splash_screen_display");
+  application->external_path = strdup("test_external_path");
+  application->package_system = strdup("test_package_system");
+  application->removable = strdup("test_removable");
+  application->package_installed_time = strdup("test_package_installed_time");
+  application->support_mode = strdup("test_support_mode");
+
+
+  label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
+  label->lang = strdup("test_lang");
+  label->name = strdup("test_name");
+  label->text = strdup("test_text");
+  application->label = g_list_append(application->label, label);
+
+  icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
+  icon->text = strdup("test_text");
+  icon->lang = strdup("test_lang");
+  icon->section = strdup("test_section");
+  icon->size = strdup("test_size");
+  icon->resolution = strdup("test_resolution");
+  icon->dpi = strdup("test_dpi");
+  application->icon = g_list_append(application->icon, icon);
+
+  image_x* image = reinterpret_cast<image_x*>(calloc(1, sizeof(image_x)));
+  image->text = strdup("test_text");
+  image->lang = strdup("test_lang");
+  image->section = strdup("test_section");
+  application->image = g_list_append(application->image, image);
+
+  application->category =
+      g_list_append(application->category, strdup("test_category"));
+
+  metadata_x* metadata =
+      reinterpret_cast<metadata_x*>(calloc(1, sizeof(metadata_x)));
+  metadata->key = strdup("test_key");
+  metadata->value = strdup("test_value");
+  application->metadata = g_list_append(application->metadata, metadata);
+
+  datacontrol_x* datacontrol =
+      reinterpret_cast<datacontrol_x*>(calloc(1, sizeof(datacontrol_x)));
+  datacontrol->providerid = strdup("test_providerid");
+  datacontrol->access = strdup("test_access");
+  datacontrol->type = strdup("test_type");
+  datacontrol->trusted = strdup("test_trusted");
+  datacontrol->privileges = g_list_append(datacontrol->privileges,
+      strdup("test_datacontrol_privilege"));
+  application->datacontrol =
+      g_list_append(application->datacontrol, datacontrol);
+
+  application->background_category = g_list_append(
+      application->background_category, strdup("test_background_category"));
+
+  appcontrol_x* appcontrol =
+      reinterpret_cast<appcontrol_x*>(calloc(1, sizeof(appcontrol_x)));
+  appcontrol->operation = strdup("test_operation");
+  appcontrol->uri = strdup("test_uri");
+  appcontrol->mime = strdup("test_mime");
+  appcontrol->visibility = strdup("test_visibility");
+  appcontrol->id = strdup("test_id");
+  appcontrol->privileges = g_list_append(
+      appcontrol->privileges, strdup("test_appcontrol_privilege"));
+  application->appcontrol = g_list_append(application->appcontrol, appcontrol);
+
+  splashscreen_x* splashscreen =
+      reinterpret_cast<splashscreen_x*>(calloc(1, sizeof(splashscreen_x)));
+  splashscreen->src = strdup("test_src");
+  splashscreen->type = strdup("ttest_type");
+  splashscreen->dpi = strdup("test_dpi");
+  splashscreen->orientation = strdup("orientattest_orientation");
+  splashscreen->indicatordisplay = strdup("indicatordisptest_indicatordisplay");
+  splashscreen->operation = strdup("operattest_operation");
+  splashscreen->color_depth = strdup("color_detest_color_depth");
+  application->splashscreens =
+      g_list_append(application->splashscreens, splashscreen);
+
+  return application;
+}
+
+bool IsEqualApplication(application_x *applicationA,
+    application_x *applicationB) {
+  STR_EQ(applicationA->appid, applicationB->appid);
+  STR_EQ(applicationA->exec, applicationB->exec);
+  STR_EQ(applicationA->nodisplay, applicationB->nodisplay);
+  STR_EQ(applicationA->multiple, applicationB->multiple);
+  STR_EQ(applicationA->taskmanage, applicationB->taskmanage);
+  STR_EQ(applicationA->type, applicationB->type);
+  STR_EQ(applicationA->categories, applicationB->categories);
+  STR_EQ(applicationA->extraid, applicationB->extraid);
+  STR_EQ(applicationA->hwacceleration, applicationB->hwacceleration);
+  STR_EQ(applicationA->screenreader, applicationB->screenreader);
+  STR_EQ(applicationA->mainapp, applicationB->mainapp);
+  STR_EQ(applicationA->package, applicationB->package);
+  STR_EQ(applicationA->recentimage, applicationB->recentimage);
+  STR_EQ(applicationA->launchcondition, applicationB->launchcondition);
+  STR_EQ(applicationA->indicatordisplay, applicationB->indicatordisplay);
+  STR_EQ(applicationA->portraitimg, applicationB->portraitimg);
+  STR_EQ(applicationA->landscapeimg, applicationB->landscapeimg);
+  STR_EQ(applicationA->effectimage_type, applicationB->effectimage_type);
+  STR_EQ(applicationA->guestmode_visibility, applicationB->guestmode_visibility);
+  STR_EQ(applicationA->component, applicationB->component);
+  STR_EQ(applicationA->permission_type, applicationB->permission_type);
+  STR_EQ(applicationA->component_type, applicationB->component_type);
+  STR_EQ(applicationA->preload, applicationB->preload);
+  STR_EQ(applicationA->submode, applicationB->submode);
+  STR_EQ(applicationA->submode_mainid, applicationB->submode_mainid);
+  STR_EQ(applicationA->process_pool, applicationB->process_pool);
+  STR_EQ(applicationA->installed_storage, applicationB->installed_storage);
+  STR_EQ(applicationA->autorestart, applicationB->autorestart);
+  STR_EQ(applicationA->onboot, applicationB->onboot);
+  STR_EQ(applicationA->support_disable, applicationB->support_disable);
+  STR_EQ(applicationA->ui_gadget, applicationB->ui_gadget);
+  STR_EQ(applicationA->launch_mode, applicationB->launch_mode);
+  STR_EQ(applicationA->support_ambient, applicationB->support_ambient);
+  STR_EQ(applicationA->setup_appid, applicationB->setup_appid);
+  STR_EQ(applicationA->alias_appid, applicationB->alias_appid);
+  STR_EQ(applicationA->effective_appid, applicationB->effective_appid);
+  STR_EQ(applicationA->package_type, applicationB->package_type);
+  STR_EQ(applicationA->tep_name, applicationB->tep_name);
+  STR_EQ(applicationA->zip_mount_file, applicationB->zip_mount_file);
+  STR_EQ(applicationA->root_path, applicationB->root_path);
+  STR_EQ(applicationA->api_version, applicationB->api_version);
+  STR_EQ(applicationA->for_all_users, applicationB->for_all_users);
+  STR_EQ(applicationA->is_disabled, applicationB->is_disabled);
+  STR_EQ(applicationA->splash_screen_display, applicationB->splash_screen_display);
+  STR_EQ(applicationA->external_path, applicationB->external_path);
+  STR_EQ(applicationA->package_system, applicationB->package_system);
+  STR_EQ(applicationA->removable, applicationB->removable);
+  STR_EQ(applicationA->package_installed_time, applicationB->package_installed_time);
+  STR_EQ(applicationA->support_mode, applicationB->support_mode);
+
+  if (g_list_length(applicationA->label) != g_list_length(applicationB->label))
+    return false;
+  for (GList *a = applicationA->label, *b = applicationB->label;
+      a && b; a = a->next, b = b->next) {
+    label_x *label_a = reinterpret_cast<label_x *>(a->data);
+    label_x *label_b = reinterpret_cast<label_x *>(b->data);
+    STR_EQ(label_a->lang, label_b->lang);
+    STR_EQ(label_a->name, label_b->name);
+    STR_EQ(label_a->text, label_b->text);
+  }
+
+  if (g_list_length(applicationA->icon) != g_list_length(applicationB->icon))
+    return false;
+  for (GList *a = applicationA->icon, *b = applicationB->icon;
+      a && b; a = a->next, b = b->next) {
+    icon_x *icon_a = reinterpret_cast<icon_x *>(a->data);
+    icon_x *icon_b = reinterpret_cast<icon_x *>(b->data);
+    STR_EQ(icon_a->dpi, icon_b->dpi);
+    STR_EQ(icon_a->lang, icon_b->lang);
+    STR_EQ(icon_a->resolution, icon_b->resolution);
+    STR_EQ(icon_a->section, icon_b->section);
+    STR_EQ(icon_a->size, icon_b->size);
+    STR_EQ(icon_a->text, icon_b->text);
+  }
+
+  if (g_list_length(applicationA->image) != g_list_length(applicationB->image))
+    return false;
+  for (GList *a = applicationA->image, *b = applicationB->image;
+      a && b; a = a->next, b = b->next) {
+    image_x *image_a = reinterpret_cast<image_x *>(a->data);
+    image_x *image_b = reinterpret_cast<image_x *>(b->data);
+    STR_EQ(image_a->lang, image_b->lang);
+    STR_EQ(image_a->section, image_b->section);
+    STR_EQ(image_a->text, image_b->text);
+  }
+
+  if (g_list_length(applicationA->category) !=
+      g_list_length(applicationB->category))
+    return false;
+  for (GList *a = applicationA->category, *b = applicationB->category;
+      a && b; a = a->next, b = b->next) {
+    char *category_a = reinterpret_cast<char *>(a->data);
+    char *category_b = reinterpret_cast<char *>(b->data);
+    STR_EQ(category_a, category_b);
+  }
+
+  if (g_list_length(applicationA->metadata) !=
+      g_list_length(applicationB->metadata))
+    return false;
+  for (GList *a = applicationA->metadata, *b = applicationB->metadata;
+      a && b; a = a->next, b = b->next) {
+    metadata_x *metadata_a = reinterpret_cast<metadata_x *>(a->data);
+    metadata_x *metadata_b = reinterpret_cast<metadata_x *>(b->data);
+    STR_EQ(metadata_a->key, metadata_b->key);
+    STR_EQ(metadata_a->value, metadata_b->value);
+  }
+
+  if (g_list_length(applicationA->datacontrol) !=
+      g_list_length(applicationB->datacontrol))
+    return false;
+  for (GList *a = applicationA->datacontrol, *b = applicationB->datacontrol;
+      a && b; a = a->next, b = b->next) {
+    datacontrol_x *datacontrol_a = reinterpret_cast<datacontrol_x *>(a->data);
+    datacontrol_x *datacontrol_b = reinterpret_cast<datacontrol_x *>(b->data);
+    STR_EQ(datacontrol_a->access, datacontrol_b->access);
+    STR_EQ(datacontrol_a->providerid, datacontrol_b->providerid);
+    STR_EQ(datacontrol_a->trusted, datacontrol_b->trusted);
+    STR_EQ(datacontrol_a->type, datacontrol_b->type);
+    if (g_list_length(datacontrol_a->privileges)
+        != g_list_length(datacontrol_b->privileges))
+      return false;
+    for (GList *a = datacontrol_a->privileges, *b = datacontrol_b->privileges;
+        a && b; a = a->next, b = b->next) {
+      char *privilege_a = reinterpret_cast<char *>(a->data);
+      char *privilege_b = reinterpret_cast<char *>(b->data);
+      STR_EQ(privilege_a, privilege_b);
+    }
+  }
+
+  if (g_list_length(applicationA->background_category) !=
+      g_list_length(applicationB->background_category))
+    return false;
+  for (GList *a = applicationA->background_category, *b = applicationB->background_category;
+      a && b; a = a->next, b = b->next) {
+    char *background_category_a = reinterpret_cast<char *>(a->data);
+    char *background_category_b = reinterpret_cast<char *>(b->data);
+    STR_EQ(background_category_a, background_category_b);
+  }
+
+  if (g_list_length(applicationA->appcontrol) !=
+      g_list_length(applicationB->appcontrol))
+    return false;
+  for (GList *a = applicationA->appcontrol, *b = applicationB->appcontrol;
+      a && b; a = a->next, b = b->next) {
+    appcontrol_x *appcontrol_a = reinterpret_cast<appcontrol_x *>(a->data);
+    appcontrol_x *appcontrol_b = reinterpret_cast<appcontrol_x *>(b->data);
+    STR_EQ(appcontrol_a->id, appcontrol_b->id);
+    STR_EQ(appcontrol_a->mime, appcontrol_b->mime);
+    STR_EQ(appcontrol_a->operation, appcontrol_b->operation);
+    STR_EQ(appcontrol_a->uri, appcontrol_b->uri);
+    STR_EQ(appcontrol_a->visibility, appcontrol_b->visibility);
+    if (g_list_length(appcontrol_a->privileges)
+        != g_list_length(appcontrol_b->privileges))
+      return false;
+    for (GList *a = appcontrol_a->privileges, *b = appcontrol_b->privileges;
+        a && b; a = a->next, b = b->next) {
+      char *privilege_a = reinterpret_cast<char *>(a->data);
+      char *privilege_b = reinterpret_cast<char *>(b->data);
+      STR_EQ(privilege_a, privilege_b);
+    }
+  }
+
+  if (g_list_length(applicationA->splashscreens) !=
+      g_list_length(applicationB->splashscreens))
+    return false;
+  for (GList *a = applicationA->splashscreens, *b = applicationB->splashscreens;
+      a && b; a = a->next, b = b->next) {
+    splashscreen_x *splashscreen_a = reinterpret_cast<splashscreen_x *>(a->data);
+    splashscreen_x *splashscreen_b = reinterpret_cast<splashscreen_x *>(b->data);
+    STR_EQ(splashscreen_a->color_depth, splashscreen_b->color_depth);
+    STR_EQ(splashscreen_a->dpi, splashscreen_b->dpi);
+    STR_EQ(splashscreen_a->indicatordisplay, splashscreen_b->indicatordisplay);
+    STR_EQ(splashscreen_a->operation, splashscreen_b->operation);
+    STR_EQ(splashscreen_a->orientation, splashscreen_b->orientation);
+    STR_EQ(splashscreen_a->src, splashscreen_b->src);
+    STR_EQ(splashscreen_a->type, splashscreen_b->type);
+  }
+
+  return true;
+}
+
+bool IsEqualApplications(const std::vector<application_x *>& applicationsA,
+    const std::vector<application_x *>& applicationsB) {
+  if (applicationsA.size() != applicationsB.size())
+    return false;
+
+  for (unsigned int i = 0; i < applicationsA.size(); ++i) {
+    if (!IsEqualApplication(applicationsA[i], applicationsB[i]))
+      return false;
+  }
+
+  return true;
+}
+
+package_x *GetTestPackage(std::string pkgid) {
+  package_x *package;
+  package = reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
+
+  package->for_all_users = strdup("test_for_all_users");
+  package->package = strdup("test_package");
+  package->version = strdup("test_version");
+  package->installlocation = strdup("test_installlocation");
+  package->ns = strdup("test_ns");
+  package->removable = strdup("test_removable");
+  package->preload = strdup("test_preload");
+  package->readonly = strdup("test_readonly");
+  package->update = strdup("test_update");
+  package->appsetting = strdup("test_appsetting");
+  package->system = strdup("test_system");
+  package->type = strdup("test_type");
+  package->package_size = strdup("test_package_size");
+  package->installed_time = strdup("test_installed_time");
+  package->installed_storage = strdup("test_installed_storage");
+  package->storeclient_id = strdup("test_storeclient_id");
+  package->mainapp_id = strdup("test_mainapp_id");
+  package->package_url = strdup("test_package_url");
+  package->root_path = strdup("test_root_path");
+  package->csc_path = strdup("test_csc_path");
+  package->nodisplay_setting = strdup("test_nodisplay_setting");
+  package->support_mode = strdup("test_support_mode");
+  package->support_disable = strdup("test_support_disable");
+  package->api_version = strdup("test_api_version");
+  package->tep_name = strdup("test_tep_name");
+  package->zip_mount_file = strdup("test_zip_mount_file");
+  package->backend_installer = strdup("test_backend_installer");
+  package->external_path = strdup("test_external_path");
+  package->use_system_certs = strdup("test_use_system_certs");
+
+  icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
+  icon->text = strdup("test_text");
+  icon->lang = strdup("test_lang");
+  icon->section = strdup("test_section");
+  icon->size = strdup("test_size");
+  icon->resolution = strdup("test_resolution");
+  icon->dpi = strdup("test_dpi");
+  package->icon = g_list_append(package->icon, icon);
+
+
+  label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
+  label->lang = strdup("test_lang");
+  label->name = strdup("test_name");
+  label->text = strdup("test_text");
+
+  package->label = g_list_append(package->label, label);
+
+  author_x* author = reinterpret_cast<author_x*>(calloc(1, sizeof(author_x)));
+  author->email = strdup("test_email");
+  author->href = strdup("test_href");
+  author->text = strdup("test_text");
+  author->lang = strdup("test_lang");
+
+  package->author = g_list_append(package->author, author);
+
+  description_x* description = reinterpret_cast<description_x*>(calloc(1, sizeof(description_x)));
+  description->name = strdup("test_name");
+  description->text = strdup("test_text");
+  description->lang = strdup("test_lang");
+
+  package->description = g_list_append(package->description, description);
+
+  privilege_x* privilege = reinterpret_cast<privilege_x*>(calloc(1, sizeof(privilege_x)));
+  privilege->type = strdup("test_type");
+  privilege->value = strdup("test_value");
+
+  package->privileges = g_list_append(package->privileges, privilege);
+
+  appdefined_privilege_x* appdefined_privilege = reinterpret_cast<appdefined_privilege_x*>(calloc(1, sizeof(appdefined_privilege_x)));
+  appdefined_privilege->type = strdup("test_type");
+  appdefined_privilege->value = strdup("test_value");
+  appdefined_privilege->license = strdup("test_license");
+
+  package->appdefined_privileges = g_list_append(package->appdefined_privileges, appdefined_privilege);
+
+  appdefined_privilege_x* provides_appdefined_privileges = reinterpret_cast<appdefined_privilege_x*>(calloc(1, sizeof(appdefined_privilege_x)));
+  provides_appdefined_privileges->type = strdup("test_type");
+  provides_appdefined_privileges->value = strdup("test_value");
+  provides_appdefined_privileges->license = strdup("test_license");
+
+  package->provides_appdefined_privileges = g_list_append(package->provides_appdefined_privileges, appdefined_privilege);
+
+  dependency_x* dependency = reinterpret_cast<dependency_x*>(calloc(1, sizeof(dependency_x)));
+  dependency->depends_on = strdup("test_depends_on");
+  dependency->type = strdup("test_type");
+  dependency->required_version = strdup("test_required_version");
+
+  package->dependencies = g_list_append(package->dependencies, dependency);
+
+  plugin_x* plugin = reinterpret_cast<plugin_x*>(calloc(1, sizeof(plugin_x)));
+  plugin->pkgid = strdup(pkgid.c_str());
+  plugin->appid = strdup("test_appid");
+  plugin->plugin_type = strdup("test_plugin_type");
+  plugin->plugin_name = strdup("test_plugin_name");
+
+  package->plugin = g_list_append(package->plugin, plugin);
+
+  package->application = g_list_append(package->application,
+      GetTestApplication("test_app1"));
+  package->application = g_list_append(package->application,
+      GetTestApplication("test_app2"));
+
+  return package;
+}
+
+bool IsEqualPackage(package_x *packageA, package_x *packageB) {
+  STR_EQ(packageA->for_all_users, packageB->for_all_users);
+  STR_EQ(packageA->package, packageB->package);
+  STR_EQ(packageA->version, packageB->version);
+  STR_EQ(packageA->installlocation, packageB->installlocation);
+  STR_EQ(packageA->ns, packageB->ns);
+  STR_EQ(packageA->removable, packageB->removable);
+  STR_EQ(packageA->preload, packageB->preload);
+  STR_EQ(packageA->readonly, packageB->readonly);
+  STR_EQ(packageA->update, packageB->update);
+  STR_EQ(packageA->appsetting, packageB->appsetting);
+  STR_EQ(packageA->system, packageB->system);
+  STR_EQ(packageA->type, packageB->type);
+  STR_EQ(packageA->package_size, packageB->package_size);
+  STR_EQ(packageA->installed_time, packageB->installed_time);
+  STR_EQ(packageA->installed_storage, packageB->installed_storage);
+  STR_EQ(packageA->storeclient_id, packageB->storeclient_id);
+  STR_EQ(packageA->mainapp_id, packageB->mainapp_id);
+  STR_EQ(packageA->package_url, packageB->package_url);
+  STR_EQ(packageA->root_path, packageB->root_path);
+  STR_EQ(packageA->csc_path, packageB->csc_path);
+  STR_EQ(packageA->nodisplay_setting, packageB->nodisplay_setting);
+  STR_EQ(packageA->support_mode, packageB->support_mode);
+  STR_EQ(packageA->support_disable, packageB->support_disable);
+  STR_EQ(packageA->api_version, packageB->api_version);
+  STR_EQ(packageA->tep_name, packageB->tep_name);
+  STR_EQ(packageA->zip_mount_file, packageB->zip_mount_file);
+  STR_EQ(packageA->backend_installer, packageB->backend_installer);
+  STR_EQ(packageA->external_path, packageB->external_path);
+  STR_EQ(packageA->use_system_certs, packageB->use_system_certs);
+
+  if (g_list_length(packageA->icon) != g_list_length(packageB->icon))
+    return false;
+  for (GList *a = packageA->icon, *b = packageB->icon;
+      a && b; a = a->next, b = b->next) {
+    icon_x *icon_a = reinterpret_cast<icon_x *>(a->data);
+    icon_x *icon_b = reinterpret_cast<icon_x *>(b->data);
+    STR_EQ(icon_a->dpi, icon_b->dpi);
+    STR_EQ(icon_a->lang, icon_b->lang);
+    STR_EQ(icon_a->resolution, icon_b->resolution);
+    STR_EQ(icon_a->section, icon_b->section);
+    STR_EQ(icon_a->size, icon_b->size);
+    STR_EQ(icon_a->text, icon_b->text);
+  }
+
+  if (g_list_length(packageA->label) != g_list_length(packageB->label))
+    return false;
+  for (GList *a = packageA->label, *b = packageB->label;
+      a && b; a = a->next, b = b->next) {
+    label_x *label_a = reinterpret_cast<label_x *>(a->data);
+    label_x *label_b = reinterpret_cast<label_x *>(b->data);
+    STR_EQ(label_a->lang, label_b->lang);
+    STR_EQ(label_a->name, label_b->name);
+    STR_EQ(label_a->text, label_b->text);
+  }
+
+  if (g_list_length(packageA->author) != g_list_length(packageB->author))
+    return false;
+  for (GList *a = packageA->author, *b = packageB->author;
+      a && b; a = a->next, b = b->next) {
+    author_x *author_a = reinterpret_cast<author_x *>(a->data);
+    author_x *author_b = reinterpret_cast<author_x *>(b->data);
+    STR_EQ(author_a->email, author_b->email);
+    STR_EQ(author_a->href, author_b->href);
+    STR_EQ(author_a->lang, author_b->lang);
+    STR_EQ(author_a->text, author_b->text);
+  }
+
+  if (g_list_length(packageA->description) != g_list_length(packageB->description))
+    return false;
+  for (GList *a = packageA->description, *b = packageB->description;
+      a && b; a = a->next, b = b->next) {
+    description_x *description_a = reinterpret_cast<description_x *>(a->data);
+    description_x *description_b = reinterpret_cast<description_x *>(b->data);
+    STR_EQ(description_a->lang, description_b->lang);
+    STR_EQ(description_a->name, description_b->name);
+    STR_EQ(description_a->text, description_b->text);
+  }
+
+  if (g_list_length(packageA->privileges) != g_list_length(packageB->privileges))
+    return false;
+  for (GList *a = packageA->privileges, *b = packageB->privileges;
+      a && b; a = a->next, b = b->next) {
+    privilege_x *privilege_a = reinterpret_cast<privilege_x *>(a->data);
+    privilege_x *privilege_b = reinterpret_cast<privilege_x *>(b->data);
+    STR_EQ(privilege_a->type, privilege_b->type);
+    STR_EQ(privilege_a->value, privilege_b->value);
+  }
+
+  if (g_list_length(packageA->appdefined_privileges) != g_list_length(packageB->appdefined_privileges))
+    return false;
+  for (GList *a = packageA->appdefined_privileges, *b = packageB->appdefined_privileges;
+      a && b; a = a->next, b = b->next) {
+    appdefined_privilege_x *privilege_a = reinterpret_cast<appdefined_privilege_x *>(a->data);
+    appdefined_privilege_x *privilege_b = reinterpret_cast<appdefined_privilege_x *>(b->data);
+    STR_EQ(privilege_a->license, privilege_b->license);
+    STR_EQ(privilege_a->type, privilege_b->type);
+    STR_EQ(privilege_a->value, privilege_b->value);
+  }
+
+  if (g_list_length(packageA->provides_appdefined_privileges) != g_list_length(packageB->provides_appdefined_privileges))
+    return false;
+  for (GList *a = packageA->provides_appdefined_privileges, *b = packageB->provides_appdefined_privileges;
+      a && b; a = a->next, b = b->next) {
+    appdefined_privilege_x *privilege_a = reinterpret_cast<appdefined_privilege_x *>(a->data);
+    appdefined_privilege_x *privilege_b = reinterpret_cast<appdefined_privilege_x *>(b->data);
+    STR_EQ(privilege_a->license, privilege_b->license);
+    STR_EQ(privilege_a->type, privilege_b->type);
+    STR_EQ(privilege_a->value, privilege_b->value);
+  }
+
+  if (g_list_length(packageA->dependencies) != g_list_length(packageB->dependencies))
+    return false;
+  for (GList *a = packageA->dependencies, *b = packageB->dependencies;
+      a && b; a = a->next, b = b->next) {
+    dependency_x *dependency_a = reinterpret_cast<dependency_x *>(a->data);
+    dependency_x *dependency_b = reinterpret_cast<dependency_x *>(b->data);
+    STR_EQ(dependency_a->depends_on, dependency_b->depends_on);
+    STR_EQ(dependency_a->required_version, dependency_b->required_version);
+    STR_EQ(dependency_a->type, dependency_b->type);
+  }
+
+  if (g_list_length(packageA->plugin) != g_list_length(packageB->plugin))
+    return false;
+  for (GList *a = packageA->plugin, *b = packageB->plugin;
+      a && b; a = a->next, b = b->next) {
+    plugin_x *plugin_a = reinterpret_cast<plugin_x *>(a->data);
+    plugin_x *plugin_b = reinterpret_cast<plugin_x *>(b->data);
+    STR_EQ(plugin_a->appid, plugin_b->appid);
+    STR_EQ(plugin_a->pkgid, plugin_b->pkgid);
+    STR_EQ(plugin_a->plugin_name, plugin_b->plugin_name);
+    STR_EQ(plugin_a->plugin_type, plugin_b->plugin_type);
+  }
+
+  if (g_list_length(packageA->application) != g_list_length(packageB->application))
+    return false;
+  for (GList *a = packageA->application, *b = packageB->application;
+      a && b; a = a->next, b = b->next) {
+    application_x *application_a = reinterpret_cast<application_x *>(a->data);
+    application_x *application_b = reinterpret_cast<application_x *>(b->data);
+
+    if (!IsEqualApplication(application_a, application_b))
+      return false;
+  }
+
+  return true;
+}
+
+bool IsEqualPackages(const std::vector<package_x *>&packagesA,
+    const std::vector<package_x *>&packagesB) {
+  if (packagesA.size() != packagesB.size())
+    return false;
+
+  for (unsigned int i = 0; i < packagesA.size(); ++i) {
+    if (!IsEqualPackage(packagesA[i], packagesB[i]))
+      return false;
+  }
+
+  return true;
+}

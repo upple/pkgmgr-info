@@ -25,6 +25,7 @@ class EXPORT_API AppCtrlPrivInfoParcel : public AbstractParcel {
   bool SetResult(std::string app_control, std::string privilege);
   std::vector<std::string> GetResultAppControl();
   std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);
+  virtual const std::vector<unsigned char>& Serialize() override;
 };
 
 }  // namespace parcel

@@ -5,7 +5,7 @@
 
 #include <vector>
 
-#include "pkgmgrinfo_private.h"
+#include "pkgmgrinfo_basic.h"
 
 namespace pkgmgr_common {
 namespace parcel {
@@ -20,9 +20,46 @@ class EXPORT_API PkgInfoParcel : public AbstractParcel {
    public:
     std::unique_ptr<AbstractParcel> CreateParcel();
   };
-  std::vector<std::unique_ptr<pkgmgr_pkginfo_x>> GetPkgInfoList();
-  bool SetPkgInfoList(std::vector<std::unique_ptr<pkgmgr_pkginfo_x>> packages);
-  std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);
+
+  PkgInfoParcel() = default;
+  PkgInfoParcel(const unsigned char* buf, unsigned int size);
+  PkgInfoParcel(std::vector<package_x *>&& pkg_list);
+  const std::vector<package_x *> GetPkgInfo();
+  const std::vector<unsigned char>& Serialize() override;
+  static std::unique_ptr<PkgInfoParcel> Create(
+      const unsigned char* buf, unsigned int size);
+
+ private:
+  void WriteIcon(GList* icon);
+  void WriteLabel(GList* label);
+  void WriteAuthor(GList* author);
+  void WriteDescription(GList* description);
+  void WriteLicense(GList* license);
+  void WritePrivileges(GList* privileges);
+  void WriteAppdefinedPrivileges(GList* appdefined_privileges);
+  void WriteProvidesAppdefinedPrivileges(GList* provides_appdefined_privileges);
+  void WriteApplication(GList* application);
+  void WriteCompatibility(GList* compatibility);
+  void WriteDeviceprofile(GList* deviceprofile);
+  void WriteDependencies(GList* dependencies);
+  void WritePlugin(GList* plugin);
+  void WritePackage(package_x *package);
+  void ReadIcon(GList** list);
+  void ReadLabel(GList** list);
+  void ReadAuthor(GList** list);
+  void ReadDescription(GList** list);
+  void ReadLicense(GList** list);
+  void ReadPrivileges(GList** list);
+  void ReadAppdefinedPrivileges(GList** list);
+  void ReadProvidesAppdefinedPrivileges(GList** list);
+  void ReadApplication(GList** list);
+  void ReadCompatibility(GList** list);
+  void ReadDeviceprofile(GList** list);
+  void ReadDependencies(GList** list);
+  void ReadPlugin(GList** list);
+  package_x *ReadPackage();
+
+  std::vector<package_x *> pkg_list_;
 };
 
 }  // namespace parcel

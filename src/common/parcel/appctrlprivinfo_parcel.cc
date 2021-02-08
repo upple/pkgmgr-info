@@ -42,6 +42,8 @@ std::unique_ptr<AbstractParcel> AppCtrlPrivInfoParcel::Deserialize(
   return nullptr;
 }
 
+const std::vector<unsigned char>& AppCtrlPrivInfoParcel::Serialize() { return data_; }
+
 std::unique_ptr<AbstractParcel> AppCtrlPrivInfoParcel::Factory::CreateParcel() {
   return nullptr;
 }

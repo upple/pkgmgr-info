@@ -23,6 +23,7 @@ class EXPORT_API CertInfoParcel : public AbstractParcel {
   std::unique_ptr<pkgmgr_certinfo_x> GetCertInfo();
   bool SetCertInfo(std::unique_ptr<pkgmgr_certinfo_x> certinfo);
   std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);
+  const std::vector<unsigned char>& Serialize() override;
 };
 
 }  // namespace parcel

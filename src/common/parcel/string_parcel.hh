@@ -26,6 +26,7 @@ class EXPORT_API StringParcel : public AbstractParcel {
   std::string GetString();
   int GetInt();
   std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);
+  const std::vector<unsigned char>& Serialize() override;
 };
 
 }  // namespace parcel

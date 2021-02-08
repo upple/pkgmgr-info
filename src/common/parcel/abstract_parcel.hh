@@ -17,19 +17,26 @@ class EXPORT_API AbstractParcel {
  public:
   class EXPORT_API IFactory {
    public:
-    virtual std::unique_ptr<AbstractParcel> CreateParcel() = 0;
+    virtual std::unique_ptr<AbstractParcel> CreateParcel(std::vector<unsigned char> data) = 0;
   };
-  const std::vector<unsigned char>& Serialize();
-  virtual std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);
+
+  AbstractParcel() = default;
+  AbstractParcel(const unsigned char* buf, unsigned int size);
+
+  virtual ~AbstractParcel();
+  virtual const std::vector<unsigned char>& Serialize() = 0;
   uid_t GetUid();
   void SetUid(uid_t uid);
   ReqType GetReqType();
 
  protected:
-  bool ReadString();
-  bool ReadInt();
-  bool WriteString(const char* str);
-  bool WriteInt(int i);
+  char* ReadString();
+  int ReadInt();
+  bool ReadParcelRaw(const unsigned char **buf, unsigned int *size);
+  void Write(const unsigned char* buf, unsigned int size);
+  void WriteString(const char* str);
+  void WriteInt(int i);
+  void WriteParcel(std::unique_ptr<AbstractParcel> parcel);
 
   std::vector<unsigned char> data_;
 

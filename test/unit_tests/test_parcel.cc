@@ -27,6 +27,10 @@
 #include "common/parcel/pkginfo_parcel.hh"
 #include "common/parcel/string_parcel.hh"
 
+#include "pkgmgrinfo_basic.h"
+
+#include "parcel_utils.hh"
+
 namespace pp = pkgmgr_common::parcel;
 
 class ParcelTest : public ::testing::Test {
@@ -38,8 +42,52 @@ class ParcelTest : public ::testing::Test {
   }
 };
 
+TEST_F(ParcelTest, AppInfoParcel) {
+  std::vector<application_x *> origin_applications;
+
+  origin_applications.emplace_back(GetTestApplication("test_appid1"));
+  origin_applications.emplace_back(GetTestApplication("test_appid2"));
+  std::unique_ptr<pp::AppInfoParcel> origin_parcel =
+      std::make_unique<pp::AppInfoParcel>(std::move(origin_applications));
+  EXPECT_NE(origin_parcel, nullptr);
+
+  const std::vector<unsigned char> serialized = origin_parcel->Serialize();
+  EXPECT_NE(serialized.size(), 0);
+
+  auto new_parcel =
+      pp::AppInfoParcel::Create(&serialized[0], serialized.size());
+  EXPECT_NE(new_parcel, nullptr);
+
+  std::vector<application_x *> new_applications = new_parcel->GetAppInfo();
+  EXPECT_EQ(new_applications.size(), 2);
+  origin_applications = origin_parcel->GetAppInfo();
+
+  EXPECT_EQ(origin_applications.size(), new_applications.size());
+
+  EXPECT_TRUE(IsEqualApplications(origin_applications, new_applications));
+}
+
 TEST_F(ParcelTest, PkgInfoParcel) {
-  pp::PkgInfoParcel parcel;
-  parcel.SetUid(10);
-  EXPECT_EQ(parcel.GetUid(), 10);
+  std::vector<package_x *> origin_packages;
+
+  origin_packages.emplace_back(GetTestPackage("test_pkgid1"));
+  origin_packages.emplace_back(GetTestPackage("test_pkgid2"));
+  std::unique_ptr<pp::PkgInfoParcel> origin_parcel =
+      std::make_unique<pp::PkgInfoParcel>(std::move(origin_packages));
+  EXPECT_NE(origin_parcel, nullptr);
+
+  const std::vector<unsigned char> serialized = origin_parcel->Serialize();
+  EXPECT_NE(serialized.size(), 0);
+
+  auto new_parcel =
+      pp::PkgInfoParcel::Create(&serialized[0], serialized.size());
+  EXPECT_NE(new_parcel, nullptr);
+
+  std::vector<package_x *> new_packages = new_parcel->GetPkgInfo();
+  EXPECT_EQ(new_packages.size(), 2);
+  origin_packages = origin_parcel->GetPkgInfo();
+
+  EXPECT_EQ(origin_packages.size(), new_packages.size());
+
+  EXPECT_TRUE(IsEqualPackages(origin_packages, new_packages));
 }

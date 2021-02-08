@@ -25,6 +25,7 @@ class EXPORT_API DataCtrlInfoParcel : public AbstractParcel {
   std::string GetQueryType();
   std::vector<std::string> GetResultDataCtrlInfo();
   std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);
+  const std::vector<unsigned char>& Serialize() override;
 };
 
 }  // namespace parcel

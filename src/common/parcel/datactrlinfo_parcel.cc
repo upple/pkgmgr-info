@@ -40,6 +40,8 @@ std::unique_ptr<AbstractParcel> DataCtrlInfoParcel::Deserialize(
   return nullptr;
 }
 
+const std::vector<unsigned char>& DataCtrlInfoParcel::Serialize() { return data_; }
+
 std::unique_ptr<AbstractParcel> DataCtrlInfoParcel::Factory::CreateParcel() {
   return nullptr;
 }

@@ -23,6 +23,7 @@ class EXPORT_API FilterParcel : public AbstractParcel {
   std::unique_ptr<pkgmgrinfo_filter_x> GetFilter();
   bool SetFilter(std::unique_ptr<pkgmgrinfo_filter_x> filter);
   std::unique_ptr<AbstractParcel> Deserialize(std::vector<unsigned char> data);
+  const std::vector<unsigned char>& Serialize() override;
 };
 
 }  // namespace parcel

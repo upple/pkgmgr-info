@@ -35,6 +35,8 @@ std::unique_ptr<AbstractParcel> FilterParcel::Deserialize(
   return nullptr;
 }
 
+const std::vector<unsigned char>& FilterParcel::Serialize() { return data_; }
+
 std::unique_ptr<AbstractParcel> FilterParcel::Factory::CreateParcel() {
   return nullptr;
 }

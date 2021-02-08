@@ -35,6 +35,8 @@ std::unique_ptr<AbstractParcel> CertInfoParcel::Deserialize(
   return nullptr;
 }
 
+const std::vector<unsigned char>& CertInfoParcel::Serialize() { return data_; }
+
 std::unique_ptr<AbstractParcel> CertInfoParcel::Factory::CreateParcel() {
   return nullptr;
 }
