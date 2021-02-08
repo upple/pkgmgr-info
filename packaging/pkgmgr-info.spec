@@ -88,7 +88,7 @@ find . -name '*.gcno' ! -path './gcov-obj/*' -exec cp '{}' gcov-obj ';'
 %endif
 
 %check
-export LD_LIBRARY_PATH=../../src/:../../src/client:../../src/common:../../src/server
+export LD_LIBRARY_PATH=../../src/:../../src/server:../../parser
 ctest -V
 %if 0%{?gcov:1}
 lcov -c --ignore-errors graph --no-external -q -d . -o tizen-theme-manager.info
@@ -127,7 +127,6 @@ install -m 0644 gcov-obj/* %{buildroot}%{_datadir}/gcov/obj
 %{_bindir}/pkginfo-server
 %{_unitdir}/pkg-db-recovery.service
 %{_unitdir}/basic.target.wants/pkg-db-recovery.service
-%{_includedir}/pkgmgr-client/*.hh
 
 %files devel
 %manifest %{name}.manifest
@@ -135,6 +134,8 @@ install -m 0644 gcov-obj/* %{buildroot}%{_datadir}/gcov/obj
 %{_includedir}/*.h
 %{_libdir}/pkgconfig/pkgmgr-info.pc
 %{_libdir}/libpkgmgr-info.so
+%{_includedir}/pkgmgr-client/*.hh
+%{_includedir}/pkgmgr-common/*.hh
 
 %files parser
 %manifest %{name}.manifest
@@ -154,20 +155,6 @@ install -m 0644 gcov-obj/* %{buildroot}%{_datadir}/gcov/obj
 %{_includedir}/pkgmgr/*.h
 %{_libdir}/pkgconfig/pkgmgr-parser.pc
 %{_libdir}/libpkgmgr_parser.so
-
-%files common
-%manifest %{name}.manifest
-%license LICENSE
-%defattr(-,root,root,-)
-%{_libdir}/libpkgmgr_common.so*
-
-%files common-devel
-%manifest %{name}.manifest
-%defattr(-,root,root,-)
-%{_libdir}/pkgconfig/pkgmgr-common.pc
-%{_libdir}/libpkgmgr_common.so
-%{_includedir}/pkgmgr-common/*.hh
-%{_includedir}/pkgmgr-common/*.h
 
 #################################################
 # pkgmgr-info-gcov

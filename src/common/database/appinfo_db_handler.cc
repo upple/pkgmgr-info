@@ -16,6 +16,8 @@
 
 #include "appinfo_db_handler.hh"
 
+#include <list>
+
 namespace pkgmgr_common {
 namespace database {
 
