@@ -16,7 +16,7 @@ namespace request_handler {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-class EXPORT_API SetCertRequestHandler : AbstractRequestHandler {
+class EXPORT_API SetCertRequestHandler : public AbstractRequestHandler {
  public:
   bool HandleRequest(std::string data);
 
