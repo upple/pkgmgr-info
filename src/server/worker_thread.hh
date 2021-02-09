@@ -34,11 +34,11 @@ class EXPORT_API WorkerThread {
  public:
   WorkerThread(int num);
   ~WorkerThread() = default;
-  bool PushQueue(PkgRequest req);
+  bool PushQueue(std::shared_ptr<PkgRequest> req);
 
  private:
   void Run();
-  PkgRequest PopQueue();
+  std::shared_ptr<PkgRequest> PopQueue();
 
  private:
   std::queue<PkgRequest> queue_;

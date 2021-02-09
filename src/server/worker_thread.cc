@@ -25,17 +25,16 @@ namespace pkgmgr_server {
 
 WorkerThread::WorkerThread(int num) { /* TODO implement code */ }
 
-bool WorkerThread::PushQueue(PkgRequest req) {
+bool WorkerThread::PushQueue(std::shared_ptr<PkgRequest> req) {
   /* TODO implement code */
   return true;
 }
 
 void Run() { /* TODO implement code */ }
 
-PkgRequest PopQueue() {
+std::shared_ptr<PkgRequest> PopQueue() {
   /* TODO implement code */
-  int fd = 3;
-  return PkgRequest(fd);
+  return nullptr;
 }
 
 }  // namespace pkgmgr_server
