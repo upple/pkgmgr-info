@@ -14,30 +14,30 @@
  * limitations under the License.
  */
 
-#include "parcel_factory.hh"
+#include "parcelable_factory.hh"
 #include "pkgmgrinfo_debug.h"
 
-#include "abstract_parcel.hh"
-#include "appctrlprivinfo_parcel.hh"
-#include "appinfo_parcel.hh"
-#include "certinfo_parcel.hh"
-#include "datactrlinfo_parcel.hh"
-#include "filter_parcel.hh"
-#include "pkginfo_parcel.hh"
-#include "string_parcel.hh"
+#include "abstract_parcelable.hh"
+#include "appctrlprivinfo_parcelable.hh"
+#include "appinfo_parcelable.hh"
+#include "certinfo_parcelable.hh"
+#include "datactrlinfo_parcelable.hh"
+#include "filter_parcelable.hh"
+#include "pkginfo_parcelable.hh"
+#include "string_parcelable.hh"
 
 namespace pkgmgr_common {
 namespace parcel {
 
-ParcelFactory::ParcelFactory() {}
-ParcelFactory::~ParcelFactory() {}
+ParcelableFactory::ParcelableFactory() {}
+ParcelableFactory::~ParcelableFactory() {}
 
-ParcelFactory& ParcelFactory::GetInst() {
-  static ParcelFactory instance;
+ParcelableFactory& ParcelableFactory::GetInst() {
+  static ParcelableFactory instance;
   return instance;
 }
 
-std::unique_ptr<AbstractParcel> ParcelFactory::CreateParcel(unsigned char* data,
+std::unique_ptr<AbstractParcelable> ParcelableFactory::CreateParcel(unsigned char* data,
     int size) {
   return nullptr;
 }

@@ -17,21 +17,76 @@
 #include <gtest/gtest.h>
 
 #include <cstdio>
+#include <parcel.hh>
+#include <iostream>
 
-#include "common/parcel/abstract_parcel.hh"
-#include "common/parcel/appctrlprivinfo_parcel.hh"
-#include "common/parcel/appinfo_parcel.hh"
-#include "common/parcel/certinfo_parcel.hh"
-#include "common/parcel/datactrlinfo_parcel.hh"
-#include "common/parcel/filter_parcel.hh"
-#include "common/parcel/pkginfo_parcel.hh"
-#include "common/parcel/string_parcel.hh"
+#include "common/parcel/abstract_parcelable.hh"
+#include "common/parcel/appctrlprivinfo_parcelable.hh"
+#include "common/parcel/appinfo_parcelable.hh"
+#include "common/parcel/certinfo_parcelable.hh"
+#include "common/parcel/datactrlinfo_parcelable.hh"
+#include "common/parcel/filter_parcelable.hh"
+#include "common/parcel/pkginfo_parcelable.hh"
+#include "common/parcel/string_parcelable.hh"
 
 #include "pkgmgrinfo_basic.h"
 
 #include "parcel_utils.hh"
 
 namespace pp = pkgmgr_common::parcel;
+
+class AbstractParcelableTest : public pp::AbstractParcelable {
+ public:
+  AbstractParcelableTest(char *a, char *b, char *c)
+      : AbstractParcelable(), a_(nullptr), b_(nullptr), c_(nullptr) {
+    if (a)
+      a_ = strdup(a);
+    if (b)
+      b_ = strdup(b);
+    if (c)
+      c_ = strdup(c);
+  }
+
+  AbstractParcelableTest() : AbstractParcelable() {}
+
+  ~AbstractParcelableTest() {
+    if (a_)
+      free(a_);
+    if (b_)
+      free(b_);
+    if (c_)
+      free(c_);
+  }
+
+  const char * GetA() const {
+    return a_;
+  }
+
+  const char * GetB() const {
+    return b_;
+  }
+
+  const char * GetC() const {
+    return c_;
+  }
+
+  virtual void WriteToParcel(tizen_base::Parcel* parcel) const {
+    WriteString(parcel, a_);
+    WriteString(parcel, b_);
+    WriteString(parcel, c_);
+  }
+
+  virtual void ReadFromParcel(tizen_base::Parcel* parcel) {
+    ReadString(parcel, &a_);
+    ReadString(parcel, &b_);
+    ReadString(parcel, &c_);
+  }
+
+ private:
+  char *a_;
+  char *b_;
+  char *c_;
+};
 
 class ParcelTest : public ::testing::Test {
  public:
@@ -42,52 +97,47 @@ class ParcelTest : public ::testing::Test {
   }
 };
 
-TEST_F(ParcelTest, AppInfoParcel) {
+TEST_F(ParcelTest, AbstractParcelableTest) {
+  tizen_base::Parcel parcel;
+  char *a = nullptr;
+  char *b = const_cast<char *>("");
+  char *c = const_cast<char *>("test_str");
+  AbstractParcelableTest parcelableA(a, b, c);
+  AbstractParcelableTest parcelableB;
+  parcel.WriteParcelable(parcelableA);
+  parcel.ReadParcelable(&parcelableB);
+
+  EXPECT_EQ(parcelableB.GetA(), nullptr);
+  EXPECT_STREQ(parcelableA.GetB(), parcelableB.GetB());
+  EXPECT_STREQ(parcelableA.GetC(), parcelableB.GetC());
+}
+
+TEST_F(ParcelTest, AppInfoParcelable) {
+  tizen_base::Parcel parcel;
   std::vector<application_x *> origin_applications;
 
   origin_applications.emplace_back(GetTestApplication("test_appid1"));
   origin_applications.emplace_back(GetTestApplication("test_appid2"));
-  std::unique_ptr<pp::AppInfoParcel> origin_parcel =
-      std::make_unique<pp::AppInfoParcel>(std::move(origin_applications));
-  EXPECT_NE(origin_parcel, nullptr);
+  pp::AppInfoParcelable origin_parcelable(std::move(origin_applications));
+  pp::AppInfoParcelable new_parcelable;
+  parcel.WriteParcelable(origin_parcelable);
+  parcel.ReadParcelable(&new_parcelable);
 
-  const std::vector<unsigned char> serialized = origin_parcel->Serialize();
-  EXPECT_NE(serialized.size(), 0);
-
-  auto new_parcel =
-      pp::AppInfoParcel::Create(&serialized[0], serialized.size());
-  EXPECT_NE(new_parcel, nullptr);
-
-  std::vector<application_x *> new_applications = new_parcel->GetAppInfo();
-  EXPECT_EQ(new_applications.size(), 2);
-  origin_applications = origin_parcel->GetAppInfo();
-
-  EXPECT_EQ(origin_applications.size(), new_applications.size());
-
-  EXPECT_TRUE(IsEqualApplications(origin_applications, new_applications));
+  EXPECT_TRUE(IsEqualApplications(
+      origin_parcelable.GetAppInfo(), new_parcelable.GetAppInfo()));
 }
 
-TEST_F(ParcelTest, PkgInfoParcel) {
+TEST_F(ParcelTest, PkgInfoParcelable) {
+  tizen_base::Parcel parcel;
   std::vector<package_x *> origin_packages;
 
   origin_packages.emplace_back(GetTestPackage("test_pkgid1"));
   origin_packages.emplace_back(GetTestPackage("test_pkgid2"));
-  std::unique_ptr<pp::PkgInfoParcel> origin_parcel =
-      std::make_unique<pp::PkgInfoParcel>(std::move(origin_packages));
-  EXPECT_NE(origin_parcel, nullptr);
+  pp::PkgInfoParcelable origin_parcelable(std::move(origin_packages));
+  pp::PkgInfoParcelable new_parcelable;
+  parcel.WriteParcelable(origin_parcelable);
+  parcel.ReadParcelable(&new_parcelable);
 
-  const std::vector<unsigned char> serialized = origin_parcel->Serialize();
-  EXPECT_NE(serialized.size(), 0);
-
-  auto new_parcel =
-      pp::PkgInfoParcel::Create(&serialized[0], serialized.size());
-  EXPECT_NE(new_parcel, nullptr);
-
-  std::vector<package_x *> new_packages = new_parcel->GetPkgInfo();
-  EXPECT_EQ(new_packages.size(), 2);
-  origin_packages = origin_parcel->GetPkgInfo();
-
-  EXPECT_EQ(origin_packages.size(), new_packages.size());
-
-  EXPECT_TRUE(IsEqualPackages(origin_packages, new_packages));
+  EXPECT_TRUE(IsEqualPackages(
+      origin_parcelable.GetPkgInfo(), new_parcelable.GetPkgInfo()));
 }

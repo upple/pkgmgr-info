@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "appctrlprivinfo_parcel.hh"
+#include "datactrlinfo_parcelable.hh"
 
 #include <vector>
 
@@ -22,29 +22,25 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-bool AppCtrlPrivInfoParcel::SetAppCtrlPrivQuery(std::string app_id) {
+bool DataCtrlInfoParcelable::SetDataCtrlInfoQuery(std::string providerid,
+                                              std::string type) {
   return true;
 }
 
-std::string AppCtrlPrivInfoParcel::GetQueryAppID() { return {}; }
+std::string DataCtrlInfoParcelable::GetQueryProviderID() { return {}; }
 
-bool AppCtrlPrivInfoParcel::SetResult(std::string app_control,
-                                      std::string privilege) {
-  return true;
-}
+std::string DataCtrlInfoParcelable::GetQueryType() { return {}; }
 
-std::vector<std::string> AppCtrlPrivInfoParcel::GetResultAppControl() {
+std::vector<std::string> DataCtrlInfoParcelable::GetResultDataCtrlInfo() {
   return {};
 }
 
-std::unique_ptr<AbstractParcel> AppCtrlPrivInfoParcel::Deserialize(
+std::unique_ptr<AbstractParcelable> DataCtrlInfoParcelable::Deserialize(
     std::vector<unsigned char> data) {
   return nullptr;
 }
 
-const std::vector<unsigned char>& AppCtrlPrivInfoParcel::Serialize() { return data_; }
-
-std::unique_ptr<AbstractParcel> AppCtrlPrivInfoParcel::Factory::CreateParcel() {
+std::unique_ptr<AbstractParcelable> DataCtrlInfoParcelable::Factory::CreateParcel() {
   return nullptr;
 }
 

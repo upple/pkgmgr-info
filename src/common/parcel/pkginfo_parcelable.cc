@@ -1,0 +1,466 @@
+/*
+ * Copyright (c) 2021 Samsung Electronics Co., Ltd All Rights Reserved
+ *
+ * Licensed under the Apache License, Version 2.0 (the License);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an AS IS BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#include "pkginfo_parcelable.hh"
+
+#include <vector>
+
+#include "pkgmgrinfo_private.h"
+
+#include "appinfo_parcelable.hh"
+
+namespace pkgmgr_common {
+namespace parcel {
+
+void PkgInfoParcelable::WriteIcon(tizen_base::Parcel* parcel, GList* icon) const {
+  int size = g_list_length(icon);
+  WriteInt(parcel, size);
+
+  for (GList* tmp = icon; tmp; tmp = tmp->next) {
+    icon_x* ptr = reinterpret_cast<icon_x*>(tmp->data);
+    WriteString(parcel, ptr->text);
+    WriteString(parcel, ptr->lang);
+    WriteString(parcel, ptr->section);
+    WriteString(parcel, ptr->size);
+    WriteString(parcel, ptr->resolution);
+    WriteString(parcel, ptr->dpi);
+  }
+}
+
+void PkgInfoParcelable::WriteLabel(tizen_base::Parcel* parcel, GList* label) const {
+  int size = g_list_length(label);
+  WriteInt(parcel, size);
+
+  for (GList* tmp = label; tmp; tmp = tmp->next) {
+    label_x* ptr = reinterpret_cast<label_x*>(tmp->data);
+    WriteString(parcel, ptr->lang);
+    WriteString(parcel, ptr->name);
+    WriteString(parcel, ptr->text);
+  }
+}
+
+void PkgInfoParcelable::WriteAuthor(tizen_base::Parcel* parcel, GList* author) const {
+  int size = g_list_length(author);
+  WriteInt(parcel, size);
+
+  for (GList* tmp = author; tmp; tmp = tmp->next) {
+    author_x* ptr = reinterpret_cast<author_x*>(tmp->data);
+    WriteString(parcel, ptr->email);
+    WriteString(parcel, ptr->href);
+    WriteString(parcel, ptr->text);
+    WriteString(parcel, ptr->lang);
+  }
+}
+
+void PkgInfoParcelable::WriteDescription(tizen_base::Parcel* parcel, GList* description) const {
+  int size = g_list_length(description);
+  WriteInt(parcel, size);
+
+  for (GList* tmp = description; tmp; tmp = tmp->next) {
+    description_x* ptr = reinterpret_cast<description_x*>(tmp->data);
+    WriteString(parcel, ptr->name);
+    WriteString(parcel, ptr->text);
+    WriteString(parcel, ptr->lang);
+  }
+}
+
+void PkgInfoParcelable::WriteLicense(tizen_base::Parcel* parcel, GList* license) const {
+  return;
+}
+
+void PkgInfoParcelable::WritePrivileges(tizen_base::Parcel* parcel, GList* privileges) const {
+  int size = g_list_length(privileges);
+  WriteInt(parcel, size);
+
+  for (GList* tmp = privileges; tmp; tmp = tmp->next) {
+    privilege_x* ptr = reinterpret_cast<privilege_x*>(tmp->data);
+    WriteString(parcel, ptr->type);
+    WriteString(parcel, ptr->value);
+  }
+}
+
+void PkgInfoParcelable::WriteAppdefinedPrivileges(tizen_base::Parcel* parcel,
+    GList* appdefined_privileges) const {
+  int size = g_list_length(appdefined_privileges);
+  WriteInt(parcel, size);
+
+  for (GList* tmp = appdefined_privileges; tmp; tmp = tmp->next) {
+    appdefined_privilege_x* ptr =
+        reinterpret_cast<appdefined_privilege_x*>(tmp->data);
+    WriteString(parcel, ptr->type);
+    WriteString(parcel, ptr->value);
+    WriteString(parcel, ptr->license);
+  }
+}
+
+void PkgInfoParcelable::WriteProvidesAppdefinedPrivileges(tizen_base::Parcel* parcel,
+    GList* provides_appdefined_privileges) const {
+  int size = g_list_length(provides_appdefined_privileges);
+  WriteInt(parcel, size);
+
+  for (GList* tmp = provides_appdefined_privileges; tmp; tmp = tmp->next) {
+    appdefined_privilege_x* ptr =
+        reinterpret_cast<appdefined_privilege_x*>(tmp->data);
+    WriteString(parcel, ptr->type);
+    WriteString(parcel, ptr->value);
+    WriteString(parcel, ptr->license);
+  }
+}
+
+void PkgInfoParcelable::WriteApplication(tizen_base::Parcel* parcel, GList* application) const {
+//  std::vector<application_x *> app_vt;
+//
+//  for (GList* tmp = application; tmp; tmp = tmp->next) {
+//    application_x* ptr = reinterpret_cast<application_x*>(tmp->data);
+//    app_vt.push_back(ptr);
+//  }
+//
+//  auto app_list = std::make_unique<AppInfoParcelable>(std::move(app_vt));
+//
+//  WriteParcel(std::move(app_list));
+}
+
+void PkgInfoParcelable::WriteCompatibility(tizen_base::Parcel* parcel,
+    GList* compatibility) const {
+  return;
+}
+
+void PkgInfoParcelable::WriteDeviceprofile(tizen_base::Parcel* parcel,
+    GList* deviceprofile) const {
+  int size = g_list_length(deviceprofile);
+  WriteInt(parcel, size);
+
+  for (GList* tmp = deviceprofile; tmp; tmp = tmp->next)
+    WriteString(parcel, reinterpret_cast<char *>(tmp->data));
+}
+
+void PkgInfoParcelable::WriteDependencies(tizen_base::Parcel* parcel, GList* dependencies) const {
+  int size = g_list_length(dependencies);
+  WriteInt(parcel, size);
+
+  for (GList* tmp = dependencies; tmp; tmp = tmp->next) {
+    dependency_x* ptr = reinterpret_cast<dependency_x*>(tmp->data);
+    WriteString(parcel, ptr->depends_on);
+    WriteString(parcel, ptr->type);
+    WriteString(parcel, ptr->required_version);
+  }
+}
+
+void PkgInfoParcelable::WritePlugin(tizen_base::Parcel* parcel, GList* plugin) const {
+  int size = g_list_length(plugin);
+  WriteInt(parcel, size);
+
+  for (GList* tmp = plugin; tmp; tmp = tmp->next) {
+    plugin_x* ptr = reinterpret_cast<plugin_x*>(tmp->data);
+    WriteString(parcel, ptr->pkgid);
+    WriteString(parcel, ptr->appid);
+    WriteString(parcel, ptr->plugin_type);
+    WriteString(parcel, ptr->plugin_name);
+  }
+}
+
+void PkgInfoParcelable::WritePackage(tizen_base::Parcel* parcel, package_x *package) const {
+  WriteString(parcel, package->for_all_users);
+  WriteString(parcel, package->package);
+  WriteString(parcel, package->version);
+  WriteString(parcel, package->installlocation);
+  WriteString(parcel, package->ns);
+  WriteString(parcel, package->removable);
+  WriteString(parcel, package->preload);
+  WriteString(parcel, package->readonly);
+  WriteString(parcel, package->update);
+  WriteString(parcel, package->appsetting);
+  WriteString(parcel, package->system);
+  WriteString(parcel, package->type);
+  WriteString(parcel, package->package_size);
+  WriteString(parcel, package->installed_time);
+  WriteString(parcel, package->installed_storage);
+  WriteString(parcel, package->storeclient_id);
+  WriteString(parcel, package->mainapp_id);
+  WriteString(parcel, package->package_url);
+  WriteString(parcel, package->root_path);
+  WriteString(parcel, package->csc_path);
+  WriteString(parcel, package->nodisplay_setting);
+  WriteString(parcel, package->support_mode);
+  WriteString(parcel, package->support_disable);
+  WriteString(parcel, package->api_version);
+  WriteString(parcel, package->tep_name);
+  WriteString(parcel, package->zip_mount_file);
+  WriteString(parcel, package->backend_installer);
+  WriteString(parcel, package->external_path);
+  WriteString(parcel, package->use_system_certs);
+  WriteIcon(parcel, package->icon);
+  WriteLabel(parcel, package->label);
+  WriteAuthor(parcel, package->author);
+  WriteDescription(parcel, package->description);
+  //WriteLicense(parcel, package->license);
+  WritePrivileges(parcel, package->privileges);
+  WriteAppdefinedPrivileges(parcel, package->appdefined_privileges);
+  WriteProvidesAppdefinedPrivileges(parcel, package->provides_appdefined_privileges);
+  WriteApplication(parcel, package->application);
+  //WriteCompatibility(parcel, package->compatibility);
+  WriteDeviceprofile(parcel, package->deviceprofile);
+  WriteDependencies(parcel, package->dependencies);
+  WritePlugin(parcel, package->plugin);
+}
+
+void PkgInfoParcelable::ReadIcon(tizen_base::Parcel* parcel, GList** list) {
+  int size = 0;
+  ReadInt(parcel, &size);
+
+  for (int i = 0; i < size; ++i) {
+    icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
+    ReadString(parcel, &icon->text);
+    ReadString(parcel, &icon->lang);
+    ReadString(parcel, &icon->section);
+    ReadString(parcel, &icon->size);
+    ReadString(parcel, &icon->resolution);
+    ReadString(parcel, &icon->dpi);
+
+    *list = g_list_append(*list, icon);
+  }
+}
+
+void PkgInfoParcelable::ReadLabel(tizen_base::Parcel* parcel, GList** list) {
+  int size = 0;
+  ReadInt(parcel, &size);
+
+  for (int i = 0; i < size; ++i) {
+    label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
+    ReadString(parcel, &label->lang);
+    ReadString(parcel, &label->name);
+    ReadString(parcel, &label->text);
+
+    *list = g_list_append(*list, label);
+  }
+}
+
+void PkgInfoParcelable::ReadAuthor(tizen_base::Parcel* parcel, GList** list) {
+  int size = 0;
+  ReadInt(parcel, &size);
+
+  for (int i = 0; i < size; ++i) {
+    author_x* author = reinterpret_cast<author_x*>(calloc(1, sizeof(author_x)));
+    ReadString(parcel, &author->email);
+    ReadString(parcel, &author->href);
+    ReadString(parcel, &author->text);
+    ReadString(parcel, &author->lang);
+
+    *list = g_list_append(*list, author);
+  }
+}
+
+void PkgInfoParcelable::ReadDescription(tizen_base::Parcel* parcel, GList** list) {
+  int size = 0;
+  ReadInt(parcel, &size);
+
+  for (int i = 0; i < size; ++i) {
+    description_x* description =
+        reinterpret_cast<description_x*>(calloc(1, sizeof(description_x)));
+    ReadString(parcel, &description->name);
+    ReadString(parcel, &description->text);
+    ReadString(parcel, &description->lang);
+
+    *list = g_list_append(*list, description);
+  }
+}
+
+void PkgInfoParcelable::ReadLicense(tizen_base::Parcel* parcel, GList** list) {
+  return;
+}
+
+void PkgInfoParcelable::ReadPrivileges(tizen_base::Parcel* parcel, GList** list) {
+  int size = 0;
+  ReadInt(parcel, &size);
+
+  for (int i = 0; i < size; ++i) {
+    privilege_x* privilege =
+        reinterpret_cast<privilege_x*>(calloc(1, sizeof(privilege_x)));
+    ReadString(parcel, &privilege->type);
+    ReadString(parcel, &privilege->value);
+
+    *list = g_list_append(*list, privilege);
+  }
+}
+
+void PkgInfoParcelable::ReadAppdefinedPrivileges(tizen_base::Parcel* parcel, GList** list) {
+  int size = 0;
+  ReadInt(parcel, &size);
+
+  for (int i = 0; i < size; ++i) {
+    appdefined_privilege_x* appdefined_privilege =
+        reinterpret_cast<appdefined_privilege_x*>(
+            calloc(1, sizeof(appdefined_privilege_x)));
+    ReadString(parcel, &appdefined_privilege->type);
+    ReadString(parcel, &appdefined_privilege->value);
+    ReadString(parcel, &appdefined_privilege->license);
+
+    *list = g_list_append(*list, appdefined_privilege);
+  }
+}
+
+void PkgInfoParcelable::ReadProvidesAppdefinedPrivileges(tizen_base::Parcel* parcel,
+    GList** list) {
+  int size = 0;
+  ReadInt(parcel, &size);
+
+  for (int i = 0; i < size; ++i) {
+    appdefined_privilege_x* appdefined_privilege =
+        reinterpret_cast<appdefined_privilege_x*>(
+            calloc(1, sizeof(appdefined_privilege_x)));
+    ReadString(parcel, &appdefined_privilege->type);
+    ReadString(parcel, &appdefined_privilege->value);
+    ReadString(parcel, &appdefined_privilege->license);
+
+    *list = g_list_append(*list, appdefined_privilege);
+  }
+}
+
+void PkgInfoParcelable::ReadApplication(tizen_base::Parcel* parcel, GList** list) {
+//  const unsigned char *buf = nullptr;
+//  unsigned int size = 0;
+//  ReadParcelRaw(&buf, &size);
+//  auto appinfo_parcel = AppInfoParcelable::Create(buf, size);
+//  auto appinfo_list = appinfo_parcel->GetAppInfo();
+//
+//  for (const auto& application : appinfo_list)
+//    *list = g_list_append(*list, application);
+}
+
+void PkgInfoParcelable::ReadCompatibility(tizen_base::Parcel* parcel, GList** list) {
+  return;
+}
+
+void PkgInfoParcelable::ReadDeviceprofile(tizen_base::Parcel* parcel, GList** list) {
+  int size = 0;
+  ReadInt(parcel, &size);
+
+  for (int i = 0; i < size; ++i) {
+    char *device_profile = nullptr;
+    ReadString(parcel, &device_profile);
+    *list = g_list_append(*list, device_profile);
+  }
+}
+
+void PkgInfoParcelable::ReadDependencies(tizen_base::Parcel* parcel, GList** list) {
+  int size = 0;
+  ReadInt(parcel, &size);
+
+  for (int i = 0; i < size; ++i) {
+    dependency_x* dependendy =
+        reinterpret_cast<dependency_x*>(calloc(1, sizeof(dependency_x)));
+    ReadString(parcel, &dependendy->depends_on);
+    ReadString(parcel, &dependendy->type);
+    ReadString(parcel, &dependendy->required_version);
+
+    *list = g_list_append(*list, dependendy);
+  }
+}
+
+void PkgInfoParcelable::ReadPlugin(tizen_base::Parcel* parcel, GList** list) {
+  int size = 0;
+  ReadInt(parcel, &size);
+
+  for (int i = 0; i < size; ++i) {
+    plugin_x* plugin = reinterpret_cast<plugin_x*>(calloc(1, sizeof(plugin_x)));
+    ReadString(parcel, &plugin->pkgid);
+    ReadString(parcel, &plugin->appid);
+    ReadString(parcel, &plugin->plugin_type);
+    ReadString(parcel, &plugin->plugin_name);
+
+    *list = g_list_append(*list, plugin);
+  }
+}
+
+package_x *PkgInfoParcelable::ReadPackage(tizen_base::Parcel* parcel) {
+  package_x* package =
+      reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
+
+  ReadString(parcel, &package->for_all_users);
+  ReadString(parcel, &package->package);
+  ReadString(parcel, &package->version);
+  ReadString(parcel, &package->installlocation);
+  ReadString(parcel, &package->ns);
+  ReadString(parcel, &package->removable);
+  ReadString(parcel, &package->preload);
+  ReadString(parcel, &package->readonly);
+  ReadString(parcel, &package->update);
+  ReadString(parcel, &package->appsetting);
+  ReadString(parcel, &package->system);
+  ReadString(parcel, &package->type);
+  ReadString(parcel, &package->package_size);
+  ReadString(parcel, &package->installed_time);
+  ReadString(parcel, &package->installed_storage);
+  ReadString(parcel, &package->storeclient_id);
+  ReadString(parcel, &package->mainapp_id);
+  ReadString(parcel, &package->package_url);
+  ReadString(parcel, &package->root_path);
+  ReadString(parcel, &package->csc_path);
+  ReadString(parcel, &package->nodisplay_setting);
+  ReadString(parcel, &package->support_mode);
+  ReadString(parcel, &package->support_disable);
+  ReadString(parcel, &package->api_version);
+  ReadString(parcel, &package->tep_name);
+  ReadString(parcel, &package->zip_mount_file);
+  ReadString(parcel, &package->backend_installer);
+  ReadString(parcel, &package->external_path);
+  ReadString(parcel, &package->use_system_certs);
+  ReadIcon(parcel, &package->icon);
+  ReadLabel(parcel, &package->label);
+  ReadAuthor(parcel, &package->author);
+  ReadDescription(parcel, &package->description);
+  //ReadLicense(parcel, &package->license);
+  ReadPrivileges(parcel, &package->privileges);
+  ReadAppdefinedPrivileges(parcel, &package->appdefined_privileges);
+  ReadProvidesAppdefinedPrivileges(parcel, &package->provides_appdefined_privileges);
+  ReadApplication(parcel, &package->application);
+  //ReadCompatibility(parcel, &package->compatibility);
+  ReadDeviceprofile(parcel, &package->deviceprofile);
+  ReadDependencies(parcel, &package->dependencies);
+  ReadPlugin(parcel, &package->plugin);
+
+  return package;
+}
+
+PkgInfoParcelable::PkgInfoParcelable(std::vector<package_x *>&& pkg_list)
+    : pkg_list_(std::move(pkg_list)) {}
+
+const std::vector<package_x *> PkgInfoParcelable::GetPkgInfo() {
+  return pkg_list_;
+}
+
+void PkgInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
+  WriteInt(parcel, pkg_list_.size());
+
+  for (auto pkg : pkg_list_) {
+    WritePackage(parcel, pkg);
+  }
+}
+
+void PkgInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
+  int len = 0;
+  ReadInt(parcel, &len);
+
+  for (int i = 0; i < len ; ++i) {
+    pkg_list_.emplace_back(ReadPackage(parcel));
+  }
+}
+
+std::unique_ptr<AbstractParcelable> PkgInfoParcelable::Factory::CreateParcel() {
+  return nullptr;
+}
+
+}  // namespace parcel
+}  // namespace pkgmgr_common

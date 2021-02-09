@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "datactrlinfo_parcel.hh"
+#include "certinfo_parcelable.hh"
 
 #include <vector>
 
@@ -22,27 +22,20 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-bool DataCtrlInfoParcel::SetDataCtrlInfoQuery(std::string providerid,
-                                              std::string type) {
+std::unique_ptr<pkgmgr_certinfo_x> CertInfoParcelable::GetCertInfo() {
+  return nullptr;
+}
+
+bool CertInfoParcelable::SetCertInfo(std::unique_ptr<pkgmgr_certinfo_x> certinfo) {
   return true;
 }
 
-std::string DataCtrlInfoParcel::GetQueryProviderID() { return {}; }
-
-std::string DataCtrlInfoParcel::GetQueryType() { return {}; }
-
-std::vector<std::string> DataCtrlInfoParcel::GetResultDataCtrlInfo() {
-  return {};
-}
-
-std::unique_ptr<AbstractParcel> DataCtrlInfoParcel::Deserialize(
+std::unique_ptr<AbstractParcelable> CertInfoParcelable::Deserialize(
     std::vector<unsigned char> data) {
   return nullptr;
 }
 
-const std::vector<unsigned char>& DataCtrlInfoParcel::Serialize() { return data_; }
-
-std::unique_ptr<AbstractParcel> DataCtrlInfoParcel::Factory::CreateParcel() {
+std::unique_ptr<AbstractParcelable> CertInfoParcelable::Factory::CreateParcel() {
   return nullptr;
 }
 

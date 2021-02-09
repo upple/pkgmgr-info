@@ -22,6 +22,7 @@ BuildRequires: pkgconfig(capi-system-info)
 BuildRequires: pkgconfig(minizip)
 BuildRequires: pkgconfig(libsystemd)
 BuildRequires: pkgconfig(gmock)
+BuildRequires: pkgconfig(parcel)
 
 %if 0%{?gcov:1}
 BuildRequires:  lcov

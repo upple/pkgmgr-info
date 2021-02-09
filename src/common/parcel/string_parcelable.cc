@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "string_parcel.hh"
+#include "string_parcelable.hh"
 
 #include <vector>
 
@@ -24,24 +24,22 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-bool StringParcel::SetQuery(std::string query) { return true; }
+bool StringParcelable::SetQuery(std::string query) { return true; }
 
-bool StringParcel::SetString(std::string result) { return true; }
+bool StringParcelable::SetString(std::string result) { return true; }
 
-bool StringParcel::SetInt(int result) { return true; }
+bool StringParcelable::SetInt(int result) { return true; }
 
-std::string StringParcel::GetString() { return {}; }
+std::string StringParcelable::GetString() { return {}; }
 
-int StringParcel::GetInt() { return 0; }
+int StringParcelable::GetInt() { return 0; }
 
-std::unique_ptr<AbstractParcel> StringParcel::Deserialize(
+std::unique_ptr<AbstractParcelable> StringParcelable::Deserialize(
     std::vector<unsigned char> data) {
   return nullptr;
 }
 
-const std::vector<unsigned char>& StringParcel::Serialize() { return data_; }
-
-std::unique_ptr<AbstractParcel> StringParcel::Factory::CreateParcel() {
+std::unique_ptr<AbstractParcelable> StringParcelable::Factory::CreateParcel() {
   return nullptr;
 }
 

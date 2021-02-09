@@ -5,7 +5,7 @@
 #ifndef CLIENT_PKGINFO_CLIENT_HH_
 #define CLIENT_PKGINFO_CLIENT_HH_
 
-#include "../common/parcel/abstract_parcel.hh"
+#include "../common/parcel/abstract_parcelable.hh"
 
 #include <string>
 
@@ -13,15 +13,15 @@ namespace pkgmgr_client {
 
 class PkgInfoClient {
  public:
-  PkgInfoClient(std::shared_ptr<pkgmgr_common::parcel::AbstractParcel> parcel,
-      uid_t uid, std::shared_ptr<pkgmgr_common::parcel::AbstractParcel::IFactory> factory);
+  PkgInfoClient(std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel,
+      uid_t uid, std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable::IFactory> factory);
   bool SendRequest();
-  std::shared_ptr<pkgmgr_common::parcel::AbstractParcel> GetResultParcel();
+  std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> GetResultParcel();
 
  private:
-  std::shared_ptr<pkgmgr_common::parcel::AbstractParcel> parcel_;
+  std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel_;
   uid_t uid_;
-  std::shared_ptr<pkgmgr_common::parcel::AbstractParcel::IFactory> factory_;
+  std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable::IFactory> factory_;
 };
 
 }  // namespace pkgmgr_client

@@ -30,7 +30,8 @@ bool IS_STR_EQ(const char *a, const char *b) {
 
 #define STR_EQ(str_a, str_b) do {                                              \
     if (!IS_STR_EQ(str_a, str_b)) {                                            \
-      std::cout << #str_a << " is not equal to " << #str_b;                    \
+      std::cout << #str_a << "(" << str_a << ") is not equal to "              \
+          << #str_b << "(" << str_b << ")" <<  std::endl;                      \
       return false;                                                            \
     }                                                                          \
     return true;                                                               \

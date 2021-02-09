@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "filter_parcel.hh"
+#include "filter_parcelable.hh"
 
 #include <vector>
 
@@ -24,20 +24,18 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-std::unique_ptr<pkgmgrinfo_filter_x> FilterParcel::GetFilter() { return {}; }
+std::unique_ptr<pkgmgrinfo_filter_x> FilterParcelable::GetFilter() { return {}; }
 
-bool FilterParcel::SetFilter(std::unique_ptr<pkgmgrinfo_filter_x> filter) {
+bool FilterParcelable::SetFilter(std::unique_ptr<pkgmgrinfo_filter_x> filter) {
   return true;
 }
 
-std::unique_ptr<AbstractParcel> FilterParcel::Deserialize(
+std::unique_ptr<AbstractParcelable> FilterParcelable::Deserialize(
     std::vector<unsigned char> data) {
   return nullptr;
 }
 
-const std::vector<unsigned char>& FilterParcel::Serialize() { return data_; }
-
-std::unique_ptr<AbstractParcel> FilterParcel::Factory::CreateParcel() {
+std::unique_ptr<AbstractParcelable> FilterParcelable::Factory::CreateParcel() {
   return nullptr;
 }
 

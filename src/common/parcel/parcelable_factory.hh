@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 
-#ifndef PARCEL_FACTORY_HH_
-#define PARCEL_FACTORY_HH_
+#ifndef PARCELABLE_FACTORY_HH_
+#define PARCELABLE_FACTORY_HH_
 
 #include <memory>
 
-#include "abstract_parcel.hh"
+#include "abstract_parcelable.hh"
 
 namespace pkgmgr_common {
 namespace parcel {
@@ -28,18 +28,18 @@ namespace parcel {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-class EXPORT_API ParcelFactory {
+class EXPORT_API ParcelableFactory {
  public:
-  static ParcelFactory& GetInst();
-  std::unique_ptr<AbstractParcel> CreateParcel(unsigned char* data, int size);
+  static ParcelableFactory& GetInst();
+  std::unique_ptr<AbstractParcelable> CreateParcel(unsigned char* data, int size);
 
  private:
-  ParcelFactory();
-  ~ParcelFactory();
+  ParcelableFactory();
+  ~ParcelableFactory();
 };
 
 
 }  // namespace parcel
 }  // namespace pkgmgr_common
 
-#endif  // PARCEL_FACTORY_HH_
+#endif  // PARCELABLE_FACTORY_HH_
