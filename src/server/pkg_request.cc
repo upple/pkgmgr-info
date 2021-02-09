@@ -55,11 +55,10 @@ bool PkgRequest::ReceiveData() {
     LOGE("Failed to ReceiveData");
     delete[] data_;
     data_ = nullptr;
+    data_size_ = -1;
     return false;
   }
 
-  delete[] data_;
-  data_ = nullptr;
   return true;
 }
 
