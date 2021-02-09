@@ -20,7 +20,7 @@ class EXPORT_API AbstractParcel {
     virtual std::unique_ptr<AbstractParcel> CreateParcel(std::vector<unsigned char> data) = 0;
   };
 
-  AbstractParcel() = default;
+  AbstractParcel() : uid_(0), req_type_(ReqType::GET_APP_INFO) {}
   AbstractParcel(const unsigned char* buf, unsigned int size);
 
   virtual ~AbstractParcel();

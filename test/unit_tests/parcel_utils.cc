@@ -441,7 +441,7 @@ package_x *GetTestPackage(std::string pkgid) {
   provides_appdefined_privileges->value = strdup("test_value");
   provides_appdefined_privileges->license = strdup("test_license");
 
-  package->provides_appdefined_privileges = g_list_append(package->provides_appdefined_privileges, appdefined_privilege);
+  package->provides_appdefined_privileges = g_list_append(package->provides_appdefined_privileges, provides_appdefined_privileges);
 
   dependency_x* dependency = reinterpret_cast<dependency_x*>(calloc(1, sizeof(dependency_x)));
   dependency->depends_on = strdup("test_depends_on");
