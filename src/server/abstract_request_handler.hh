@@ -12,9 +12,9 @@ namespace request_handler {
 
 class AbstractRequestHandler {
  public:
-  virtual bool HandleRequest(std::string data);
+  virtual bool HandleRequest(std::string data) = 0;
 
-  virtual std::string GetResult();
+  virtual std::string GetResult() = 0;
 };
 
 }  // namespace request_handler
