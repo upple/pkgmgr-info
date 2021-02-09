@@ -17,6 +17,9 @@
 #ifndef SERVER_PKG_REQUEST_HH_
 #define SERVER_PKG_REQUEST_HH_
 
+#include <memory>
+#include "data_socket.hh"
+
 namespace pkgmgr_server {
 
 #ifndef EXPORT_API
@@ -26,12 +29,17 @@ namespace pkgmgr_server {
 class EXPORT_API PkgRequest {
  public:
   PkgRequest(int fd);
-  char* GetData();
+  ~PkgRequest();
+  unsigned char* GetData();
+  int GetSize();
   bool ReceiveData();
-  bool SendData(char* data);
+  bool SendData(unsigned char* data, int size);
 
  private:
   int fd_;
+  std::unique_ptr<pkgmgr_common::socket::DataSocket> socket_;
+  unsigned char* data_ = nullptr;
+  int data_size_;
 };
 
 }  // namespace pkgmgr_server

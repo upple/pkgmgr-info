@@ -15,16 +15,55 @@
  */
 
 #include "pkg_request.hh"
+#include "pkgmgrinfo_debug.h"
 
 namespace pkgmgr_server {
 
-PkgRequest::PkgRequest(int fd)
-    : fd_(fd) {}
+PkgRequest::PkgRequest(int fd) : fd_(fd), data_size_(-1) {
+  socket_ = std::unique_ptr<pkgmgr_common::socket::DataSocket>(
+      new (std::nothrow) pkgmgr_common::socket::DataSocket(fd_));
+  if (socket_ == nullptr) LOGE("Out of memory");
+}
 
-char* PkgRequest::GetData() { return nullptr; }
+PkgRequest::~PkgRequest() {
+  if (data_ != nullptr) delete[] data_;
+}
 
-bool PkgRequest::ReceiveData() { return true; }
+unsigned char* PkgRequest::GetData() { return data_; }
 
-bool PkgRequest::SendData(char* data) { return true; }
+int PkgRequest::GetSize() { return data_size_; }
+
+bool PkgRequest::ReceiveData() {
+  int ret = socket_->ReceiveData(&data_size_, sizeof(data_size_));
+  if (ret < 0) {
+    LOGE("Failed to ReceiveData");
+    return false;
+  }
+  if (data_size_ < 0) {
+    LOGE("Invalid data");
+    data_size_ = -1;
+    return false;
+  }
+  data_ = new (std::nothrow) unsigned char[data_size_];
+  if (data_ == nullptr) {
+    LOGE("Out of memory");
+    data_size_ = -1;
+    return false;
+  }
+  ret = socket_->ReceiveData((void*)data_, data_size_);
+  if (ret < 0) {
+    LOGE("Failed to ReceiveData");
+    delete[] data_;
+    data_ = nullptr;
+    data_size_ = -1;
+    return false;
+  }
+
+  return true;
+}
+
+bool PkgRequest::SendData(unsigned char* data, int size) {
+  return (socket_->SendData(data, size) < 0);
+}
 
 }  // namespace pkgmgr_server
