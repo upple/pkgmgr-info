@@ -156,3 +156,16 @@ TEST_F(ParcelTest, FilterParcelable) {
       origin_parcelable.GetFilter(), new_parcelable.GetFilter()));
   EXPECT_EQ(origin_parcelable.GetFlag(), new_parcelable.GetFlag());
 }
+
+TEST_F(ParcelTest, CertInfoParcelable) {
+  tizen_base::Parcel parcel;
+  pkgmgr_certinfo_x *certinfo = GetTestCertInfo();
+
+  pp::CertInfoParcelable origin_parcelable(certinfo);
+  pp::CertInfoParcelable new_parcelable;
+  parcel.WriteParcelable(origin_parcelable);
+  parcel.ReadParcelable(&new_parcelable);
+
+  EXPECT_TRUE(IsEqualCertInfo(
+      origin_parcelable.GetCertInfo(), new_parcelable.GetCertInfo()));
+}

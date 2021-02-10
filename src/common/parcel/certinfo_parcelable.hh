@@ -20,20 +20,20 @@ class EXPORT_API CertInfoParcelable : public AbstractParcelable {
    public:
     std::unique_ptr<AbstractParcelable> CreateParcel();
   };
-  std::unique_ptr<pkgmgr_certinfo_x> GetCertInfo();
-  bool SetCertInfo(std::unique_ptr<pkgmgr_certinfo_x> certinfo);
-  std::unique_ptr<AbstractParcelable> Deserialize(std::vector<unsigned char> data);
 
-  virtual void WriteToParcel(tizen_base::Parcel* parcel) const {
-    parcel->WriteString("test");
-    parcel->WriteUInt32(32);
-  }
+  CertInfoParcelable() = default;
+  CertInfoParcelable(pkgmgr_certinfo_x *cert_info);
+  ~CertInfoParcelable();
+  const pkgmgr_certinfo_x *GetCertInfo();
 
-  virtual void ReadFromParcel(tizen_base::Parcel* parcel) {
-    std::string a = parcel->ReadString();
-    unsigned int b;
-    parcel->ReadUInt32(&b);
-  }
+  void WriteToParcel(tizen_base::Parcel* parcel) const override;
+  void ReadFromParcel(tizen_base::Parcel* parcel) override;
+
+ private:
+  bool WriteCertInfo(tizen_base::Parcel* parcel, pkgmgr_certinfo_x *cert_info) const;
+  void ReadCertInfo(tizen_base::Parcel* parcel);
+
+  pkgmgr_certinfo_x *cert_info_;
 };
 
 }  // namespace parcel

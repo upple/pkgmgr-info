@@ -18,21 +18,51 @@
 #include <vector>
 
 #include "pkgmgrinfo_private.h"
+#include "pkgmgr-info.h"
 
 namespace pkgmgr_common {
 namespace parcel {
 
-std::unique_ptr<pkgmgr_certinfo_x> CertInfoParcelable::GetCertInfo() {
-  return nullptr;
+CertInfoParcelable::CertInfoParcelable(pkgmgr_certinfo_x *cert_info)
+    : cert_info_(cert_info) {}
+
+CertInfoParcelable::~CertInfoParcelable() {
+  pkgmgrinfo_pkginfo_destroy_certinfo(cert_info_);
 }
 
-bool CertInfoParcelable::SetCertInfo(std::unique_ptr<pkgmgr_certinfo_x> certinfo) {
+const pkgmgr_certinfo_x *CertInfoParcelable::GetCertInfo() {
+  return cert_info_;
+}
+
+void CertInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
+  WriteCertInfo(parcel, cert_info_);
+}
+
+void CertInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
+  ReadCertInfo(parcel);
+}
+
+bool CertInfoParcelable::WriteCertInfo(tizen_base::Parcel* parcel, pkgmgr_certinfo_x *cert_info) const {
+  WriteInt(parcel, cert_info->for_all_users);
+  WriteString(parcel, cert_info->pkgid);
+  WriteString(parcel, cert_info->cert_value);
+  for (int i = 0; i < MAX_CERT_TYPE; ++i)
+    WriteString(parcel, cert_info->cert_info[i]);
+  for (int i = 0; i < MAX_CERT_TYPE; ++i)
+    WriteInt(parcel, cert_info->cert_id[i]);
+
   return true;
 }
 
-std::unique_ptr<AbstractParcelable> CertInfoParcelable::Deserialize(
-    std::vector<unsigned char> data) {
-  return nullptr;
+void CertInfoParcelable::ReadCertInfo(tizen_base::Parcel* parcel) {
+  cert_info_ = reinterpret_cast<pkgmgr_certinfo_x *>(calloc(1, sizeof(pkgmgr_certinfo_x)));
+  ReadInt(parcel, &cert_info_->for_all_users);
+  ReadString(parcel, &cert_info_->pkgid);
+  ReadString(parcel, &cert_info_->cert_value);
+  for (int i = 0; i < MAX_CERT_TYPE; ++i)
+    ReadString(parcel, &cert_info_->cert_info[i]);
+  for (int i = 0; i < MAX_CERT_TYPE; ++i)
+    ReadInt(parcel, &cert_info_->cert_id[i]);
 }
 
 std::unique_ptr<AbstractParcelable> CertInfoParcelable::Factory::CreateParcel() {

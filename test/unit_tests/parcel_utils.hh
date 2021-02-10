@@ -33,3 +33,8 @@ pkgmgrinfo_filter_x *GetTestFilter();
 
 bool IsEqualFilter(const pkgmgrinfo_filter_x *filterA,
     const pkgmgrinfo_filter_x *filterB);
+
+pkgmgr_certinfo_x *GetTestCertInfo();
+
+bool IsEqualCertInfo(const pkgmgr_certinfo_x *certA,
+    const pkgmgr_certinfo_x *certB);

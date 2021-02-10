@@ -680,3 +680,33 @@ bool IsEqualFilter(const pkgmgrinfo_filter_x *filterA,
   std::cout << "bbbbbb" << std::endl;
   }
 }
+
+pkgmgr_certinfo_x *GetTestCertInfo() {
+  pkgmgr_certinfo_x *cert_info;
+  cert_info = reinterpret_cast<pkgmgr_certinfo_x*>(calloc(1, sizeof(pkgmgr_certinfo_x)));
+
+  cert_info->for_all_users = 1;
+  cert_info->pkgid = strdup("test_pkgid");
+  cert_info->cert_value = strdup("test_cert_value");
+  for (int i = 0; i < MAX_CERT_TYPE; ++i) {
+    char buf[1024] = { 0, };
+    snprintf(buf, sizeof(buf), "test_cert_info_%d", i);
+    cert_info->cert_info[i] = strdup(buf);
+  }
+  for (int i = 0; i < MAX_CERT_TYPE; ++i) {
+    cert_info->cert_id[i] = i + 1000;
+  }
+
+  return cert_info;
+}
+
+bool IsEqualCertInfo(const pkgmgr_certinfo_x *certA,
+    const pkgmgr_certinfo_x *certB) {
+  INT_EQ(certA->for_all_users, certB->for_all_users);
+  STR_EQ(certA->pkgid, certB->pkgid);
+  STR_EQ(certA->cert_value, certB->cert_value);
+  for (int i = 0; i < MAX_CERT_TYPE; ++i)
+    STR_EQ(certA->cert_info[i], certB->cert_info[i]);
+  for (int i = 0; i < MAX_CERT_TYPE; ++i)
+    INT_EQ(certA->cert_id[i], certB->cert_id[i]);
+}
