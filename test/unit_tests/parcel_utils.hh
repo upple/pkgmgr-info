@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "pkgmgrinfo_basic.h"
+#include "pkgmgrinfo_private.h"
 
 application_x *GetTestApplication(std::string appid);
 
@@ -27,3 +28,8 @@ package_x *GetTestPackage(std::string pkgid);
 
 bool IsEqualPackages(const std::vector<package_x *>&packagesA,
     const std::vector<package_x *>&packagesB);
+
+pkgmgrinfo_filter_x *GetTestFilter();
+
+bool IsEqualFilter(const pkgmgrinfo_filter_x *filterA,
+    const pkgmgrinfo_filter_x *filterB);

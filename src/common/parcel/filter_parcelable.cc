@@ -20,19 +20,98 @@
 #include <vector>
 
 #include "pkgmgrinfo_private.h"
+#include "pkgmgr-info.h"
 
 namespace pkgmgr_common {
 namespace parcel {
 
-std::unique_ptr<pkgmgrinfo_filter_x> FilterParcelable::GetFilter() { return {}; }
+FilterParcelable::FilterParcelable(pkgmgrinfo_filter_x *filter, int flag)
+    : filter_(filter), flag_(flag) {}
 
-bool FilterParcelable::SetFilter(std::unique_ptr<pkgmgrinfo_filter_x> filter) {
+FilterParcelable::~FilterParcelable() {
+  pkgmgrinfo_pkginfo_filter_destroy(filter_);
+}
+
+const pkgmgrinfo_filter_x *FilterParcelable::GetFilter() {
+  return filter_;
+}
+
+int FilterParcelable::GetFlag() {
+  return flag_;
+}
+
+void FilterParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
+  WriteInt(parcel, flag_);
+  WriteFilter(parcel, filter_);
+}
+
+void FilterParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
+  ReadInt(parcel, &flag_);
+  ReadFilter(parcel);
+}
+
+bool FilterParcelable::WriteFilter(
+    tizen_base::Parcel* parcel, pkgmgrinfo_filter_x *filter) const {
+  WriteInt(parcel, filter->uid);
+
+  WriteInt(parcel, g_slist_length(filter->list));
+  for (GSList *list = filter->list; list; list = list->next)
+    WritePkgmgrInfoNode(parcel, reinterpret_cast<pkgmgrinfo_node_x *>(list->data));
+
+  WriteInt(parcel, g_slist_length(filter->list_metadata));
+  for (GSList *list = filter->list_metadata; list; list = list->next)
+    WritePkgmgrInfoMetadataNode(parcel,
+        reinterpret_cast<pkgmgrinfo_metadata_node_x *>(list->data));
+
   return true;
 }
 
-std::unique_ptr<AbstractParcelable> FilterParcelable::Deserialize(
-    std::vector<unsigned char> data) {
-  return nullptr;
+void FilterParcelable::ReadFilter(tizen_base::Parcel* parcel) {
+  int val = 0;
+  filter_ = reinterpret_cast<pkgmgrinfo_filter_x *>(
+      calloc(1, sizeof(pkgmgrinfo_filter_x)));
+  ReadInt(parcel, &val);
+  filter_->uid = val;
+
+  ReadInt(parcel, &val);
+  for (int i = 0; i < val; ++i)
+    filter_->list = g_slist_append(filter_->list, ReadPkgmgrInfoNode(parcel));
+
+  ReadInt(parcel, &val);
+  for (int i = 0; i < val; ++i)
+    filter_->list_metadata = g_slist_append(filter_->list_metadata, ReadPkgmgrInfoMetadataNode(parcel));
+}
+
+bool FilterParcelable::WritePkgmgrInfoNode(tizen_base::Parcel* parcel, pkgmgrinfo_node_x *node) const {
+  WriteInt(parcel, node->prop);
+  WriteString(parcel, node->key);
+  WriteString(parcel, node->value);
+
+  return true;
+}
+
+pkgmgrinfo_node_x *FilterParcelable::ReadPkgmgrInfoNode(tizen_base::Parcel *parcel) {
+  pkgmgrinfo_node_x *node = reinterpret_cast<pkgmgrinfo_node_x *>(calloc(1, sizeof(pkgmgrinfo_node_x)));
+  ReadInt(parcel, &node->prop);
+  ReadString(parcel, &node->key);
+  ReadString(parcel, &node->value);
+
+  return node;
+}
+
+bool FilterParcelable::WritePkgmgrInfoMetadataNode(tizen_base::Parcel* parcel, pkgmgrinfo_metadata_node_x *node) const {
+  WriteString(parcel, node->key);
+  WriteString(parcel, node->value);
+
+  return true;
+}
+
+pkgmgrinfo_metadata_node_x *FilterParcelable::ReadPkgmgrInfoMetadataNode(tizen_base::Parcel* parcel) {
+  pkgmgrinfo_metadata_node_x *node = reinterpret_cast<pkgmgrinfo_metadata_node_x *>(calloc(1, sizeof(pkgmgrinfo_metadata_node_x)));
+  ReadString(parcel, &node->key);
+  ReadString(parcel, &node->value);
+
+  return node;
 }
 
 std::unique_ptr<AbstractParcelable> FilterParcelable::Factory::CreateParcel() {

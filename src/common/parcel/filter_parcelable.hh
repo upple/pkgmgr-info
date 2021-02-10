@@ -20,20 +20,27 @@ class EXPORT_API FilterParcelable : public AbstractParcelable {
    public:
     std::unique_ptr<AbstractParcelable> CreateParcel();
   };
-  std::unique_ptr<pkgmgrinfo_filter_x> GetFilter();
-  bool SetFilter(std::unique_ptr<pkgmgrinfo_filter_x> filter);
-  std::unique_ptr<AbstractParcelable> Deserialize(std::vector<unsigned char> data);
 
-  virtual void WriteToParcel(tizen_base::Parcel* parcel) const {
-    parcel->WriteString("test");
-    parcel->WriteUInt32(32);
-  }
+  FilterParcelable() = default;
+  FilterParcelable(pkgmgrinfo_filter_x *filter, int flag);
+  ~FilterParcelable();
+  const pkgmgrinfo_filter_x* GetFilter();
+  int GetFlag();
 
-  virtual void ReadFromParcel(tizen_base::Parcel* parcel) {
-    std::string a = parcel->ReadString();
-    unsigned int b;
-    parcel->ReadUInt32(&b);
-  }
+  void WriteToParcel(tizen_base::Parcel* parcel) const override;
+  void ReadFromParcel(tizen_base::Parcel* parcel) override;
+
+ private:
+  bool WriteFilter(tizen_base::Parcel* parcel, pkgmgrinfo_filter_x *filter) const;
+  bool WritePkgmgrInfoNode(tizen_base::Parcel* parcel, pkgmgrinfo_node_x *node) const;
+  bool WritePkgmgrInfoMetadataNode(tizen_base::Parcel* parcel, pkgmgrinfo_metadata_node_x *node) const;
+  void ReadFilter(tizen_base::Parcel* parcel);
+  pkgmgrinfo_node_x *ReadPkgmgrInfoNode(tizen_base::Parcel *parcel);
+  pkgmgrinfo_metadata_node_x *ReadPkgmgrInfoMetadataNode(tizen_base::Parcel* parcel);
+
+  uid_t uid_;
+  pkgmgrinfo_filter_x *filter_;
+  int flag_;
 };
 
 }  // namespace parcel

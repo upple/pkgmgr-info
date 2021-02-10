@@ -35,6 +35,10 @@
 #include "pkgmgrinfo_type.h"
 #include "pkgmgrinfo_basic.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifndef DEPRECATED
 #define DEPRECATED	__attribute__ ((__deprecated__))
 #endif
@@ -342,5 +346,9 @@ static inline uid_t _getuid(void)
 	else
 		return uid;
 }
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  /* __PKGMGRINFO_PRIVATE_H__ */

@@ -141,3 +141,18 @@ TEST_F(ParcelTest, PkgInfoParcelable) {
   EXPECT_TRUE(IsEqualPackages(
       origin_parcelable.GetPkgInfo(), new_parcelable.GetPkgInfo()));
 }
+
+TEST_F(ParcelTest, FilterParcelable) {
+  tizen_base::Parcel parcel;
+  pkgmgrinfo_filter_x *filter = GetTestFilter();
+  int flag = 0b101010;
+
+  pp::FilterParcelable origin_parcelable(filter, flag);
+  pp::FilterParcelable new_parcelable;
+  parcel.WriteParcelable(origin_parcelable);
+  parcel.ReadParcelable(&new_parcelable);
+
+  EXPECT_TRUE(IsEqualFilter(
+      origin_parcelable.GetFilter(), new_parcelable.GetFilter()));
+  EXPECT_EQ(origin_parcelable.GetFlag(), new_parcelable.GetFlag());
+}
