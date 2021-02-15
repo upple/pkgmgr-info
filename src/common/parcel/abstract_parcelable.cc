@@ -58,7 +58,7 @@ uid_t AbstractParcelable::GetUid() { return uid_; }
 
 void AbstractParcelable::SetUid(uid_t uid) { uid_ = uid; }
 
-ReqType AbstractParcelable::GetReqType() { return req_type_; }
+ParcelableType AbstractParcelable::GetType() { return type_; }
 
 }  // namespace parcel
 }  // namespace pkgmgr_common

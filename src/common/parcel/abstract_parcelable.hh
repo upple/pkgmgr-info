@@ -15,6 +15,17 @@ namespace parcel {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
+enum ParcelableType {
+  Unknown = -1,
+  AppCtrlPrivInfo,
+  AppInfo,
+  CertInfo,
+  DataCtrlInfo,
+  Filter,
+  PkgInfo,
+  String,
+};
+
 class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
  public:
   class EXPORT_API IFactory {
@@ -22,12 +33,13 @@ class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
     virtual std::unique_ptr<AbstractParcelable> CreateParcel(std::vector<unsigned char> data) = 0;
   };
 
-  AbstractParcelable() : uid_(0), req_type_(ReqType::GET_APP_INFO) {}
+  AbstractParcelable() : uid_(0), type_(ParcelableType::Unknown) {}
+  AbstractParcelable(uid_t uid, ParcelableType type) : uid_(uid), type_(type) {}
 
   virtual ~AbstractParcelable();
   uid_t GetUid();
   void SetUid(uid_t uid);
-  ReqType GetReqType();
+  ParcelableType GetType();
 
  protected:
   bool ReadString(tizen_base::Parcel* parcel, char **val);
@@ -37,7 +49,7 @@ class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
 
  private:
   uid_t uid_;
-  ReqType req_type_;
+  ParcelableType type_;
 };
 
 }  // namespace parcel

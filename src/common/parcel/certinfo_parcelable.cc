@@ -23,8 +23,9 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-CertInfoParcelable::CertInfoParcelable(pkgmgr_certinfo_x *cert_info)
-    : cert_info_(cert_info) {}
+CertInfoParcelable::CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x *cert_info)
+    : AbstractParcelable(uid, ParcelableType::CertInfo),
+        cert_info_(cert_info) {}
 
 CertInfoParcelable::~CertInfoParcelable() {
   pkgmgrinfo_pkginfo_destroy_certinfo(cert_info_);

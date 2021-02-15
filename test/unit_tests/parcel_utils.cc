@@ -286,8 +286,7 @@ bool IsEqualApplication(application_x *applicationA,
     STR_EQ(datacontrol_a->trusted, datacontrol_b->trusted);
     STR_EQ(datacontrol_a->type, datacontrol_b->type);
     INT_EQ(g_list_length(datacontrol_a->privileges)
-        , g_list_length(datacontrol_b->privileges))
-      return false;
+        , g_list_length(datacontrol_b->privileges));
     for (GList *a = datacontrol_a->privileges, *b = datacontrol_b->privileges;
         a && b; a = a->next, b = b->next) {
       char *privilege_a = reinterpret_cast<char *>(a->data);
@@ -317,8 +316,7 @@ bool IsEqualApplication(application_x *applicationA,
     STR_EQ(appcontrol_a->uri, appcontrol_b->uri);
     STR_EQ(appcontrol_a->visibility, appcontrol_b->visibility);
     INT_EQ(g_list_length(appcontrol_a->privileges)
-        , g_list_length(appcontrol_b->privileges))
-      return false;
+        , g_list_length(appcontrol_b->privileges));
     for (GList *a = appcontrol_a->privileges, *b = appcontrol_b->privileges;
         a && b; a = a->next, b = b->next) {
       char *privilege_a = reinterpret_cast<char *>(a->data);
@@ -650,21 +648,15 @@ pkgmgrinfo_filter_x *GetTestFilter() {
 
 bool IsEqualFilter(const pkgmgrinfo_filter_x *filterA,
     const pkgmgrinfo_filter_x *filterB) {
-  std::cout << "asdfasdf" << std::endl;
   INT_EQ(filterA->uid, filterB->uid);
 
-  std::cout << "asdfasdf" << std::endl;
   INT_EQ(g_slist_length(filterA->list), g_slist_length(filterB->list));
-  std::cout << "asdfasdf" << std::endl;
   for (GSList *a = filterA->list, *b = filterB->list;
       a && b; a = a->next, b = b->next) {
     pkgmgrinfo_node_x *node_a = reinterpret_cast<pkgmgrinfo_node_x *>(a->data);
     pkgmgrinfo_node_x *node_b = reinterpret_cast<pkgmgrinfo_node_x *>(b->data);
-  std::cout << "aaaaa" << std::endl;
     INT_EQ(node_a->prop, node_b->prop);
-  std::cout << "aaaaa" << std::endl;
     STR_EQ(node_a->key, node_b->key);
-  std::cout << "aaaaa" << std::endl;
     STR_EQ(node_a->value, node_b->value);
   }
 
@@ -673,11 +665,8 @@ bool IsEqualFilter(const pkgmgrinfo_filter_x *filterA,
       a && b; a = a->next, b = b->next) {
     pkgmgrinfo_metadata_node_x *node_a = reinterpret_cast<pkgmgrinfo_metadata_node_x *>(a->data);
     pkgmgrinfo_metadata_node_x *node_b = reinterpret_cast<pkgmgrinfo_metadata_node_x *>(b->data);
-  std::cout << "bbbbbb" << std::endl;
     STR_EQ(node_a->key, node_b->key);
-  std::cout << "bbbbbb" << std::endl;
     STR_EQ(node_a->value, node_b->value);
-  std::cout << "bbbbbb" << std::endl;
   }
 }
 

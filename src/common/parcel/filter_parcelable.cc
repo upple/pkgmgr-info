@@ -25,8 +25,9 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-FilterParcelable::FilterParcelable(pkgmgrinfo_filter_x *filter, int flag)
-    : filter_(filter), flag_(flag) {}
+FilterParcelable::FilterParcelable(uid_t uid, pkgmgrinfo_filter_x *filter,
+    int flag) : AbstractParcelable(uid, ParcelableType::Filter),
+        filter_(filter), flag_(flag) {}
 
 FilterParcelable::~FilterParcelable() {
   pkgmgrinfo_pkginfo_filter_destroy(filter_);

@@ -47,7 +47,8 @@ class AbstractParcelableTest : public pp::AbstractParcelable {
       c_ = strdup(c);
   }
 
-  AbstractParcelableTest() : AbstractParcelable() {}
+  AbstractParcelableTest() : AbstractParcelable(),
+      a_(nullptr), b_(nullptr), c_(nullptr) {}
 
   ~AbstractParcelableTest() {
     if (a_)
@@ -147,7 +148,7 @@ TEST_F(ParcelTest, FilterParcelable) {
   pkgmgrinfo_filter_x *filter = GetTestFilter();
   int flag = 0b101010;
 
-  pp::FilterParcelable origin_parcelable(filter, flag);
+  pp::FilterParcelable origin_parcelable(0, filter, flag);
   pp::FilterParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
@@ -161,7 +162,7 @@ TEST_F(ParcelTest, CertInfoParcelable) {
   tizen_base::Parcel parcel;
   pkgmgr_certinfo_x *certinfo = GetTestCertInfo();
 
-  pp::CertInfoParcelable origin_parcelable(certinfo);
+  pp::CertInfoParcelable origin_parcelable(0, certinfo);
   pp::CertInfoParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
