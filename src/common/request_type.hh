@@ -20,6 +20,7 @@
 namespace pkgmgr_common {
 
 enum ReqType {
+  REQ_TYPE_NONE = -1,
   GET_PKG_INFO = 0,
   GET_APP_INFO,
   GET_APPCTRL_PRIV,

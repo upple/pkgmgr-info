@@ -19,6 +19,7 @@
 
 #include <memory>
 #include "data_socket.hh"
+#include "request_type.hh"
 
 namespace pkgmgr_server {
 
@@ -32,6 +33,7 @@ class EXPORT_API PkgRequest {
   ~PkgRequest();
   unsigned char* GetData();
   int GetSize();
+  pkgmgr_common::ReqType GetRequestType();
   bool ReceiveData();
   bool SendData(unsigned char* data, int size);
 
@@ -39,6 +41,7 @@ class EXPORT_API PkgRequest {
   int fd_;
   std::unique_ptr<pkgmgr_common::socket::DataSocket> socket_;
   unsigned char* data_ = nullptr;
+  pkgmgr_common::ReqType request_type_;
   int data_size_;
 };
 
