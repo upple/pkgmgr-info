@@ -9,7 +9,10 @@
 namespace pkgmgr_server {
 namespace request_handler {
 
-bool GetCertRequestHandler::HandleRequest(std::string data, std::string locale) { return true; }
+bool GetCertRequestHandler::HandleRequest(std::string data,
+                                          std::string locale) {
+  return true;
+}
 
 std::string GetCertRequestHandler::GetResult() {
   std::string tmp_result("tmp_result");
