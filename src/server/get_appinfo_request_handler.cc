@@ -9,7 +9,8 @@
 namespace pkgmgr_server {
 namespace request_handler {
 
-bool GetAppinfoRequestHandler::HandleRequest(std::string data) { return true; }
+bool GetAppinfoRequestHandler::HandleRequest(std::string data,
+    std::string locale) { return true; }
 
 std::string GetAppinfoRequestHandler::GetResult() {
   std::string tmp_result("tmp_result");

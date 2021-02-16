@@ -9,7 +9,8 @@
 namespace pkgmgr_server {
 namespace request_handler {
 
-bool GetDatacontrolRequestHandler::HandleRequest(std::string data) {
+bool GetDatacontrolRequestHandler::HandleRequest(std::string data,
+    std::string locale) {
   return true;
 }
 

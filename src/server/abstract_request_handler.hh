@@ -16,7 +16,8 @@ namespace request_handler {
 
 class EXPORT_API AbstractRequestHandler {
  public:
-  virtual bool HandleRequest(std::string data) = 0;
+  virtual ~AbstractRequestHandler() = default;
+  virtual bool HandleRequest(std::string data, std::string locale) = 0;
 
   virtual std::string GetResult() = 0;
 };

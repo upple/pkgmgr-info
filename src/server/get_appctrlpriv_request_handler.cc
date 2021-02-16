@@ -9,7 +9,8 @@
 namespace pkgmgr_server {
 namespace request_handler {
 
-bool GetAppctrlprivRequestHandler::HandleRequest(std::string data) {
+bool GetAppctrlprivRequestHandler::HandleRequest(std::string data,
+    std::string locale) {
   return true;
 }
 

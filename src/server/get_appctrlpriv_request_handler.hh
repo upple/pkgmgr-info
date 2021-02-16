@@ -18,9 +18,9 @@ namespace request_handler {
 
 class EXPORT_API GetAppctrlprivRequestHandler : public AbstractRequestHandler {
  public:
-  bool HandleRequest(std::string data);
+  bool HandleRequest(std::string data, std::string locale) override;
 
-  std::string GetResult();
+  std::string GetResult() override;
 };
 
 }  // namespace request_handler
