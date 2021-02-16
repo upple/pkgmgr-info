@@ -1,0 +1,14 @@
+[Unit]
+Description=PackageManager Service
+DefaultDependencies=no
+Requires=pkgmgr-info.socket
+After=systemd-tmpfiles-setup.service
+
+[Service]
+SmackProcessLabel=System
+ExecStart=/usr/bin/pkginfo-server
+User=app_fw
+Group=app_fw
+
+[Install]
+WantedBy=basic.target

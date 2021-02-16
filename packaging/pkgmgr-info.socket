@@ -1,0 +1,11 @@
+[Unit]
+Description=PackageManager Service
+
+[Socket]
+ListenStream=/run/pkgmgr-info-server
+SocketMode=0666
+SmackLabelIPIn=*
+SmackLabelIPOut=@
+
+[Install]
+WantedBy=sockets.target

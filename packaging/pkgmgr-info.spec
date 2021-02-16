@@ -5,6 +5,8 @@ Release:    1
 Group:      Application Framework/Package Management
 License:    Apache-2.0
 Source0:    %{name}-%{version}.tar.gz
+Source1:    %{name}.service
+Source2:    %{name}.socket
 Source1001: pkgmgr-info.manifest
 BuildRequires: cmake
 BuildRequires: pkgconfig(dlog)
@@ -103,6 +105,13 @@ install -m 0644 tizen-theme-manager.zip %{buildroot}%{_datadir}/gcov/
 mkdir -p %{buildroot}%{_unitdir}/basic.target.wants
 ln -sf ../pkg-db-recovery.service %{buildroot}%{_unitdir}/basic.target.wants/pkg-db-recovery.service
 
+mkdir -p %{buildroot}%{_unitdir}/default.target.wants
+mkdir -p %{buildroot}%{_unitdir}/sockets.target.wants
+install -m 0644 %SOURCE1 %{buildroot}%{_unitdir}/%{name}.service
+install -m 0644 %SOURCE2 %{buildroot}%{_unitdir}/%{name}.socket
+ln -s ../%{name}.service %{buildroot}%{_unitdir}/default.target.wants/%{name}.service
+ln -sf ../%{name}.socket %{buildroot}%{_unitdir}/sockets.target.wants/%{name}.socket
+
 %if 0%{?gcov:1}
 mkdir -p %{buildroot}%{_datadir}/gcov/obj
 install -m 0644 gcov-obj/* %{buildroot}%{_datadir}/gcov/obj
@@ -127,6 +136,11 @@ install -m 0644 gcov-obj/* %{buildroot}%{_datadir}/gcov/obj
 %{_bindir}/pkginfo-server
 %{_unitdir}/pkg-db-recovery.service
 %{_unitdir}/basic.target.wants/pkg-db-recovery.service
+%{_includedir}/pkgmgr-client/*.hh
+%{_unitdir}/default.target.wants/%{name}.service
+%{_unitdir}/sockets.target.wants/%{name}.socket
+%attr(0644,root,root) /usr/lib/systemd/system/%{name}.service
+%attr(0644,root,root) /usr/lib/systemd/system/%{name}.socket
 
 %files devel
 %manifest %{name}.manifest
