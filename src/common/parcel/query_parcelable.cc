@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "string_parcelable.hh"
+#include "query_parcelable.hh"
 
 #include <vector>
 
@@ -24,22 +24,25 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-bool StringParcelable::SetQuery(std::string query) { return true; }
+QueryParcelable::QueryParcelable(uid_t uid, std::string query)
+    : AbstractParcelable(uid, ParcelableType::Query), query_(query) {}
 
-bool StringParcelable::SetString(std::string result) { return true; }
-
-bool StringParcelable::SetInt(int result) { return true; }
-
-std::string StringParcelable::GetString() { return {}; }
-
-int StringParcelable::GetInt() { return 0; }
-
-std::unique_ptr<AbstractParcelable> StringParcelable::Deserialize(
-    std::vector<unsigned char> data) {
-  return nullptr;
+void QueryParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
+  WriteString(parcel, query_.c_str());
 }
 
-std::unique_ptr<AbstractParcelable> StringParcelable::Factory::CreateParcel() {
+void QueryParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
+  char *query = nullptr;
+  ReadString(parcel, &query);
+  query_ = query;
+  free(query);
+}
+
+const std::string& QueryParcelable::GetQuery() {
+  return query_;
+}
+
+std::unique_ptr<AbstractParcelable> QueryParcelable::Factory::CreateParcel() {
   return nullptr;
 }
 

@@ -23,7 +23,7 @@ enum ParcelableType {
   DataCtrlInfo,
   Filter,
   PkgInfo,
-  String,
+  Query,
 };
 
 class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {

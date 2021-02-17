@@ -25,7 +25,7 @@
 #include "common/parcel/certinfo_parcelable.hh"
 #include "common/parcel/filter_parcelable.hh"
 #include "common/parcel/pkginfo_parcelable.hh"
-#include "common/parcel/string_parcelable.hh"
+#include "common/parcel/query_parcelable.hh"
 
 #include "pkgmgrinfo_basic.h"
 
@@ -167,4 +167,16 @@ TEST_F(ParcelTest, CertInfoParcelable) {
 
   EXPECT_TRUE(IsEqualCertInfo(
       origin_parcelable.GetCertInfo(), new_parcelable.GetCertInfo()));
+}
+
+TEST_F(ParcelTest, QueryParcelable) {
+  tizen_base::Parcel parcel;
+  std::string query = "select * from package_info";
+
+  pp::QueryParcelable origin_parcelable(0, query);
+  pp::QueryParcelable new_parcelable;
+  parcel.WriteParcelable(origin_parcelable);
+  parcel.ReadParcelable(&new_parcelable);
+
+  EXPECT_EQ(origin_parcelable.GetQuery(), new_parcelable.GetQuery());
 }

@@ -22,7 +22,7 @@
 #include "certinfo_parcelable.hh"
 #include "filter_parcelable.hh"
 #include "pkginfo_parcelable.hh"
-#include "string_parcelable.hh"
+#include "query_parcelable.hh"
 
 namespace pkgmgr_common {
 namespace parcel {
