@@ -21,10 +21,8 @@
 #include <iostream>
 
 #include "common/parcel/abstract_parcelable.hh"
-#include "common/parcel/appctrlprivinfo_parcelable.hh"
 #include "common/parcel/appinfo_parcelable.hh"
 #include "common/parcel/certinfo_parcelable.hh"
-#include "common/parcel/datactrlinfo_parcelable.hh"
 #include "common/parcel/filter_parcelable.hh"
 #include "common/parcel/pkginfo_parcelable.hh"
 #include "common/parcel/string_parcelable.hh"

@@ -18,10 +18,8 @@
 #include "pkgmgrinfo_debug.h"
 
 #include "abstract_parcelable.hh"
-#include "appctrlprivinfo_parcelable.hh"
 #include "appinfo_parcelable.hh"
 #include "certinfo_parcelable.hh"
-#include "datactrlinfo_parcelable.hh"
 #include "filter_parcelable.hh"
 #include "pkginfo_parcelable.hh"
 #include "string_parcelable.hh"
