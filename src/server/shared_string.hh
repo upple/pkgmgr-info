@@ -28,7 +28,7 @@ class SharedString {
     lock_.lock();
     std::string ret = str_;
     lock_.unlock();
-    return std::move(ret);
+    return ret;
   }
   void SetString(std::string& str) {
     lock_.lock();

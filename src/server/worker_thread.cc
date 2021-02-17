@@ -17,10 +17,8 @@
 #include "worker_thread.hh"
 
 #include "pkgmgrinfo_debug.h"
-#include "get_appctrlpriv_request_handler.hh"
 #include "get_appinfo_request_handler.hh"
 #include "get_cert_request_handler.hh"
-#include "get_datacontrol_request_handler.hh"
 #include "get_pkginfo_request_handler.hh"
 #include "query_request_handler.hh"
 #include "set_cert_request_handler.hh"
@@ -62,10 +60,6 @@ void WorkerThread::Run() {
       new request_handler::GetPkginfoRequestHandler());
   handler[pkgmgr_common::ReqType::GET_APP_INFO].reset(
       new request_handler::GetAppinfoRequestHandler());
-  handler[pkgmgr_common::ReqType::GET_APPCTRL_PRIV].reset(
-      new request_handler::GetAppctrlprivRequestHandler());
-  handler[pkgmgr_common::ReqType::GET_DATA_CTRL].reset(
-      new request_handler::GetDatacontrolRequestHandler());
   handler[pkgmgr_common::ReqType::SET_PKG_INFO].reset(
       new request_handler::SetPkginfoRequestHandler());
   handler[pkgmgr_common::ReqType::SET_CERT_INFO].reset(

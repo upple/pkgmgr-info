@@ -55,7 +55,6 @@ int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
 
 void Runner::OnLanguageChange(keynode_t* key, void* user_data) {
   auto runner = static_cast<Runner*>(user_data);
-  char* val = vconf_keynode_get_str(key);
   runner->thread_pool_->SetLocale(vconf_get_str(VCONFKEY_LANGSET));
 }
 
