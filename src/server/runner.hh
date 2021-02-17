@@ -17,9 +17,12 @@
 #ifndef SERVER_RUNNER_HH_
 #define SERVER_RUNNER_HH_
 
+#include <gio/gio.h>
+#include <vconf.h>
+
 #include <memory>
 
-#include "../common/socket/abstract_socket.hh"
+#include "server_socket.hh"
 #include "worker_thread.hh"
 
 namespace pkgmgr_server {
@@ -32,11 +35,15 @@ class EXPORT_API Runner {
  public:
   Runner(int thread_num);
   ~Runner() = default;
-  void OnReceiveRequest(pkgmgr_common::socket::AbstractSocket socket);
-  bool QueueRequest(pkgmgr_common::socket::AbstractSocket socket);
+
+ private:
+  static int OnReceiveRequest(int fd, GIOCondition cond, void* user_data);
+  static void OnLanguageChange(keynode_t* key, void* user_data);
+  bool QueueRequest(int client_fd);
 
  private:
   int thread_num_;
+  std::unique_ptr<pkgmgr_common::socket::ServerSocket> server_;
   std::unique_ptr<WorkerThread> thread_pool_;
 };
 

@@ -17,11 +17,15 @@
 #ifndef SERVER_WORKER_THREAD_HH_
 #define SERVER_WORKER_THREAD_HH_
 
+#include <condition_variable>
+#include <memory>
 #include <mutex>
 #include <queue>
+#include <string>
 #include <thread>
 #include <vector>
 
+#include "shared_string.hh"
 #include "pkg_request.hh"
 
 namespace pkgmgr_server {
@@ -33,17 +37,20 @@ namespace pkgmgr_server {
 class EXPORT_API WorkerThread {
  public:
   WorkerThread(int num);
-  ~WorkerThread() = default;
+  ~WorkerThread();
   bool PushQueue(std::shared_ptr<PkgRequest> req);
-
+  void SetLocale(std::string locale);
  private:
   void Run();
   std::shared_ptr<PkgRequest> PopQueue();
 
  private:
-  std::queue<PkgRequest> queue_;
+  bool stop_all_;
+  SharedString locale_;
+  std::queue<std::shared_ptr<PkgRequest>> queue_;
   std::vector<std::thread> threads_;
   std::mutex lock_;
+  std::condition_variable cv_;
 };
 
 }  // namespace pkgmgr_server
