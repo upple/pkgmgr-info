@@ -34,7 +34,7 @@ namespace pkgmgr_server {
 WorkerThread::WorkerThread(int num) : stop_all_(false) {
   threads_.reserve(num);
   for (int i = 0; i < num; ++i)
-    threads_.emplace_back([this]()->void { this->Run(); });
+    threads_.emplace_back([this]() -> void { this->Run(); });
   LOGD("%d Worker threads are created", num);
 }
 
@@ -87,15 +87,17 @@ void WorkerThread::Run() {
     pkgmgr_common::ReqType type = req->GetRequestType();
     LOGD("Request type(%d)", static_cast<int>(type));
 
-    auto request_data_str = std::string(reinterpret_cast<char*>(req->GetData()));
+    auto request_data_str =
+        std::string(reinterpret_cast<char*>(req->GetData()));
     if (!handler[type]->HandleRequest(request_data_str, locale_.GetString())) {
       LOGE("Failed to handle request");
       continue;
     }
 
     std::string result_data_str = handler[type]->GetResult();
-    req->SendData(reinterpret_cast<unsigned char*>(const_cast<char*>(
-        result_data_str.c_str())), result_data_str.size());
+    req->SendData(reinterpret_cast<unsigned char*>(
+                      const_cast<char*>(result_data_str.c_str())),
+                  result_data_str.size());
   }
 }
 
@@ -106,7 +108,8 @@ std::shared_ptr<PkgRequest> WorkerThread::PopQueue() {
 }
 
 void WorkerThread::SetLocale(std::string locale) {
-  LOGD("Change locale (%s) -> (%s)", locale_.GetString().c_str(), locale.c_str());
+  LOGD("Change locale (%s) -> (%s)", locale_.GetString().c_str(),
+       locale.c_str());
   locale_.SetString(std::move(locale));
 }
 
