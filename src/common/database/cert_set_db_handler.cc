@@ -16,6 +16,8 @@
 
 #include "cert_set_db_handler.hh"
 
+#include "pkgmgrinfo_internal.h"
+
 namespace pkgmgr_common {
 namespace database {
 
@@ -31,6 +33,12 @@ void CertSetDBHandler::SetCertHandle(pkgmgr_certinfo_x* cert_info) {
 bool CertSetDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_WRITE);
   SetDBType(DB_TYPE_FILE_CERTDB);
+
+  int ret = certinfo_internal_set(
+      GetConnection(), handle_->pkgid, handle_, uid_);
+  if (ret != PMINFO_R_OK)
+    return false;
+
   return true;
 }
 

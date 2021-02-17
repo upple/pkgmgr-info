@@ -16,6 +16,8 @@
 
 #include "cert_get_db_handler.hh"
 
+#include "pkgmgrinfo_internal.h"
+
 namespace pkgmgr_common {
 namespace database {
 
@@ -33,6 +35,20 @@ void CertGetDBHandler::SetPkgID(std::string pkgid) {
 bool CertGetDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_READ);
   SetDBType(DB_TYPE_FILE_CERTDB);
+  if (!Connect())
+    return false;
+
+  pkgmgrinfo_certinfo_h handle;
+  int ret = pkgmgrinfo_pkginfo_create_certinfo(&handle);
+  if (ret != PMINFO_R_OK)
+    return false;
+
+  handle_ = static_cast<pkgmgr_certinfo_x*>(handle);
+  // TODO: db handle should be delivered
+  ret = certinfo_internal_get(GetConnection(), pkgid_.c_str(), uid_, handle_);
+  if (ret != PMINFO_R_OK)
+    return false;
+
   return true;
 }
 

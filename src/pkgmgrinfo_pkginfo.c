@@ -110,303 +110,6 @@ static void __cleanup_pkginfo(pkgmgr_pkginfo_x *data)
 	return;
 }
 
-long long _pkgmgr_calculate_dir_size(char *dirname)
-{
-	long long total = 0;
-	long long ret = 0;
-	int q = 0; /*quotient*/
-	int r = 0; /*remainder*/
-	DIR *dp = NULL;
-	struct dirent *ep;
-	struct stat fileinfo;
-	char abs_filename[FILENAME_MAX] = { 0, };
-	retvm_if(dirname == NULL, PMINFO_R_ERROR, "dirname is NULL");
-
-	dp = opendir(dirname);
-	if (dp == NULL) {
-		_LOGE("Couldn't open the directory\n");
-		return -1;
-	}
-
-	for (ep = readdir(dp); ep != NULL; ep = readdir(dp)) {
-		if (!strcmp(ep->d_name, ".") ||
-			!strcmp(ep->d_name, "..")) {
-			continue;
-		}
-		snprintf(abs_filename, FILENAME_MAX, "%s/%s", dirname,
-			 ep->d_name);
-		if (lstat(abs_filename, &fileinfo) < 0)
-			perror(abs_filename);
-		else {
-			if (S_ISDIR(fileinfo.st_mode)) {
-				total += fileinfo.st_size;
-				if (strcmp(ep->d_name, ".")
-				    && strcmp(ep->d_name, "..")) {
-					ret = _pkgmgr_calculate_dir_size
-					    (abs_filename);
-					total = total + ret;
-				}
-			} else if (S_ISLNK(fileinfo.st_mode)) {
-				continue;
-			} else {
-				/*It is a file. Calculate the actual
-				size occupied (in terms of 4096 blocks)*/
-			q = (fileinfo.st_size / BLOCK_SIZE);
-			r = (fileinfo.st_size % BLOCK_SIZE);
-			if (r)
-				q = q + 1;
-			total += q * BLOCK_SIZE;
-			}
-		}
-	}
-	(void)closedir(dp);
-	return total;
-
-}
-
-static int _pkginfo_add_description_info_into_list(const char *locale,
-		char *record, GList **description)
-{
-	description_x *info;
-
-	info = calloc(1, sizeof(description_x));
-	if (info == NULL) {
-		LOGE("out of memory");
-		return PMINFO_R_ERROR;
-	}
-	info->lang = strdup(locale);
-	info->text = record;
-	*description = g_list_prepend(*description, info);
-
-	return PMINFO_R_OK;
-}
-
-static int _pkginfo_get_plugin_execution_info(sqlite3 *db, const char *pkgid,
-		GList **plugins)
-{
-	static const char query_raw[] =
-		"SELECT appid, plugin_type, plugin_name FROM package_plugin_info "
-		"WHERE pkgid=%Q";
-	int ret;
-	char *query;
-	sqlite3_stmt *stmt;
-	plugin_x *plugin;
-
-	query = sqlite3_mprintf(query_raw, pkgid);
-	if (query == NULL) {
-		LOGE("out of memory");
-		return PMINFO_R_ERROR;
-	}
-
-	ret = sqlite3_prepare_v2(db, query, strlen(query),
-			&stmt, NULL);
-	sqlite3_free(query);
-	if (ret != SQLITE_OK) {
-		LOGE("prepare failed: %s", sqlite3_errmsg(db));
-		return PMINFO_R_ERROR;
-	}
-
-	while (sqlite3_step(stmt) == SQLITE_ROW) {
-		plugin = calloc(1, sizeof(plugin_x));
-		if (!plugin) {
-			LOGE("out of memory");
-			sqlite3_finalize(stmt);
-			return PMINFO_R_ERROR;
-		}
-		plugin->pkgid = strdup(pkgid);
-		_save_column_str(stmt, 0, &plugin->appid);
-		_save_column_str(stmt, 1, &plugin->plugin_type);
-		_save_column_str(stmt, 2, &plugin->plugin_name);
-		*plugins = g_list_prepend(*plugins,
-				(gpointer)plugin);
-	}
-
-	sqlite3_finalize(stmt);
-
-	return PMINFO_R_OK;
-}
-
-static int _pkginfo_get_privilege(sqlite3 *db, const char *pkgid,
-		GList **privileges)
-{
-	static const char query_raw[] =
-		"SELECT DISTINCT privilege, type FROM package_privilege_info "
-		"WHERE package=%Q";
-	int ret;
-	char *query;
-	sqlite3_stmt *stmt;
-	privilege_x *privilege;
-
-	query = sqlite3_mprintf(query_raw, pkgid);
-	if (query == NULL) {
-		LOGE("out of memory");
-		return PMINFO_R_ERROR;
-	}
-
-	ret = sqlite3_prepare_v2(db, query, strlen(query),
-			&stmt, NULL);
-	sqlite3_free(query);
-	if (ret != SQLITE_OK) {
-		LOGE("prepare failed: %s", sqlite3_errmsg(db));
-		return PMINFO_R_ERROR;
-	}
-
-	while (sqlite3_step(stmt) == SQLITE_ROW) {
-		privilege = calloc(1, sizeof(privilege_x));
-		if (!privilege) {
-			LOGE("failed to alloc memory");
-			sqlite3_finalize(stmt);
-			return PMINFO_R_ERROR;
-		}
-		_save_column_str(stmt, 0, &privilege->value);
-		_save_column_str(stmt, 1, &privilege->type);
-		*privileges = g_list_prepend(*privileges,
-				(gpointer)privilege);
-	}
-
-	sqlite3_finalize(stmt);
-
-	return PMINFO_R_OK;
-}
-
-static int _pkginfo_get_appdefined_privilege(sqlite3 *db, const char *pkgid,
-		GList **privileges)
-{
-	static const char query_raw[] =
-		"SELECT DISTINCT privilege, license, type FROM "
-		"package_appdefined_privilege_info WHERE package=%Q";
-	int ret;
-	char *query;
-	sqlite3_stmt *stmt;
-	appdefined_privilege_x *privilege;
-
-	query = sqlite3_mprintf(query_raw, pkgid);
-	if (query == NULL) {
-		LOGE("out of memory");
-		return PMINFO_R_ERROR;
-	}
-
-	ret = sqlite3_prepare_v2(db, query, strlen(query),
-			&stmt, NULL);
-	sqlite3_free(query);
-	if (ret != SQLITE_OK) {
-		LOGE("prepare failed: %s", sqlite3_errmsg(db));
-		return PMINFO_R_ERROR;
-	}
-
-	while (sqlite3_step(stmt) == SQLITE_ROW) {
-		privilege = calloc(1, sizeof(appdefined_privilege_x));
-		if (!privilege) {
-			LOGE("failed to alloc memory");
-			sqlite3_finalize(stmt);
-			return PMINFO_R_ERROR;
-		}
-		_save_column_str(stmt, 0, &privilege->value);
-		_save_column_str(stmt, 1, &privilege->license);
-		_save_column_str(stmt, 2, &privilege->type);
-		*privileges = g_list_prepend(*privileges,
-				(gpointer)privilege);
-	}
-
-	sqlite3_finalize(stmt);
-
-	return PMINFO_R_OK;
-}
-
-static int _pkginfo_get_dependency(sqlite3 *db, const char *pkgid,
-		GList **dependencies)
-{
-	static const char query_raw[] =
-		"SELECT DISTINCT depends_on, type, required_version "
-		"FROM package_dependency_info WHERE package=%Q";
-	int ret;
-	char *query;
-	sqlite3_stmt *stmt;
-	dependency_x *dependency;
-
-	query = sqlite3_mprintf(query_raw, pkgid);
-	if (query == NULL) {
-		LOGE("out of memory");
-		return PMINFO_R_ERROR;
-	}
-
-	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
-	sqlite3_free(query);
-	if (ret != SQLITE_OK) {
-		LOGE("prepare failed: %s", sqlite3_errmsg(db));
-		return PMINFO_R_ERROR;
-	}
-
-	while (sqlite3_step(stmt) == SQLITE_ROW) {
-		dependency = calloc(1, sizeof(dependency_x));
-		if (!dependency) {
-			LOGE("failed to alloc memory");
-			sqlite3_finalize(stmt);
-			return PMINFO_R_ERROR;
-		}
-		_save_column_str(stmt, 0, &dependency->depends_on);
-		_save_column_str(stmt, 1, &dependency->type);
-		_save_column_str(stmt, 2, &dependency->required_version);
-		*dependencies = g_list_prepend(*dependencies,
-				(gpointer)dependency);
-	}
-
-	sqlite3_finalize(stmt);
-
-	return PMINFO_R_OK;
-}
-
-static const char join_localized_info[] =
-	" LEFT OUTER JOIN package_localized_info"
-	"  ON pi.package=package_localized_info.package"
-	"  AND package_localized_info.package_locale=?";
-static const char join_privilege_info[] =
-	" LEFT OUTER JOIN package_privilege_info"
-	"  ON pi.package=package_privilege_info.package";
-
-static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
-		const char *locale, uid_t uid, char **query, GList **bind_params)
-{
-	int joined = 0;
-	int size;
-	char buf[MAX_QUERY_LEN] = { '\0' };
-	char buf2[MAX_QUERY_LEN] = { '\0' };
-	char *condition = NULL;
-	GSList *list = NULL;
-
-	if (filter == NULL)
-		return PMINFO_R_OK;
-
-	snprintf(buf, sizeof(buf), "%s", " WHERE 1=1 ");
-	for (list = filter->list; list; list = list->next) {
-		joined |= __get_filter_condition(list->data, uid, &condition,
-				bind_params);
-		if (condition == NULL)
-			continue;
-
-		strncat(buf, " AND ", sizeof(buf) - strlen(buf) - 1);
-
-		strncat(buf, condition, sizeof(buf) - strlen(buf) - 1);
-		free(condition);
-		condition = NULL;
-	}
-
-	if (joined & E_PMINFO_PKGINFO_JOIN_LOCALIZED_INFO) {
-		strncat(buf2, join_localized_info, sizeof(buf2) - strlen(buf2) - 1);
-		*bind_params = g_list_append(*bind_params, strdup(locale));
-	}
-	if (joined & E_PMINFO_PKGINFO_JOIN_PRIVILEGE_INFO)
-		strncat(buf2, join_privilege_info, sizeof(buf2) - strlen(buf2) - 1);
-
-	size = strlen(buf2) + strlen(buf) + 1;
-	*query = (char *)calloc(1, size);
-	if (*query == NULL)
-		return PMINFO_R_ERROR;
-	snprintf(*query, size, "%s%s", buf2, buf);
-
-	return PMINFO_R_OK;
-}
-
 static void __free_packages(gpointer data)
 {
 	pkgmgrinfo_basic_free_package((package_x *)data);
@@ -426,444 +129,48 @@ static bool __check_disable_filter_exist(pkgmgrinfo_filter_x *filter)
 	return false;
 }
 
-static int __bind_params(sqlite3_stmt *stmt, GList *params)
-{
-	GList *tmp_list = NULL;
-	int idx = 0;
-	int ret;
-
-	if (stmt == NULL || params == NULL)
-		return PMINFO_R_EINVAL;
-
-	tmp_list = params;
-	while (tmp_list) {
-		ret = sqlite3_bind_text(stmt, ++idx, (char *)tmp_list->data, -1, SQLITE_STATIC);
-		if (ret != SQLITE_OK)
-			return PMINFO_R_ERROR;
-		tmp_list = tmp_list->next;
-	}
-
-	return PMINFO_R_OK;
-}
-
-static bool __check_package_storage_status(pkgmgrinfo_filter_x *tmp_filter)
-{
-	GSList *tmp_list = NULL;
-	pkgmgrinfo_node_x *tmp_node = NULL;
-	int property = -1;
-
-	property = _pminfo_pkginfo_convert_to_prop_bool(PMINFO_PKGINFO_PROP_PACKAGE_CHECK_STORAGE);
-	for (tmp_list = tmp_filter->list; tmp_list != NULL;
-			tmp_list = g_slist_next(tmp_list)) {
-		tmp_node = (pkgmgrinfo_node_x *)tmp_list->data;
-		if (property == tmp_node->prop) {
-			if (strcmp(tmp_node->value, "true") == 0)
-				return true;
-			else
-				return false;
-		}
-	}
-	return true;
-}
-
-static int _pkginfo_get_packages(uid_t uid, const char *locale,
-		pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages)
-{
-	static const char query_raw[] =
-		"SELECT DISTINCT pi.package, pi.installed_storage, pi.external_path";
-	static const char query_basic[] =
-		", pi.package_version, pi.install_location, "
-		"pi.package_removable, pi.package_preload, pi.package_readonly, "
-		"pi.package_update, pi.package_appsetting, pi.package_system, "
-		"pi.package_type, pi.package_size, pi.installed_time, "
-		"pi.storeclient_id, pi.mainapp_id, pi.package_url, pi.root_path, "
-		"pi.csc_path, pi.package_nodisplay, pi.package_api_version, "
-		"pi.package_support_disable, pi.package_tep_name, "
-		"pi.package_zip_mount_file, pi.package_support_mode";
-	static const char query_author[] =
-		", pi.author_name, pi.author_email, pi.author_href";
-	static const char query_label[] =
-		", COALESCE("
-		"(SELECT package_label FROM package_localized_info WHERE pi.package=package AND package_locale=?), "
-		"(SELECT package_label FROM package_localized_info WHERE pi.package=package AND package_locale='No Locale'))";
-	static const char query_icon[] =
-		", COALESCE("
-		"(SELECT package_icon FROM package_localized_info WHERE pi.package=package AND package_locale=?), "
-		"(SELECT package_icon FROM package_localized_info WHERE pi.package=package AND package_locale='No Locale'))";
-	static const char query_description[] =
-		", COALESCE("
-		"(SELECT package_description FROM package_localized_info WHERE pi.package=package AND package_locale=?), "
-		"(SELECT package_description FROM package_localized_info WHERE pi.package=package AND package_locale='No Locale'))";
-	static const char query_from_clause[] = " FROM package_info as pi";
-	int ret = PMINFO_R_ERROR;
-	int idx = 0;
-	char *dbpath;
-	char *tmp_record = NULL;
-	char *constraints = NULL;
-	char query[MAX_QUERY_LEN] = { '\0' };
-	package_x *info = NULL;
-	author_x *author = NULL;
-	GList *bind_params = NULL;
-	sqlite3 *db;
-	sqlite3_stmt *stmt = NULL;
-	pkgmgrinfo_filter_x *tmp_filter = NULL;
-	bool is_check_storage = true;
-	const uid_t global_user_uid = GLOBAL_USER;
-
-	dbpath = getUserPkgParserDBPathUID(uid);
-	if (dbpath == NULL)
-		return PMINFO_R_ERROR;
-
-	ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
-	if (ret != SQLITE_OK) {
-		_LOGD("failed to open db(%s): %d", dbpath, ret);
-		free(dbpath);
-		return PMINFO_R_ERROR;
-	}
-	free(dbpath);
-
-	if (filter != NULL) {
-		tmp_filter = filter;
-	} else {
-		ret = pkgmgrinfo_pkginfo_filter_create((void *)&tmp_filter);
-		if (ret != PMINFO_R_OK) {
-			_LOGE("Failed to create filter");
-			return PMINFO_R_ERROR;
-		}
-	}
-
-	is_check_storage = __check_package_storage_status(tmp_filter);
-
-	snprintf(query, MAX_QUERY_LEN - 1, "%s", query_raw);
-	if (flag & PMINFO_APPINFO_GET_BASICINFO)
-		strncat(query, query_basic, sizeof(query) - strlen(query) - 1);
-	if (flag & PMINFO_PKGINFO_GET_AUTHOR)
-		strncat(query, query_author, sizeof(query) - strlen(query) - 1);
-	if (flag & PMINFO_PKGINFO_GET_LABEL) {
-		strncat(query, query_label, sizeof(query) - strlen(query) - 1);
-		bind_params = g_list_append(bind_params, strdup(locale));
-	}
-	if (flag & PMINFO_PKGINFO_GET_ICON) {
-		strncat(query, query_icon, sizeof(query) - strlen(query) - 1);
-		bind_params = g_list_append(bind_params, strdup(locale));
-	}
-	if (flag & PMINFO_PKGINFO_GET_DESCRIPTION) {
-		strncat(query, query_description, sizeof(query) - strlen(query) - 1);
-		bind_params = g_list_append(bind_params, strdup(locale));
-	}
-
-	strncat(query, query_from_clause, sizeof(query) - strlen(query) - 1);
-
-	ret = _get_filtered_query(tmp_filter, locale, uid, &constraints, &bind_params);
-	if (ret != PMINFO_R_OK) {
-		LOGE("Failed to get WHERE clause");
-		goto catch;
-	}
-
-	if (constraints)
-		strncat(query, constraints, sizeof(query) - strlen(query) - 1);
-
-	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
-	if (ret != SQLITE_OK) {
-		LOGE("prepare failed: %s", sqlite3_errmsg(db));
-		ret = PMINFO_R_ERROR;
-		goto catch;
-	}
-
-	ret = __bind_params(stmt, bind_params);
-	if (ret != SQLITE_OK) {
-		LOGE("Failed to bind parameters");
-		goto catch;
-	}
-
-	while (sqlite3_step(stmt) == SQLITE_ROW) {
-		info = calloc(1, sizeof(package_x));
-		if (info == NULL) {
-			LOGE("out of memory");
-			ret = PMINFO_R_ERROR;
-			goto catch;
-		}
-		idx = 0;
-		_save_column_str(stmt, idx++, &info->package);
-		_save_column_str(stmt, idx++, &info->installed_storage);
-		_save_column_str(stmt, idx++, &info->external_path);
-
-		if (flag & PMINFO_APPINFO_GET_BASICINFO) {
-			_save_column_str(stmt, idx++, &info->version);
-			_save_column_str(stmt, idx++, &info->installlocation);
-			_save_column_str(stmt, idx++, &info->removable);
-			_save_column_str(stmt, idx++, &info->preload);
-			_save_column_str(stmt, idx++, &info->readonly);
-			_save_column_str(stmt, idx++, &info->update);
-			_save_column_str(stmt, idx++, &info->appsetting);
-			_save_column_str(stmt, idx++, &info->system);
-			_save_column_str(stmt, idx++, &info->type);
-			_save_column_str(stmt, idx++, &info->package_size);
-			_save_column_str(stmt, idx++, &info->installed_time);
-			_save_column_str(stmt, idx++, &info->storeclient_id);
-			_save_column_str(stmt, idx++, &info->mainapp_id);
-			_save_column_str(stmt, idx++, &info->package_url);
-			_save_column_str(stmt, idx++, &info->root_path);
-			_save_column_str(stmt, idx++, &info->csc_path);
-			_save_column_str(stmt, idx++, &info->nodisplay_setting);
-			_save_column_str(stmt, idx++, &info->api_version);
-			_save_column_str(stmt, idx++, &info->support_disable);
-			_save_column_str(stmt, idx++, &info->tep_name);
-			_save_column_str(stmt, idx++, &info->zip_mount_file);
-			_save_column_str(stmt, idx++, &info->support_mode);
-		}
-
-		info->for_all_users =
-			strdup((uid != global_user_uid) ? "false" : "true");
-
-		if (_pkginfo_get_plugin_execution_info(db, info->package, &info->plugin)) {
-			ret = PMINFO_R_ERROR;
-			goto catch;
-		}
-
-		if (flag & PMINFO_PKGINFO_GET_AUTHOR) {
-			/* TODO : author should be retrieved at package_localized_info */
-			author = calloc(1, sizeof(author_x));
-			if (author == NULL) {
-				ret = PMINFO_R_ERROR;
-				goto catch;
-			}
-			_save_column_str(stmt, idx++, &author->text);
-			_save_column_str(stmt, idx++, &author->email);
-			_save_column_str(stmt, idx++, &author->href);
-			info->author = g_list_prepend(info->author, author);
-		}
-
-		if (flag & PMINFO_PKGINFO_GET_LABEL) {
-			tmp_record = NULL;
-			_save_column_str(stmt, idx++, &tmp_record);
-
-			if (_add_label_info_into_list(locale, tmp_record, &info->label)) {
-				ret = PMINFO_R_ERROR;
-				goto catch;
-			}
-		}
-
-		if (flag & PMINFO_PKGINFO_GET_ICON) {
-			tmp_record = NULL;
-			_save_column_str(stmt, idx++, &tmp_record);
-			if (_add_icon_info_into_list(locale, tmp_record, &info->icon)) {
-				ret = PMINFO_R_ERROR;
-				goto catch;
-			}
-		}
-
-		if (flag & PMINFO_PKGINFO_GET_DESCRIPTION) {
-			tmp_record = NULL;
-			_save_column_str(stmt, idx++, &tmp_record);
-			if (_pkginfo_add_description_info_into_list(locale, tmp_record,
-					&info->description)) {
-				ret = PMINFO_R_ERROR;
-				goto catch;
-			}
-		}
-
-		if (flag & PMINFO_PKGINFO_GET_PRIVILEGE) {
-			if (_pkginfo_get_privilege(db, info->package,
-						&info->privileges)) {
-				ret = PMINFO_R_ERROR;
-				goto catch;
-			}
-		}
-
-		if (flag & PMINFO_PKGINFO_GET_APPDEFINED_PRIVILEGE) {
-			if (_pkginfo_get_appdefined_privilege(db, info->package,
-						&info->appdefined_privileges)) {
-				ret = PMINFO_R_ERROR;
-				goto catch;
-			}
-		}
-
-		if (flag & PMINFO_PKGINFO_GET_DEPENDENCY) {
-			if (_pkginfo_get_dependency(db, info->package,
-						&info->dependencies)) {
-				ret = PMINFO_R_ERROR;
-				goto catch;
-			}
-		}
-
-		if (is_check_storage &&
-				__pkginfo_check_installed_storage(info) != PMINFO_R_OK) {
-			ret = PMINFO_R_ERROR;
-			pkgmgrinfo_basic_free_package(info);
-			info = NULL;
-			continue;
-		}
-
-		g_hash_table_insert(packages, (gpointer)info->package,
-				(gpointer)info);
-	}
-
-	ret = PMINFO_R_OK;
-
-catch:
-	sqlite3_finalize(stmt);
-	sqlite3_close_v2(db);
-
-	if (constraints)
-		free(constraints);
-
-	if (ret != PMINFO_R_OK && info != NULL)
-		pkgmgrinfo_basic_free_package(info);
-
-	if (filter == NULL)
-		pkgmgrinfo_pkginfo_filter_destroy(tmp_filter);
-
-	g_list_free_full(bind_params, free);
-
-	return ret;
-}
-
 static int _pkginfo_get_filtered_foreach_pkginfo(uid_t uid,
 		pkgmgrinfo_filter_x *filter, int flag,
 		pkgmgrinfo_pkg_list_cb pkg_list_cb, void *user_data)
 {
 	int ret;
-	char *locale;
 	package_x *pkg;
 	pkgmgr_pkginfo_x info;
-	pkgmgrinfo_filter_x *tmp_filter = NULL;
 	GHashTable *list;
 	GHashTableIter iter;
 	gpointer value;
 
-	locale = _get_system_locale();
-	if (locale == NULL)
-		return PMINFO_R_ERROR;
-
 	list = g_hash_table_new_full(g_str_hash, g_str_equal, NULL,
 			__free_packages);
-	if (list == NULL) {
-		free(locale);
+	if (list == NULL)
 		return PMINFO_R_ERROR;
-	}
 
-	if (filter != NULL) {
-		tmp_filter = (pkgmgrinfo_filter_x *)filter;
-	} else {
-		ret = pkgmgrinfo_pkginfo_filter_create((void *)&tmp_filter);
-		if (ret != PMINFO_R_OK) {
-			_LOGE("Failed to create filter");
-			g_hash_table_destroy(list);
-			free(locale);
-			return PMINFO_R_ERROR;
-		}
-	}
-
-	if (__check_disable_filter_exist(tmp_filter) == false) {
-		ret = pkgmgrinfo_pkginfo_filter_add_bool(tmp_filter,
+	if (__check_disable_filter_exist(filter) == false) {
+		ret = pkgmgrinfo_pkginfo_filter_add_bool(filter,
 				PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, false);
 		if (ret != PMINFO_R_OK) {
 			_LOGE("Failed to add filter");
 			g_hash_table_destroy(list);
-			free(locale);
 			if (filter == NULL)
-				pkgmgrinfo_pkginfo_filter_destroy(tmp_filter);
+				pkgmgrinfo_pkginfo_filter_destroy(filter);
 			return PMINFO_R_ERROR;
 		}
 	}
 
-	ret = _pkginfo_get_packages(uid, locale, tmp_filter,
-			flag | PMINFO_PKGINFO_GET_BASICINFO, list);
-	if (ret == PMINFO_R_OK && uid != GLOBAL_USER)
-		ret = _pkginfo_get_packages(GLOBAL_USER, locale, tmp_filter,
-				flag | PMINFO_PKGINFO_GET_BASICINFO, list);
-
-	if (ret != PMINFO_R_OK) {
-		g_hash_table_destroy(list);
-		free(locale);
-		if (filter == NULL)
-			pkgmgrinfo_pkginfo_filter_destroy(tmp_filter);
-		return PMINFO_R_ERROR;
-	}
-
+	// TODO: use pkginfo-client APIs.
 	g_hash_table_iter_init(&iter, list);
 	while (g_hash_table_iter_next(&iter, NULL, &value)) {
 		pkg = (package_x *)value;
 		info.uid = uid;
 		info.pkg_info = pkg;
-		info.locale = locale;
+		//info.locale = locale;
 		if (pkg_list_cb(&info, user_data) < 0)
 			break;
 	}
 
 	g_hash_table_destroy(list);
-	free(locale);
-
-	if (filter == NULL)
-		pkgmgrinfo_pkginfo_filter_destroy(tmp_filter);
 
 	return PMINFO_R_OK;
-}
-
-static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
-	pkgmgrinfo_pkginfo_filter_h filter, pkgmgrinfo_pkginfo_h *handle)
-{
-	int ret;
-	char *locale;
-	GHashTable *list;
-	pkgmgr_pkginfo_x *info;
-
-	if (pkgid == NULL || filter == NULL || handle == NULL) {
-			LOGE("invalid parameter");
-			return PMINFO_R_EINVAL;
-	}
-
-	locale = _get_system_locale();
-	if (locale == NULL)
-		return PMINFO_R_ERROR;
-
-	list = g_hash_table_new_full(g_str_hash, g_str_equal, NULL,
-			__free_packages);
-	if (list == NULL) {
-		free(locale);
-		return PMINFO_R_ERROR;
-	}
-
-	ret = _pkginfo_get_packages(uid, locale, filter,
-			PMINFO_PKGINFO_GET_ALL, list);
-	if (!g_hash_table_size(list) && uid != GLOBAL_USER)
-		ret = _pkginfo_get_packages(GLOBAL_USER, locale, filter,
-				PMINFO_PKGINFO_GET_ALL, list);
-
-	if (ret != PMINFO_R_OK) {
-		g_hash_table_destroy(list);
-		free(locale);
-		return ret;
-	}
-
-	if (!g_hash_table_size(list)) {
-		_LOGD("pkginfo for [%s] is not existed for user [%d]",
-				pkgid, uid);
-		g_hash_table_destroy(list);
-		free(locale);
-		return PMINFO_R_ENOENT;
-	}
-
-	info = calloc(1, sizeof(pkgmgr_pkginfo_x));
-	if (info == NULL) {
-		_LOGE("out of memory");
-		g_hash_table_destroy(list);
-		free(locale);
-		return PMINFO_R_ERROR;
-	}
-
-	info->uid = uid;
-	info->pkg_info = (package_x *)g_hash_table_lookup(list, pkgid);
-	info->locale = locale;
-
-	/* just free list only */
-	g_hash_table_steal(list, (gconstpointer)pkgid);
-	g_hash_table_destroy(list);
-
-	*handle = info;
-
-	return ret;
 }
 
 API int pkgmgrinfo_pkginfo_get_usr_pkginfo(const char *pkgid, uid_t uid,
@@ -871,11 +178,18 @@ API int pkgmgrinfo_pkginfo_get_usr_pkginfo(const char *pkgid, uid_t uid,
 {
 	int ret;
 	pkgmgrinfo_pkginfo_filter_h filter;
+	GHashTable *list;
+	pkgmgr_pkginfo_x *info;
 
 	if (pkgid == NULL || handle == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
+
+	list = g_hash_table_new_full(g_str_hash, g_str_equal, NULL,
+			__free_packages);
+	if (list == NULL)
+		return PMINFO_R_ERROR;
 
 	ret = pkgmgrinfo_pkginfo_filter_create(&filter);
 	if (ret != PMINFO_R_OK)
@@ -895,8 +209,31 @@ API int pkgmgrinfo_pkginfo_get_usr_pkginfo(const char *pkgid, uid_t uid,
 		return PMINFO_R_ERROR;
 	}
 
-	ret = _pkgmgrinfo_get_pkginfo(pkgid, uid, filter, handle);
+	/* TODO: use pkginfo-client APIs to get pkginfo using filter. */
+
+
+
+
 	pkgmgrinfo_pkginfo_filter_destroy(filter);
+
+	info = calloc(1, sizeof(pkgmgr_pkginfo_x));
+	if (info == NULL) {
+		_LOGE("out of memory");
+		g_hash_table_destroy(list);
+		return PMINFO_R_ERROR;
+	}
+
+	info->uid = uid;
+	info->pkg_info = (package_x *)g_hash_table_lookup(list, pkgid);
+
+	// TODO: Each parcel will have locale. Use pkginfo-client APIs to get it.
+	//info->locale = locale;
+
+	/* just free list only */
+	g_hash_table_steal(list, (gconstpointer)pkgid);
+	g_hash_table_destroy(list);
+
+	*handle = info;
 
 	return ret;
 }
@@ -911,7 +248,6 @@ API int pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(const char *pkgid,
 		uid_t uid, pkgmgrinfo_pkginfo_h *handle)
 {
 	int ret;
-	char *locale;
 	GHashTable *list;
 	pkgmgrinfo_pkginfo_filter_h filter;
 	pkgmgr_pkginfo_x *info;
@@ -921,13 +257,8 @@ API int pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(const char *pkgid,
 		return PMINFO_R_EINVAL;
 	}
 
-	locale = _get_system_locale();
-	if (locale == NULL)
-		return PMINFO_R_ERROR;
-
 	ret = pkgmgrinfo_pkginfo_filter_create(&filter);
 	if (ret != PMINFO_R_OK) {
-		free(locale);
 		return ret;
 	}
 
@@ -935,7 +266,6 @@ API int pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(const char *pkgid,
 			PMINFO_PKGINFO_PROP_PACKAGE_ID, pkgid);
 	if (ret != PMINFO_R_OK) {
 		pkgmgrinfo_pkginfo_filter_destroy(filter);
-		free(locale);
 		return PMINFO_R_ERROR;
 	}
 
@@ -943,7 +273,6 @@ API int pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(const char *pkgid,
 			PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, true);
 	if (ret != PMINFO_R_OK) {
 		pkgmgrinfo_pkginfo_filter_destroy(filter);
-		free(locale);
 		return PMINFO_R_ERROR;
 	}
 
@@ -951,28 +280,16 @@ API int pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(const char *pkgid,
 			__free_packages);
 	if (list == NULL) {
 		pkgmgrinfo_pkginfo_filter_destroy(filter);
-		free(locale);
 		return PMINFO_R_ERROR;
 	}
 
-	ret = _pkginfo_get_packages(uid, locale, filter,
-			PMINFO_PKGINFO_GET_ALL, list);
-	if (!g_hash_table_size(list) && uid != GLOBAL_USER)
-		ret = _pkginfo_get_packages(GLOBAL_USER, locale, filter,
-				PMINFO_PKGINFO_GET_ALL, list);
+	// TODO: use pkginfo-client APIs.
 
 	pkgmgrinfo_pkginfo_filter_destroy(filter);
-	if (ret != PMINFO_R_OK) {
-		g_hash_table_destroy(list);
-		free(locale);
-		return ret;
-	}
-
 	if (!g_hash_table_size(list)) {
 		_LOGD("disabled pkginfo for [%s] is not existed for user [%d]",
 				pkgid, uid);
 		g_hash_table_destroy(list);
-		free(locale);
 		return PMINFO_R_ENOENT;
 	}
 
@@ -980,13 +297,12 @@ API int pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(const char *pkgid,
 	if (info == NULL) {
 		_LOGE("out of memory");
 		g_hash_table_destroy(list);
-		free(locale);
 		return PMINFO_R_ERROR;
 	}
 
 	info->uid = uid;
 	info->pkg_info = (package_x *)g_hash_table_lookup(list, pkgid);
-	info->locale = locale;
+	//info->locale = locale;
 
 	/* just free list only */
 	g_hash_table_steal(list, (gconstpointer)pkgid);
@@ -1000,7 +316,6 @@ API int pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(const char *pkgid,
 API int pkgmgrinfo_pkginfo_get_usr_all_pkginfo(const char *pkgid, uid_t uid,
 		pkgmgrinfo_pkginfo_h *handle)
 {
-
 	int ret;
 	pkgmgrinfo_pkginfo_filter_h filter;
 
@@ -1027,7 +342,7 @@ API int pkgmgrinfo_pkginfo_get_usr_all_pkginfo(const char *pkgid, uid_t uid,
 		return PMINFO_R_ERROR;
 	}
 
-	ret = _pkgmgrinfo_get_pkginfo(pkgid, uid, filter, handle);
+	// TODO: use pkginfo-client APIs.
 	pkgmgrinfo_pkginfo_filter_destroy(filter);
 
 	return ret;
@@ -1984,7 +1299,6 @@ API int pkgmgrinfo_pkginfo_filter_add_string(pkgmgrinfo_pkginfo_filter_h handle,
 API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h handle, int *count, uid_t uid)
 {
 	int ret;
-	char *locale;
 	GHashTable *list = NULL;
 
 	if (handle == NULL || count == NULL) {
@@ -1992,43 +1306,24 @@ API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h handle, 
 		return PMINFO_R_EINVAL;
 	}
 
-	locale = _get_system_locale();
-	if (locale == NULL)
-		return PMINFO_R_ERROR;
-
 	list = g_hash_table_new_full(g_str_hash, g_str_equal, NULL,
 			__free_packages);
-	if (list == NULL) {
-		free(locale);
+	if (list == NULL)
 		return PMINFO_R_ERROR;
-	}
 
 	if (__check_disable_filter_exist((pkgmgrinfo_filter_x *)handle) == false) {
 		ret = pkgmgrinfo_pkginfo_filter_add_bool(handle,
 				PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, false);
 		if (ret != PMINFO_R_OK) {
-			free(locale);
 			g_hash_table_destroy(list);
 			return PMINFO_R_ERROR;
 		}
 	}
 
-	ret = _pkginfo_get_packages(uid, locale,
-			(pkgmgrinfo_filter_x *)handle, 0, list);
-	if (ret == PMINFO_R_OK && uid != GLOBAL_USER)
-		ret = _pkginfo_get_packages(GLOBAL_USER, locale, handle, 0,
-				list);
-
-	if (ret != PMINFO_R_OK) {
-		g_hash_table_destroy(list);
-		free(locale);
-		return PMINFO_R_ERROR;
-	}
-
+	// TODO: use pkginfo-client APIs to get pkginfo list
 	*count = g_hash_table_size(list);
 
 	g_hash_table_destroy(list);
-	free(locale);
 
 	return PMINFO_R_OK;
 }
@@ -2297,6 +1592,7 @@ static void __free_depends_on(gpointer data)
 	free(dep);
 }
 
+// TODO: need to change this
 API int pkgmgrinfo_pkginfo_foreach_depends_on(pkgmgrinfo_pkginfo_h handle,
 		pkgmgrinfo_pkg_dependency_list_cb dependency_cb,
 		void *user_data)

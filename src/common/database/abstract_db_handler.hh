@@ -17,6 +17,8 @@
 #ifndef ABSTRACT_DB_HANDLER_HH_
 #define ABSTRACT_DB_HANDLER_HH_
 
+#include <string>
+
 #include <sys/types.h>
 #include <sqlite3.h>
 
@@ -34,7 +36,6 @@ class EXPORT_API AbstractDBHandler {
     DB_TYPE_FILE_PKGDB,
     DB_TYPE_FILE_CERTDB,
     DB_TYPE_MEMORY_PKGDB,
-    DB_TYPE_MEMORY_CERTDB,
   };
   enum OperationType {
     OPERATION_TYPE_NONE,
@@ -49,13 +50,17 @@ class EXPORT_API AbstractDBHandler {
  protected:
   bool Connect();
   sqlite3* GetConnection();
+  std::string GetLocale();
   void SetOpType(OperationType type);
   void SetDBType(DBType type);
+  void SetLocale(const std::string& locale);
 
  private:
+  std::string GetDBPath();
   DBType db_type_ = DB_TYPE_NONE;
-  OperationType operation_type_ = OPERATION_TYPE_NONE;
+  OperationType op_type_ = OPERATION_TYPE_NONE;
   uid_t uid_;
+  std::string locale_;
   sqlite3* db_ = nullptr;
 };
 

@@ -40,5 +40,5 @@ class DatabaseTest : public ::testing::Test {
 
 TEST_F(DatabaseTest, AppInfoDBHandler) {
   pd::AppInfoDBHandler db_handler(0);
-  EXPECT_TRUE(db_handler.Execute());
+  EXPECT_FALSE(db_handler.Execute());
 }

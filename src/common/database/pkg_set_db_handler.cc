@@ -16,6 +16,8 @@
 
 #include "pkg_set_db_handler.hh"
 
+#include "pkgmgr_parser_db.h"
+
 namespace pkgmgr_common {
 namespace database {
 
@@ -30,6 +32,13 @@ void PkgSetDBHandler::SetPkgID(std::string pkgid) { pkgid = std::move(pkgid); }
 bool PkgSetDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_WRITE);
   SetDBType(DB_TYPE_FILE_CERTDB);
+  if (!Connect())
+    return false;
+
+  int ret = pkgmgr_parser_insert_pkg_info(package_, uid_);
+  if (ret != PM_PARSER_R_OK)
+    return false;
+
   return true;
 }
 

@@ -16,7 +16,19 @@
 
 #include "appinfo_db_handler.hh"
 
+#include "pkgmgrinfo_internal.h"
+
 #include <list>
+
+namespace {
+
+void _move(gpointer key, gpointer value, gpointer user_data) {
+  application_x* appinfo = static_cast<application_x*>(value);
+  std::list<application_x*>* app_list = static_cast<std::list<application_x*>*>(user_data);
+  app_list->emplace_back(appinfo);
+}
+
+}  // namespace
 
 namespace pkgmgr_common {
 namespace database {
@@ -37,6 +49,18 @@ void AppInfoDBHandler::SetFilter(pkgmgrinfo_filter_x* filter) {
 bool AppInfoDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_READ);
   SetDBType(DB_TYPE_FILE_PKGDB);
+  if (!Connect())
+    return false;
+
+  GHashTable* list;
+  int ret = appinfo_internal_filter_get_list(
+      GetConnection(),filter_, uid_, GetLocale().c_str(), &list);
+  if (ret != PMINFO_R_OK) {
+    // TODO: error log
+    return false;
+  }
+
+  g_hash_table_foreach(list, _move, &handle_list_);
   return true;
 }
 
