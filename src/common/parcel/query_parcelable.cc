@@ -24,15 +24,21 @@
 namespace pkgmgr_common {
 namespace parcel {
 
+QueryParcelable::QueryParcelable()
+    : AbstractParcelable(0, ParcelableType::Query) {}
+
 QueryParcelable::QueryParcelable(uid_t uid, std::string query)
     : AbstractParcelable(uid, ParcelableType::Query), query_(query) {}
 
 void QueryParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
+  AbstractParcelable::WriteToParcel(parcel);
   WriteString(parcel, query_.c_str());
 }
 
 void QueryParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   char *query = nullptr;
+
+  AbstractParcelable::ReadFromParcel(parcel);
   ReadString(parcel, &query);
   query_ = query;
   free(query);

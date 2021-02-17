@@ -21,7 +21,7 @@ class EXPORT_API QueryParcelable : public AbstractParcelable {
     std::unique_ptr<AbstractParcelable> CreateParcel();
   };
 
-  QueryParcelable() = default;
+  QueryParcelable();
   QueryParcelable(uid_t uid, std::string query);
   const std::string& GetQuery();
 

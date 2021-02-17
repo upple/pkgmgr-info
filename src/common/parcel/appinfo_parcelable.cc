@@ -377,6 +377,9 @@ void AppInfoParcelable::ReadSplashscreens(tizen_base::Parcel* parcel, GList** li
   }
 }
 
+AppInfoParcelable::AppInfoParcelable()
+    : AbstractParcelable(0, ParcelableType::AppInfo) {}
+
 AppInfoParcelable::AppInfoParcelable(std::vector<application_x *>&& app_list)
     : app_list_(std::move(app_list)) {}
 
@@ -529,6 +532,7 @@ bool AppInfoParcelable::WriteApplication(tizen_base::Parcel* parcel, application
 }
 
 void AppInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
+  AbstractParcelable::WriteToParcel(parcel);
   WriteInt(parcel, app_list_.size());
 
   for (const auto app : app_list_) {
@@ -537,7 +541,9 @@ void AppInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
 }
 
 void AppInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
+  AbstractParcelable::ReadFromParcel(parcel);
   int len = 0;
+
   ReadInt(parcel, &len);
 
   for (int i = 0; i < len ; ++i) {

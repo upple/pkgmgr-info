@@ -24,6 +24,7 @@
 #include "common/parcel/appinfo_parcelable.hh"
 #include "common/parcel/certinfo_parcelable.hh"
 #include "common/parcel/filter_parcelable.hh"
+#include "common/parcel/parcelable_factory.hh"
 #include "common/parcel/pkginfo_parcelable.hh"
 #include "common/parcel/query_parcelable.hh"
 
@@ -179,4 +180,44 @@ TEST_F(ParcelTest, QueryParcelable) {
   parcel.ReadParcelable(&new_parcelable);
 
   EXPECT_EQ(origin_parcelable.GetQuery(), new_parcelable.GetQuery());
+}
+
+TEST_F(ParcelTest, ParcelableFactory) {
+  tizen_base::Parcel parcel;
+  std::unique_ptr<pp::AbstractParcelable> ptr;
+  pp::AppInfoParcelable appinfo_parcelable;
+  pp::CertInfoParcelable certinfo_parcelable;
+  pp::FilterParcelable filter_parcelable;
+  pp::PkgInfoParcelable pkginfo_parcelable;
+  pp::QueryParcelable query_parcelable;
+
+  parcel.WriteParcelable(appinfo_parcelable);
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0], parcel.GetRaw().size());
+  EXPECT_NE(ptr, nullptr);
+  EXPECT_EQ(ptr->GetType(), pp::ParcelableType::AppInfo);
+  parcel.Clear();
+
+  parcel.WriteParcelable(certinfo_parcelable);
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0], parcel.GetRaw().size());
+  EXPECT_NE(ptr, nullptr);
+  EXPECT_EQ(ptr->GetType(), pp::ParcelableType::CertInfo);
+  parcel.Clear();
+
+  parcel.WriteParcelable(filter_parcelable);
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0], parcel.GetRaw().size());
+  EXPECT_NE(ptr, nullptr);
+  EXPECT_EQ(ptr->GetType(), pp::ParcelableType::Filter);
+  parcel.Clear();
+
+  parcel.WriteParcelable(pkginfo_parcelable);
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0], parcel.GetRaw().size());
+  EXPECT_NE(ptr, nullptr);
+  EXPECT_EQ(ptr->GetType(), pp::ParcelableType::PkgInfo);
+  parcel.Clear();
+
+  parcel.WriteParcelable(query_parcelable);
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0], parcel.GetRaw().size());
+  EXPECT_NE(ptr, nullptr);
+  EXPECT_EQ(ptr->GetType(), pp::ParcelableType::Query);
+  parcel.Clear();
 }

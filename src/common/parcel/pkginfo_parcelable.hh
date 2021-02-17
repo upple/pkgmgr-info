@@ -21,7 +21,7 @@ class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
     std::unique_ptr<AbstractParcelable> CreateParcel();
   };
 
-  PkgInfoParcelable() = default;
+  PkgInfoParcelable();
   PkgInfoParcelable(std::vector<package_x *>&& pkg_list);
   ~PkgInfoParcelable();
   const std::vector<package_x *>& GetPkgInfo();

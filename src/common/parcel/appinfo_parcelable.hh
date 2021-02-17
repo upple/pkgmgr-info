@@ -21,7 +21,7 @@ class EXPORT_API AppInfoParcelable : public AbstractParcelable {
     std::unique_ptr<AbstractParcelable> CreateParcel();
   };
 
-  AppInfoParcelable() = default;
+  AppInfoParcelable();
   AppInfoParcelable(std::vector<application_x *>&& app_list);
   ~AppInfoParcelable();
   const std::vector<application_x *>& GetAppInfo();
