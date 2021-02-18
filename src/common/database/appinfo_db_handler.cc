@@ -54,7 +54,7 @@ bool AppInfoDBHandler::Execute() {
 
   GHashTable* list;
   int ret = appinfo_internal_filter_get_list(
-      GetConnection(),filter_, uid_, GetLocale().c_str(), &list);
+      GetConnection(), filter_, uid_, GetLocale().c_str(), &list);
   if (ret != PMINFO_R_OK) {
     // TODO: error log
     return false;
