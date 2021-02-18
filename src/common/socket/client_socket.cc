@@ -28,32 +28,9 @@ namespace pkgmgr_common {
 namespace socket {
 
 ClientSocket::ClientSocket(std::string path) : AbstractSocket(std::move(path)) {
-  int retry_cnt = 2;
-  int ret = Create();
-  if (ret < 0) return;
-
-  do {
-    ret = Connect();
-    if (ret == 0) {
-      break;
-    } else if (ret < -1) {
-      LOGE("Maybe peer not launched or peer dead. path(%s), fd(%d)",
-           GetPath().c_str(), GetFd());
-      usleep(100 * 1000);
-      --retry_cnt;
-    } else if (ret < 0) {
-      LOGE("Failed to connect to socket(%s), fd(%d)", GetPath().c_str(),
-           GetFd());
-      return;
-    }
-  } while (retry_cnt > 0);
-
-  if (retry_cnt == 0) return;
-
-  SetTimeout(5);
 }
 
-ClientSocket::~ClientSocket() { Destroy(); }
+ClientSocket::~ClientSocket() {}
 
 void ClientSocket::SetTimeout(int timeout_msec) {
   if (timeout_msec == -1) timeout_msec = 5000;
@@ -70,7 +47,31 @@ void ClientSocket::SetTimeout(int timeout_msec) {
   if (ret < 0) LOGE("setsockopt() is failed. fd(%d), errno(%d)", fd_, errno);
 }
 
-int ClientSocket::Connect() {
+bool ClientSocket::Connect() {
+  if (Create() < 0) return false;
+  SetTimeout(5000);
+  int ret = -1;
+  int retry_cnt = 3;
+  do {
+    ret = TryConnection();
+    if (ret == 0) {
+      break;
+    } else if (ret < -1) {
+      LOGE("Maybe peer not launched or peer dead. path(%s), fd(%d)",
+           GetPath().c_str(), GetFd());
+      usleep(100 * 1000);
+      --retry_cnt;
+    } else if (ret < 0) {
+      LOGE("Failed to connect to socket(%s), fd(%d)", GetPath().c_str(),
+           GetFd());
+      return false;
+    }
+  } while (retry_cnt > 0);
+
+  return (retry_cnt > 0);
+}
+
+int ClientSocket::TryConnection() {
   int flags = fcntl(fd_, F_GETFL, 0);
   fcntl(fd_, F_SETFL, flags | O_NONBLOCK);
 

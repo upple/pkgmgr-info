@@ -26,9 +26,10 @@ class EXPORT_API ClientSocket: public AbstractSocket {
  public:
   ClientSocket(std::string path);
   ~ClientSocket();
+  bool Connect();
 
  private:
-  int Connect();
+  int TryConnection();
   void SetTimeout(int timeout_msec);
 };
 

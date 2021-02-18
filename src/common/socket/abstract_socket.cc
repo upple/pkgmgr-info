@@ -32,7 +32,7 @@ AbstractSocket::AbstractSocket(std::string path)
 
 AbstractSocket::AbstractSocket(int fd) : fd_(fd), addr_{} {}
 
-AbstractSocket::~AbstractSocket() { Destroy(); }
+AbstractSocket::~AbstractSocket() {}
 
 int AbstractSocket::SendData(const void* buf, unsigned int size) {
   auto buffer = static_cast<const unsigned char*>(buf);
@@ -60,15 +60,15 @@ int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
   while (left) {
     ssize_t recv_byte = recv(fd_, buffer, left, 0);
     if (recv_byte == 0) {
-      LOGW("Socket was disconnected. fd(%d)", fd_);
-      return -ECOMM;
+      LOGW("Socket was disconnected. fd(%d), errno(%d)", fd_, errno);
+      return -errno;
     } else if (recv_byte < 0) {
       if (errno == EINTR) {
         continue;
       } else if (errno == EAGAIN) {
         if (is_blocking) {
-          LOGE("Timed out. fd(%d)", fd_);
-          return -EAGAIN;
+          LOGE("Timed out. fd(%d), errno(%d)", fd_, errno);
+          return -errno;
         }
 
         continue;
@@ -102,6 +102,7 @@ void AbstractSocket::SetOption() {
 }
 
 int AbstractSocket::Create() {
+  if (fd_ != -1) return 0;
   fd_ = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
   if (fd_ < 0) {
     LOGE("socket() is failed. errno(%d)", errno);
@@ -110,11 +111,16 @@ int AbstractSocket::Create() {
 
   addr_.sun_family = AF_UNIX;
   snprintf(addr_.sun_path, sizeof(addr_.sun_path), "%s", path_.c_str());
+  SetOption();
   return 0;
 }
 
-void AbstractSocket::Destroy() {
-  if (fd_ > 0) close(fd_);
+void AbstractSocket::Disconnect() {
+  if (fd_ > 0) {
+    LOGW("Close fd(%d)", fd_);
+    close(fd_);
+  }
+  fd_ = -1;
 }
 
 }  // namespace socket

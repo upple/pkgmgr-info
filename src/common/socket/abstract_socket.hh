@@ -36,6 +36,7 @@ class EXPORT_API AbstractSocket {
 
   int SendData(const void* buf, unsigned int len);
   int ReceiveData(void* buf, unsigned int len);
+  void Disconnect();
 
   int GetFd();
   std::string GetPath();
@@ -43,7 +44,6 @@ class EXPORT_API AbstractSocket {
  protected:
   void SetOption();
   int Create();
-  void Destroy();
 
  protected:
   std::string path_;
