@@ -174,25 +174,17 @@ TEST_F(ParcelTest, CertInfoParcelable) {
 
 TEST_F(ParcelTest, ResultParcelable) {
   tizen_base::Parcel parcel;
-  std::vector<std::tuple<char *, int>> vt;
-  vt.emplace_back(std::make_tuple(strdup("a"), 1));
-  vt.emplace_back(std::make_tuple(strdup("c"), 2));
+  std::vector<std::vector<std::string>> vt {
+    { "a1", "a2" },
+    { "b1", "b2" }
+  };
 
-  pp::ResultParcelable<char *, int> origin_parcelable(std::move(vt));
-  pp::ResultParcelable<char *, int> new_parcelable;
+  pp::ResultParcelable origin_parcelable(std::move(vt));
+  pp::ResultParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
 
-  const std::vector<std::tuple<char *, int>>& origin_result = origin_parcelable.GetResult();
-  const std::vector<std::tuple<char *, int>>& new_result = new_parcelable.GetResult();
-
-  EXPECT_EQ(origin_result.size(), new_result.size());
-  for (unsigned int i = 0; i < origin_result.size(); ++i) {
-    const std::tuple<char *, int> a = origin_result[i];
-    const std::tuple<char *, int> b = new_result[i];
-    EXPECT_EQ(strcmp(std::get<0>(a), std::get<0>(b)), 0);
-    EXPECT_EQ(std::get<1>(a), std::get<1>(b));
-  }
+  EXPECT_EQ(origin_parcelable.GetResult(), new_parcelable.GetResult());
 }
 
 TEST_F(ParcelTest, QueryParcelable) {
@@ -215,6 +207,7 @@ TEST_F(ParcelTest, ParcelableFactory) {
   pp::FilterParcelable filter_parcelable;
   pp::PkgInfoParcelable pkginfo_parcelable;
   pp::QueryParcelable query_parcelable;
+  pp::ResultParcelable result_parcelable;
 
   parcel.WriteParcelable(appinfo_parcelable);
   ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0], parcel.GetRaw().size());
@@ -244,5 +237,11 @@ TEST_F(ParcelTest, ParcelableFactory) {
   ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0], parcel.GetRaw().size());
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::Query);
+  parcel.Clear();
+
+  parcel.WriteParcelable(result_parcelable);
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0], parcel.GetRaw().size());
+  EXPECT_NE(ptr, nullptr);
+  EXPECT_EQ(ptr->GetType(), pp::ParcelableType::Result);
   parcel.Clear();
 }

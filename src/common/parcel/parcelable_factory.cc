@@ -24,8 +24,7 @@
 #include "filter_parcelable.hh"
 #include "pkginfo_parcelable.hh"
 #include "query_parcelable.hh"
-
-#include <iostream>
+#include "result_parcelable.hh"
 
 namespace pkgmgr_common {
 namespace parcel {
@@ -57,7 +56,6 @@ std::unique_ptr<AbstractParcelable> ParcelableFactory::CreateParcel(
       parcel.ReadParcelable(res.get());
       break;
     case ParcelableType::CertInfo:
-      std::cout << "make certinfo parcelable" << std::endl;
       res = std::make_unique<CertInfoParcelable>();
       parcel.ReadParcelable(res.get());
       break;
@@ -71,6 +69,10 @@ std::unique_ptr<AbstractParcelable> ParcelableFactory::CreateParcel(
       break;
     case ParcelableType::Query:
       res = std::make_unique<QueryParcelable>();
+      parcel.ReadParcelable(res.get());
+      break;
+    case ParcelableType::Result:
+      res = std::make_unique<ResultParcelable>();
       parcel.ReadParcelable(res.get());
       break;
     case ParcelableType::Unknown:
