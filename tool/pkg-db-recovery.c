@@ -366,7 +366,6 @@ static bool __check_db_schema(const char *db_path,
 	char *schema_in_library, *schema_in_db;
 	static const char table_schema_query[] =
 			"SELECT sql from sqlite_master WHERE name=?";
-	char buf[BUFSIZE];
 	sqlite3 *db;
 
 	ret = sqlite3_open_v2(db_path, &db,

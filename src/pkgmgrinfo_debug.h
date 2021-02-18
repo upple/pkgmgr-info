@@ -47,12 +47,12 @@
 
 #define PKGMGR_INFO_BEGIN() \
 	do { \
-		LOGD(COLOR_BLUE"BEGIN >>>>"COLOR_END); \
+		LOGD(COLOR_BLUE "BEGIN >>>>" COLOR_END); \
 	} while (0)
 
 #define PKGMGR_INFO_END() \
 	do { \
-		LOGD(COLOR_BLUE"END <<<<"COLOR_END); \
+		LOGD(COLOR_BLUE "END <<<<" COLOR_END); \
 	} while (0)
 
 #else
