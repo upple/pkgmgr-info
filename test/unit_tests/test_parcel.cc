@@ -19,6 +19,7 @@
 #include <cstdio>
 #include <parcel.hh>
 #include <iostream>
+#include <tuple>
 
 #include "common/parcel/abstract_parcelable.hh"
 #include "common/parcel/appinfo_parcelable.hh"
@@ -27,6 +28,7 @@
 #include "common/parcel/parcelable_factory.hh"
 #include "common/parcel/pkginfo_parcelable.hh"
 #include "common/parcel/query_parcelable.hh"
+#include "common/parcel/result_parcelable.hh"
 
 #include "pkgmgrinfo_basic.h"
 
@@ -168,6 +170,29 @@ TEST_F(ParcelTest, CertInfoParcelable) {
 
   EXPECT_TRUE(IsEqualCertInfo(
       origin_parcelable.GetCertInfo(), new_parcelable.GetCertInfo()));
+}
+
+TEST_F(ParcelTest, ResultParcelable) {
+  tizen_base::Parcel parcel;
+  std::vector<std::tuple<char *, int>> vt;
+  vt.emplace_back(std::make_tuple(strdup("a"), 1));
+  vt.emplace_back(std::make_tuple(strdup("c"), 2));
+
+  pp::ResultParcelable<char *, int> origin_parcelable(std::move(vt));
+  pp::ResultParcelable<char *, int> new_parcelable;
+  parcel.WriteParcelable(origin_parcelable);
+  parcel.ReadParcelable(&new_parcelable);
+
+  const std::vector<std::tuple<char *, int>>& origin_result = origin_parcelable.GetResult();
+  const std::vector<std::tuple<char *, int>>& new_result = new_parcelable.GetResult();
+
+  EXPECT_EQ(origin_result.size(), new_result.size());
+  for (unsigned int i = 0; i < origin_result.size(); ++i) {
+    const std::tuple<char *, int> a = origin_result[i];
+    const std::tuple<char *, int> b = new_result[i];
+    EXPECT_EQ(strcmp(std::get<0>(a), std::get<0>(b)), 0);
+    EXPECT_EQ(std::get<1>(a), std::get<1>(b));
+  }
 }
 
 TEST_F(ParcelTest, QueryParcelable) {

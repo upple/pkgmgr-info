@@ -14,23 +14,53 @@
  * limitations under the License.
  */
 
+#include <glib-unix.h>
+#include <vconf.h>
+
 #include <string>
 
 #include "pkg_request.hh"
 #include "runner.hh"
+#include "pkgmgrinfo_debug.h"
+
+#ifdef LOG_TAG
+#undef LOG_TAG
+#endif
+#define LOG_TAG "PKGMGR_INFO"
 
 namespace pkgmgr_server {
 
+static const std::string SOCK_PATH = "/run/pkgmgr-info-server";
+
 Runner::Runner(int thread_num) : thread_num_(thread_num) {
-  /* TODO implement code */
+  server_ = std::make_unique<pkgmgr_common::socket::ServerSocket>(SOCK_PATH);
+  thread_pool_ = std::make_unique<WorkerThread>(thread_num_);
+  g_unix_fd_add(server_->GetFd(), G_IO_IN, OnReceiveRequest, this);
+  vconf_notify_key_changed(VCONFKEY_LANGSET, OnLanguageChange, this);
+  thread_pool_->SetLocale(vconf_get_str(VCONFKEY_LANGSET));
+  LOGI("Start Runner");
 }
 
-void Runner::OnReceiveRequest(pkgmgr_common::socket::AbstractSocket socket) {
-  /* TODO implement code */
+int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
+  auto runner = static_cast<Runner*>(user_data);
+  int client_fd = runner->server_->Accept();
+  if (client_fd < 0) {
+    LOGE("Failed to Accept. (%d)", client_fd);
+    return G_SOURCE_CONTINUE;
+  }
+
+  runner->QueueRequest(client_fd);
+  return G_SOURCE_CONTINUE;
 }
 
-bool Runner::QueueRequest(pkgmgr_common::socket::AbstractSocket socket) {
-  /* TODO implement code */
+void Runner::OnLanguageChange(keynode_t* key, void* user_data) {
+  auto runner = static_cast<Runner*>(user_data);
+  runner->thread_pool_->SetLocale(vconf_get_str(VCONFKEY_LANGSET));
+}
+
+bool Runner::QueueRequest(int client_fd) {
+  auto req = std::make_shared<PkgRequest>(client_fd);
+  thread_pool_->PushQueue(req);
   return true;
 }
 
