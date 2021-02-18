@@ -34,7 +34,7 @@ namespace pkgmgr_server {
 class EXPORT_API Runner {
  public:
   Runner(int thread_num);
-  ~Runner() = default;
+  ~Runner();
 
  private:
   static int OnReceiveRequest(int fd, GIOCondition cond, void* user_data);
@@ -42,6 +42,7 @@ class EXPORT_API Runner {
   bool QueueRequest(int client_fd);
 
  private:
+  int sid_;
   int thread_num_;
   std::unique_ptr<pkgmgr_common::socket::ServerSocket> server_;
   std::unique_ptr<WorkerThread> thread_pool_;
