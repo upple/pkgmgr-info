@@ -15,14 +15,16 @@
  */
 
 #include "parcelable_factory.hh"
-#include "pkgmgrinfo_debug.h"
+
+#include <parcel.hh>
 
 #include "abstract_parcelable.hh"
 #include "appinfo_parcelable.hh"
 #include "certinfo_parcelable.hh"
 #include "filter_parcelable.hh"
 #include "pkginfo_parcelable.hh"
-#include "string_parcelable.hh"
+#include "query_parcelable.hh"
+#include "result_parcelable.hh"
 
 namespace pkgmgr_common {
 namespace parcel {
@@ -35,9 +37,50 @@ ParcelableFactory& ParcelableFactory::GetInst() {
   return instance;
 }
 
-std::unique_ptr<AbstractParcelable> ParcelableFactory::CreateParcel(unsigned char* data,
-    int size) {
-  return nullptr;
+std::unique_ptr<AbstractParcelable> ParcelableFactory::CreateParcel(
+    const unsigned char* data, int size) {
+  int tmp;
+  std::unique_ptr<AbstractParcelable> res = nullptr;
+  tizen_base::Parcel parcel(data, size);
+
+  parcel.ReadInt32(&tmp);
+  if (tmp != 1)
+    return nullptr;
+  parcel.ReadInt32(&tmp);
+  parcel.ResetReader();
+  ParcelableType type = static_cast<ParcelableType>(tmp);
+
+  switch (type) {
+    case ParcelableType::AppInfo:
+      res = std::make_unique<AppInfoParcelable>();
+      parcel.ReadParcelable(res.get());
+      break;
+    case ParcelableType::CertInfo:
+      res = std::make_unique<CertInfoParcelable>();
+      parcel.ReadParcelable(res.get());
+      break;
+    case ParcelableType::Filter:
+      res = std::make_unique<FilterParcelable>();
+      parcel.ReadParcelable(res.get());
+      break;
+    case ParcelableType::PkgInfo:
+      res = std::make_unique<PkgInfoParcelable>();
+      parcel.ReadParcelable(res.get());
+      break;
+    case ParcelableType::Query:
+      res = std::make_unique<QueryParcelable>();
+      parcel.ReadParcelable(res.get());
+      break;
+    case ParcelableType::Result:
+      res = std::make_unique<ResultParcelable>();
+      parcel.ReadParcelable(res.get());
+      break;
+    case ParcelableType::Unknown:
+      break;
+    default:
+      break;
+  }
+  return res;
 }
 
 }  // namespace parcel

@@ -21,7 +21,7 @@ class EXPORT_API FilterParcelable : public AbstractParcelable {
     std::unique_ptr<AbstractParcelable> CreateParcel();
   };
 
-  FilterParcelable() : uid_(0), filter_(nullptr), flag_(0) {}
+  FilterParcelable();
   FilterParcelable(uid_t uid, pkgmgrinfo_filter_x *filter, int flag);
   ~FilterParcelable();
   const pkgmgrinfo_filter_x* GetFilter();

@@ -434,6 +434,9 @@ package_x *PkgInfoParcelable::ReadPackage(tizen_base::Parcel* parcel) {
   return package;
 }
 
+PkgInfoParcelable::PkgInfoParcelable()
+    : AbstractParcelable(0, ParcelableType::PkgInfo) {}
+
 PkgInfoParcelable::PkgInfoParcelable(std::vector<package_x *>&& pkg_list)
     : pkg_list_(std::move(pkg_list)) {}
 
@@ -448,6 +451,7 @@ const std::vector<package_x *>& PkgInfoParcelable::GetPkgInfo() {
 }
 
 void PkgInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
+  AbstractParcelable::WriteToParcel(parcel);
   WriteInt(parcel, pkg_list_.size());
 
   for (auto pkg : pkg_list_) {
@@ -457,6 +461,8 @@ void PkgInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
 
 void PkgInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   int len = 0;
+
+  AbstractParcelable::ReadFromParcel(parcel);
   ReadInt(parcel, &len);
 
   for (int i = 0; i < len ; ++i) {

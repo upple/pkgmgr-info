@@ -17,13 +17,12 @@ namespace parcel {
 
 enum ParcelableType {
   Unknown = -1,
-  AppCtrlPrivInfo,
   AppInfo,
   CertInfo,
-  DataCtrlInfo,
   Filter,
   PkgInfo,
-  String,
+  Query,
+  Result,
 };
 
 class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
@@ -40,6 +39,9 @@ class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
   uid_t GetUid();
   void SetUid(uid_t uid);
   ParcelableType GetType();
+
+  void WriteToParcel(tizen_base::Parcel* parcel) const override;
+  void ReadFromParcel(tizen_base::Parcel* parcel) override;
 
  protected:
   bool ReadString(tizen_base::Parcel* parcel, char **val);

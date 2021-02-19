@@ -17,8 +17,6 @@
 
 #include <cstring>
 
-#include <iostream>
-
 namespace pkgmgr_common {
 namespace parcel {
 
@@ -52,6 +50,20 @@ void AbstractParcelable::WriteString(tizen_base::Parcel* parcel, const char* str
   }
   parcel->WriteBool(false);
   parcel->WriteCString(str);
+}
+
+void AbstractParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
+  WriteInt(parcel, type_);
+  WriteInt(parcel, uid_);
+}
+
+void AbstractParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
+  int uid, type;
+  ReadInt(parcel, &type);
+  ReadInt(parcel, &uid);
+
+  uid_ = uid;
+  type_ = static_cast<ParcelableType>(type);
 }
 
 uid_t AbstractParcelable::GetUid() { return uid_; }

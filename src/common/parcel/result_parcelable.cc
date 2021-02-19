@@ -22,131 +22,66 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-void RemoveArgs() {}
+ResultParcelable::ResultParcelable()
+    : AbstractParcelable(0, ParcelableType::Result), row_(0), col_(0) {}
 
-void RemoveArg(char *str) {
-  if (str == nullptr)
+ResultParcelable::ResultParcelable(
+    std::vector<std::vector<std::string>>&& results)
+        : AbstractParcelable(0, ParcelableType::Result),
+            results_(std::move(results)) {
+  row_ = results_.size();
+  if (row_ == 0) {
+    col_ = 0;
     return;
+  }
 
-  free(str);
-}
-
-void RemoveArg(int n) {}
-
-template<typename T, typename... SubArgs>
-void RemoveArgs(T t, SubArgs... args) {
-  RemoveArg(t);
-  RemoveArgs(args...);
-}
-
-template<typename... Args>
-ResultParcelable<Args...>::ResultParcelable(
-    std::vector<std::tuple<Args...>>&& args) : args_(std::move(args)) {}
-
-template<typename... Args>
-ResultParcelable<Args...>::~ResultParcelable() {
-  for (auto& arg : args_) {
-    std::apply([](auto&... xs) {
-                  (RemoveArgs(xs), ...);
-                 }, arg);
+  col_ = results_[0].size();
+  for (const auto& cols : results_) {
+    if (col_ != cols.size()) {
+      row_ = 0;
+      col_ = 0;
+      results_.clear();
+      return;
+    }
   }
 }
 
-template<typename... Args>
-void ResultParcelable<Args...>::WriteToParcel(
-    tizen_base::Parcel* parcel) const {
-  WriteInt(parcel, args_.size());
+void ResultParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
+  AbstractParcelable::WriteToParcel(parcel);
+  parcel->WriteUInt32(row_);
+  parcel->WriteUInt32(col_);
 
-  for (const std::tuple<Args...>& arg : args_) {
-    auto tmp_tuple = std::tuple_cat(std::make_tuple(this, parcel), arg);
-    std::apply([](const ResultParcelable<Args...> *a,
-                      tizen_base::Parcel *parcel, auto&... xs) {
-                  (a->WriteArgs(parcel, xs), ...);
-                 }, tmp_tuple);
+  for (const auto& cols : results_) {
+    for (const auto& str : cols)
+      parcel->WriteString(str);
   }
 }
 
-template <std::size_t... Ns , typename... Ts>
-auto tail_impl(std::index_sequence<Ns...> , std::tuple<Ts...> t) {
-  return  std::make_tuple(std::get<Ns+2u>(t)...);
-}
+void ResultParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
+  AbstractParcelable::ReadFromParcel(parcel);
+  parcel->ReadUInt32(&row_);
+  parcel->ReadUInt32(&col_);
 
-template <typename... Ts>
-auto tail(std::tuple<Ts...> t) {
-  return  tail_impl(std::make_index_sequence<sizeof...(Ts) - 2u>(), t);
-}
+  for (unsigned int i = 0; i < row_; ++i) {
+    std::vector<std::string> vt;
+    for (unsigned int j = 0; j < col_; ++j)
+      vt.emplace_back(parcel->ReadString());
 
-template<typename... Args>
-void ResultParcelable<Args...>::ReadFromParcel(tizen_base::Parcel* parcel) {
-  int len = 0;
-  ReadInt(parcel, &len);
-
-  for (int i = 0; i < len ; ++i) {
-    std::tuple<ResultParcelable<Args...> *, tizen_base::Parcel *, Args...> tmp_tuple;
-    std::get<0>(tmp_tuple) = this;
-    std::get<1>(tmp_tuple) = parcel;
-    std::apply([](ResultParcelable<Args...> *a,
-                      tizen_base::Parcel *parcel, auto&... xs) {
-                  (a->ReadArgs(parcel, &xs), ...);
-                 }, tmp_tuple);
-    auto result = tail(tmp_tuple);
-    args_.emplace_back(std::move(result));
+    results_.emplace_back(std::move(vt));
   }
 }
 
-template<typename... Args>
-const std::vector<std::tuple<Args...>>& ResultParcelable<Args...>::GetResult() {
-  return args_;
+const std::vector<std::vector<std::string>>& ResultParcelable::GetResult() {
+  return results_;
 }
 
-template<typename... Args>
-template<typename T, typename... SubArgs>
-void ResultParcelable<Args...>::WriteArgs(
-    tizen_base::Parcel* parcel, const T& t, const SubArgs&... args) const {
-  WriteArg(parcel, t);
-  WriteArgs(parcel, args...);
+unsigned int ResultParcelable::GetRaw() {
+  return row_;
 }
 
-template<typename... Args>
-void ResultParcelable<Args...>::WriteArgs(tizen_base::Parcel *parcel) const {}
-
-template<typename... Args>
-void ResultParcelable<Args...>::WriteArg(
-    tizen_base::Parcel* parcel, const char *str) const {
-  WriteString(parcel, str);
+unsigned int ResultParcelable::GetCol() {
+  return col_;
 }
-
-template<typename... Args>
-void ResultParcelable<Args...>::WriteArg(
-    tizen_base::Parcel* parcel, const int n) const {
-  WriteInt(parcel, n);
-}
-
-template<typename... Args>
-void ResultParcelable<Args...>::ReadArgs(tizen_base::Parcel* parcel) {}
-
-template<typename... Args>
-template<typename T, typename... SubArgs>
-void ResultParcelable<Args...>::ReadArgs(
-    tizen_base::Parcel* parcel, T* t, SubArgs*... args) {
-  ReadArg(parcel, t);
-  ReadArgs(parcel, args...);
-}
-
-template<typename... Args>
-void ResultParcelable<Args...>::ReadArg(
-    tizen_base::Parcel* parcel, char **str) {
-  ReadString(parcel, str);
-}
-
-template<typename... Args>
-void ResultParcelable<Args...>::ReadArg(
-    tizen_base::Parcel* parcel, int* n) {
-  ReadInt(parcel, n);
-}
-
-// for unit test
-template class ResultParcelable<char *, int>;
 
 }  // namespace parcel
 }  // namespace pkgmgr_common

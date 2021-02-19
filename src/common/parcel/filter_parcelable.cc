@@ -25,6 +25,10 @@
 namespace pkgmgr_common {
 namespace parcel {
 
+FilterParcelable::FilterParcelable() :
+    AbstractParcelable(0, ParcelableType::Filter),
+        uid_(0), filter_(nullptr), flag_(0) {}
+
 FilterParcelable::FilterParcelable(uid_t uid, pkgmgrinfo_filter_x *filter,
     int flag) : AbstractParcelable(uid, ParcelableType::Filter),
         filter_(filter), flag_(flag) {}
@@ -42,17 +46,24 @@ int FilterParcelable::GetFlag() {
 }
 
 void FilterParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
+  AbstractParcelable::WriteToParcel(parcel);
   WriteInt(parcel, flag_);
   WriteFilter(parcel, filter_);
 }
 
 void FilterParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
+  AbstractParcelable::ReadFromParcel(parcel);
   ReadInt(parcel, &flag_);
   ReadFilter(parcel);
 }
 
 bool FilterParcelable::WriteFilter(
     tizen_base::Parcel* parcel, pkgmgrinfo_filter_x *filter) const {
+  if (filter == nullptr) {
+    parcel->WriteBool(true);
+    return true;
+  }
+  parcel->WriteBool(false);
   WriteInt(parcel, filter->uid);
 
   WriteInt(parcel, g_slist_length(filter->list));
@@ -68,7 +79,14 @@ bool FilterParcelable::WriteFilter(
 }
 
 void FilterParcelable::ReadFilter(tizen_base::Parcel* parcel) {
+  bool is_null = false;
   int val = 0;
+  if (parcel->ReadBool(&is_null) != TIZEN_ERROR_NONE)
+    return;
+
+  if (is_null)
+    return;
+
   filter_ = reinterpret_cast<pkgmgrinfo_filter_x *>(
       calloc(1, sizeof(pkgmgrinfo_filter_x)));
   ReadInt(parcel, &val);
