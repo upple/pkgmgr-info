@@ -6,6 +6,7 @@
 #define SERVER_ABSTRACT_REQUEST_HANDLER_HH_
 
 #include <string>
+#include <parcel.hh>
 
 namespace pkgmgr_server {
 namespace request_handler {
@@ -17,9 +18,9 @@ namespace request_handler {
 class EXPORT_API AbstractRequestHandler {
  public:
   virtual ~AbstractRequestHandler() = default;
-  virtual bool HandleRequest(std::string data, std::string locale) = 0;
+  virtual bool HandleRequest(unsigned char* data, int size, std::string locale) = 0;
 
-  virtual std::string GetResult() = 0;
+  virtual std::vector<uint8_t> GetResult() = 0;
 };
 
 }  // namespace request_handler

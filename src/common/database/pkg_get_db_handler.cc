@@ -22,7 +22,7 @@ namespace {
 
 void _move(gpointer key, gpointer value, gpointer user_data) {
   package_x* appinfo = static_cast<package_x*>(value);
-  std::list<package_x*>* app_list = static_cast<std::list<package_x*>*>(user_data);
+  std::vector<package_x*>* app_list = static_cast<std::vector<package_x*>*>(user_data);
   app_list->emplace_back(appinfo);
 }
 
@@ -36,7 +36,9 @@ PkgGetDBHandler::PkgGetDBHandler(uid_t uid)
 
 PkgGetDBHandler::~PkgGetDBHandler() {}
 
-std::list<package_x*> PkgGetDBHandler::GetPkgHandle() { return handle_list_; }
+std::vector<package_x*> PkgGetDBHandler::GetPkgHandle() {
+  return std::move(handle_list_);
+}
 
 void PkgGetDBHandler::SetFilter(pkgmgrinfo_filter_x* filter) {
   filter_ = filter;
@@ -58,6 +60,8 @@ bool PkgGetDBHandler::Execute() {
   }
 
   g_hash_table_foreach(list, _move, &handle_list_);
+  g_hash_table_destroy(list);
+
   return true;
 }
 

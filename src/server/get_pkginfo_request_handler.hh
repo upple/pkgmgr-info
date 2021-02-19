@@ -6,6 +6,7 @@
 #define SERVER_GET_PKGINFO_REQUEST_HANDLER_HH_
 
 #include "abstract_request_handler.hh"
+#include "../common/parcel/pkginfo_parcelable.hh"
 
 #include <string>
 
@@ -18,9 +19,13 @@ namespace request_handler {
 
 class EXPORT_API GetPkginfoRequestHandler : public AbstractRequestHandler {
  public:
-  bool HandleRequest(std::string data, std::string locale) override;
+  bool HandleRequest(unsigned char* data, int size, std::string locale) override;
 
-  std::string GetResult() override;
+  std::vector<uint8_t> GetResult() override;
+
+ private:
+  std::shared_ptr<pkgmgr_common::parcel::PkgInfoParcelable> result_;
+
 };
 
 }  // namespace request_handler

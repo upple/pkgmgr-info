@@ -6,6 +6,8 @@
 #define SERVER_QUERY_REQUEST_HANDLER_HH_
 
 #include "abstract_request_handler.hh"
+#include "../common/parcel/result_parcelable.hh"
+
 
 #include <string>
 
@@ -18,9 +20,13 @@ namespace request_handler {
 
 class EXPORT_API QueryRequestHandler : public AbstractRequestHandler {
  public:
-  bool HandleRequest(std::string data, std::string locale) override;
+  bool HandleRequest(unsigned char* data, int size, std::string locale) override;
 
-  std::string GetResult() override;
+  std::vector<uint8_t> GetResult() override;
+
+private:
+ std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> result_;
+
 };
 
 }  // namespace request_handler

@@ -18,9 +18,9 @@ namespace request_handler {
 
 class EXPORT_API SetCertRequestHandler : public AbstractRequestHandler {
  public:
-  bool HandleRequest(std::string data, std::string locale) override;
+  bool HandleRequest(unsigned char* data, int size, std::string locale) override;
 
-  std::string GetResult() override;
+  std::vector<uint8_t> GetResult() override;
 };
 
 }  // namespace request_handler

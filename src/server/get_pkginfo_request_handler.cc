@@ -2,22 +2,45 @@
 // Use of this source code is governed by an apache-2.0 license that can be
 // found in the LICENSE file.
 
+#include "../common/parcel/parcelable_factory.hh"
+#include "../common/parcel/filter_parcelable.hh"
+#include "../common/database/pkg_get_db_handler.hh"
 #include "get_pkginfo_request_handler.hh"
 
 #include <string>
 
+using namespace pkgmgr_common::parcel;
+using namespace pkgmgr_common::database;
+
 namespace pkgmgr_server {
 namespace request_handler {
 
-bool GetPkginfoRequestHandler::HandleRequest(std::string data,
-                                             std::string locale) {
+bool GetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size, std::string locale) {
+  auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
+
+  if (abstract_parcel->GetType() != ParcelableType::Filter)
+    return false;
+
+  auto* parcel = dynamic_cast<FilterParcelable*>(abstract_parcel.get());
+
+  PkgGetDBHandler db(parcel->GetUid());
+  db.SetLocale(locale);
+  db.SetFilter(const_cast<pkgmgrinfo_filter_x*>(parcel->GetFilter()));
+  if (db.Execute() == false)
+    return false;
+
+  result_ = std::make_shared<PkgInfoParcelable>(db.GetPkgHandle());
+
   return true;
 }
 
-std::string GetPkginfoRequestHandler::GetResult() {
-  std::string tmp_result("tmp_result");
+std::vector<uint8_t> GetPkginfoRequestHandler::GetResult() {
+  tizen_base::Parcel parcel;
 
-  return tmp_result;
+  result_->WriteToParcel(&parcel);
+  std::vector<uint8_t> raw = parcel.GetRaw();
+
+  return raw;
 }
 
 }  // namespace request_handler
