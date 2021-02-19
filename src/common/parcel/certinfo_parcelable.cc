@@ -24,11 +24,16 @@ namespace pkgmgr_common {
 namespace parcel {
 
 CertInfoParcelable::CertInfoParcelable()
-    : AbstractParcelable(0, ParcelableType::CertInfo), cert_info_(nullptr) {}
+    : AbstractParcelable(0, ParcelableType::CertInfo),
+        cert_info_(nullptr), pkgid_("") {}
 
 CertInfoParcelable::CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x *cert_info)
     : AbstractParcelable(uid, ParcelableType::CertInfo),
-        cert_info_(cert_info) {}
+        cert_info_(cert_info), pkgid_("") {}
+
+CertInfoParcelable::CertInfoParcelable(uid_t uid, std::string pkgid)
+    : AbstractParcelable(uid, ParcelableType::CertInfo),
+        cert_info_(nullptr), pkgid_(pkgid) {}
 
 CertInfoParcelable::~CertInfoParcelable() {
   pkgmgrinfo_pkginfo_destroy_certinfo(cert_info_);
@@ -36,6 +41,10 @@ CertInfoParcelable::~CertInfoParcelable() {
 
 const pkgmgr_certinfo_x *CertInfoParcelable::GetCertInfo() {
   return cert_info_;
+}
+
+const std::string& CertInfoParcelable::GetPkgId() {
+  return pkgid_;
 }
 
 void CertInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
@@ -81,6 +90,28 @@ void CertInfoParcelable::ReadCertInfo(tizen_base::Parcel* parcel) {
     ReadString(parcel, &cert_info_->cert_info[i]);
   for (int i = 0; i < MAX_CERT_TYPE; ++i)
     ReadInt(parcel, &cert_info_->cert_id[i]);
+}
+
+bool CertInfoParcelable::WritePkgId(tizen_base::Parcel* parcel) {
+  if (pkgid_.empty()) {
+    // what is this for?
+    parcel->WriteBool(true);
+    return true;
+  }
+  // what is this for?
+  parcel->WriteBool(false);
+  WriteString(parcel, pkgid_.c_str());
+
+  return true;
+}
+
+void CertInfoParcelable::ReadPkgId(tizen_base::Parcel* parcel) {
+  bool is_null = false;
+  if (parcel->ReadBool(&is_null) != TIZEN_ERROR_NONE || is_null)
+    return;
+  char *tmp_char;
+  ReadString(parcel, &tmp_char);
+  pkgid_ = tmp_char;
 }
 
 std::unique_ptr<AbstractParcelable> CertInfoParcelable::Factory::CreateParcel() {

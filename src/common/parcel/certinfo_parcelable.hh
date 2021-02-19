@@ -3,6 +3,7 @@
 
 #include "abstract_parcelable.hh"
 
+#include <string>
 #include <vector>
 
 #include "pkgmgrinfo_private.h"
@@ -22,9 +23,11 @@ class EXPORT_API CertInfoParcelable : public AbstractParcelable {
   };
 
   CertInfoParcelable();
+  CertInfoParcelable(uid_t uid, std::string pkgid);
   CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x *cert_info);
   ~CertInfoParcelable();
   const pkgmgr_certinfo_x *GetCertInfo();
+  const std::string& GetPkgId();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
@@ -32,8 +35,11 @@ class EXPORT_API CertInfoParcelable : public AbstractParcelable {
  private:
   bool WriteCertInfo(tizen_base::Parcel* parcel, pkgmgr_certinfo_x *cert_info) const;
   void ReadCertInfo(tizen_base::Parcel* parcel);
+  bool WritePkgId(tizen_base::Parcel* parcel);
+  void ReadPkgId(tizen_base::Parcel* parcel);
 
   pkgmgr_certinfo_x *cert_info_;
+  std::string pkgid_;
 };
 
 }  // namespace parcel
