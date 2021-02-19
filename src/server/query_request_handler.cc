@@ -18,10 +18,12 @@ namespace request_handler {
 bool QueryRequestHandler::HandleRequest(unsigned char* data, int size, std::string locale) {
   auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
 
-  if (abstract_parcel->GetType() != ParcelableType::Query)
+  if (abstract_parcel == nullptr || abstract_parcel->GetType() != ParcelableType::Query)
     return false;
 
   auto* parcel = dynamic_cast<QueryParcelable*>(abstract_parcel.get());
+  if (parcel == nullptr)
+    return false;
 
   QueryHandler db(parcel->GetUid());
   db.SetLocale(locale);

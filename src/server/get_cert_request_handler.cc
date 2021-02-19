@@ -17,10 +17,12 @@ namespace request_handler {
 bool GetCertRequestHandler::HandleRequest(unsigned char* data, int size, std::string locale) {
   auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
 
-  if (abstract_parcel->GetType() != ParcelableType::CertInfo)
+  if (abstract_parcel == nullptr || abstract_parcel->GetType() != ParcelableType::CertInfo)
     return false;
 
   auto* parcel = dynamic_cast<CertInfoParcelable*>(abstract_parcel.get());
+  if (parcel == nullptr)
+    return false;
 
   CertGetDBHandler db(parcel->GetUid());
   db.SetLocale(locale);

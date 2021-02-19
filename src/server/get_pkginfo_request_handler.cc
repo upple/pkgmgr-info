@@ -18,10 +18,12 @@ namespace request_handler {
 bool GetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size, std::string locale) {
   auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
 
-  if (abstract_parcel->GetType() != ParcelableType::Filter)
+  if (abstract_parcel == nullptr || abstract_parcel->GetType() != ParcelableType::Filter)
     return false;
 
   auto* parcel = dynamic_cast<FilterParcelable*>(abstract_parcel.get());
+  if (parcel == nullptr)
+    return false;
 
   PkgGetDBHandler db(parcel->GetUid());
   db.SetLocale(locale);
