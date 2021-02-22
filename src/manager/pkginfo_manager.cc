@@ -22,6 +22,14 @@
 
 #include "pkgmgrinfo_private.h"
 
+#include "logging.hh"
+#include "filter_parcelable.hh"
+#include "pkginfo_parcelable.hh"
+
+#include "client/pkginfo_client.hh"
+
+#include <parcel.hh>
+
 #ifdef LOG_TAG
 #undef LOG_TAG
 #endif
