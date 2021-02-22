@@ -23,8 +23,9 @@
 #include "pkgmgrinfo_private.h"
 
 #include "logging.hh"
-#include "filter_parcelable.hh"
-#include "pkginfo_parcelable.hh"
+#include "common/parcel/filter_parcelable.hh"
+#include "common/parcel/pkginfo_parcelable.hh"
+#include "common/parcel/result_parcelable.hh"
 
 #include "client/pkginfo_client.hh"
 
@@ -42,5 +43,30 @@
 
 extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
     pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages) {
-  return 0;
+
+	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
+			new pkgmgr_common::parcel::FilterParcelable(uid,
+					static_cast<pkgmgrinfo_filter_x*>(filter), flag));
+
+	pkgmgr_client::PkgInfoClient client(parcelable, uid);
+	if (!client.SendRequest())
+		return PMINFO_R_ERROR;
+
+	std::shared_ptr<pkgmgr_common::parcel::PkgInfoParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::PkgInfoParcelable>(
+					client.GetResultParcel()));
+
+	tizen_base::Parcel parcel;
+	parcel.ReadParcelable(return_parcel.get());
+
+	auto result_list = return_parcel->GetPkgInfo();
+  if (result_list.size() == 0)
+    return PMINFO_R_ENOENT;
+	for (auto& pkginfo : result_list) {
+    g_hash_table_insert(packages, (gpointer)pkginfo->package, (gpointer)pkginfo);
+    // TODO: remove element from list. is this work?
+    pkginfo = nullptr;
+	}
+
+	return PMINFO_R_OK;
 }
