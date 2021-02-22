@@ -7,6 +7,8 @@
 
 #include "../common/parcel/abstract_parcelable.hh"
 
+#include "request_type.hh"
+
 #include <string>
 
 namespace pkgmgr_client {
@@ -14,14 +16,14 @@ namespace pkgmgr_client {
 class PkgInfoClient {
  public:
   PkgInfoClient(std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel,
-      uid_t uid, std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable::IFactory> factory);
+      uid_t uid, pkgmgr_common::ReqType req_type);
   bool SendRequest();
   std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> GetResultParcel();
 
  private:
   std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel_;
   uid_t uid_;
-  std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable::IFactory> factory_;
+  pkgmgr_common::ReqType req_type_;
 };
 
 }  // namespace pkgmgr_client
