@@ -14,14 +14,13 @@ namespace pkgmgr_client {
 class PkgInfoClient {
  public:
   PkgInfoClient(std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel,
-      uid_t uid, std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable::IFactory> factory);
+      uid_t uid);
   bool SendRequest();
   std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> GetResultParcel();
 
  private:
   std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel_;
   uid_t uid_;
-  std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable::IFactory> factory_;
 };
 
 }  // namespace pkgmgr_client
