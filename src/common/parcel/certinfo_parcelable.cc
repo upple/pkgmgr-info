@@ -93,14 +93,7 @@ void CertInfoParcelable::ReadCertInfo(tizen_base::Parcel* parcel) {
 }
 
 bool CertInfoParcelable::WritePkgId(tizen_base::Parcel* parcel) {
-  if (pkgid_.empty()) {
-    // what is this for?
-    parcel->WriteBool(true);
-    return true;
-  }
-  // what is this for?
-  parcel->WriteBool(false);
-  WriteString(parcel, pkgid_.c_str());
+  parcel->WriteString(pkgid_);
 
   return true;
 }
