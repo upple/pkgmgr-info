@@ -178,6 +178,7 @@ typedef struct application_x {
 	char *removable; /*set from package_x*/
 	char *package_installed_time; /*installed time after finishing of installation*/
 	char *support_mode; /*attr*/
+	char *locale;	/*no xml part*/
 	GList *label;	/*element*/
 	GList *icon;	/*element*/
 	GList *image;	/*element*/
@@ -223,6 +224,7 @@ typedef struct package_x {
 	char *backend_installer;		/**< package backend installer, attr*/
 	char *external_path; /**< external storage path if exists, no xml part*/
 	char *use_system_certs;	/**< use system certificates, attr*/
+	char *locale;	/*no xml part*/
 	GList *icon;		/**< package icon, element*/
 	GList *label;		/**< package label, element*/
 	GList *author;		/**< package author, element*/

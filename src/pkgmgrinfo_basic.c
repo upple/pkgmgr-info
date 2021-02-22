@@ -397,6 +397,8 @@ static void __ps_free_application(gpointer data)
 		free((void *)application->support_mode);
 	if (application->setup_appid)
 		free((void *)application->setup_appid);
+	if (application->locale)
+		free((void *)application->locale);
 
 	/*Free Label*/
 	g_list_free_full(application->label, __ps_free_label);
@@ -493,6 +495,8 @@ API void pkgmgrinfo_basic_free_package(package_x *package)
 		free((void *)package->support_mode);
 	if (package->use_system_certs)
 		free((void *)package->use_system_certs);
+	if (package->locale)
+		free((void *)package->locale);
 
 	/*Free Icon*/
 	g_list_free_full(package->icon, __ps_free_icon);
