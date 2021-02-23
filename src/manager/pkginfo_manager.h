@@ -36,6 +36,9 @@ int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 char *_appinfo_get_localed_label(const char *appid, const char *locale, 
 		uid_t uid);
 
+int _appinfo_get_datacontrol_info(const char *providerid, 
+		const char *type, uid_t uid, char **appid, char **access);
+
 #ifdef __cplusplus
 }
 #endif

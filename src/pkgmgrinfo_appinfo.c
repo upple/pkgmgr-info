@@ -939,29 +939,12 @@ API int pkgmgrinfo_appinfo_get_label(pkgmgrinfo_appinfo_h handle, char **label)
 	return PMINFO_R_OK;
 }
 
-static char *_get_localed_label(const char *appid, const char *locale, uid_t uid)
-{
-	char *query = NULL;
-
-	query = sqlite3_mprintf(
-			"SELECT app_label FROM package_app_localized_info "
-			"WHERE app_id=%Q AND app_locale=%Q", appid, locale);
-	if (query == NULL) {
-		_LOGE("Out of memory");
-		return NULL;
-	}
-
-	// TODO: need to use pkginfo-client APIs
-	sqlite3_free(query);
-	return NULL;
-}
-
 API int pkgmgrinfo_appinfo_usr_get_localed_label(const char *appid, const char *locale, uid_t uid, char **label)
 {
 	char *val;
 
 	retvm_if(appid == NULL || locale == NULL || label == NULL, PMINFO_R_EINVAL, "Argument is NULL");
-	val = _appinfo_get_localed_label();
+	val = _appinfo_get_localed_label(appid, locale, uid);
 	if (val == NULL)
 		return PMINFO_R_ERROR;
 
@@ -1450,36 +1433,6 @@ API int pkgmgrinfo_appinfo_get_installed_time(pkgmgrinfo_appinfo_h handle, int *
 	return PMINFO_R_OK;
 }
 
-static int _appinfo_get_datacontrol_info(const char *providerid,
-		const char *type, char **appid, char **access)
-{
-	char *query = NULL;
-
-
-	query = sqlite3_mprintf("SELECT app_id, access FROM package_app_data_control "
-		"WHERE providerid=%Q AND type=%Q", providerid, type);
-	if (query == NULL) {
-		LOGE("Out of memory");
-		return PMINFO_R_ERROR;
-	}
-
-	// TODO: need to use pkginfo-client APIs
-	sqlite3_free(query);
-	return PMINFO_R_OK;
-}
-
-static int _pkgmgrinfo_appinfo_get_datacontrol_info(uid_t uid,
-		const char *providerid, const char *type,
-		char **appid, char **access)
-{
-	int ret;
-
-	ret = _appinfo_get_datacontrol_info(providerid, type, appid,
-			access);
-
-	return ret;
-}
-
 API int pkgmgrinfo_appinfo_usr_get_datacontrol_info(const char *providerid,
 		const char *type, uid_t uid, char **appid, char **access)
 {
@@ -1491,12 +1444,7 @@ API int pkgmgrinfo_appinfo_usr_get_datacontrol_info(const char *providerid,
 		return PMINFO_R_EINVAL;
 	}
 
-	ret = _pkgmgrinfo_appinfo_get_datacontrol_info(GLOBAL_USER, providerid,
-			type, appid, access);
-	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
-		ret = _pkgmgrinfo_appinfo_get_datacontrol_info(uid, providerid,
-				type, appid, access);
-
+	ret = _appinfo_get_datacontrol_info(providerid, type, uid, appid, access);
 	/* FIXME: It should return PMINFO_R_ENOENT but to keep previous
 	 * implementation, return PMINFO_R_ERROR. This should be
 	 * modified later...

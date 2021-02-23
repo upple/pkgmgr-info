@@ -142,3 +142,49 @@ extern "C" EXPORT_API char *_appinfo_get_localed_label(
 
 	return label;
 }
+
+int _appinfo_get_datacontrol_info(const char *providerid, 
+		const char *type, uid_t uid, char **appid, char **access) {
+	char *query = nullptr;
+	query = sqlite3_mprintf("SELECT app_id, access FROM "
+			"package_app_data_control WHERE "
+			"providerid=%Q AND type=%Q", providerid, type);
+	if (query == nullptr) {
+		LOG(ERROR) << "Out of memory";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
+			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query)));
+
+	pkgmgr_client::PkgInfoClient client(parcelable, uid);
+	if (!client.SendRequest())
+		return PMINFO_R_ERROR;
+	// TODO: deliver rawdata to reqhandler directly if server is not working
+
+	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
+					client.GetResultParcel()));
+	tizen_base::Parcel parcel;
+	parcel.ReadParcelable(return_parcel.get());
+	sqlite3_free(query);
+	// result_list is vector of string vector
+	auto result_list = return_parcel->GetResult();
+	if (result_list.size() == 0)
+		return PMINFO_R_ENOENT;
+	for (auto result : result_list) {
+		if (result.size() != 2)
+			return PMINFO_R_ERROR;
+		if (result.front().empty() || result.front().size() == 0 ||
+				result.back().empty() || result.back().size() == 0)
+			return PMINFO_R_ERROR;
+		*appid = strdup(result.front().c_str());
+		*access = strdup(result.back().c_str());
+		if (*appid == nullptr || *access == nullptr) {
+			LOG(ERROR) << "Out of memory";
+			return PMINFO_R_ERROR;
+		}
+	}
+
+	return PMINFO_R_OK;
+}
