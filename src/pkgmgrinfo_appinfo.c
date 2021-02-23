@@ -1527,59 +1527,35 @@ API int pkgmgrinfo_appinfo_get_datacontrol_trsuted_info(const char *providerid,
 			type, _getuid(), appid, is_trusted);
 }
 
-static int _appinfo_foreach_datacontrol_privileges(
-		const char *providerid, const char *type,
-		pkgmgrinfo_pkg_privilege_list_cb callback, void *user_data)
-{
-	char *query = NULL;
-
-	query = sqlite3_mprintf(
-		"SELECT privilege FROM package_app_data_control_privilege "
-		"WHERE providerid=%Q AND type=%Q", providerid, type);
-	if (query == NULL) {
-		LOGE("Out of memory");
-		return PMINFO_R_ERROR;
-	}
-
-	// TODO: need to change to use pkginfo-client APIs
-	sqlite3_free(query);
-	return 0;
-}
-
-static int _pkgmgrinfo_appinfo_foreach_datacontrol_privileges(uid_t uid,
-		const char *providerid, const char *type,
-		pkgmgrinfo_pkg_privilege_list_cb callback, void *user_data)
-{
-	int ret;
-
-	ret = _appinfo_foreach_datacontrol_privileges(providerid, type,
-			callback, user_data);
-
-	return ret;
-}
-
 API int pkgmgrinfo_appinfo_usr_foreach_datacontrol_privileges(
 		const char *providerid, const char *type,
 		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
 		void *user_data, uid_t uid)
 {
 	int ret;
-
+	int count = 0;
+	GList *list = NULL;
+	GList *tmp = NULL;
 	if (providerid == NULL || type == NULL || privilege_func == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
 
-	ret = _pkgmgrinfo_appinfo_foreach_datacontrol_privileges(GLOBAL_USER,
-			providerid, type, privilege_func, user_data);
-	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
-		ret = _pkgmgrinfo_appinfo_foreach_datacontrol_privileges(uid,
-				providerid, type, privilege_func, user_data);
+	ret = _appinfo_get_datacontrol_privileges(providerid, type, uid, &list);
+	if (PMINFO_R_ERROR) {
+		g_list_free_full(list, free);
+		return ret;
+	}
 
-	if (ret == PMINFO_R_ENOENT)
-		ret = PMINFO_R_OK;
+	for (tmp = list; tmp != NULL; tmp = g_list_next(tmp)) {
+		count++;
+		ret = privilege_func((char *)tmp->data, user_data);
+		if (ret < 0);
+			break;
+	}
 
-	return ret;
+	g_list_free_full(list, free);
+	return PMINFO_R_OK;
 }
 
 API int pkgmgrinfo_appinfo_foreach_datacontrol_privileges(
