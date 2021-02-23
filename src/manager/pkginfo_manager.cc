@@ -23,6 +23,7 @@
 #include "pkgmgrinfo_private.h"
 
 #include "logging.hh"
+#include "common/parcel/appinfo_parcelable.hh"
 #include "common/parcel/filter_parcelable.hh"
 #include "common/parcel/pkginfo_parcelable.hh"
 #include "common/parcel/result_parcelable.hh"
@@ -42,15 +43,14 @@
 #define EXPORT_API __attribute__((visibility("default")))
 
 extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
-    pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages) {
-
+	    pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages) { 
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
 			new pkgmgr_common::parcel::FilterParcelable(uid,
 					static_cast<pkgmgrinfo_filter_x*>(filter), flag));
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid);
 	if (!client.SendRequest())
-		return PMINFO_R_ERROR;
+      return PMINFO_R_ERROR;
 
 	std::shared_ptr<pkgmgr_common::parcel::PkgInfoParcelable> return_parcel(
 			std::static_pointer_cast<pkgmgr_common::parcel::PkgInfoParcelable>(
@@ -60,12 +60,38 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
 	parcel.ReadParcelable(return_parcel.get());
 
 	auto result_list = return_parcel->GetPkgInfo();
-  if (result_list.size() == 0)
-    return PMINFO_R_ENOENT;
+	// TODO: check noentry error has returned if size of result_list is 0
 	for (auto& pkginfo : result_list) {
-    g_hash_table_insert(packages, (gpointer)pkginfo->package, (gpointer)pkginfo);
-    // TODO: remove element from list. is this work?
-    pkginfo = nullptr;
+		g_hash_table_insert(packages, (gpointer)pkginfo->package, (gpointer)pkginfo);
+		// TODO: remove element from list. is this work?
+		pkginfo = nullptr;	
+	}
+
+	return PMINFO_R_OK;
+}
+
+// TODO: Need to add target db uid to identify which database to be searched
+extern "C" EXPORT_API int _appinfo_get_applications(uid_t db_uid, uid_t uid,
+		pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages) {
+	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
+			new pkgmgr_common::parcel::FilterParcelable(uid,
+					static_cast<pkgmgrinfo_filter_x*>(filter), flag));
+
+	pkgmgr_client::PkgInfoClient client(parcelable, uid);
+	if (!client.SendRequest())
+      return PMINFO_R_ERROR;
+
+	std::shared_ptr<pkgmgr_common::parcel::AppInfoParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::AppInfoParcelable>(
+					client.GetResultParcel()));
+
+	tizen_base::Parcel parcel;
+	parcel.ReadParcelable(return_parcel.get());
+	auto result_list = return_parcel->GetAppInfo();
+	for (auto& appinfo : result_list) {
+		g_hash_table_insert(packages, (gpointer)appinfo->appid, (gpointer)appinfo);
+		// TODO: remove element from list. is this work?
+		appinfo = nullptr;	
 	}
 
 	return PMINFO_R_OK;

@@ -14,6 +14,7 @@
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
 #include "pkgmgr_parser.h"
+#include "manager/pkginfo_manager.h"
 
 static bool _get_bool_value(const char *str)
 {
@@ -90,6 +91,12 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
 		return PMINFO_R_ERROR;
 
 	// TODO: need to use pkginfo-client APIs
+	ret = _appinfo_get_applications(uid, uid, filter, 
+			PMINFO_APPINFO_GET_ALL, list);
+	if (ret != PMINFO_R_OK) {
+		g_hash_table_destroy(list);
+		return ret;
+	}
 
 	if (!g_hash_table_size(list)) {
 		_LOGD("appinfo for [%s] is not existed for user [%d]",
@@ -113,9 +120,9 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
 		free(info);
 		return PMINFO_R_ENOENT;
 	}
-	//info->locale = locale;
+	info->locale = strdup(info->app_info->locale);
 	info->package = strdup(info->app_info->package);
-	if (!info->package) {
+	if (!info->package || !info->locale) {
 		_LOGE("out of memory");
 		g_hash_table_destroy(list);
 		free(info);
@@ -608,18 +615,25 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
 	GHashTable *list;
 	GHashTableIter iter;
 	gpointer value;
+	int ret;
 
 	list = g_hash_table_new_full(g_str_hash, g_str_equal, NULL,
 			__free_applications);
 	if (list == NULL)
 		return PMINFO_R_ERROR;
 
-	// TODO: use pkginfo-client APIs to get appinfo
+	ret = _appinfo_get_applications(uid, uid, filter, 
+			flag | PMINFO_APPINFO_GET_BASICINFO, list);
+	if (ret != PMINFO_R_OK) {
+		g_hash_table_destroy(list);
+		return ret;
+	}
+
 	g_hash_table_iter_init(&iter, list);
 	while (g_hash_table_iter_next(&iter, NULL, &value)) {
 		app = (application_x *)value;
 		info.app_info = app;
-		//info.locale = locale;
+		info.locale = info.app_info->locale;
 		info.package = app->package;
 		if (app_list_cb(&info, user_data) < 0)
 			break;
