@@ -22,7 +22,8 @@ namespace {
 
 void _move(gpointer key, gpointer value, gpointer user_data) {
   package_x* appinfo = static_cast<package_x*>(value);
-  std::vector<package_x*>* app_list = static_cast<std::vector<package_x*>*>(user_data);
+  std::vector<package_x*>* app_list =
+      static_cast<std::vector<package_x*>*>(user_data);
   app_list->emplace_back(appinfo);
 }
 
@@ -47,13 +48,12 @@ void PkgGetDBHandler::SetFilter(pkgmgrinfo_filter_x* filter) {
 bool PkgGetDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_READ);
   SetDBType(DB_TYPE_FILE_PKGDB);
-  if (!Connect())
-    return false;
+  if (!Connect()) return false;
 
   // TODO: db handle should be delivered
   GHashTable* list;
-  int ret = pkginfo_internal_filter_get_list(
-      GetConnection(), filter_, uid_, GetLocale().c_str(), &list);
+  int ret = pkginfo_internal_filter_get_list(GetConnection(), filter_, uid_,
+                                             GetLocale().c_str(), &list);
   if (ret != PMINFO_R_OK) {
     // TODO: error log
     return false;

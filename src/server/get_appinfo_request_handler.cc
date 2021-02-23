@@ -15,21 +15,21 @@ using namespace pkgmgr_common::database;
 namespace pkgmgr_server {
 namespace request_handler {
 
-bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data, int size, std::string locale) {
+bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data, int size,
+                                             std::string locale) {
   auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
 
-  if (abstract_parcel == nullptr || abstract_parcel->GetType() != ParcelableType::Filter)
+  if (abstract_parcel == nullptr ||
+      abstract_parcel->GetType() != ParcelableType::Filter)
     return false;
 
   auto* parcel = dynamic_cast<FilterParcelable*>(abstract_parcel.get());
-  if (parcel == nullptr)
-    return false;
+  if (parcel == nullptr) return false;
 
   AppInfoDBHandler db(parcel->GetUid());
   db.SetLocale(locale);
   db.SetFilter(const_cast<pkgmgrinfo_filter_x*>(parcel->GetFilter()));
-  if (db.Execute() == false)
-    return false;
+  if (db.Execute() == false) return false;
 
   result_ = std::make_shared<AppInfoParcelable>(db.GetAppHandle());
 
