@@ -3,21 +3,40 @@
 // found in the LICENSE file.
 
 #include "set_cert_request_handler.hh"
+#include "../common/parcel/parcelable_factory.hh"
+#include "../common/parcel/certinfo_parcelable.hh"
+#include "../common/database/cert_set_db_handler.hh"
 
 #include <string>
+
+using namespace pkgmgr_common::parcel;
+using namespace pkgmgr_common::database;
 
 namespace pkgmgr_server {
 namespace request_handler {
 
-bool SetCertRequestHandler::HandleRequest(std::string data,
-                                          std::string locale) {
+bool SetCertRequestHandler::HandleRequest(unsigned char* data, int size, std::string locale) {
+  auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
+
+  if (abstract_parcel == nullptr || abstract_parcel->GetType() != ParcelableType::CertInfo)
+    return false;
+
+  auto* parcel = dynamic_cast<CertInfoParcelable*>(abstract_parcel.get());
+  if (parcel == nullptr)
+    return false;
+
+  CertSetDBHandler db(parcel->GetUid());
+  db.SetLocale(locale);
+  db.SetCertHandle(const_cast<pkgmgr_certinfo_x*>(parcel->GetCertInfo()));
+
+  if (db.Execute() == false)
+    return false;
+
   return true;
 }
 
-std::string SetCertRequestHandler::GetResult() {
-  std::string tmp_result("tmp_result");
-
-  return tmp_result;
+std::vector<uint8_t> SetCertRequestHandler::GetResult() {
+  return std::vector<uint8_t>('0');
 }
 
 }  // namespace request_handler

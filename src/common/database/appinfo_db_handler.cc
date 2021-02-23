@@ -18,13 +18,11 @@
 
 #include "pkgmgrinfo_internal.h"
 
-#include <list>
-
 namespace {
 
 void _move(gpointer key, gpointer value, gpointer user_data) {
   application_x* appinfo = static_cast<application_x*>(value);
-  std::list<application_x*>* app_list = static_cast<std::list<application_x*>*>(user_data);
+  std::vector<application_x*>* app_list = static_cast<std::vector<application_x*>*>(user_data);
   app_list->emplace_back(appinfo);
 }
 
@@ -38,8 +36,8 @@ AppInfoDBHandler::AppInfoDBHandler(uid_t uid)
 
 AppInfoDBHandler::~AppInfoDBHandler() {}
 
-std::list<application_x*> AppInfoDBHandler::GetAppHandle() {
-  return handle_list_;
+std::vector<application_x*> AppInfoDBHandler::GetAppHandle() {
+  return std::move(handle_list_);
 }
 
 void AppInfoDBHandler::SetFilter(pkgmgrinfo_filter_x* filter) {
@@ -61,6 +59,7 @@ bool AppInfoDBHandler::Execute() {
   }
 
   g_hash_table_foreach(list, _move, &handle_list_);
+  g_hash_table_destroy(list);
   return true;
 }
 
