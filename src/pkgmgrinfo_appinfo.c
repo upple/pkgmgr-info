@@ -1464,48 +1464,16 @@ API int pkgmgrinfo_appinfo_get_datacontrol_info(const char *providerid,
 			type, _getuid(), appid, access);
 }
 
-static int _appinfo_get_datacontrol_appid(const char *providerid,
-		char **appid)
-{
-	char *query = NULL;
-
-	query = sqlite3_mprintf("SELECT app_id FROM package_app_data_control "
-		"WHERE providerid=%Q", providerid);
-	if (query == NULL) {
-		LOGE("Out of memory");
-		return PMINFO_R_ERROR;
-	}
-
-	// TODO: change to use pkginfo-client APIs
-	sqlite3_free(query);
-	return PMINFO_R_OK;
-}
-
-static int _pkgmgrinfo_appinfo_get_datacontrol_appid(uid_t uid,
-		const char *providerid, char **appid)
-{
-	int ret;
-
-	ret = _appinfo_get_datacontrol_appid(providerid, appid);
-	return ret;
-}
-
 API int pkgmgrinfo_appinfo_usr_get_datacontrol_appid(const char *providerid,
 		uid_t uid, char **appid)
 {
 	int ret;
-
 	if (providerid == NULL || appid == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
 
-	ret = _pkgmgrinfo_appinfo_get_datacontrol_appid(GLOBAL_USER, providerid,
-			appid);
-	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
-		ret = _pkgmgrinfo_appinfo_get_datacontrol_appid(uid, providerid,
-				appid);
-
+	ret = _appinfo_get_datacontrol_appid(providerid, uid, appid);
 	/* FIXME: It should return PMINFO_R_ENOENT but to keep previous
 	 * implementation, return PMINFO_R_ERROR. This should be
 	 * modified later...

@@ -39,6 +39,9 @@ char *_appinfo_get_localed_label(const char *appid, const char *locale,
 int _appinfo_get_datacontrol_info(const char *providerid, 
 		const char *type, uid_t uid, char **appid, char **access);
 
+int _appinfo_get_datacontrol_appid(const char *providerid, uid_t uid, 
+		char **appid);
+
 #ifdef __cplusplus
 }
 #endif
