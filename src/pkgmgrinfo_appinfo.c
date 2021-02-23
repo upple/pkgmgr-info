@@ -961,22 +961,11 @@ API int pkgmgrinfo_appinfo_usr_get_localed_label(const char *appid, const char *
 	char *val;
 
 	retvm_if(appid == NULL || locale == NULL || label == NULL, PMINFO_R_EINVAL, "Argument is NULL");
-
-	val = _get_localed_label(appid, locale, uid);
-	if (val == NULL)
-		val = _get_localed_label(appid, DEFAULT_LOCALE, uid);
-
-	if (val == NULL) {
-		val = _get_localed_label(appid, locale, GLOBAL_USER);
-		if (val == NULL)
-			val = _get_localed_label(appid, DEFAULT_LOCALE, GLOBAL_USER);
-	}
-
+	val = _appinfo_get_localed_label();
 	if (val == NULL)
 		return PMINFO_R_ERROR;
 
 	*label = val;
-
 	return PMINFO_R_OK;
 }
 

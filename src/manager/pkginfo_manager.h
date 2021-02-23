@@ -33,6 +33,9 @@ int _pkginfo_get_packages(uid_t uid,
 int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages);
 
+char *_appinfo_get_localed_label(const char *appid, const char *locale, 
+		uid_t uid);
+
 #ifdef __cplusplus
 }
 #endif
