@@ -5,8 +5,16 @@
 #include "pkginfo_client.hh"
 
 #include "parcelable_factory.hh"
+#include "get_appinfo_request_handler.hh"
+#include "get_cert_request_handler.hh"
+#include "get_pkginfo_request_handler.hh"
+#include "query_request_handler.hh"
+#include "set_cert_request_handler.hh"
+#include "set_pkginfo_request_handler.hh"
 
 #include <parcel.hh>
+
+#include <vconf.h>
 
 #include "pkgmgrinfo_debug.h"
 
@@ -19,7 +27,7 @@ static const char SOCK_PATH[] = "/run/pkgmgr-info-server";
 PkgInfoClient::PkgInfoClient(
     std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel, uid_t uid,
     pkgmgr_common::ReqType req_type)
-    : parcel_(parcel), uid_(uid), req_type_(req_type) {
+    : parcel_(parcel), result_parcel_(nullptr), uid_(uid), req_type_(req_type), is_offline_(false) {
   socket_ = std::make_unique<pkgmgr_common::socket::ClientSocket>(SOCK_PATH);
 }
 
@@ -28,8 +36,9 @@ bool PkgInfoClient::SendRequest() {
     return false;
 
   if (!socket_->Connect()) {
-    LOGE("Failed to connect client socket");
-    return false;
+    LOGE("Failed to connect client socket, try to direct access");
+    is_offline_ = true;
+    return RequestHandlerDirectAccess();
   }
 
   if (socket_->SendData(&req_type_, sizeof(req_type_)) != 0) {
@@ -57,6 +66,9 @@ bool PkgInfoClient::SendRequest() {
 
 std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable>
 PkgInfoClient::GetResultParcel() {
+  if (is_offline_)
+    return result_parcel_;
+
   if (socket_ == nullptr)
     return nullptr;
 
@@ -82,6 +94,52 @@ PkgInfoClient::GetResultParcel() {
   delete[] raw;
 
   return res;
+}
+
+bool PkgInfoClient::RequestHandlerDirectAccess() {
+  std::unique_ptr<pkgmgr_server::request_handler::AbstractRequestHandler> handler;
+  switch (req_type_) {
+  case pkgmgr_common::ReqType::GET_PKG_INFO:
+    handler.reset(new pkgmgr_server::request_handler::GetPkginfoRequestHandler());
+    break;
+  case pkgmgr_common::ReqType::GET_APP_INFO:
+    handler.reset(new pkgmgr_server::request_handler::GetAppinfoRequestHandler());
+    break;
+  case pkgmgr_common::ReqType::SET_PKG_INFO:
+    handler.reset(new pkgmgr_server::request_handler::SetPkginfoRequestHandler());
+    break;
+  case pkgmgr_common::ReqType::SET_CERT_INFO:
+    handler.reset(new pkgmgr_server::request_handler::SetCertRequestHandler());
+    break;
+  case pkgmgr_common::ReqType::GET_CERT_INFO:
+    handler.reset(new pkgmgr_server::request_handler::GetCertRequestHandler());
+    break;
+  case pkgmgr_common::ReqType::QUERY:
+    handler.reset(new pkgmgr_server::request_handler::QueryRequestHandler());
+    break;
+  default:
+    handler.reset(nullptr);
+    break;
+  }
+
+  if (handler == nullptr) {
+    LOGE("Can't reset handler with type[%d]", req_type_);
+    return false;
+  }
+
+  tizen_base::Parcel p;
+  p.WriteParcelable(*parcel_.get());
+  std::vector<uint8_t> raw = p.GetRaw();
+  int len = raw.size();
+
+  handler->HandleRequest(&raw[0], raw.size(), vconf_get_str(VCONFKEY_LANGSET));
+  auto result = handler->GetResult();
+  if (result.size() == 0)
+    return true;
+
+  result_parcel_.reset(pkgmgr_common::parcel::ParcelableFactory::GetInst().CreateParcel(&result[0], result.size()).release());
+
+  return true;
 }
 
 }  // namespace pkgmgr_client

@@ -8,6 +8,7 @@ INCLUDE_DIRECTORIES(
   ${CMAKE_CURRENT_SOURCE_DIR}/../common/database
   ${CMAKE_CURRENT_SOURCE_DIR}/../common/socket
   ${CMAKE_CURRENT_SOURCE_DIR}/../common/parcel
+  ${CMAKE_CURRENT_SOURCE_DIR}/../common/request_handler
 )
 
 ADD_EXECUTABLE(${PKGINFO_SERVER} ${PKGINFO_SERVER_SRCS})
