@@ -25,7 +25,7 @@
 #include <thread>
 #include <vector>
 
-#include "shared_string.hh"
+#include "shared_object.hh"
 #include "pkg_request.hh"
 
 namespace pkgmgr_server {
@@ -46,7 +46,7 @@ class EXPORT_API WorkerThread {
 
  private:
   bool stop_all_;
-  SharedString locale_;
+  utils::SharedObject<std::string> locale_;
   std::queue<std::shared_ptr<PkgRequest>> queue_;
   std::vector<std::thread> threads_;
   std::mutex lock_;

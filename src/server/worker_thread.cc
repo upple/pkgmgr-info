@@ -88,7 +88,7 @@ void WorkerThread::Run() {
     LOGD("Request type(%d)", static_cast<int>(type));
 
     if (!handler[type]->HandleRequest(req->GetData(), req->GetSize(),
-                                      locale_.GetString())) {
+                                      locale_.GetObject())) {
       LOGE("Failed to handle request");
       continue;
     }
@@ -105,9 +105,9 @@ std::shared_ptr<PkgRequest> WorkerThread::PopQueue() {
 }
 
 void WorkerThread::SetLocale(std::string locale) {
-  LOGD("Change locale (%s) -> (%s)", locale_.GetString().c_str(),
+  LOGD("Change locale (%s) -> (%s)", locale_.GetObject().c_str(),
        locale.c_str());
-  locale_.SetString(std::move(locale));
+  locale_.SetObject(std::move(locale));
 }
 
 }  // namespace pkgmgr_server

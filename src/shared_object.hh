@@ -14,38 +14,39 @@
  * limitations under the License.
  */
 
-#ifndef SHARED_STRING_HH_
-#define SHARED_STRING_HH_
+#ifndef SHARED_OBJECT_HH_
+#define SHARED_OBJECT_HH_
 
 #include <mutex>
 #include <string>
 
-namespace pkgmgr_server {
+namespace utils {
 
-class SharedString {
+template<typename T>
+class SharedObject {
  public:
-  std::string GetString() {
+  T GetObject() {
     lock_.lock();
-    std::string ret = str_;
+    T ret = object_;
     lock_.unlock();
     return ret;
   }
-  void SetString(std::string& str) {
+  void SetObject(T& object) {
     lock_.lock();
-    str_ = str;
+    object_ = object;
     lock_.unlock();
   }
-  void SetString(std::string&& str) {
+  void SetObject(std::string&& object) {
     lock_.lock();
-    str_ = std::move(str);
+    object_ = std::move(object);
     lock_.unlock();
   }
 
  private:
-  std::string str_;
+  T object_;
   std::mutex lock_;
 };
 
-}  // namespace pkgmgr_server
+}  // namespace utils
 
-#endif  // SHARED_STRING_HH_
+#endif  // SHARED_OBJECT_HH_
