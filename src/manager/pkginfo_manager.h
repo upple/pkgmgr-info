@@ -42,6 +42,9 @@ int _appinfo_get_datacontrol_info(const char *providerid,
 int _appinfo_get_datacontrol_appid(const char *providerid, uid_t uid, 
 		char **appid);
 
+int _appinfo_get_datacontrol_trusted_info(const char *providerid,
+		const char *type, uid_t uid, char **appid, char **trusted);
+
 #ifdef __cplusplus
 }
 #endif

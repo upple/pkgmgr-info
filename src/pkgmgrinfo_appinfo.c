@@ -1491,40 +1491,20 @@ API int pkgmgrinfo_appinfo_get_datacontrol_appid(const char *providerid, char **
 	return pkgmgrinfo_appinfo_usr_get_datacontrol_appid(providerid, _getuid(), appid);
 }
 
-static int _pkgmgrinfo_appinfo_get_datacontrol_trusted_info(uid_t uid,
-		const char *providerid, const char *type, char **appid,
-		bool *is_trusted)
-{
-	char *query = NULL;
-
-	query = sqlite3_mprintf(
-		"SELECT app_id, trusted FROM package_app_data_control "
-		"WHERE providerid=%Q AND type=%Q", providerid, type);
-	if (query == NULL)
-		return -1;
-
-	// TODO: need to use pkginfo-client APIs
-	sqlite3_free(query);
-	return 0;
-}
-
 API int pkgmgrinfo_appinfo_usr_get_datacontrol_trusted_info(
 		const char *providerid, const char *type, uid_t uid,
 		char **appid, bool *is_trusted)
 {
 	int ret;
-
+	char *trusted = NULL;
 	if (providerid == NULL || type == NULL || appid == NULL ||
 			is_trusted == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
 
-	ret = _pkgmgrinfo_appinfo_get_datacontrol_trusted_info(GLOBAL_USER,
-			providerid, type, appid, is_trusted);
-	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
-		ret = _pkgmgrinfo_appinfo_get_datacontrol_trusted_info(uid,
-				providerid, type, appid, is_trusted);
+	ret = _appinfo_get_datacontrol_trusted_info(providerid, type, uid, 
+			appid, &trusted);
 
 	/* FIXME: It should return PMINFO_R_ENOENT but to keep previous
 	 * implementation, return PMINFO_R_ERROR. This should be
@@ -1534,6 +1514,8 @@ API int pkgmgrinfo_appinfo_usr_get_datacontrol_trusted_info(
 		LOGE("no datacontrol trusted info of %s", providerid);
 		ret = PMINFO_R_ERROR;
 	}
+	*is_trusted = _get_bool_value(trusted);
+	free(trusted);
 
 	return ret;
 }
