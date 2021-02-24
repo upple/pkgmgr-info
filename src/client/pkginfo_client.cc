@@ -86,6 +86,7 @@ PkgInfoClient::GetResultParcel() {
 
   if (socket_->ReceiveData(raw, len) != 0) {
     LOGE("Fail to receive data");
+    delete[] raw;
     return nullptr;
   }
 
