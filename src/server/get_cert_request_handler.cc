@@ -3,21 +3,47 @@
 // found in the LICENSE file.
 
 #include "get_cert_request_handler.hh"
+#include "../common/parcel/parcelable_factory.hh"
+#include "../common/database/cert_get_db_handler.hh"
 
 #include <string>
+
+using namespace pkgmgr_common::parcel;
+using namespace pkgmgr_common::database;
 
 namespace pkgmgr_server {
 namespace request_handler {
 
-bool GetCertRequestHandler::HandleRequest(std::string data,
+bool GetCertRequestHandler::HandleRequest(unsigned char* data, int size,
                                           std::string locale) {
+  auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
+
+  if (abstract_parcel == nullptr ||
+      abstract_parcel->GetType() != ParcelableType::CertInfo)
+    return false;
+
+  auto* parcel = dynamic_cast<CertInfoParcelable*>(abstract_parcel.get());
+  if (parcel == nullptr) return false;
+
+  CertGetDBHandler db(parcel->GetUid());
+  db.SetLocale(locale);
+  db.SetPkgID(parcel->GetPkgId());
+
+  if (db.Execute() == false) return false;
+
+  result_ = std::make_shared<CertInfoParcelable>(parcel->GetUid(),
+                                                 db.GetCertHandle());
+
   return true;
 }
 
-std::string GetCertRequestHandler::GetResult() {
-  std::string tmp_result("tmp_result");
+std::vector<uint8_t> GetCertRequestHandler::GetResult() {
+  tizen_base::Parcel parcel;
 
-  return tmp_result;
+  parcel.WriteParcelable(*result_.get());
+  std::vector<uint8_t> raw = parcel.GetRaw();
+
+  return raw;
 }
 
 }  // namespace request_handler

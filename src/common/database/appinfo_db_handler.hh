@@ -17,7 +17,7 @@
 #ifndef APPINFO_DB_HANDLER_HH_
 #define APPINFO_DB_HANDLER_HH_
 
-#include <list>
+#include <vector>
 
 #include <sys/types.h>
 
@@ -36,13 +36,13 @@ class EXPORT_API AppInfoDBHandler : public AbstractDBHandler{
  public:
   AppInfoDBHandler(uid_t uid);
   ~AppInfoDBHandler();
-  std::list<application_x*> GetAppHandle();
+  std::vector<application_x*> GetAppHandle();
   void SetFilter(pkgmgrinfo_filter_x* filter);
   bool Execute() override;
 
  private:
   pkgmgrinfo_filter_x* filter_ = nullptr;
-  std::list<application_x*> handle_list_;
+  std::vector<application_x*> handle_list_;
   uid_t uid_;
 };
 

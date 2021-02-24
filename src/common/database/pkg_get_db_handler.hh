@@ -17,7 +17,7 @@
 #ifndef PKG_GET_DB_HANDLER_HH_
 #define PKG_GET_DB_HANDLER_HH_
 
-#include <list>
+#include <vector>
 
 #include <sys/types.h>
 
@@ -36,13 +36,13 @@ class EXPORT_API PkgGetDBHandler : public AbstractDBHandler{
  public:
   PkgGetDBHandler(uid_t uid);
   ~PkgGetDBHandler();
-  std::list<package_x*> GetPkgHandle();
+  std::vector<package_x*> GetPkgHandle();
   void SetFilter(pkgmgrinfo_filter_x* filter);
   bool Execute() override;
 
  private:
   pkgmgrinfo_filter_x* filter_ = nullptr;
-  std::list<package_x*> handle_list_;
+  std::vector<package_x*> handle_list_;
   uid_t uid_;
 };
 

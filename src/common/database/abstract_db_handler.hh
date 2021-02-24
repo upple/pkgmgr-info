@@ -46,6 +46,7 @@ class EXPORT_API AbstractDBHandler {
   AbstractDBHandler(uid_t uid);
   virtual ~AbstractDBHandler();
   virtual bool Execute() = 0;
+  void SetLocale(const std::string& locale);
 
  protected:
   bool Connect();
@@ -53,7 +54,6 @@ class EXPORT_API AbstractDBHandler {
   std::string GetLocale();
   void SetOpType(OperationType type);
   void SetDBType(DBType type);
-  void SetLocale(const std::string& locale);
 
  private:
   std::string GetDBPath();
