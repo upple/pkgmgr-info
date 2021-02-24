@@ -25,6 +25,8 @@ class EXPORT_API CertInfoParcelable : public AbstractParcelable {
   CertInfoParcelable();
   CertInfoParcelable(uid_t uid, std::string pkgid);
   CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x *cert_info);
+  CertInfoParcelable(uid_t uid,
+      pkgmgr_certinfo_x *cert_info, std::string pkgid);
   ~CertInfoParcelable();
   const pkgmgr_certinfo_x *GetCertInfo();
   const std::string& GetPkgId();
@@ -33,9 +35,9 @@ class EXPORT_API CertInfoParcelable : public AbstractParcelable {
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
 
  private:
-  bool WriteCertInfo(tizen_base::Parcel* parcel, pkgmgr_certinfo_x *cert_info) const;
+  bool WriteCertInfo(tizen_base::Parcel* parcel) const;
+  bool WritePkgId(tizen_base::Parcel* parcel) const;
   void ReadCertInfo(tizen_base::Parcel* parcel);
-  bool WritePkgId(tizen_base::Parcel* parcel);
   void ReadPkgId(tizen_base::Parcel* parcel);
 
   pkgmgr_certinfo_x *cert_info_;
