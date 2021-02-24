@@ -5,8 +5,8 @@
 #ifndef CLIENT_PKGINFO_CLIENT_HH_
 #define CLIENT_PKGINFO_CLIENT_HH_
 
-#include "../common/parcel/abstract_parcelable.hh"
-
+#include "abstract_parcelable.hh"
+#include "client_socket.hh"
 #include "request_type.hh"
 
 #include <string>
@@ -22,6 +22,7 @@ class PkgInfoClient {
 
  private:
   std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel_;
+  std::unique_ptr<pkgmgr_common::socket::ClientSocket> socket_;
   uid_t uid_;
   pkgmgr_common::ReqType req_type_;
 };
