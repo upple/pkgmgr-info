@@ -1550,7 +1550,7 @@ API int pkgmgrinfo_appinfo_usr_foreach_datacontrol_privileges(
 	for (tmp = list; tmp != NULL; tmp = g_list_next(tmp)) {
 		count++;
 		ret = privilege_func((char *)tmp->data, user_data);
-		if (ret < 0);
+		if (ret < 0)
 			break;
 	}
 
@@ -1631,59 +1631,38 @@ API int pkgmgrinfo_appinfo_foreach_metadata(pkgmgrinfo_appinfo_h handle,
 	return PMINFO_R_OK;
 }
 
-static int _appinfo_foreach_appcontrol_privileges(
-		const char *appid, const char *operation,
-		pkgmgrinfo_pkg_privilege_list_cb callback, void *user_data)
-{
-	char *query = NULL;
-
-	query = sqlite3_mprintf(
-		"SELECT app_control, privilege FROM package_app_app_control_privilege "
-		"WHERE app_id=%Q", appid);
-	if (query == NULL) {
-		LOGE("Out of memory");
-		return PMINFO_R_ERROR;
-	}
-
-	// TODO: need to remove this codes and change to use pkginfo-client APIs
-	sqlite3_free(query);
-	return 0;
-}
-
-static int _pkgmgrinfo_appinfo_foreach_appcontrol_privileges(uid_t uid,
-		const char *appid, const char *operation,
-		pkgmgrinfo_pkg_privilege_list_cb callback, void *user_data)
-{
-	int ret;
-
-	ret = _appinfo_foreach_appcontrol_privileges(appid, operation,
-			callback, user_data);
-
-	return ret;
-}
-
 API int pkgmgrinfo_appinfo_usr_foreach_appcontrol_privileges(const char *appid,
 		const char *operation,
 		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
 		void *user_data, uid_t uid)
 {
 	int ret;
+	GList *privilege_list = NULL;
+	GList *tmp_list;
 
 	if (appid == NULL || operation == NULL || privilege_func == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
 
-	ret = _pkgmgrinfo_appinfo_foreach_appcontrol_privileges(GLOBAL_USER,
-			appid, operation, privilege_func, user_data);
-	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
-		ret = _pkgmgrinfo_appinfo_foreach_appcontrol_privileges(uid,
-				appid, operation, privilege_func, user_data);
+	ret = _appinfo_get_appcontrol_privileges(appid, operation, uid, 
+			&privilege_list);
+	if (ret == PMINFO_R_ENOENT) {
+		return PMINFO_R_OK;
+	} else if (ret != PMINFO_R_OK) {
+		g_list_free_full(privilege_list, free);
+		return ret;
+	}
 
-	if (ret == PMINFO_R_ENOENT)
-		ret = PMINFO_R_OK;
+	for (tmp_list = privilege_list; tmp_list != NULL; 
+			tmp_list = g_list_next(tmp_list)) {
+		ret = privilege_func((char *)tmp_list->data, user_data);
+		if (ret != 0)
+			break;
+	}
 
-	return ret;
+	g_list_free_full(privilege_list, free);
+	return PMINFO_R_OK;
 }
 
 API int pkgmgrinfo_appinfo_foreach_appcontrol_privileges(const char *appid,

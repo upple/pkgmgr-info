@@ -48,6 +48,10 @@ int _appinfo_get_datacontrol_trusted_info(const char *providerid,
 int _appinfo_get_datacontrol_privileges(
 		const char *providerid, const char *type, uid_t uid, 
 		GList **privileges);
+
+int _appinfo_get_appcontrol_privileges(
+		const char *appid, const char *operation, uid_t uid, GList **privileges);
+
 #ifdef __cplusplus
 }
 #endif
