@@ -20,9 +20,10 @@
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgr-info.h"
 
-static void __free_packages(gpointer data)
+static void __free_packages(gpointer key, gpointer value,
+		gpointer user_data)
 {
-	pkgmgrinfo_basic_free_package((package_x *)data);
+	pkgmgrinfo_basic_free_package((package_x *)value);
 }
 
 static const char join_localized_info[] =
@@ -558,7 +559,7 @@ API int pkginfo_internal_filter_get_list(
 	}
 
 	list = g_hash_table_new_full(g_str_hash, g_str_equal, NULL,
-			__free_packages);
+			NULL);
 	if (list == NULL)
 		return PMINFO_R_ERROR;
 
@@ -569,8 +570,9 @@ API int pkginfo_internal_filter_get_list(
 				PMINFO_PKGINFO_GET_ALL, list);
 
 	if (ret != PMINFO_R_OK) {
+		g_hash_table_foreach_remove(list, __free_packages, NULL);
 		g_hash_table_destroy(list);
-		return PMINFO_R_ERROR;
+		return ret;
 	}
 
 	*pkginfo_list = list;
