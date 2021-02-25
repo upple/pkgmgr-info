@@ -3,9 +3,9 @@
 // found in the LICENSE file.
 
 #include "set_cert_request_handler.hh"
-#include "../common/parcel/parcelable_factory.hh"
-#include "../common/parcel/certinfo_parcelable.hh"
-#include "../common/database/cert_set_db_handler.hh"
+#include "parcelable_factory.hh"
+#include "certinfo_parcelable.hh"
+#include "cert_set_db_handler.hh"
 
 #include <string>
 

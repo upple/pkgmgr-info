@@ -2,9 +2,9 @@
 // Use of this source code is governed by an apache-2.0 license that can be
 // found in the LICENSE file.
 
-#include "../common/parcel/parcelable_factory.hh"
-#include "../common/parcel/filter_parcelable.hh"
-#include "../common/database/appinfo_db_handler.hh"
+#include "parcelable_factory.hh"
+#include "filter_parcelable.hh"
+#include "appinfo_db_handler.hh"
 #include "get_appinfo_request_handler.hh"
 
 #include <string>

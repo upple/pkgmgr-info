@@ -6,7 +6,7 @@
 #define SERVER_GET_PKGINFO_REQUEST_HANDLER_HH_
 
 #include "abstract_request_handler.hh"
-#include "../common/parcel/pkginfo_parcelable.hh"
+#include "pkginfo_parcelable.hh"
 
 #include <string>
 

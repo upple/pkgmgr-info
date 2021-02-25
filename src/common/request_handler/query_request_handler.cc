@@ -3,9 +3,9 @@
 // found in the LICENSE file.
 
 #include "query_request_handler.hh"
-#include "../common/parcel/parcelable_factory.hh"
-#include "../common/parcel/query_parcelable.hh"
-#include "../common/database/query_handler.hh"
+#include "parcelable_factory.hh"
+#include "query_parcelable.hh"
+#include "query_handler.hh"
 
 #include <string>
 

@@ -6,7 +6,7 @@
 #define SERVER_GET_CERT_REQUEST_HANDLER_HH_
 
 #include "abstract_request_handler.hh"
-#include "../common/parcel/certinfo_parcelable.hh"
+#include "certinfo_parcelable.hh"
 
 #include <string>
 
