@@ -38,7 +38,6 @@ class EXPORT_API FilterParcelable : public AbstractParcelable {
   pkgmgrinfo_node_x *ReadPkgmgrInfoNode(tizen_base::Parcel *parcel);
   pkgmgrinfo_metadata_node_x *ReadPkgmgrInfoMetadataNode(tizen_base::Parcel* parcel);
 
-  uid_t uid_;
   pkgmgrinfo_filter_x *filter_;
   int flag_;
 };

@@ -21,10 +21,14 @@ class PkgInfoClient {
   std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> GetResultParcel();
 
  private:
+  bool RequestHandlerDirectAccess();
+
   std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel_;
+  std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> result_parcel_;
   std::unique_ptr<pkgmgr_common::socket::ClientSocket> socket_;
   uid_t uid_;
   pkgmgr_common::ReqType req_type_;
+  bool is_offline_;
 };
 
 }  // namespace pkgmgr_client

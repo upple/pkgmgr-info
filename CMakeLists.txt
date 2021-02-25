@@ -18,6 +18,7 @@ INCLUDE_DIRECTORIES(
   ${CMAKE_SOURCE_DIR}/src/common/database
   ${CMAKE_SOURCE_DIR}/src/common/socket
   ${CMAKE_SOURCE_DIR}/src/common/parcel
+  ${CMAKE_SOURCE_DIR}/src/common/request_handler
 )
 
 ### Required packages

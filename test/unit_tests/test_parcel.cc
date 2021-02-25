@@ -162,14 +162,16 @@ TEST_F(ParcelTest, FilterParcelable) {
 TEST_F(ParcelTest, CertInfoParcelable) {
   tizen_base::Parcel parcel;
   pkgmgr_certinfo_x *certinfo = GetTestCertInfo();
+  std::string test_str = "test_str";
 
-  pp::CertInfoParcelable origin_parcelable(0, certinfo);
+  pp::CertInfoParcelable origin_parcelable(0, certinfo, test_str);
   pp::CertInfoParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
 
   EXPECT_TRUE(IsEqualCertInfo(
       origin_parcelable.GetCertInfo(), new_parcelable.GetCertInfo()));
+  EXPECT_EQ(origin_parcelable.GetPkgId(), new_parcelable.GetPkgId());
 }
 
 TEST_F(ParcelTest, ResultParcelable) {
