@@ -157,7 +157,6 @@ static int _pkginfo_get_filtered_foreach_pkginfo(uid_t uid,
 	}
 
 	ret = _pkginfo_get_packages(uid, filter, flag, list);
-	pkgmgrinfo_pkginfo_filter_destroy(filter);
 	if (ret != PMINFO_R_OK) {
 		g_hash_table_destroy(list);
 		return PMINFO_R_ERROR;
