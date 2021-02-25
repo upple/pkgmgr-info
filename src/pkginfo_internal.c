@@ -578,3 +578,37 @@ API int pkginfo_internal_filter_get_list(
 	*pkginfo_list = list;
 	return PMINFO_R_OK;
 }
+
+API int get_query_result(sqlite3 *db, const char *query,
+		GList **list, int *row, int *col) {
+	int ret = 0;
+	int col_cnt = 0;
+	int row_cnt = 0;
+	int idx = 0;
+	sqlite3_stmt *stmt = NULL;
+	char *result = NULL;
+
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	if (ret != SQLITE_OK) {
+		LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
+
+	col_cnt = sqlite3_column_count(stmt);
+
+	while (sqlite3_step(stmt) == SQLITE_ROW) {
+		row_cnt++;
+		for (idx = 0; idx < col_cnt; ++idx) {
+			_save_column_str(stmt, idx, &result);
+			*list = g_list_append(*list, result);
+			result = NULL;
+		}
+	}
+
+	*row = row_cnt;
+	*col = col_cnt;
+
+	sqlite3_finalize(stmt);
+
+	return PMINFO_R_OK;
+}

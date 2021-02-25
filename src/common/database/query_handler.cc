@@ -16,6 +16,8 @@
 
 #include "query_handler.hh"
 
+#include "pkgmgrinfo_internal.h"
+
 namespace pkgmgr_common {
 namespace database {
 
@@ -23,16 +25,44 @@ QueryHandler::QueryHandler(uid_t uid) : AbstractDBHandler(uid), uid_(uid) {}
 
 QueryHandler::~QueryHandler() {}
 
-void QueryHandler::SetQuery(std::string query) {}
+void QueryHandler::SetQuery(std::string query) {
+  query_ = query;
+}
 
 std::string QueryHandler::GetString() { return std::string(); }
 int QueryHandler::GetInt() { return 0; }
 int QueryHandler::GetRecordCount() { return 0; }
 
+std::vector<std::vector<std::string>>&& QueryHandler::GetResult() {
+  return std::move(result_);
+}
+
 bool QueryHandler::Execute() {
   SetOpType(OPERATION_TYPE_READ);
   SetDBType(DB_TYPE_FILE_PKGDB);
+  if (!Connect()) return false;
 
+  // TODO: db handle should be delivered
+  GList* list =nullptr;
+  int row = 0;
+  int col = 0;
+  int ret = get_query_result(GetConnection(), query_.c_str(), &list, &row, &col);
+  if (ret != PMINFO_R_OK) {
+    // TODO: error log
+    return false;
+  }
+
+  result_.clear();
+  result_.resize(row);
+  GList* tmp = list;
+  for (int i = 0; i < row; ++i) {
+    for (int j = 0; j < col; ++j) {
+      result_[i].emplace_back(reinterpret_cast<char *>(tmp->data));
+      tmp = tmp->next;
+    }
+  }
+
+  g_list_free(list);
   return true;
 }
 

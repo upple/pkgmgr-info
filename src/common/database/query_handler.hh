@@ -18,6 +18,7 @@
 #define QUERY_HANDLER_HH_
 
 #include <string>
+#include <vector>
 
 #include <sys/types.h>
 
@@ -43,10 +44,12 @@ class EXPORT_API QueryHandler : public AbstractDBHandler{
   int GetInt();
   int GetRecordCount();
   bool Execute() override;
+  std::vector<std::vector<std::string>>&& GetResult();
 
  private:
   uid_t uid_;
-  pkgmgr_certinfo_x* handle_ = nullptr;
+  std::string query_;
+  std::vector<std::vector<std::string>> result_;
 };
 
 }  // namespace database
