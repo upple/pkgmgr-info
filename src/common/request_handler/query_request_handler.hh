@@ -6,7 +6,7 @@
 #define SERVER_QUERY_REQUEST_HANDLER_HH_
 
 #include "abstract_request_handler.hh"
-#include "../common/parcel/result_parcelable.hh"
+#include "result_parcelable.hh"
 
 
 #include <string>

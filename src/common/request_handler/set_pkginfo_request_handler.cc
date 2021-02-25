@@ -3,9 +3,9 @@
 // found in the LICENSE file.
 
 #include "set_pkginfo_request_handler.hh"
-#include "../common/parcel/parcelable_factory.hh"
-#include "../common/parcel/pkginfo_parcelable.hh"
-#include "../common/database/pkg_set_db_handler.hh"
+#include "parcelable_factory.hh"
+#include "pkginfo_parcelable.hh"
+#include "pkg_set_db_handler.hh"
 
 #include <string>
 
