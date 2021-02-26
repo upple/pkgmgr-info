@@ -31,7 +31,7 @@ bool QueryRequestHandler::HandleRequest(unsigned char* data, int size,
   db.SetQuery(parcel->GetQuery());
   if (db.Execute() == false) return false;
 
-  // TODO:  result_ = std::make_shared<ResultParcelable>(db.GetString());
+  result_ = std::make_shared<ResultParcelable>(db.GetResult());
 
   return true;
 }
