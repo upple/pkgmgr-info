@@ -450,3 +450,103 @@ extern "C" EXPORT_API int _plugininfo_get_appids(
 
   return PMINFO_R_OK;
 }
+
+static int __convert_update_type(const char *type, pkgmgrinfo_updateinfo_update_type *convert_type)
+{
+	if (strncasecmp(type, PMINFO_UPDATEINFO_TYPE_NONE,
+			strlen(PMINFO_UPDATEINFO_TYPE_NONE)) == 0)
+		*convert_type = PMINFO_UPDATEINFO_NONE;
+	else if (strncasecmp(type, PMINFO_UPDATEINFO_TYPE_FORCE,
+			strlen(PMINFO_UPDATEINFO_TYPE_FORCE)) == 0)
+		*convert_type = PMINFO_UPDATEINFO_FORCE;
+	else if (strncasecmp(type, PMINFO_UPDATEINFO_TYPE_OPTIONAL,
+			strlen(PMINFO_UPDATEINFO_TYPE_OPTIONAL)) == 0)
+		*convert_type = PMINFO_UPDATEINFO_OPTIONAL;
+	else
+		return -1;
+	return 0;
+}
+
+static void __free_update_info(gpointer data)
+{
+	updateinfo_x *update_info = (updateinfo_x *)data;
+	if (update_info == NULL)
+		return;
+
+	if (update_info->pkgid)
+		free((void *)update_info->pkgid);
+	if (update_info->version)
+		free((void *)update_info->version);
+	free((void *)update_info);
+
+}
+
+extern "C" EXPORT_API int _get_pkg_updateinfo(const char *pkgid,
+		GSList **update_info_list, uid_t uid)
+{
+	char *query = nullptr;
+	int ret;
+
+	if (pkgid == NULL)
+		query = sqlite3_mprintf(
+						"SELECT package, update_version, update_type "
+						"FROM package_update_info");
+	else
+		query = sqlite3_mprintf(
+						"SELECT package, update_version, update_type "
+						"FROM package_update_info WHERE package=%Q",
+						pkgid);
+	if (query == NULL) {
+		LOG(ERROR) << "Out of memory";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
+			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query)));
+	sqlite3_free(query);
+
+	pkgmgr_client::PkgInfoClient client(parcelable, uid,
+			pkgmgr_common::ReqType::QUERY);
+	if (!client.SendRequest()) {
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
+					client.GetResultParcel()));
+  if (return_parcel->GetCol() != 3) {
+    LOG(ERROR) << "Invalid result";
+    return PMINFO_R_ERROR;
+  }
+
+	auto result_list = return_parcel->GetResult();
+	if (result_list.size() == 0)
+		return PMINFO_R_ENOENT;
+
+	for (auto result : result_list) {
+    if (result.size() != 3) {
+      LOG(ERROR) << "Invalid result";
+      g_slist_free_full(*update_info_list, __free_update_info);
+      return PMINFO_R_ERROR;
+    }
+    updateinfo_x *update_info = reinterpret_cast<updateinfo_x *>(calloc(1, sizeof(updateinfo_x)));
+		if (update_info == NULL) {
+			LOG(ERROR) << "Out of memory";
+			return PMINFO_R_ERROR;
+		}
+    update_info->pkgid = strdup(result[0].c_str());
+    update_info->version = strdup(result[1].c_str());
+	  pkgmgrinfo_updateinfo_update_type convert_type;
+		ret = __convert_update_type(result[2].c_str(), &convert_type);
+		if (ret != 0) {
+			__free_update_info(update_info);
+      g_slist_free_full(*update_info_list, __free_update_info);
+			return PMINFO_R_ERROR;
+		}
+		update_info->type = static_cast<int>(convert_type);
+		*update_info_list = g_slist_prepend(*update_info_list,
+				update_info);
+  }
+
+	return PMINFO_R_OK;
+}

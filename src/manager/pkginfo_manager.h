@@ -56,6 +56,9 @@ int _plugininfo_get_appids(
 		const char *pkgid, const char *plugin_type,
 		const char *plugin_name, GList **list);
 
+int _get_pkg_updateinfo(const char *pkgid,
+		GSList **update_info_list, uid_t uid);
+
 #ifdef __cplusplus
 }
 #endif
