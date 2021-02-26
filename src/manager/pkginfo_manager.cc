@@ -47,12 +47,12 @@
 #define EXPORT_API __attribute__((visibility("default")))
 
 extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
-	    pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages) { 
+	    pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages) {
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
 			new pkgmgr_common::parcel::FilterParcelable(uid,
 					static_cast<pkgmgrinfo_filter_x*>(filter), flag));
 
-	pkgmgr_client::PkgInfoClient client(parcelable, uid, 
+	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::GET_PKG_INFO);
 	if (!client.SendRequest())
       return PMINFO_R_ERROR;
@@ -67,7 +67,7 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
 	auto result_list = return_parcel->GetPkgInfo();
 	// TODO: check noentry error has returned if size of result_list is 0
 	for (auto& pkginfo : result_list)
-		g_hash_table_insert(packages, (gpointer)pkginfo->package, 
+		g_hash_table_insert(packages, (gpointer)pkginfo->package,
 				(gpointer)pkginfo);
 
 	return PMINFO_R_OK;
@@ -114,13 +114,13 @@ extern "C" EXPORT_API char *_appinfo_get_localed_label(
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
 			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query)));
 
-	pkgmgr_client::PkgInfoClient client(parcelable, uid, 
+	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::QUERY);
 	if (!client.SendRequest()) {
 		sqlite3_free(query);
 		return nullptr;
 	}
-	
+
 	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
 				std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 						client.GetResultParcel()));
@@ -147,7 +147,7 @@ extern "C" EXPORT_API char *_appinfo_get_localed_label(
 }
 
 extern "C" EXPORT_API int _appinfo_get_datacontrol_info(
-		const char *providerid, const char *type, uid_t uid, 
+		const char *providerid, const char *type, uid_t uid,
 		char **appid, char **access) {
 	char *query = nullptr;
 	query = sqlite3_mprintf("SELECT app_id, access FROM "
@@ -243,7 +243,7 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_appid(
 }
 
 extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
-		const char *providerid, const char *type, uid_t uid, 
+		const char *providerid, const char *type, uid_t uid,
 		char **appid, char **trusted) {
 	char *query = nullptr;
 	query = sqlite3_mprintf(
@@ -293,7 +293,7 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
 }
 
 extern "C" EXPORT_API int _appinfo_get_datacontrol_privileges(
-		const char *providerid, const char *type, uid_t uid, 
+		const char *providerid, const char *type, uid_t uid,
 		GList **privileges) {
 	char *query = nullptr;
 	query = sqlite3_mprintf(
@@ -302,7 +302,7 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_privileges(
 	if (query == NULL) {
 		LOGE("Out of memory");
 		return PMINFO_R_ERROR;
-	}	
+	}
 
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
 			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query)));
@@ -325,7 +325,7 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_privileges(
 	auto result_list = return_parcel->GetResult();
 	if (result_list.size() == 0)
 		return PMINFO_R_ENOENT;
-	
+
 	for (auto result : result_list) {
 		if (result.size() != 1)
 			return PMINFO_R_ERROR;
@@ -351,7 +351,7 @@ extern "C" EXPORT_API int _appinfo_get_appcontrol_privileges(
 	if (query == NULL) {
 		LOG(ERROR) << "Out of memory";
 		return PMINFO_R_ERROR;
-	}	
+	}
 
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
 			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query)));
@@ -374,7 +374,7 @@ extern "C" EXPORT_API int _appinfo_get_appcontrol_privileges(
 	auto result_list = return_parcel->GetResult();
 	if (result_list.size() == 0)
 		return PMINFO_R_ENOENT;
-	
+
 	for (auto result : result_list) {
 		if (result.size() != 2)
 			return PMINFO_R_ERROR;
@@ -396,4 +396,57 @@ extern "C" EXPORT_API int _appinfo_get_appcontrol_privileges(
 		}
 	}
 	return PMINFO_R_OK;
+}
+
+extern "C" EXPORT_API int _plugininfo_get_appids(
+		const char *pkgid, const char *plugin_type,
+		const char *plugin_name, GList **list) {
+	if (!pkgid || !plugin_type || !plugin_name || !list) {
+		LOG(ERROR) << "Invalid parameter";
+		return PMINFO_R_EINVAL;
+	}
+
+	char *query = nullptr;
+	query = sqlite3_mprintf(
+			"SELECT appid FROM "
+			"package_plugin_info WHERE pkgid=%Q AND "
+			"plugin_type=%Q AND plugin_name=%Q",
+      pkgid, plugin_type, plugin_name);
+	if (query == NULL) {
+		LOG(ERROR) << "Out of memory";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
+			new pkgmgr_common::parcel::QueryParcelable(_getuid(), std::string(query)));
+	sqlite3_free(query);
+
+	pkgmgr_client::PkgInfoClient client(parcelable, _getuid(),
+			pkgmgr_common::ReqType::QUERY);
+	if (!client.SendRequest()) {
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
+					client.GetResultParcel()));
+  if (return_parcel->GetCol() != 1) {
+    LOG(ERROR) << "Invalid result";
+    return PMINFO_R_ERROR;
+  }
+	// result_list is vector of string vector
+	auto result_list = return_parcel->GetResult();
+	if (result_list.size() == 0)
+		return PMINFO_R_ENOENT;
+
+	for (auto result : result_list) {
+    if (result.size() != 1) {
+      LOG(ERROR) << "Invalid result";
+      g_list_free_full(*list, free);
+      return PMINFO_R_ERROR;
+    }
+    *list = g_list_append(*list, strdup(result[0].c_str()));
+  }
+
+  return PMINFO_R_OK;
 }

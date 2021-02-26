@@ -33,24 +33,28 @@ int _pkginfo_get_packages(uid_t uid,
 int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages);
 
-char *_appinfo_get_localed_label(const char *appid, const char *locale, 
+char *_appinfo_get_localed_label(const char *appid, const char *locale,
 		uid_t uid);
 
-int _appinfo_get_datacontrol_info(const char *providerid, 
+int _appinfo_get_datacontrol_info(const char *providerid,
 		const char *type, uid_t uid, char **appid, char **access);
 
-int _appinfo_get_datacontrol_appid(const char *providerid, uid_t uid, 
+int _appinfo_get_datacontrol_appid(const char *providerid, uid_t uid,
 		char **appid);
 
 int _appinfo_get_datacontrol_trusted_info(const char *providerid,
 		const char *type, uid_t uid, char **appid, char **trusted);
 
 int _appinfo_get_datacontrol_privileges(
-		const char *providerid, const char *type, uid_t uid, 
+		const char *providerid, const char *type, uid_t uid,
 		GList **privileges);
 
 int _appinfo_get_appcontrol_privileges(
 		const char *appid, const char *operation, uid_t uid, GList **privileges);
+
+int _plugininfo_get_appids(
+		const char *pkgid, const char *plugin_type,
+		const char *plugin_name, GList **list);
 
 #ifdef __cplusplus
 }
