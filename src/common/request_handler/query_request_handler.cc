@@ -29,6 +29,8 @@ bool QueryRequestHandler::HandleRequest(unsigned char* data, int size,
   QueryHandler db(parcel->GetUid());
   db.SetLocale(locale);
   db.SetQuery(parcel->GetQuery());
+  db.SetDBType(parcel->GetDBType());
+  db.SetOpType(parcel->GetOpType());
   if (db.Execute() == false) return false;
 
   result_ = std::make_shared<ResultParcelable>(db.GetResult());

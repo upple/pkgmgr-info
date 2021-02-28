@@ -26,6 +26,7 @@
 #include "pkgmgrinfo_private.h"
 
 #include "logging.hh"
+#include "common/database/abstract_db_handler.hh"
 #include "common/parcel/appinfo_parcelable.hh"
 #include "common/parcel/filter_parcelable.hh"
 #include "common/parcel/pkginfo_parcelable.hh"
@@ -112,7 +113,9 @@ extern "C" EXPORT_API char *_appinfo_get_localed_label(
 	}
 
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
-			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query)));
+			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query),
+          pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
+          pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::QUERY);
@@ -159,7 +162,9 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_info(
 	}
 
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
-			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query)));
+			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query),
+          pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
+          pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::QUERY);
@@ -206,7 +211,9 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_appid(
 		return PMINFO_R_ERROR;
 	}
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
-			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query)));
+			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query),
+          pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
+          pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::QUERY);
@@ -255,7 +262,9 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
 	}
 
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
-			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query)));
+			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query),
+          pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
+          pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::QUERY);
@@ -305,7 +314,9 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_privileges(
 	}
 
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
-			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query)));
+			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query),
+          pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
+          pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::QUERY);
@@ -354,7 +365,9 @@ extern "C" EXPORT_API int _appinfo_get_appcontrol_privileges(
 	}
 
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
-			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query)));
+			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query),
+          pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
+          pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::QUERY);
@@ -418,7 +431,9 @@ extern "C" EXPORT_API int _plugininfo_get_appids(
 	}
 
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
-			new pkgmgr_common::parcel::QueryParcelable(_getuid(), std::string(query)));
+			new pkgmgr_common::parcel::QueryParcelable(_getuid(), std::string(query),
+          pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
+          pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
 	sqlite3_free(query);
 
 	pkgmgr_client::PkgInfoClient client(parcelable, _getuid(),
@@ -502,7 +517,9 @@ extern "C" EXPORT_API int _get_pkg_updateinfo(const char *pkgid,
 	}
 
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
-			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query)));
+			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query),
+          pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
+          pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
 	sqlite3_free(query);
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,

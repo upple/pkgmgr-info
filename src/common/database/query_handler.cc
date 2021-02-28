@@ -38,8 +38,6 @@ std::vector<std::vector<std::string>>&& QueryHandler::GetResult() {
 }
 
 bool QueryHandler::Execute() {
-  SetOpType(OPERATION_TYPE_READ);
-  SetDBType(DB_TYPE_FILE_PKGDB);
   if (!Connect()) return false;
 
   // TODO: db handle should be delivered

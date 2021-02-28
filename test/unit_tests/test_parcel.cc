@@ -21,6 +21,7 @@
 #include <iostream>
 #include <tuple>
 
+#include "common/database/abstract_db_handler.hh"
 #include "common/parcel/abstract_parcelable.hh"
 #include "common/parcel/appinfo_parcelable.hh"
 #include "common/parcel/certinfo_parcelable.hh"
@@ -176,12 +177,16 @@ TEST_F(ParcelTest, QueryParcelable) {
   tizen_base::Parcel parcel;
   std::string query = "select * from package_info";
 
-  pp::QueryParcelable origin_parcelable(0, query);
+  pp::QueryParcelable origin_parcelable(0, query,
+      pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
+      pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ);
   pp::QueryParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
 
   EXPECT_EQ(origin_parcelable.GetQuery(), new_parcelable.GetQuery());
+  EXPECT_EQ(origin_parcelable.GetDBType(), new_parcelable.GetDBType());
+  EXPECT_EQ(origin_parcelable.GetOpType(), new_parcelable.GetOpType());
 }
 
 TEST_F(ParcelTest, ParcelableFactory) {

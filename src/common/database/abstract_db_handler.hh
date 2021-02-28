@@ -47,13 +47,13 @@ class EXPORT_API AbstractDBHandler {
   virtual ~AbstractDBHandler();
   virtual bool Execute() = 0;
   void SetLocale(const std::string& locale);
+  void SetDBType(DBType type);
+  void SetOpType(OperationType type);
 
  protected:
   bool Connect();
   sqlite3* GetConnection();
   std::string GetLocale();
-  void SetOpType(OperationType type);
-  void SetDBType(DBType type);
 
  private:
   std::string GetDBPath();

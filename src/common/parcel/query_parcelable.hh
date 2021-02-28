@@ -2,10 +2,13 @@
 #define QUERY_PARCELABLE_HH_
 
 #include "abstract_parcelable.hh"
+#include "abstract_db_handler.hh"
 
 #include <vector>
 
 #include "pkgmgrinfo_private.h"
+
+using namespace pkgmgr_common::database;
 
 namespace pkgmgr_common {
 namespace parcel {
@@ -22,14 +25,18 @@ class EXPORT_API QueryParcelable : public AbstractParcelable {
   };
 
   QueryParcelable();
-  QueryParcelable(uid_t uid, std::string query);
+  QueryParcelable(uid_t uid, std::string query, AbstractDBHandler::DBType db_type, AbstractDBHandler::OperationType op_type);
   const std::string& GetQuery();
+  AbstractDBHandler::DBType GetDBType();
+  AbstractDBHandler::OperationType GetOpType();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
 
  private:
   std::string query_;
+  AbstractDBHandler::DBType db_type_;
+  AbstractDBHandler::OperationType op_type_;
 };
 
 }  // namespace parcel
