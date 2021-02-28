@@ -1551,7 +1551,8 @@ static int _pkginfo_foreach_depends_on(uid_t uid, const char *pkgid,
 	if (dbpath == NULL)
 		return PMINFO_R_ERROR;
 
-	ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
+	//ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
+	ret = 0;
 	if (ret != SQLITE_OK) {
 		LOGD("failed to open db(%s): %d", dbpath, ret);
 		free(dbpath);

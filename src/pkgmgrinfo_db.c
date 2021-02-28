@@ -254,7 +254,8 @@ API int pkgmgrinfo_pkginfo_set_usr_installed_storage(const char *pkgid, INSTALL_
 		return PMINFO_R_ERROR;
 	}
 
-	ret = __open_db(db_path, &pkgmgr_parser_db, SQLITE_OPEN_READWRITE);
+	//ret = __open_db(db_path, &pkgmgr_parser_db, SQLITE_OPEN_READWRITE);
+	ret = 0;
 	if (ret != SQLITE_OK) {
 		_LOGE("connect db failed!");
 		free(db_path);

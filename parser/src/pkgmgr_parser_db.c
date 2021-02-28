@@ -354,6 +354,7 @@ static int __initialize_db(sqlite3 *db, const char *dbpath, uid_t uid)
 #define RESOURCED_PROC_PATH "/Org/Tizen/ResourceD/Process"
 #define RESOURCED_PROC_INTERFACE "org.tizen.resourced.process"
 #define RESOURCED_PROC_METHOD "ProcExclude"
+// This should be removed when the client server structure is complete
 static void __send_wakeup_signal_to_resourced(pid_t pid)
 {
 	GError *error = NULL;
@@ -394,6 +395,7 @@ static void __send_wakeup_signal_to_resourced(pid_t pid)
 	g_object_unref(conn);
 }
 
+// This should be removed when the client server structure is complete
 static void __check_db_lock(const char *dbpath)
 {
 	FILE *fp;
@@ -450,6 +452,8 @@ static void __check_db_lock(const char *dbpath)
 
 #define BUSY_WAITING_USEC (1000000 / 10 / 2) /* 0.05 sec */
 #define BUSY_WAITING_MAX 100 /* wait for max 5 sec */
+
+// This should be removed when the client server structure is complete
 static int __db_busy_handler(void *data, int count)
 {
 	if (count < (BUSY_WAITING_MAX / 2)) {
@@ -2132,35 +2136,6 @@ static int __insert_package_info(sqlite3 *db, manifest_x *mfx)
 	return 0;
 }
 
-static int __open_db(uid_t uid, const char *path, sqlite3 **db, int flags)
-{
-	int ret;
-
-	ret = sqlite3_open_v2(path, db, flags, NULL);
-	if (ret != SQLITE_OK) {
-		sqlite3_close_v2(*db);
-		return ret;
-	}
-
-	ret = sqlite3_busy_handler(*db, __db_busy_handler, (void *)path);
-	if (ret != SQLITE_OK) {
-		_LOGE("failed to register busy handler: %s",
-				sqlite3_errmsg(*db));
-		sqlite3_close_v2(*db);
-		return ret;
-	}
-
-	ret = sqlite3_exec(*db, "PRAGMA foreign_keys=ON", NULL, NULL, NULL);
-	if (ret != SQLITE_OK) {
-		_LOGE("failed to enable foreign key support: %s",
-				sqlite3_errmsg(*db));
-		sqlite3_close_v2(*db);
-		return ret;
-	}
-
-	return ret;
-}
-
 static int __delete_package_info(sqlite3 *db, const char *pkgid)
 {
 	static const char query[] =
@@ -2201,7 +2176,8 @@ API int pkgmgr_parser_insert_pkg_info(manifest_x *mfx, uid_t uid)
 
 	dbpath = __get_parser_db_path(uid);
 
-	ret = __open_db(uid, dbpath, &db, SQLITE_OPEN_READWRITE);
+	//ret = __open_db(uid, dbpath, &db, SQLITE_OPEN_READWRITE);
+	ret = 0;
 	if (ret != SQLITE_OK) {
 		_LOGE("open db failed: %d", ret);
 		return PM_PARSER_R_ERROR;
@@ -2241,7 +2217,8 @@ API int pkgmgr_parser_delete_pkg_info(const char *package, uid_t uid)
 
 	dbpath = __get_parser_db_path(uid);
 
-	ret = __open_db(uid, dbpath, &db, SQLITE_OPEN_READWRITE);
+	//ret = __open_db(uid, dbpath, &db, SQLITE_OPEN_READWRITE);
+	ret = 0;
 	if (ret != SQLITE_OK) {
 		_LOGE("open db failed: %d", ret);
 		return PM_PARSER_R_ERROR;
