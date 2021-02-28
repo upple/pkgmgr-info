@@ -59,6 +59,10 @@ int _plugininfo_get_appids(
 int _get_pkg_updateinfo(const char *pkgid,
 		GSList **update_info_list, uid_t uid);
 
+int _pkginfo_set_usr_installed_storage(const char *pkgid,
+		INSTALL_LOCATION location, const char *external_pkg_path,
+		uid_t uid);
+
 #ifdef __cplusplus
 }
 #endif

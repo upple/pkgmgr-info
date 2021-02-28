@@ -37,7 +37,7 @@ class EXPORT_API QueryHandler : public AbstractDBHandler{
  public:
   QueryHandler(uid_t uid);
   ~QueryHandler();
-  void SetQuery(std::string query);
+  void SetQuery(std::vector<std::string> query);
   bool BindString(std::string value);
   bool BindInt(int value);
   std::string GetString();
@@ -48,7 +48,7 @@ class EXPORT_API QueryHandler : public AbstractDBHandler{
 
  private:
   uid_t uid_;
-  std::string query_;
+  std::vector<std::string> query_;
   std::vector<std::vector<std::string>> result_;
 };
 

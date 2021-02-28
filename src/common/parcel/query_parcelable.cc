@@ -25,32 +25,43 @@ namespace pkgmgr_common {
 namespace parcel {
 
 QueryParcelable::QueryParcelable()
-    : AbstractParcelable(0, ParcelableType::Query), query_(""), db_type_(AbstractDBHandler::DBType::DB_TYPE_NONE), op_type_(AbstractDBHandler::OperationType::OPERATION_TYPE_NONE) {}
+    : AbstractParcelable(0, ParcelableType::Query), db_type_(AbstractDBHandler::DBType::DB_TYPE_NONE), op_type_(AbstractDBHandler::OperationType::OPERATION_TYPE_NONE) {}
 
-QueryParcelable::QueryParcelable(uid_t uid, std::string query, AbstractDBHandler::DBType db_type, AbstractDBHandler::OperationType op_type)
-    : AbstractParcelable(uid, ParcelableType::Query), query_(query), db_type_(db_type), op_type_(op_type) {}
+
+QueryParcelable::QueryParcelable(uid_t uid, std::string query,
+    AbstractDBHandler::DBType db_type, AbstractDBHandler::OperationType op_type)
+    : AbstractParcelable(0, ParcelableType::Query), queries_(std::vector<std::string>{query}), db_type_(db_type), op_type_(op_type) {}
+
+QueryParcelable::QueryParcelable(uid_t uid, std::vector<std::string> queries, AbstractDBHandler::DBType db_type, AbstractDBHandler::OperationType op_type)
+    : AbstractParcelable(uid, ParcelableType::Query), queries_(queries), db_type_(db_type), op_type_(op_type) {}
 
 void QueryParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
-  parcel->WriteString(query_);
+  WriteInt(parcel, queries_.size());
+  for (const auto& query : queries_)
+    parcel->WriteString(query);
   WriteInt(parcel, db_type_);
   WriteInt(parcel, op_type_);
 }
 
 void QueryParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
+  int query_size = 0;
   int op_type = 0;
   int db_type = 0;
 
   AbstractParcelable::ReadFromParcel(parcel);
-  query_ = parcel->ReadString();
+  ReadInt(parcel, &query_size);
+  for (int i = 0; i < query_size; ++i) {
+    queries_.emplace_back(parcel->ReadString());
+  }
   ReadInt(parcel, &db_type);
   db_type_ = static_cast<AbstractDBHandler::DBType>(db_type);
   ReadInt(parcel, &op_type);
   op_type_ = static_cast<AbstractDBHandler::OperationType>(op_type);
 }
 
-const std::string& QueryParcelable::GetQuery() {
-  return query_;
+const std::vector<std::string>& QueryParcelable::GetQueries() {
+  return queries_;
 }
 
 AbstractDBHandler::DBType QueryParcelable::GetDBType() {

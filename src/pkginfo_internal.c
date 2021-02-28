@@ -20,6 +20,40 @@
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgr-info.h"
 
+#define __BEGIN_TRANSACTION(db)                                                \
+do {                                                                           \
+	if (sqlite3_exec(db, "BEGIN DEFERRED", NULL, NULL, NULL) !=            \
+			SQLITE_OK) {                                           \
+		_LOGE("begin transaction failed: %s", sqlite3_errmsg(db));     \
+		return -1;                                                     \
+	}                                                                      \
+} while (0)                                                                    \
+
+#define __DO_TRANSACTION(db, func)                                             \
+do {                                                                           \
+	if (func) {                                                            \
+		_LOGE("transaction failed: %s, rollback", sqlite3_errmsg(db)); \
+		if (sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL) !=          \
+				SQLITE_OK)                                     \
+			_LOGE("roll back transaction failed: %s",              \
+					sqlite3_errmsg(db));                   \
+		return -1;                                                     \
+	}                                                                      \
+} while (0)                                                                    \
+
+#define __END_TRANSACTION(db)                                                  \
+do {                                                                           \
+	if (sqlite3_exec(db, "COMMIT", NULL, NULL, NULL) !=                    \
+			SQLITE_OK) {                                           \
+		_LOGE("commit failed: %s, rollback", sqlite3_errmsg(db));      \
+		if (sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL) !=          \
+				SQLITE_OK)                                     \
+			_LOGE("roll back transaction failed: %s",              \
+					sqlite3_errmsg(db));                   \
+		return -1;                                                     \
+	}                                                                      \
+} while (0)                                                                    \
+
 static int __free_packages(gpointer key, gpointer value,
 		gpointer user_data)
 {
@@ -620,4 +654,46 @@ API int get_query_result(sqlite3 *db, const char *query,
 	sqlite3_finalize(stmt);
 
 	return PMINFO_R_OK;
+}
+
+static int __execute_query(sqlite3 *db, const char *query) {
+	int ret = 0;
+	sqlite3_stmt *stmt = NULL;
+
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	if (ret != SQLITE_OK) {
+		LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return -1;
+	}
+
+	ret = sqlite3_step(stmt);
+	if (ret != SQLITE_DONE) {
+		LOGE("step failed: %s", sqlite3_errmsg(db));
+		sqlite3_finalize(stmt);
+		return -1;
+	}
+
+	sqlite3_finalize(stmt);
+
+	return 0;
+}
+
+API int execute_write_queries(sqlite3 *db, const char **queries, int len) {
+	int ret = 0;
+	int col_cnt = 0;
+	int row_cnt = 0;
+	int i = 0;
+	sqlite3_stmt *stmt = NULL;
+	char *result = NULL;
+
+	__BEGIN_TRANSACTION(db);
+	for (i = 0; i < len; ++i) {
+		__DO_TRANSACTION(db, __execute_query(db, queries[i]));
+	}
+	__END_TRANSACTION(db);
+
+	// Is db handel freed by AbstractDBHandler?
+	// sqlite3_close_v2(db);
+
+	return 0;
 }

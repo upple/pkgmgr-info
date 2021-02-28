@@ -286,5 +286,7 @@ void AbstractDBHandler::SetLocale(const std::string& locale) {
 
 void AbstractDBHandler::SetDBType(DBType type) { db_type_ = type; }
 
+AbstractDBHandler::OperationType AbstractDBHandler::GetOpType() { return op_type_; }
+
 }  // namespace database
 }  // namespace pkgmgr_common

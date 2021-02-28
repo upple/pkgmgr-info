@@ -175,7 +175,8 @@ TEST_F(ParcelTest, ResultParcelable) {
 
 TEST_F(ParcelTest, QueryParcelable) {
   tizen_base::Parcel parcel;
-  std::string query = "select * from package_info";
+  std::vector<std::string> query;
+  query.emplace_back("select * from package_info");
 
   pp::QueryParcelable origin_parcelable(0, query,
       pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
@@ -184,7 +185,7 @@ TEST_F(ParcelTest, QueryParcelable) {
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
 
-  EXPECT_EQ(origin_parcelable.GetQuery(), new_parcelable.GetQuery());
+  EXPECT_EQ(origin_parcelable.GetQueries(), new_parcelable.GetQueries());
   EXPECT_EQ(origin_parcelable.GetDBType(), new_parcelable.GetDBType());
   EXPECT_EQ(origin_parcelable.GetOpType(), new_parcelable.GetOpType());
 }

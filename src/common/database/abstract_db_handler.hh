@@ -49,6 +49,7 @@ class EXPORT_API AbstractDBHandler {
   void SetLocale(const std::string& locale);
   void SetDBType(DBType type);
   void SetOpType(OperationType type);
+  OperationType GetOpType();
 
  protected:
   bool Connect();
