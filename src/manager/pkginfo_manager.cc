@@ -27,6 +27,7 @@
 
 #include "logging.hh"
 #include "common/database/abstract_db_handler.hh"
+#include "common/database/pkg_set_db_handler.hh"
 #include "common/parcel/appinfo_parcelable.hh"
 #include "common/parcel/filter_parcelable.hh"
 #include "common/parcel/pkginfo_parcelable.hh"
@@ -677,6 +678,111 @@ extern "C" EXPORT_API int _parser_execute_write_queries(const char **queries, in
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::QUERY);
+	if (!client.SendRequest()) {
+		return -1;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
+					client.GetResultParcel()));
+
+	auto result_list = return_parcel->GetResult();
+	if (result_list.size() != 1) {
+		LOG(ERROR) << "Invalid result";
+		return -1;
+	}
+
+	if (result_list[0].size() != 1) {
+		LOG(ERROR) << "Invalid result";
+		return -1;
+	}
+
+	LOG(ERROR) << "result : " << result_list[0][0];
+	if (result_list[0][0] != "SUCCESS")
+		return -1;
+
+	return 0;
+}
+
+extern "C" EXPORT_API int _parser_insert_manifest_info(manifest_x *mfx, uid_t uid)
+{
+	std::vector<package_x *> vt { mfx };
+
+	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
+			new pkgmgr_common::parcel::PkgInfoParcelable(uid, std::move(vt), WriteType::Insert));
+
+	pkgmgr_client::PkgInfoClient client(parcelable, uid,
+			pkgmgr_common::ReqType::SET_PKG_INFO);
+	if (!client.SendRequest()) {
+		return -1;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
+					client.GetResultParcel()));
+
+	auto result_list = return_parcel->GetResult();
+	if (result_list.size() != 1) {
+		LOG(ERROR) << "Invalid result";
+		return -1;
+	}
+
+	if (result_list[0].size() != 1) {
+		LOG(ERROR) << "Invalid result";
+		return -1;
+	}
+
+	LOG(ERROR) << "result : " << result_list[0][0];
+	if (result_list[0][0] != "SUCCESS")
+		return -1;
+
+	return 0;
+}
+
+extern "C" EXPORT_API int _parser_update_manifest_info(manifest_x *mfx, uid_t uid)
+{
+	std::vector<package_x *> vt { mfx };
+
+	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
+			new pkgmgr_common::parcel::PkgInfoParcelable(uid, std::move(vt), WriteType::Update));
+
+	pkgmgr_client::PkgInfoClient client(parcelable, uid,
+			pkgmgr_common::ReqType::SET_PKG_INFO);
+	if (!client.SendRequest()) {
+		return -1;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
+					client.GetResultParcel()));
+
+	auto result_list = return_parcel->GetResult();
+	if (result_list.size() != 1) {
+		LOG(ERROR) << "Invalid result";
+		return -1;
+	}
+
+	if (result_list[0].size() != 1) {
+		LOG(ERROR) << "Invalid result";
+		return -1;
+	}
+
+	LOG(ERROR) << "result : " << result_list[0][0];
+	if (result_list[0][0] != "SUCCESS")
+		return -1;
+
+	return 0;
+}
+
+extern "C" EXPORT_API int _parser_delete_manifest_info(manifest_x *mfx, uid_t uid)
+{
+	std::vector<package_x *> vt { mfx };
+
+	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
+			new pkgmgr_common::parcel::PkgInfoParcelable(uid, std::move(vt), WriteType::Delete));
+
+	pkgmgr_client::PkgInfoClient client(parcelable, uid,
+			pkgmgr_common::ReqType::SET_PKG_INFO);
 	if (!client.SendRequest()) {
 		return -1;
 	}

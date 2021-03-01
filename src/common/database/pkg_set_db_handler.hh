@@ -19,12 +19,20 @@
 
 #include <string>
 #include <list>
+#include <vector>
 
 #include <sys/types.h>
 
 #include "abstract_db_handler.hh"
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
+
+enum WriteType {
+  None = -1,
+  Insert,
+  Update,
+  Delete
+};
 
 namespace pkgmgr_common {
 namespace database {
@@ -39,12 +47,16 @@ class EXPORT_API PkgSetDBHandler : public AbstractDBHandler{
   ~PkgSetDBHandler();
   void SetPkgInfo(package_x* package);
   void SetPkgID(std::string pkgid);
+  void SetWriteType(WriteType write_type);
   bool Execute() override;
+  std::vector<std::vector<std::string>>&& GetResult();
 
  private:
   std::string pkgid_;
   package_x* package_ = nullptr;
   uid_t uid_;
+  WriteType write_type_ = None;
+  std::vector<std::vector<std::string>> result_;
 };
 
 }  // namespace database

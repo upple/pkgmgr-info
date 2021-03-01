@@ -67,6 +67,12 @@ int _parser_execute_write_query(const char *query, uid_t uid);
 
 int _parser_execute_write_queries(const char **queries, int len, uid_t uid);
 
+int _parser_insert_manifest_info(manifest_x *mfx, uid_t uid);
+
+int _parser_update_manifest_info(manifest_x *mfx, uid_t uid);
+
+int _parser_delete_manifest_info(manifest_x *mfx, uid_t uid);
+
 #ifdef __cplusplus
 }
 #endif

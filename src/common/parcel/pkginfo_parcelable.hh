@@ -2,6 +2,7 @@
 #define PKGINFO_PARCELABLE_HH_
 
 #include "abstract_parcelable.hh"
+#include "pkg_set_db_handler.hh"
 
 #include <vector>
 
@@ -22,9 +23,9 @@ class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
   };
 
   PkgInfoParcelable();
-  PkgInfoParcelable(std::vector<package_x *>&& pkg_list);
+  PkgInfoParcelable(uid_t uid, std::vector<package_x *>&& pkg_list, WriteType write_type = None);
   const std::vector<package_x *>& GetPkgInfo();
-  std::vector<package_x *>&& ExtractPkgInfo();
+  WriteType GetWriteType();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
@@ -60,6 +61,7 @@ class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
   package_x *ReadPackage(tizen_base::Parcel* parcel);
 
   std::vector<package_x *> pkg_list_;
+  WriteType write_type_;
 };
 
 }  // namespace parcel

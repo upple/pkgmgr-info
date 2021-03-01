@@ -23,21 +23,30 @@ bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
       abstract_parcel->GetType() != ParcelableType::PkgInfo)
     return false;
 
-  auto* parcel = dynamic_cast<PkgInfoParcelable*>(abstract_parcel.get());
+  auto* parcel = dynamic_cast<PkgInfoParcelable*>(abstract_parcel->GetUid(), abstract_parcel.get());
   if (parcel == nullptr) return false;
 
   PkgSetDBHandler db(parcel->GetUid());
   db.SetLocale(locale);
+  db.SetWriteType(parcel->GetWriteType());
 
   for (auto& i : parcel->GetPkgInfo()) {
     db.SetPkgInfo(i);
     if (db.Execute() == false) return false;
   }
+
+  result_ = std::make_shared<ResultParcelable>(db.GetResult());
+
   return true;
 }
 
 std::vector<uint8_t> SetPkginfoRequestHandler::GetResult() {
-  return std::vector<uint8_t>('0');
+  tizen_base::Parcel parcel;
+
+  parcel.WriteParcelable(*result_.get());
+  std::vector<uint8_t> raw = parcel.GetRaw();
+
+  return raw;
 }
 
 }  // namespace request_handler

@@ -28,16 +28,41 @@ PkgSetDBHandler::~PkgSetDBHandler() {}
 
 void PkgSetDBHandler::SetPkgInfo(package_x* package) { package_ = package; }
 void PkgSetDBHandler::SetPkgID(std::string pkgid) { pkgid = std::move(pkgid); }
+void PkgSetDBHandler::SetWriteType(WriteType write_type) { write_type_ = write_type; }
+
+std::vector<std::vector<std::string>>&& PkgSetDBHandler::GetResult() {
+  return std::move(result_);
+}
 
 bool PkgSetDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_WRITE);
-  SetDBType(DB_TYPE_FILE_CERTDB);
-  if (!Connect())
-    return false;
+  SetDBType(DB_TYPE_FILE_PKGDB);
+  result_.clear();
+  result_.resize(1);
 
-  int ret = pkgmgr_parser_insert_pkg_info(package_, uid_);
-  if (ret != PM_PARSER_R_OK)
+  if (!Connect()) {
+    result_[0].emplace_back("FAIL");
     return false;
+  }
+
+  int ret = 0;
+
+  if (write_type_ == Insert) {
+    ret = pkgmgr_parser_insert_pkg_info(GetConnection(), package_, uid_);
+  } else if (write_type_ == Update) {
+    ret = pkgmgr_parser_update_pkg_info(GetConnection(), package_, uid_);
+  } else if (write_type_ == Delete) {
+    ret = pkgmgr_parser_delete_pkg_info(GetConnection(), package_->package, uid_);
+  } else {
+
+  }
+
+  if (ret != PM_PARSER_R_OK) {
+    result_[0].emplace_back("FAIL");
+    return false;
+  }
+
+  result_[0].emplace_back("SUCCESS");
 
   return true;
 }

@@ -2192,24 +2192,31 @@ static int __delete_package_info(sqlite3 *db, const char *pkgid)
 	return 0;
 }
 
-API int pkgmgr_parser_insert_pkg_info(manifest_x *mfx, uid_t uid)
+API int pkgmgr_parser_insert_pkg_info(sqlite3 *db, manifest_x *mfx, uid_t uid)
 {
 	int ret;
-	const char *dbpath;
-	sqlite3 *db;
 
-	if (mfx == NULL) {
+	if (db == NULL || mfx == NULL) {
 		_LOGE("invalid parameter");
 		return PM_PARSER_R_EINVAL;
 	}
 
-	dbpath = __get_parser_db_path(uid);
+	__BEGIN_TRANSACTION(db);
+	__DO_TRANSACTION(db, __insert_package_info(db, mfx));
+	__END_TRANSACTION(db);
 
-	//ret = __open_db(uid, dbpath, &db, SQLITE_OPEN_READWRITE);
-	ret = 0;
-	if (ret != SQLITE_OK) {
-		_LOGE("open db failed: %d", ret);
-		return PM_PARSER_R_ERROR;
+	sqlite3_close_v2(db);
+
+	return PM_PARSER_R_OK;
+}
+
+API int pkgmgr_parser_update_pkg_info(sqlite3 *db, manifest_x *mfx, uid_t uid)
+{
+	int ret;
+
+	if (db == NULL || mfx == NULL) {
+		_LOGE("invalid parameter");
+		return PM_PARSER_R_EINVAL;
 	}
 
 	__BEGIN_TRANSACTION(db);
@@ -2224,8 +2231,12 @@ API int pkgmgr_parser_insert_pkg_info(manifest_x *mfx, uid_t uid)
 
 API int pkgmgr_parser_insert_manifest_info_in_usr_db(manifest_x *mfx, uid_t uid)
 {
-	// TODO: use pkginfo-client APIs to send manifest_x to server
-	return 0;
+	if (_parser_insert_manifest_info(mfx, uid) < 0) {
+		_LOGE("Fail to insert manifest uid[%d]", uid);
+		return PM_PARSER_R_ERROR;
+	}
+
+	return PM_PARSER_R_OK;
 }
 
 API int pkgmgr_parser_insert_manifest_info_in_db(manifest_x *mfx)
@@ -2233,24 +2244,13 @@ API int pkgmgr_parser_insert_manifest_info_in_db(manifest_x *mfx)
 	return pkgmgr_parser_insert_manifest_info_in_usr_db(mfx, __getuid());
 }
 
-API int pkgmgr_parser_delete_pkg_info(const char *package, uid_t uid)
+API int pkgmgr_parser_delete_pkg_info(sqlite3 *db, const char *package, uid_t uid)
 {
 	int ret;
-	const char *dbpath;
-	sqlite3 *db;
 
-	if (package == NULL) {
+	if (db == NULL || package == NULL) {
 		_LOGE("invalid parameter");
 		return PM_PARSER_R_EINVAL;
-	}
-
-	dbpath = __get_parser_db_path(uid);
-
-	//ret = __open_db(uid, dbpath, &db, SQLITE_OPEN_READWRITE);
-	ret = 0;
-	if (ret != SQLITE_OK) {
-		_LOGE("open db failed: %d", ret);
-		return PM_PARSER_R_ERROR;
 	}
 
 	__BEGIN_TRANSACTION(db);
@@ -2263,8 +2263,12 @@ API int pkgmgr_parser_delete_pkg_info(const char *package, uid_t uid)
 API int pkgmgr_parser_delete_manifest_info_from_usr_db(manifest_x *mfx,
 	uid_t uid)
 {
-	// TODO: use pkginfo-client APIs to send package id to server
-	return 0;
+	if (_parser_delete_manifest_info(mfx, uid) < 0) {
+		_LOGE("Fail to update manifest uid[%d]", uid);
+		return PM_PARSER_R_ERROR;
+	}
+
+	return PM_PARSER_R_OK;
 }
 
 API int pkgmgr_parser_delete_manifest_info_from_db(manifest_x *mfx)
@@ -2274,7 +2278,12 @@ API int pkgmgr_parser_delete_manifest_info_from_db(manifest_x *mfx)
 
 API int pkgmgr_parser_update_manifest_info_in_usr_db(manifest_x *mfx, uid_t uid)
 {
-	return pkgmgr_parser_insert_manifest_info_in_usr_db(mfx, uid);
+	if (_parser_update_manifest_info(mfx, uid) < 0) {
+		_LOGE("Fail to update manifest uid[%d]", uid);
+		return PM_PARSER_R_ERROR;
+	}
+
+	return PM_PARSER_R_OK;
 }
 
 API int pkgmgr_parser_update_manifest_info_in_db(manifest_x *mfx)

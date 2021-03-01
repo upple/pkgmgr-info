@@ -31,7 +31,7 @@ bool GetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
   db.SetFilter(const_cast<pkgmgrinfo_filter_x*>(parcel->GetFilter()));
   if (db.Execute() == false) return false;
 
-  result_ = std::make_shared<PkgInfoParcelable>(db.GetPkgHandle());
+  result_ = std::make_shared<PkgInfoParcelable>(parcel->GetUid(), db.GetPkgHandle());
 
   return true;
 }
