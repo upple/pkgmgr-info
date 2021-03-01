@@ -63,6 +63,10 @@ int _pkginfo_set_usr_installed_storage(const char *pkgid,
 		INSTALL_LOCATION location, const char *external_pkg_path,
 		uid_t uid);
 
+int _parser_execute_write_query(const char *query, uid_t uid);
+
+int _parser_execute_write_queries(const char **queries, int len, uid_t uid);
+
 #ifdef __cplusplus
 }
 #endif
