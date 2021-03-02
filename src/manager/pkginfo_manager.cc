@@ -140,6 +140,7 @@ extern "C" EXPORT_API char *_appinfo_get_localed_label(
 			LOG(ERROR) << "Out of memory";
 			return nullptr;
 		}
+		return label;
 	}
 
 	return label;
