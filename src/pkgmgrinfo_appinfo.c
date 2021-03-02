@@ -124,6 +124,8 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
 	info->package = strdup(info->app_info->package);
 	if (!info->package || !info->locale) {
 		_LOGE("out of memory");
+		if (info->locale)
+			free(info->locale);
 		g_hash_table_destroy(list);
 		free(info);
 		return PMINFO_R_ERROR;
