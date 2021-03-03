@@ -95,10 +95,10 @@ find . -name '*.gcno' ! -path './gcov-obj/*' -exec cp '{}' gcov-obj ';'
 export LD_LIBRARY_PATH=../../src/:../../src/server:../../parser
 ctest -V
 %if 0%{?gcov:1}
-lcov -c --ignore-errors graph --no-external -q -d . -o tizen-theme-manager.info
-genhtml tizen-theme-manager.info -o tizen-theme-manager.out
-zip -r tizen-theme-manager.zip tizen-theme-manager.out
-install -m 0644 tizen-theme-manager.zip %{buildroot}%{_datadir}/gcov/
+lcov -c --ignore-errors graph --no-external -q -d . -o pkgmgr-info.info
+genhtml pkgmgr-info.info -o pkgmgr-info.out
+zip -r pkgmgr-info.zip pkgmgr-info.out
+install -m 0644 pkgmgr-info.zip %{buildroot}%{_datadir}/gcov/
 %endif
 
 %install
