@@ -2355,8 +2355,8 @@ API int pkgmgr_parser_update_global_app_splash_screen_display_info_in_usr_db(
 	char *query = NULL;
 
 	query = sqlite3_mprintf("INSERT OR REPLACE INTO package_app_info_for_uid("
-		"  appid, uid, is_splash_screen_enabled) "
-		"VALUES (%Q, %Q, Q%)", appid, uid, (flag == 1 ? "true" : "false"));
+		"  app_id, uid, is_splash_screen_enabled) "
+		"VALUES (%Q, %u, %Q)", appid, uid, (flag == 1 ? "true" : "false"));
 	if (query == NULL) {
 		_LOGE("Out of memory");
 		return PM_PARSER_R_ERROR;
