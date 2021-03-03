@@ -20,10 +20,12 @@
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgr-info.h"
 
-static void __free_packages(gpointer key, gpointer value,
+static int __free_packages(gpointer key, gpointer value,
 		gpointer user_data)
 {
 	pkgmgrinfo_basic_free_package((package_x *)value);
+
+	return 0;
 }
 
 static const char join_localized_info[] =
