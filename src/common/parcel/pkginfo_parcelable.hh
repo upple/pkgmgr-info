@@ -23,8 +23,8 @@ class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
 
   PkgInfoParcelable();
   PkgInfoParcelable(std::vector<package_x *>&& pkg_list);
-  ~PkgInfoParcelable();
   const std::vector<package_x *>& GetPkgInfo();
+  std::vector<package_x *>&& ExtractPkgInfo();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
   void ReadFromParcel(tizen_base::Parcel* parcel) override;

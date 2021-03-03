@@ -438,13 +438,8 @@ PkgInfoParcelable::PkgInfoParcelable()
     : AbstractParcelable(0, ParcelableType::PkgInfo) {}
 
 PkgInfoParcelable::PkgInfoParcelable(std::vector<package_x *>&& pkg_list)
-    : pkg_list_(std::move(pkg_list)) {}
-
-PkgInfoParcelable::~PkgInfoParcelable() {
-  for (auto pkg : pkg_list_) {
-    pkgmgrinfo_basic_free_package(pkg);
-  }
-}
+    : AbstractParcelable(0, ParcelableType::PkgInfo),
+        pkg_list_(std::move(pkg_list)) {}
 
 const std::vector<package_x *>& PkgInfoParcelable::GetPkgInfo() {
   return pkg_list_;

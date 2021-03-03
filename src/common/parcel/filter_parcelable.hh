@@ -23,7 +23,6 @@ class EXPORT_API FilterParcelable : public AbstractParcelable {
 
   FilterParcelable();
   FilterParcelable(uid_t uid, pkgmgrinfo_filter_x *filter, int flag);
-  ~FilterParcelable();
   const pkgmgrinfo_filter_x* GetFilter();
   int GetFlag();
 

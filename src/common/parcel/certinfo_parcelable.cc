@@ -44,10 +44,6 @@ CertInfoParcelable::CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x* cert_info,
       cert_info_(cert_info),
       pkgid_(pkgid) {}
 
-CertInfoParcelable::~CertInfoParcelable() {
-  pkgmgrinfo_pkginfo_destroy_certinfo(cert_info_);
-}
-
 const pkgmgr_certinfo_x* CertInfoParcelable::GetCertInfo() {
   return cert_info_;
 }

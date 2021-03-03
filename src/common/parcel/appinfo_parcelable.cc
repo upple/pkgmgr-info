@@ -381,16 +381,14 @@ AppInfoParcelable::AppInfoParcelable()
     : AbstractParcelable(0, ParcelableType::AppInfo) {}
 
 AppInfoParcelable::AppInfoParcelable(std::vector<application_x *>&& app_list)
-    : app_list_(std::move(app_list)) {}
-
-AppInfoParcelable::~AppInfoParcelable() {
-  for (auto app : app_list_) {
-    pkgmgrinfo_basic_free_application(app);
-  }
-}
+    : AbstractParcelable(0, ParcelableType::AppInfo), app_list_(std::move(app_list)) {}
 
 const std::vector<application_x *>& AppInfoParcelable::GetAppInfo() {
   return app_list_;
+}
+
+std::vector<application_x *>&& AppInfoParcelable::ExtractAppInfo() {
+  return std::move(app_list_);
 }
 
 application_x *AppInfoParcelable::ReadApplication(tizen_base::Parcel* parcel) {

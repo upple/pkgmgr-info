@@ -23,8 +23,8 @@ class EXPORT_API AppInfoParcelable : public AbstractParcelable {
 
   AppInfoParcelable();
   AppInfoParcelable(std::vector<application_x *>&& app_list);
-  ~AppInfoParcelable();
   const std::vector<application_x *>& GetAppInfo();
+  std::vector<application_x *>&&ExtractAppInfo();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
   void ReadFromParcel(tizen_base::Parcel* parcel) override;

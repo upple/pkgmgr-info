@@ -36,10 +36,6 @@ FilterParcelable::FilterParcelable(uid_t uid, pkgmgrinfo_filter_x *filter,
       filter_(filter),
       flag_(flag) {}
 
-FilterParcelable::~FilterParcelable() {
-  pkgmgrinfo_pkginfo_filter_destroy(filter_);
-}
-
 const pkgmgrinfo_filter_x *FilterParcelable::GetFilter() { return filter_; }
 
 int FilterParcelable::GetFlag() { return flag_; }
