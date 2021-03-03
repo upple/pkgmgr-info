@@ -26,7 +26,7 @@ QueryHandler::QueryHandler(uid_t uid) : AbstractDBHandler(uid), uid_(uid) {}
 QueryHandler::~QueryHandler() {}
 
 void QueryHandler::SetQuery(std::vector<std::string> query) {
-  query_ = query;
+  query_ = std::move(query);
 }
 
 std::string QueryHandler::GetString() { return std::string(); }
