@@ -257,7 +257,6 @@ bool AbstractDBHandler::Connect() {
     return false;
   }
   std::string db_path = GetDBPath();
-  int flag = 0;
   int ret = 0;
   if (op_type_ == OPERATION_TYPE_READ)
     ret = __open_read_db(db_path.c_str(), &db_, SQLITE_OPEN_READONLY);
