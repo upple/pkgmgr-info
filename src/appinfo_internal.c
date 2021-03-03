@@ -19,6 +19,7 @@
 static int __free_applications(gpointer key, gpointer value,
                                gpointer user_data) {
   pkgmgrinfo_basic_free_application((application_x *)value);
+  return 0;
 }
 
 static void __parse_appcontrol(GList **appcontrol, char *appcontrol_str,
@@ -500,6 +501,13 @@ static int _appinfo_get_applications(sqlite3 *db, uid_t db_uid, uid_t uid,
       ret = PMINFO_R_ERROR;
       goto catch;
     }
+    info->locale = strdup(locale);
+    if (info->locale == NULL) {
+      LOGE("Out of memory");
+      ret = PMINFO_R_ERROR;
+      goto catch;
+    }
+
     idx = 0;
     _save_column_str(stmt, idx++, &info->appid);
     _save_column_str(stmt, idx++, &info->installed_storage);

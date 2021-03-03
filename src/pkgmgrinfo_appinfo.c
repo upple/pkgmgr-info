@@ -14,6 +14,7 @@
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
 #include "pkgmgr_parser.h"
+#include "manager/pkginfo_manager.h"
 
 static bool _get_bool_value(const char *str)
 {
@@ -90,6 +91,12 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
 		return PMINFO_R_ERROR;
 
 	// TODO: need to use pkginfo-client APIs
+	ret = _appinfo_get_applications(uid, uid, filter, 
+			PMINFO_APPINFO_GET_ALL, list);
+	if (ret != PMINFO_R_OK) {
+		g_hash_table_destroy(list);
+		return ret;
+	}
 
 	if (!g_hash_table_size(list)) {
 		_LOGD("appinfo for [%s] is not existed for user [%d]",
@@ -113,10 +120,12 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
 		free(info);
 		return PMINFO_R_ENOENT;
 	}
-	//info->locale = locale;
+	info->locale = strdup(info->app_info->locale);
 	info->package = strdup(info->app_info->package);
-	if (!info->package) {
+	if (!info->package || !info->locale) {
 		_LOGE("out of memory");
+		if (info->locale)
+			free(info->locale);
 		g_hash_table_destroy(list);
 		free(info);
 		return PMINFO_R_ERROR;
@@ -608,18 +617,25 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
 	GHashTable *list;
 	GHashTableIter iter;
 	gpointer value;
+	int ret;
 
 	list = g_hash_table_new_full(g_str_hash, g_str_equal, NULL,
 			__free_applications);
 	if (list == NULL)
 		return PMINFO_R_ERROR;
 
-	// TODO: use pkginfo-client APIs to get appinfo
+	ret = _appinfo_get_applications(uid, uid, filter, 
+			flag | PMINFO_APPINFO_GET_BASICINFO, list);
+	if (ret != PMINFO_R_OK) {
+		g_hash_table_destroy(list);
+		return ret;
+	}
+
 	g_hash_table_iter_init(&iter, list);
 	while (g_hash_table_iter_next(&iter, NULL, &value)) {
 		app = (application_x *)value;
 		info.app_info = app;
-		//info.locale = locale;
+		info.locale = info.app_info->locale;
 		info.package = app->package;
 		if (app_list_cb(&info, user_data) < 0)
 			break;
@@ -925,44 +941,16 @@ API int pkgmgrinfo_appinfo_get_label(pkgmgrinfo_appinfo_h handle, char **label)
 	return PMINFO_R_OK;
 }
 
-static char *_get_localed_label(const char *appid, const char *locale, uid_t uid)
-{
-	char *query = NULL;
-
-	query = sqlite3_mprintf(
-			"SELECT app_label FROM package_app_localized_info "
-			"WHERE app_id=%Q AND app_locale=%Q", appid, locale);
-	if (query == NULL) {
-		_LOGE("Out of memory");
-		return NULL;
-	}
-
-	// TODO: need to use pkginfo-client APIs
-	sqlite3_free(query);
-	return NULL;
-}
-
 API int pkgmgrinfo_appinfo_usr_get_localed_label(const char *appid, const char *locale, uid_t uid, char **label)
 {
 	char *val;
 
 	retvm_if(appid == NULL || locale == NULL || label == NULL, PMINFO_R_EINVAL, "Argument is NULL");
-
-	val = _get_localed_label(appid, locale, uid);
-	if (val == NULL)
-		val = _get_localed_label(appid, DEFAULT_LOCALE, uid);
-
-	if (val == NULL) {
-		val = _get_localed_label(appid, locale, GLOBAL_USER);
-		if (val == NULL)
-			val = _get_localed_label(appid, DEFAULT_LOCALE, GLOBAL_USER);
-	}
-
+	val = _appinfo_get_localed_label(appid, locale, uid);
 	if (val == NULL)
 		return PMINFO_R_ERROR;
 
 	*label = val;
-
 	return PMINFO_R_OK;
 }
 
@@ -1447,36 +1435,6 @@ API int pkgmgrinfo_appinfo_get_installed_time(pkgmgrinfo_appinfo_h handle, int *
 	return PMINFO_R_OK;
 }
 
-static int _appinfo_get_datacontrol_info(const char *providerid,
-		const char *type, char **appid, char **access)
-{
-	char *query = NULL;
-
-
-	query = sqlite3_mprintf("SELECT app_id, access FROM package_app_data_control "
-		"WHERE providerid=%Q AND type=%Q", providerid, type);
-	if (query == NULL) {
-		LOGE("Out of memory");
-		return PMINFO_R_ERROR;
-	}
-
-	// TODO: need to use pkginfo-client APIs
-	sqlite3_free(query);
-	return PMINFO_R_OK;
-}
-
-static int _pkgmgrinfo_appinfo_get_datacontrol_info(uid_t uid,
-		const char *providerid, const char *type,
-		char **appid, char **access)
-{
-	int ret;
-
-	ret = _appinfo_get_datacontrol_info(providerid, type, appid,
-			access);
-
-	return ret;
-}
-
 API int pkgmgrinfo_appinfo_usr_get_datacontrol_info(const char *providerid,
 		const char *type, uid_t uid, char **appid, char **access)
 {
@@ -1488,12 +1446,7 @@ API int pkgmgrinfo_appinfo_usr_get_datacontrol_info(const char *providerid,
 		return PMINFO_R_EINVAL;
 	}
 
-	ret = _pkgmgrinfo_appinfo_get_datacontrol_info(GLOBAL_USER, providerid,
-			type, appid, access);
-	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
-		ret = _pkgmgrinfo_appinfo_get_datacontrol_info(uid, providerid,
-				type, appid, access);
-
+	ret = _appinfo_get_datacontrol_info(providerid, type, uid, appid, access);
 	/* FIXME: It should return PMINFO_R_ENOENT but to keep previous
 	 * implementation, return PMINFO_R_ERROR. This should be
 	 * modified later...
@@ -1513,48 +1466,16 @@ API int pkgmgrinfo_appinfo_get_datacontrol_info(const char *providerid,
 			type, _getuid(), appid, access);
 }
 
-static int _appinfo_get_datacontrol_appid(const char *providerid,
-		char **appid)
-{
-	char *query = NULL;
-
-	query = sqlite3_mprintf("SELECT app_id FROM package_app_data_control "
-		"WHERE providerid=%Q", providerid);
-	if (query == NULL) {
-		LOGE("Out of memory");
-		return PMINFO_R_ERROR;
-	}
-
-	// TODO: change to use pkginfo-client APIs
-	sqlite3_free(query);
-	return PMINFO_R_OK;
-}
-
-static int _pkgmgrinfo_appinfo_get_datacontrol_appid(uid_t uid,
-		const char *providerid, char **appid)
-{
-	int ret;
-
-	ret = _appinfo_get_datacontrol_appid(providerid, appid);
-	return ret;
-}
-
 API int pkgmgrinfo_appinfo_usr_get_datacontrol_appid(const char *providerid,
 		uid_t uid, char **appid)
 {
 	int ret;
-
 	if (providerid == NULL || appid == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
 
-	ret = _pkgmgrinfo_appinfo_get_datacontrol_appid(GLOBAL_USER, providerid,
-			appid);
-	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
-		ret = _pkgmgrinfo_appinfo_get_datacontrol_appid(uid, providerid,
-				appid);
-
+	ret = _appinfo_get_datacontrol_appid(providerid, uid, appid);
 	/* FIXME: It should return PMINFO_R_ENOENT but to keep previous
 	 * implementation, return PMINFO_R_ERROR. This should be
 	 * modified later...
@@ -1572,40 +1493,20 @@ API int pkgmgrinfo_appinfo_get_datacontrol_appid(const char *providerid, char **
 	return pkgmgrinfo_appinfo_usr_get_datacontrol_appid(providerid, _getuid(), appid);
 }
 
-static int _pkgmgrinfo_appinfo_get_datacontrol_trusted_info(uid_t uid,
-		const char *providerid, const char *type, char **appid,
-		bool *is_trusted)
-{
-	char *query = NULL;
-
-	query = sqlite3_mprintf(
-		"SELECT app_id, trusted FROM package_app_data_control "
-		"WHERE providerid=%Q AND type=%Q", providerid, type);
-	if (query == NULL)
-		return -1;
-
-	// TODO: need to use pkginfo-client APIs
-	sqlite3_free(query);
-	return 0;
-}
-
 API int pkgmgrinfo_appinfo_usr_get_datacontrol_trusted_info(
 		const char *providerid, const char *type, uid_t uid,
 		char **appid, bool *is_trusted)
 {
 	int ret;
-
+	char *trusted = NULL;
 	if (providerid == NULL || type == NULL || appid == NULL ||
 			is_trusted == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
 
-	ret = _pkgmgrinfo_appinfo_get_datacontrol_trusted_info(GLOBAL_USER,
-			providerid, type, appid, is_trusted);
-	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
-		ret = _pkgmgrinfo_appinfo_get_datacontrol_trusted_info(uid,
-				providerid, type, appid, is_trusted);
+	ret = _appinfo_get_datacontrol_trusted_info(providerid, type, uid, 
+			appid, &trusted);
 
 	/* FIXME: It should return PMINFO_R_ENOENT but to keep previous
 	 * implementation, return PMINFO_R_ERROR. This should be
@@ -1615,6 +1516,8 @@ API int pkgmgrinfo_appinfo_usr_get_datacontrol_trusted_info(
 		LOGE("no datacontrol trusted info of %s", providerid);
 		ret = PMINFO_R_ERROR;
 	}
+	*is_trusted = _get_bool_value(trusted);
+	free(trusted);
 
 	return ret;
 }
@@ -1626,59 +1529,35 @@ API int pkgmgrinfo_appinfo_get_datacontrol_trsuted_info(const char *providerid,
 			type, _getuid(), appid, is_trusted);
 }
 
-static int _appinfo_foreach_datacontrol_privileges(
-		const char *providerid, const char *type,
-		pkgmgrinfo_pkg_privilege_list_cb callback, void *user_data)
-{
-	char *query = NULL;
-
-	query = sqlite3_mprintf(
-		"SELECT privilege FROM package_app_data_control_privilege "
-		"WHERE providerid=%Q AND type=%Q", providerid, type);
-	if (query == NULL) {
-		LOGE("Out of memory");
-		return PMINFO_R_ERROR;
-	}
-
-	// TODO: need to change to use pkginfo-client APIs
-	sqlite3_free(query);
-	return 0;
-}
-
-static int _pkgmgrinfo_appinfo_foreach_datacontrol_privileges(uid_t uid,
-		const char *providerid, const char *type,
-		pkgmgrinfo_pkg_privilege_list_cb callback, void *user_data)
-{
-	int ret;
-
-	ret = _appinfo_foreach_datacontrol_privileges(providerid, type,
-			callback, user_data);
-
-	return ret;
-}
-
 API int pkgmgrinfo_appinfo_usr_foreach_datacontrol_privileges(
 		const char *providerid, const char *type,
 		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
 		void *user_data, uid_t uid)
 {
 	int ret;
-
+	int count = 0;
+	GList *list = NULL;
+	GList *tmp = NULL;
 	if (providerid == NULL || type == NULL || privilege_func == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
 
-	ret = _pkgmgrinfo_appinfo_foreach_datacontrol_privileges(GLOBAL_USER,
-			providerid, type, privilege_func, user_data);
-	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
-		ret = _pkgmgrinfo_appinfo_foreach_datacontrol_privileges(uid,
-				providerid, type, privilege_func, user_data);
+	ret = _appinfo_get_datacontrol_privileges(providerid, type, uid, &list);
+	if (PMINFO_R_ERROR) {
+		g_list_free_full(list, free);
+		return ret;
+	}
 
-	if (ret == PMINFO_R_ENOENT)
-		ret = PMINFO_R_OK;
+	for (tmp = list; tmp != NULL; tmp = g_list_next(tmp)) {
+		count++;
+		ret = privilege_func((char *)tmp->data, user_data);
+		if (ret < 0)
+			break;
+	}
 
-	return ret;
+	g_list_free_full(list, free);
+	return PMINFO_R_OK;
 }
 
 API int pkgmgrinfo_appinfo_foreach_datacontrol_privileges(
@@ -1754,59 +1633,38 @@ API int pkgmgrinfo_appinfo_foreach_metadata(pkgmgrinfo_appinfo_h handle,
 	return PMINFO_R_OK;
 }
 
-static int _appinfo_foreach_appcontrol_privileges(
-		const char *appid, const char *operation,
-		pkgmgrinfo_pkg_privilege_list_cb callback, void *user_data)
-{
-	char *query = NULL;
-
-	query = sqlite3_mprintf(
-		"SELECT app_control, privilege FROM package_app_app_control_privilege "
-		"WHERE app_id=%Q", appid);
-	if (query == NULL) {
-		LOGE("Out of memory");
-		return PMINFO_R_ERROR;
-	}
-
-	// TODO: need to remove this codes and change to use pkginfo-client APIs
-	sqlite3_free(query);
-	return 0;
-}
-
-static int _pkgmgrinfo_appinfo_foreach_appcontrol_privileges(uid_t uid,
-		const char *appid, const char *operation,
-		pkgmgrinfo_pkg_privilege_list_cb callback, void *user_data)
-{
-	int ret;
-
-	ret = _appinfo_foreach_appcontrol_privileges(appid, operation,
-			callback, user_data);
-
-	return ret;
-}
-
 API int pkgmgrinfo_appinfo_usr_foreach_appcontrol_privileges(const char *appid,
 		const char *operation,
 		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
 		void *user_data, uid_t uid)
 {
 	int ret;
+	GList *privilege_list = NULL;
+	GList *tmp_list;
 
 	if (appid == NULL || operation == NULL || privilege_func == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
 
-	ret = _pkgmgrinfo_appinfo_foreach_appcontrol_privileges(GLOBAL_USER,
-			appid, operation, privilege_func, user_data);
-	if (ret == PMINFO_R_ENOENT && uid != GLOBAL_USER)
-		ret = _pkgmgrinfo_appinfo_foreach_appcontrol_privileges(uid,
-				appid, operation, privilege_func, user_data);
+	ret = _appinfo_get_appcontrol_privileges(appid, operation, uid, 
+			&privilege_list);
+	if (ret == PMINFO_R_ENOENT) {
+		return PMINFO_R_OK;
+	} else if (ret != PMINFO_R_OK) {
+		g_list_free_full(privilege_list, free);
+		return ret;
+	}
 
-	if (ret == PMINFO_R_ENOENT)
-		ret = PMINFO_R_OK;
+	for (tmp_list = privilege_list; tmp_list != NULL; 
+			tmp_list = g_list_next(tmp_list)) {
+		ret = privilege_func((char *)tmp_list->data, user_data);
+		if (ret != 0)
+			break;
+	}
 
-	return ret;
+	g_list_free_full(privilege_list, free);
+	return PMINFO_R_OK;
 }
 
 API int pkgmgrinfo_appinfo_foreach_appcontrol_privileges(const char *appid,

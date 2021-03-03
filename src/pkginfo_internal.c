@@ -415,6 +415,13 @@ static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 			ret = PMINFO_R_ERROR;
 			goto catch;
 		}
+		info->locale = strdup(locale);
+		if (info->locale == NULL) {
+			LOGE("Out of memory");
+			ret = PMINFO_R_ERROR;
+			goto catch;
+		}
+
 		idx = 0;
 		_save_column_str(stmt, idx++, &info->package);
 		_save_column_str(stmt, idx++, &info->installed_storage);
