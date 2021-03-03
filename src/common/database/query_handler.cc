@@ -70,6 +70,9 @@ bool QueryHandler::Execute() {
     result_.clear();
     result_.resize(1);
     const char **queries = (const char **)calloc(query_.size(), sizeof(char *));
+    if (queries == nullptr)
+      return false;
+
     int i = 0;
     for (const auto& query : query_)
       queries[i++] = query.c_str();
