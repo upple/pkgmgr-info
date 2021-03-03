@@ -201,6 +201,7 @@ void PkgInfoParcelable::WritePackage(tizen_base::Parcel* parcel, package_x *pack
   WriteString(parcel, package->backend_installer);
   WriteString(parcel, package->external_path);
   WriteString(parcel, package->use_system_certs);
+  WriteString(parcel, package->locale);
   WriteIcon(parcel, package->icon);
   WriteLabel(parcel, package->label);
   WriteAuthor(parcel, package->author);
@@ -417,6 +418,7 @@ package_x *PkgInfoParcelable::ReadPackage(tizen_base::Parcel* parcel) {
   ReadString(parcel, &package->backend_installer);
   ReadString(parcel, &package->external_path);
   ReadString(parcel, &package->use_system_certs);
+  ReadString(parcel, &package->locale);
   ReadIcon(parcel, &package->icon);
   ReadLabel(parcel, &package->label);
   ReadAuthor(parcel, &package->author);

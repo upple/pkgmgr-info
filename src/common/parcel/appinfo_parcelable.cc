@@ -444,6 +444,7 @@ application_x *AppInfoParcelable::ReadApplication(tizen_base::Parcel* parcel) {
   ReadString(parcel, &application->removable);
   ReadString(parcel, &application->package_installed_time);
   ReadString(parcel, &application->support_mode);
+  ReadString(parcel, &application->locale);
   ReadLabel(parcel, &application->label);
   ReadIcon(parcel, &application->icon);
   ReadImage(parcel, &application->image);
@@ -511,6 +512,7 @@ bool AppInfoParcelable::WriteApplication(tizen_base::Parcel* parcel, application
   WriteString(parcel, application->removable);
   WriteString(parcel, application->package_installed_time);
   WriteString(parcel, application->support_mode);
+  WriteString(parcel, application->locale);
 
   WriteLabel(parcel, application->label);
   WriteIcon(parcel, application->icon);
