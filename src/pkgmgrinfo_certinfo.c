@@ -8,6 +8,7 @@
 #include <sqlite3.h>
 #include <glib.h>
 
+#include "manager/pkginfo_manager.h"
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
@@ -265,9 +266,7 @@ API int pkgmgrinfo_delete_usr_certinfo(const char *pkgid, uid_t uid) {
     return PMINFO_R_EINVAL;
   }
 
-  // TODO: use pkginfo-client APIs
-
-  return PMINFO_R_OK;
+  return _pkginfo_delete_certinfo(pkgid);
 }
 
 API int pkgmgrinfo_delete_certinfo(const char *pkgid) {

@@ -76,6 +76,8 @@ int _parser_update_manifest_info(manifest_x *mfx, uid_t uid);
 
 int _parser_delete_manifest_info(manifest_x *mfx, uid_t uid);
 
+int _pkginfo_delete_certinfo(const char *pkgid);
+
 #ifdef __cplusplus
 }
 #endif
