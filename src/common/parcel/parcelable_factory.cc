@@ -21,6 +21,7 @@
 #include "abstract_parcelable.hh"
 #include "appinfo_parcelable.hh"
 #include "certinfo_parcelable.hh"
+#include "depinfo_parcelable.hh"
 #include "filter_parcelable.hh"
 #include "pkginfo_parcelable.hh"
 #include "query_parcelable.hh"
@@ -65,6 +66,10 @@ std::unique_ptr<AbstractParcelable> ParcelableFactory::CreateParcel(
       break;
     case ParcelableType::PkgInfo:
       res = std::make_unique<PkgInfoParcelable>();
+      parcel.ReadParcelable(res.get());
+      break;
+    case ParcelableType::DepInfo:
+      res = std::make_unique<DepInfoParcelable>();
       parcel.ReadParcelable(res.get());
       break;
     case ParcelableType::Query:

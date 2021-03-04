@@ -123,6 +123,7 @@ typedef struct appdefined_privilege_x {
 } appdefined_privilege_x;
 
 typedef struct dependency_x {
+	char *pkgid;
 	char *depends_on;
 	char *type;
 	char *required_version;
@@ -249,6 +250,7 @@ typedef struct updateinfo_x {
 typedef struct package_x manifest_x;
 
 void pkgmgrinfo_basic_free_application(application_x *application);
+void pkgmgrinfo_basic_free_dependency(dependency_x *dependency);
 void pkgmgrinfo_basic_free_package(package_x *package);
 
 #ifdef __cplusplus

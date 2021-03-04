@@ -29,6 +29,7 @@
 #include "common/database/abstract_db_handler.hh"
 #include "common/database/pkg_set_db_handler.hh"
 #include "common/parcel/appinfo_parcelable.hh"
+#include "common/parcel/depinfo_parcelable.hh"
 #include "common/parcel/filter_parcelable.hh"
 #include "common/parcel/pkginfo_parcelable.hh"
 #include "common/parcel/query_parcelable.hh"
@@ -72,6 +73,29 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
 		g_hash_table_insert(packages, (gpointer)pkginfo->package,
 				(gpointer)pkginfo);
 
+	return PMINFO_R_OK;
+}
+
+extern "C" EXPORT_API int _pkginfo_get_depends_on(uid_t uid,
+		const char *pkgid, GList **dependencies) {
+	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
+			new pkgmgr_common::parcel::DepInfoParcelable(std::string(pkgid)));
+
+	pkgmgr_client::PkgInfoClient client(parcelable, uid,
+			pkgmgr_common::ReqType::GET_PKG_DEP_INFO);
+	if (!client.SendRequest())
+      return PMINFO_R_ERROR;
+
+	std::shared_ptr<pkgmgr_common::parcel::DepInfoParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::DepInfoParcelable>(
+					client.GetResultParcel()));
+
+	tizen_base::Parcel parcel;
+	parcel.ReadParcelable(return_parcel.get());
+
+	auto dependency_list = return_parcel->GetDependencyInfo();
+	for (auto& dependency : dependency_list)
+		*dependencies = g_list_prepend(*dependencies, dependency);
 	return PMINFO_R_OK;
 }
 

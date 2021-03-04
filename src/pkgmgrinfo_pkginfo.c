@@ -1482,123 +1482,10 @@ API int pkgmgrinfo_pkginfo_foreach_dependency(pkgmgrinfo_pkginfo_h handle,
 	return PMINFO_R_OK;
 }
 
-struct depends_on {
-	char *from;
-	char *to;
-	char *type;
-	char *version;
-};
-
-static int _get_depends_on(sqlite3 *db, const char *pkgid, GQueue **queue,
-		GHashTable **table, GList **pkg_list)
-{
-	static const char query[] =
-		"SELECT package, depends_on, type, required_version "
-		"FROM package_dependency_info WHERE depends_on=?";
-	int ret;
-	sqlite3_stmt *stmt;
-	struct depends_on *req;
-
-	/* already checked */
-	if (!g_hash_table_insert(*table, strdup(pkgid), GINT_TO_POINTER(1)))
-		return PMINFO_R_OK;
-
-	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
-	if (ret != SQLITE_OK) {
-		LOGE("prepare failed: %s", sqlite3_errmsg(db));
-		return PMINFO_R_ERROR;
-	}
-
-	ret = sqlite3_bind_text(stmt, 1, pkgid, -1, SQLITE_STATIC);
-	if (ret != SQLITE_OK) {
-		LOGE("bind failed: %s", sqlite3_errmsg(db));
-		sqlite3_finalize(stmt);
-		return PMINFO_R_ERROR;
-	}
-
-	while (sqlite3_step(stmt) == SQLITE_ROW) {
-		req = calloc(1, sizeof(struct depends_on));
-		if (req == NULL) {
-			LOGE("out of memory");
-			sqlite3_finalize(stmt);
-			return PMINFO_R_ERROR;
-		}
-		_save_column_str(stmt, 0, &req->from);
-		_save_column_str(stmt, 1, &req->to);
-		_save_column_str(stmt, 2, &req->type);
-		_save_column_str(stmt, 3, &req->version);
-
-		*pkg_list = g_list_prepend(*pkg_list, req);
-		g_queue_push_tail(*queue, strdup(req->from));
-	}
-
-	sqlite3_finalize(stmt);
-
-	return PMINFO_R_OK;
-}
-
-static int _pkginfo_foreach_depends_on(uid_t uid, const char *pkgid,
-		GList **pkg_list)
-{
-	int ret;
-	char *dbpath;
-	sqlite3 *db;
-	GQueue *queue;
-	GHashTable *table;
-	char *item;
-
-	dbpath = getUserPkgParserDBPathUID(uid);
-	if (dbpath == NULL)
-		return PMINFO_R_ERROR;
-
-	//ret = __open_db(dbpath, &db, SQLITE_OPEN_READONLY);
-	ret = 0;
-	if (ret != SQLITE_OK) {
-		LOGD("failed to open db(%s): %d", dbpath, ret);
-		free(dbpath);
-		return PMINFO_R_ERROR;
-	}
-	free(dbpath);
-
-	queue = g_queue_new();
-	if (queue == NULL) {
-		LOGE("out of memory");
-		sqlite3_close_v2(db);
-		return PMINFO_R_ERROR;
-	}
-
-	table = g_hash_table_new_full(g_str_hash, g_str_equal, free, NULL);
-
-	g_queue_push_tail(queue, strdup(pkgid));
-	while (!g_queue_is_empty(queue)) {
-		item = g_queue_pop_head(queue);
-		ret = _get_depends_on(db, item, &queue, &table, pkg_list);
-		free(item);
-		if (ret != PMINFO_R_OK) {
-			LOGE("failed to get pkgs depends on %s", pkgid);
-			g_hash_table_destroy(table);
-			g_queue_free_full(queue, free);
-			sqlite3_close_v2(db);
-			return PMINFO_R_ERROR;
-		}
-	}
-
-	g_hash_table_destroy(table);
-	g_queue_free_full(queue, free);
-	sqlite3_close_v2(db);
-
-	return PMINFO_R_OK;
-}
-
 static void __free_depends_on(gpointer data)
 {
-	struct depends_on *dep = (struct depends_on *)data;
-
-	free(dep->from);
-	free(dep->to);
-	free(dep->type);
-	free(dep->version);
-	free(dep);
+	dependency_x *dep = (dependency_x *)data;
+	pkgmgrinfo_basic_free_dependency(dep);
 }
 
 // TODO: need to change this
@@ -1610,32 +1497,24 @@ API int pkgmgrinfo_pkginfo_foreach_depends_on(pkgmgrinfo_pkginfo_h handle,
 	pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 	GList *pkg_list = NULL;
 	GList *l;
-	struct depends_on *dep;
+	dependency_x *dep;
 
 	if (handle == NULL || dependency_cb == NULL || info->pkg_info == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
 
-	ret = _pkginfo_foreach_depends_on(info->uid, info->pkg_info->package,
-			&pkg_list);
-	if (ret == PMINFO_R_OK && info->uid != GLOBAL_USER)
-		ret = _pkginfo_foreach_depends_on(GLOBAL_USER,
-				info->pkg_info->package, &pkg_list);
+	ret = _pkginfo_get_depends_on(info->uid, info->pkg_info->package, &pkg_list);
+	if (ret != PMINFO_R_OK)
+		return PMINFO_R_ERROR;
 
-	if (ret != PMINFO_R_OK) {
-		g_list_free_full(pkg_list, __free_depends_on);
-		return ret;
-	}
-
-	for (l = pkg_list; l != NULL; l = l->next) {
-		dep = (struct depends_on *)l->data;
-		ret = dependency_cb(dep->from, dep->to, dep->type, dep->version,
-				user_data);
+	for (l = pkg_list; l != NULL; l = g_list_next(l)) {
+		dep = (dependency_x *)l->data;
+		ret = dependency_cb(dep->pkgid, dep->depends_on,
+				dep->type, dep->required_version, user_data);
 		if (ret < 0)
 			break;
 	}
-
 	g_list_free_full(pkg_list, __free_depends_on);
 
 	return PMINFO_R_OK;

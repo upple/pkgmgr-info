@@ -7,6 +7,7 @@
 #include "parcelable_factory.hh"
 #include "get_appinfo_request_handler.hh"
 #include "get_cert_request_handler.hh"
+#include "get_depinfo_request_handler.hh"
 #include "get_pkginfo_request_handler.hh"
 #include "query_request_handler.hh"
 #include "set_cert_request_handler.hh"
@@ -134,6 +135,10 @@ bool PkgInfoClient::RequestHandlerDirectAccess() {
     case pkgmgr_common::ReqType::GET_CERT_INFO:
       handler.reset(
           new pkgmgr_server::request_handler::GetCertRequestHandler());
+      break;
+    case pkgmgr_common::ReqType::GET_PKG_DEP_INFO:
+      handler.reset(
+          new pkgmgr_server::request_handler::GetDepinfoRequestHandler());
       break;
     case pkgmgr_common::ReqType::QUERY:
       handler.reset(new pkgmgr_server::request_handler::QueryRequestHandler());

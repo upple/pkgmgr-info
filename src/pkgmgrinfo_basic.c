@@ -284,6 +284,8 @@ static void __ps_free_dependency(gpointer data)
 	dependency_x *dependency = (dependency_x *)data;
 	if (dependency == NULL)
 		return;
+	if (dependency->pkgid)
+		free((void *)dependency->pkgid);
 	if (dependency->depends_on)
 		free((void *)dependency->depends_on);
 	if (dependency->type)
@@ -433,6 +435,11 @@ static void __ps_free_application(gpointer data)
 API void pkgmgrinfo_basic_free_application(application_x *application)
 {
 	__ps_free_application(application);
+}
+
+API void pkgmgrinfo_basic_free_dependency(dependency_x *dependency)
+{
+	__ps_free_dependency(dependency);
 }
 
 API void pkgmgrinfo_basic_free_package(package_x *package)

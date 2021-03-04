@@ -21,6 +21,7 @@ enum ParcelableType {
   CertInfo,
   Filter,
   PkgInfo,
+  DepInfo,
   Query,
   Result,
 };

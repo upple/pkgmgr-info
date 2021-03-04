@@ -656,6 +656,97 @@ API int get_query_result(sqlite3 *db, const char *query,
 	return PMINFO_R_OK;
 }
 
+static int _get_depends_on(sqlite3 *db, const char *pkgid, GQueue **queue,
+		GHashTable **table, GList **pkg_list)
+{
+	static const char query[] =
+		"SELECT package, depends_on, type, required_version "
+		"FROM package_dependency_info WHERE depends_on=?";
+	int ret;
+	sqlite3_stmt *stmt;
+	dependency_x *req;
+
+	/* already checked */
+	if (!g_hash_table_insert(*table, strdup(pkgid), GINT_TO_POINTER(1)))
+		return PMINFO_R_OK;
+
+	ret = sqlite3_prepare_v2(db, query, strlen(query), &stmt, NULL);
+	if (ret != SQLITE_OK) {
+		LOGE("prepare failed: %s", sqlite3_errmsg(db));
+		return PMINFO_R_ERROR;
+	}
+
+	ret = sqlite3_bind_text(stmt, 1, pkgid, -1, SQLITE_STATIC);
+	if (ret != SQLITE_OK) {
+		LOGE("bind failed: %s", sqlite3_errmsg(db));
+		sqlite3_finalize(stmt);
+		return PMINFO_R_ERROR;
+	}
+
+	while (sqlite3_step(stmt) == SQLITE_ROW) {
+		req = calloc(1, sizeof(dependency_x));
+		if (req == NULL) {
+			LOGE("out of memory");
+			sqlite3_finalize(stmt);
+			return PMINFO_R_ERROR;
+		}
+		_save_column_str(stmt, 0, &req->pkgid);
+		_save_column_str(stmt, 1, &req->depends_on);
+		_save_column_str(stmt, 2, &req->type);
+		_save_column_str(stmt, 3, &req->required_version);
+
+		*pkg_list = g_list_prepend(*pkg_list, req);
+		g_queue_push_tail(*queue, strdup(req->pkgid));
+	}
+
+	sqlite3_finalize(stmt);
+
+	return PMINFO_R_OK;
+}
+
+static void __free_depends_on(gpointer data)
+{
+	struct dependency_x *dep = (struct dependency_x *)data;
+	free(dep->pkgid);
+	free(dep->depends_on);
+	free(dep->type);
+	free(dep->required_version);
+	free(dep);
+}
+
+API int pkginfo_internal_filter_get_depends_on(sqlite3 *db, const char *pkgid,
+		GList **list) {
+	GQueue *queue;
+	GHashTable *table;
+	char *item;
+	int ret;
+
+	queue = g_queue_new();
+	if (queue == NULL) {
+		LOGE("out of memory");
+		return PMINFO_R_ERROR;
+	}
+	table = g_hash_table_new_full(g_str_hash, g_str_equal, free, NULL);
+
+	g_queue_push_tail(queue, strdup(pkgid));
+	while (!g_queue_is_empty(queue)) {
+		item = g_queue_pop_head(queue);
+		ret = _get_depends_on(db, item, &queue, &table, list);
+		free(item);
+		if (ret != PMINFO_R_OK) {
+			LOGE("failed to get pkgs depends on %s", pkgid);
+			g_hash_table_destroy(table);
+			g_list_free_full(*list, __free_depends_on);
+			g_queue_free_full(queue, free);
+			return PMINFO_R_ERROR;
+		}
+	}
+
+	g_hash_table_destroy(table);
+	g_queue_free_full(queue, free);
+	return PMINFO_R_OK;
+}
+
 static int __execute_query(sqlite3 *db, const char *query) {
 	int ret = 0;
 	sqlite3_stmt *stmt = NULL;

@@ -26,6 +26,7 @@ enum ReqType {
   SET_PKG_INFO,
   SET_CERT_INFO,
   GET_CERT_INFO,
+  GET_PKG_DEP_INFO,
   QUERY,
   REMOVE_CACHE,
 };

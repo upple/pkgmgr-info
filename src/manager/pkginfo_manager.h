@@ -30,6 +30,9 @@ extern "C" {
 int _pkginfo_get_packages(uid_t uid,
 		pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages);
 
+int _pkginfo_get_depends_on(uid_t uid,
+		const char *pkgid, GList **dependencies);
+
 int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages);
 

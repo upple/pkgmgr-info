@@ -1,0 +1,52 @@
+/*
+ * Copyright (c) 2021 Samsung Electronics Co., Ltd All Rights Reserved
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "depinfo_db_handler.hh"
+
+#include "pkgmgrinfo_internal.h"
+
+namespace pkgmgr_common {
+namespace database {
+
+DepInfoGetDBHandler::DepInfoGetDBHandler(uid_t uid)
+    : AbstractDBHandler(uid), uid_(uid) {}
+
+DepInfoGetDBHandler::~DepInfoGetDBHandler() {}
+
+std::vector<dependency_x*> DepInfoGetDBHandler::GetDependencyList() {
+  return std::move(dependency_list_);
+}
+
+void DepInfoGetDBHandler::SetPkgID(const std::string& pkgid) {
+  pkgid_ = pkgid;
+}
+
+bool DepInfoGetDBHandler::Execute() {
+  SetOpType(OPERATION_TYPE_READ);
+  SetDBType(DB_TYPE_FILE_PKGDB);
+
+  if (!Connect()) return false;
+  GList *list = nullptr;
+  int ret = pkginfo_internal_filter_get_depends_on(
+      GetConnection(), pkgid_.c_str(), &list);
+  if (ret != PMINFO_R_OK)
+    return false;
+
+  return true;
+}
+
+}  // namespace database
+}  // namespace pkgmgr_common
