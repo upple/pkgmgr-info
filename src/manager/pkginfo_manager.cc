@@ -656,7 +656,7 @@ extern "C" EXPORT_API int _pkginfo_set_usr_installed_storage(const char *pkgid,
 	return PMINFO_R_OK;
 }
 
-extern "C" EXPORT_API int _certinfo_compare_certinfo(const char *l_pkgid,
+extern "C" EXPORT_API int _certinfo_compare_pkg_certinfo(const char *l_pkgid,
 		const char *r_pkgid, pkgmgrinfo_cert_compare_result_type_e *result) {
 	char *query = sqlite3_mprintf("SELECT package, "
 			"COALESCE(author_signer_cert, -1) FROM package_cert_info WHERE "

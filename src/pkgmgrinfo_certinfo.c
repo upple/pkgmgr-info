@@ -36,7 +36,7 @@ API int pkgmgrinfo_pkginfo_compare_usr_pkg_cert_info(
     return PMINFO_R_EINVAL;
   }
 
-  return _certinfo_compare_certinfo(lhs_package_id, rhs_package_id,
+  return _certinfo_compare_pkg_certinfo(lhs_package_id, rhs_package_id,
       compare_result);
 }
 
