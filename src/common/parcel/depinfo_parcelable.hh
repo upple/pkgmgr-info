@@ -16,11 +16,6 @@ namespace parcel {
 
 class EXPORT_API DepInfoParcelable : public AbstractParcelable {
  public:
-  class EXPORT_API Factory : IFactory {
-   public:
-    std::unique_ptr<AbstractParcelable> CreateParcel();
-  };
-
   DepInfoParcelable();
   DepInfoParcelable(std::vector<dependency_x *>&& dependency_list);
   DepInfoParcelable(const std::string& pkgid);

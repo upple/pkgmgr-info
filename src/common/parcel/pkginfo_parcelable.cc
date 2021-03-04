@@ -477,9 +477,5 @@ void PkgInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   }
 }
 
-std::unique_ptr<AbstractParcelable> PkgInfoParcelable::Factory::CreateParcel() {
-  return nullptr;
-}
-
 }  // namespace parcel
 }  // namespace pkgmgr_common

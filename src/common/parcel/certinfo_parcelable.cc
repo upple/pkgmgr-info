@@ -106,10 +106,5 @@ void CertInfoParcelable::ReadPkgId(tizen_base::Parcel* parcel) {
   pkgid_ = parcel->ReadString();
 }
 
-std::unique_ptr<AbstractParcelable>
-CertInfoParcelable::Factory::CreateParcel() {
-  return nullptr;
-}
-
 }  // namespace parcel
 }  // namespace pkgmgr_common

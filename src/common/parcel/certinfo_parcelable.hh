@@ -17,11 +17,6 @@ namespace parcel {
 
 class EXPORT_API CertInfoParcelable : public AbstractParcelable {
  public:
-  class EXPORT_API Factory : IFactory {
-   public:
-    std::unique_ptr<AbstractParcelable> CreateParcel();
-  };
-
   CertInfoParcelable();
   CertInfoParcelable(uid_t uid, std::string pkgid);
   CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x *cert_info);

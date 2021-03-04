@@ -72,9 +72,5 @@ AbstractDBHandler::OperationType QueryParcelable::GetOpType() {
   return op_type_;
 }
 
-std::unique_ptr<AbstractParcelable> QueryParcelable::Factory::CreateParcel() {
-  return nullptr;
-}
-
 }  // namespace parcel
 }  // namespace pkgmgr_common

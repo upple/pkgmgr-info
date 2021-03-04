@@ -15,11 +15,6 @@ namespace parcel {
 
 class EXPORT_API ResultParcelable : public AbstractParcelable {
  public:
-  class EXPORT_API Factory : IFactory {
-   public:
-    std::unique_ptr<AbstractParcelable> CreateParcel();
-  };
-
   ResultParcelable();
   ResultParcelable(std::vector<std::vector<std::string>>&& results);
 

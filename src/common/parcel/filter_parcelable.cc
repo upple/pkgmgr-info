@@ -135,9 +135,5 @@ pkgmgrinfo_metadata_node_x *FilterParcelable::ReadPkgmgrInfoMetadataNode(
   return node;
 }
 
-std::unique_ptr<AbstractParcelable> FilterParcelable::Factory::CreateParcel() {
-  return nullptr;
-}
-
 }  // namespace parcel
 }  // namespace pkgmgr_common

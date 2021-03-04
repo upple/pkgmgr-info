@@ -87,9 +87,5 @@ dependency_x *DepInfoParcelable::ReadDependency(tizen_base::Parcel* parcel) {
   return dep;
 }
 
-std::unique_ptr<AbstractParcelable> DepInfoParcelable::Factory::CreateParcel() {
-  return nullptr;
-}
-
 }  // namespace parcel
 }  // namespace pkgmgr_common

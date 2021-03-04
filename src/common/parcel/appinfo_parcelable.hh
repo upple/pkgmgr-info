@@ -16,11 +16,6 @@ namespace parcel {
 
 class EXPORT_API AppInfoParcelable : public AbstractParcelable {
  public:
-  class EXPORT_API Factory : IFactory {
-   public:
-    std::unique_ptr<AbstractParcelable> CreateParcel();
-  };
-
   AppInfoParcelable();
   AppInfoParcelable(std::vector<application_x *>&& app_list);
   const std::vector<application_x *>& GetAppInfo();

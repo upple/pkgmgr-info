@@ -16,11 +16,6 @@ namespace parcel {
 
 class EXPORT_API FilterParcelable : public AbstractParcelable {
  public:
-  class EXPORT_API Factory : IFactory {
-   public:
-    std::unique_ptr<AbstractParcelable> CreateParcel();
-  };
-
   FilterParcelable();
   FilterParcelable(uid_t uid, pkgmgrinfo_filter_x *filter, int flag);
   const pkgmgrinfo_filter_x* GetFilter();

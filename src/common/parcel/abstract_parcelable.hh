@@ -28,11 +28,6 @@ enum ParcelableType {
 
 class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
  public:
-  class EXPORT_API IFactory {
-   public:
-    virtual std::unique_ptr<AbstractParcelable> CreateParcel(std::vector<unsigned char> data) = 0;
-  };
-
   AbstractParcelable() : uid_(0), type_(ParcelableType::Unknown) {}
   AbstractParcelable(uid_t uid, ParcelableType type) : uid_(uid), type_(type) {}
 
