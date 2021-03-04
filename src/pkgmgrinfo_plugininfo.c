@@ -25,19 +25,10 @@
 #include <stdbool.h>
 #include <sqlite3.h>
 
+#include "manager/pkginfo_manager.h"
 #include "pkgmgrinfo_private.h"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgr-info.h"
-
-static void _free_plugin(gpointer data)
-{
-	plugin_x *plugin = (plugin_x *)data;
-	if (plugin == NULL)
-		return;
-	if (plugin->appid)
-		free((void *)plugin->appid);
-	free((void *)plugin);
-}
 
 API int pkgmgrinfo_plugininfo_foreach_plugininfo(const char *pkgid,
 		const char *plugin_type, const char *plugin_name,

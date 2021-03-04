@@ -225,8 +225,6 @@ API int pkgmgrinfo_set_cert_value(pkgmgrinfo_instcertinfo_h handle,
 
 API int pkgmgrinfo_save_certinfo(const char *pkgid,
                                 pkgmgrinfo_instcertinfo_h handle, uid_t uid) {
-  pkgmgr_certinfo_x *info = (pkgmgr_certinfo_x *)handle;
-
   if (pkgid == NULL || handle == NULL) {
     _LOGE("invalid parameter");
     return PMINFO_R_EINVAL;

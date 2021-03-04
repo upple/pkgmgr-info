@@ -770,12 +770,7 @@ static int __execute_query(sqlite3 *db, const char *query) {
 }
 
 API int execute_write_queries(sqlite3 *db, const char **queries, int len) {
-	int ret = 0;
-	int col_cnt = 0;
-	int row_cnt = 0;
-	int i = 0;
-	sqlite3_stmt *stmt = NULL;
-	char *result = NULL;
+	int i;
 
 	__BEGIN_TRANSACTION(db);
 	for (i = 0; i < len; ++i) {

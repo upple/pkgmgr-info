@@ -48,22 +48,6 @@ static void __free_update_info(gpointer data)
 
 }
 
-static int __convert_update_type(const char *type, pkgmgrinfo_updateinfo_update_type *convert_type)
-{
-	if (strncasecmp(type, PMINFO_UPDATEINFO_TYPE_NONE,
-			strlen(PMINFO_UPDATEINFO_TYPE_NONE)) == 0)
-		*convert_type = PMINFO_UPDATEINFO_NONE;
-	else if (strncasecmp(type, PMINFO_UPDATEINFO_TYPE_FORCE,
-			strlen(PMINFO_UPDATEINFO_TYPE_FORCE)) == 0)
-		*convert_type = PMINFO_UPDATEINFO_FORCE;
-	else if (strncasecmp(type, PMINFO_UPDATEINFO_TYPE_OPTIONAL,
-			strlen(PMINFO_UPDATEINFO_TYPE_OPTIONAL)) == 0)
-		*convert_type = PMINFO_UPDATEINFO_OPTIONAL;
-	else
-		return -1;
-	return 0;
-}
-
 API int pkgmgrinfo_updateinfo_create(
 		pkgmgrinfo_updateinfo_h *updateinfo_handle)
 {

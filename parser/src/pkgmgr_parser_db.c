@@ -2192,8 +2192,6 @@ static int __delete_package_info(sqlite3 *db, const char *pkgid)
 
 API int pkgmgr_parser_insert_pkg_info(sqlite3 *db, manifest_x *mfx, uid_t uid)
 {
-	int ret;
-
 	if (db == NULL || mfx == NULL) {
 		_LOGE("invalid parameter");
 		return PM_PARSER_R_EINVAL;
@@ -2210,8 +2208,6 @@ API int pkgmgr_parser_insert_pkg_info(sqlite3 *db, manifest_x *mfx, uid_t uid)
 
 API int pkgmgr_parser_update_pkg_info(sqlite3 *db, manifest_x *mfx, uid_t uid)
 {
-	int ret;
-
 	if (db == NULL || mfx == NULL) {
 		_LOGE("invalid parameter");
 		return PM_PARSER_R_EINVAL;
@@ -2244,8 +2240,6 @@ API int pkgmgr_parser_insert_manifest_info_in_db(manifest_x *mfx)
 
 API int pkgmgr_parser_delete_pkg_info(sqlite3 *db, const char *package, uid_t uid)
 {
-	int ret;
-
 	if (db == NULL || package == NULL) {
 		_LOGE("invalid parameter");
 		return PM_PARSER_R_EINVAL;
