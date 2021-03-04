@@ -69,6 +69,9 @@ int _pkginfo_set_usr_installed_storage(const char *pkgid,
 int _certinfo_compare_pkg_certinfo(const char *l_pkgid, const char *r_pkgid,
 		pkgmgrinfo_cert_compare_result_type_e *result);
 
+int _certinfo_compare_app_certinfo(uid_t uid, const char *l_appid,
+		const char *r_appid, pkgmgrinfo_cert_compare_result_type_e *result);
+
 int _parser_execute_write_query(const char *query, uid_t uid);
 
 int _parser_execute_write_queries(const char **queries, int len, uid_t uid);
