@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+#include "db_handle_provider.hh"
 #include "pkg_set_db_handler.hh"
 
 #include "pkgmgr_parser_db.h"
@@ -47,6 +48,7 @@ bool PkgSetDBHandler::Execute() {
 
   int ret = 0;
 
+  DBHandleProvider::GetInst(uid_).SetMemoryMode(true);
   if (write_type_ == Insert) {
     ret = pkgmgr_parser_insert_pkg_info(GetConnection(), package_, uid_);
   } else if (write_type_ == Update) {

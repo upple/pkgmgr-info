@@ -25,6 +25,7 @@
 
 #include <string>
 
+#include "db_handle_provider.hh"
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
@@ -230,22 +231,10 @@ AbstractDBHandler::~AbstractDBHandler() {
 
 std::string AbstractDBHandler::GetDBPath() {
   std::string db_path;
-  if (db_type_ == DB_TYPE_MEMORY_PKGDB) {
-    db_path += kMemoryDBPrefix;
-    db_path += std::to_string(ConvertUID(uid_));
-    db_path += kMemoryDBPostFix;
-  } else if (db_type_ == DB_TYPE_FILE_PKGDB) {
-    char* tmp_dbpath = getUserPkgParserDBPathUID(uid_);
-    if (!tmp_dbpath)
-      return "";
-    db_path = tmp_dbpath;
-    free(tmp_dbpath);
+  if (db_type_ == DB_TYPE_FILE_PKGDB) {
+    db_path = DBHandleProvider::GetInst(uid_).GetParserDBPath();
   } else if (db_type_ == DB_TYPE_FILE_CERTDB) {
-    char *tmp_dbpath = getUserPkgCertDBPath();
-    if (!tmp_dbpath)
-      return "";
-    db_path = tmp_dbpath;
-    free(tmp_dbpath);
+    db_path = DBHandleProvider::GetInst(uid_).GetCertDBPath();
   }
 
   return db_path;

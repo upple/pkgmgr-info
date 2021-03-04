@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+#include "db_handle_provider.hh"
 #include "cert_set_db_handler.hh"
 
 #include "pkgmgrinfo_internal.h"
@@ -34,6 +35,7 @@ bool CertSetDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_WRITE);
   SetDBType(DB_TYPE_FILE_CERTDB);
 
+  DBHandleProvider::GetInst(uid_).SetMemoryMode(true);
   int ret = certinfo_internal_set(
       GetConnection(), handle_->pkgid, handle_, uid_);
   if (ret != PMINFO_R_OK)
