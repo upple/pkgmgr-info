@@ -51,7 +51,7 @@ class DBHandleProvider {
   std::string parser_file_db_path_;
   std::string cert_memory_db_path_;
   std::string cert_file_db_path_;
-  bool is_memory_;
+  static bool is_memory_;
   std::mutex lock_;
 };
 

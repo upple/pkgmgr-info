@@ -26,14 +26,18 @@
 namespace pkgmgr_common {
 
 std::unordered_map<uid_t, std::unique_ptr<DBHandleProvider>> DBHandleProvider::provider_;
+bool DBHandleProvider::is_memory_ = false;
 
-const char kMemoryDBPrefix[] = "file:memdb_";
-const char kMemoryDBPostFix[] = "?mode=memory&cache=shared";
-DBHandleProvider::DBHandleProvider(uid_t uid) : uid_(uid), is_memory_(false),
+DBHandleProvider::DBHandleProvider(uid_t uid) : uid_(uid),
     parser_memory_db_handle_(nullptr, sqlite3_close_v2),
     cert_memory_db_handle_(nullptr, sqlite3_close_v2) {
-  parser_file_db_path_ = getUserPkgParserDBPathUID(uid_);
-  cert_file_db_path_ = getUserPkgCertDBPath();
+  char* tmp_path = getUserPkgParserDBPathUID(uid_);
+  parser_file_db_path_ = tmp_path;
+  free(tmp_path);
+
+  tmp_path = getUserPkgCertDBPath();
+  cert_file_db_path_ = tmp_path;
+  free(tmp_path);
 
   parser_memory_db_path_ = "file:parserdb" +
       std::to_string(static_cast<int>(uid_)) + "?mode=memory&cache=shared";
