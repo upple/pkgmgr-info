@@ -134,13 +134,6 @@ API int pkgmgrinfo_pkginfo_compare_app_cert_info(
       lhs_app_id, rhs_app_id, _getuid(), compare_result);
 }
 
-static int _pkginfo_get_certinfo(const char *pkgid, pkgmgr_certinfo_x *info) {
-
-  // TODO: need to use pkginfo-client APIs
-
-  return PMINFO_R_OK;
-}
-
 API int pkgmgrinfo_pkginfo_load_certinfo(const char *pkgid,
                                          pkgmgrinfo_certinfo_h handle,
                                          uid_t uid) {
@@ -152,7 +145,7 @@ API int pkgmgrinfo_pkginfo_load_certinfo(const char *pkgid,
     return PMINFO_R_EINVAL;
   }
 
-  ret = _pkginfo_get_certinfo(pkgid, info);
+  ret = _pkginfo_get_certinfo(pkgid, &info, uid);
   if (ret != PMINFO_R_OK) _LOGE("failed to get certinfo of %s ", pkgid);
 
   return ret;

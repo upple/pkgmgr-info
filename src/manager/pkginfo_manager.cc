@@ -841,7 +841,7 @@ extern "C" EXPORT_API int _pkginfo_insert_certinfo(const char* pkgid,
 			new pkgmgr_common::parcel::CertInfoParcelable(uid, cert));
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
-			pkgmgr_common::ReqType::GET_CERT_INFO);
+			pkgmgr_common::ReqType::SET_CERT_INFO);
 	if (!client.SendRequest())
         return PMINFO_R_ERROR;
 
@@ -864,6 +864,32 @@ extern "C" EXPORT_API int _pkginfo_insert_certinfo(const char* pkgid,
 	if (result_list[0][0] != "SUCCESS")
 		return PMINFO_R_ERROR;
 
+	return PMINFO_R_OK;
+}
+
+extern "C" EXPORT_API int _pkginfo_get_certinfo(const char *pkgid,
+		pkgmgr_certinfo_x** cert, uid_t uid)
+{
+	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
+			new pkgmgr_common::parcel::CertInfoParcelable(uid,
+					std::string(pkgid)));
+
+	pkgmgr_client::PkgInfoClient client(parcelable, uid,
+			pkgmgr_common::ReqType::GET_CERT_INFO);
+	if (!client.SendRequest())
+        return PMINFO_R_ERROR;
+
+	std::shared_ptr<pkgmgr_common::parcel::CertInfoParcelable> return_parcel(
+		std::static_pointer_cast<pkgmgr_common::parcel::CertInfoParcelable>(
+				client.GetResultParcel()));
+
+	tizen_base::Parcel parcel;
+	parcel.ReadParcelable(return_parcel.get());
+	auto certinfo = return_parcel->GetCertInfo();
+	if (certinfo == nullptr)
+		return PMINFO_R_ERROR;
+
+	*cert = (pkgmgr_certinfo_x*)certinfo;
 	return PMINFO_R_OK;
 }
 
