@@ -230,13 +230,8 @@ API int pkgmgrinfo_save_certinfo(const char *pkgid,
     _LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
-
-  // TODO: database should be created?
-  //_check_create_cert_db();
-
-  // TODO: use pkginfo-client APIs
-
-  return PMINFO_R_OK;
+  pkgmgr_certinfo_x *certinfo = (pkgmgr_certinfo_x *)handle;
+  return _pkginfo_insert_certinfo(pkgid, certinfo, uid);
 }
 
 API int pkgmgrinfo_destroy_certinfo_set_handle(
