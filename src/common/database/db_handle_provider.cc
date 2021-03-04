@@ -106,7 +106,6 @@ sqlite3* DBHandleProvider::GetMemoryDBHandle(const std::string& filedb_path,
 }
 
 void DBHandleProvider::SetMemoryMode(bool flag) {
-  is_memory_ = false;
   std::unique_lock<std::mutex> u(lock_);
   if (is_memory_ == flag)
     return;
