@@ -38,7 +38,7 @@ class EXPORT_API CacheDBHandler : public AbstractDBHandler{
   ~CacheDBHandler();
   bool InitCacheDB();
   bool RemoveCache(std::string pkgid);
-  bool Execute() override;
+  int Execute() override;
 
  private:
   uid_t uid_;

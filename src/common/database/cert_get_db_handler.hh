@@ -38,7 +38,7 @@ class EXPORT_API CertGetDBHandler : public AbstractDBHandler{
   ~CertGetDBHandler();
   pkgmgr_certinfo_x* GetCertHandle();
   void SetPkgID (std::string pkgid);
-  bool Execute() override;
+  int Execute() override;
 
  private:
   uid_t uid_;

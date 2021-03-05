@@ -29,13 +29,14 @@ enum ParcelableType {
 
 class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
  public:
-  AbstractParcelable() : uid_(0), type_(ParcelableType::Unknown) {}
-  AbstractParcelable(uid_t uid, ParcelableType type) : uid_(uid), type_(type) {}
+  AbstractParcelable() : uid_(0), type_(ParcelableType::Unknown), ret_(0) {}
+  AbstractParcelable(uid_t uid, ParcelableType type, int ret = 0) : uid_(uid), type_(type), ret_(ret) {}
 
   virtual ~AbstractParcelable();
   uid_t GetUid();
   void SetUid(uid_t uid);
   ParcelableType GetType();
+  int GetRequestResult();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
@@ -49,6 +50,7 @@ class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
  private:
   uid_t uid_;
   ParcelableType type_;
+  int ret_;
 };
 
 }  // namespace parcel

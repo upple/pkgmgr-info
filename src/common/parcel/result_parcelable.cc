@@ -25,9 +25,9 @@ namespace parcel {
 ResultParcelable::ResultParcelable()
     : AbstractParcelable(0, ParcelableType::Result), row_(0), col_(0) {}
 
-ResultParcelable::ResultParcelable(
+ResultParcelable::ResultParcelable(int ret,
     std::vector<std::vector<std::string>>&& results)
-        : AbstractParcelable(0, ParcelableType::Result),
+        : AbstractParcelable(0, ParcelableType::Result, ret),
             results_(std::move(results)) {
   row_ = results_.size();
   if (row_ == 0) {

@@ -16,7 +16,7 @@ namespace parcel {
 class EXPORT_API ResultParcelable : public AbstractParcelable {
  public:
   ResultParcelable();
-  ResultParcelable(std::vector<std::vector<std::string>>&& results);
+  ResultParcelable(int ret, std::vector<std::vector<std::string>>&& results);
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
   void ReadFromParcel(tizen_base::Parcel* parcel) override;

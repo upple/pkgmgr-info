@@ -20,17 +20,24 @@ bool GetDepinfoRequestHandler::HandleRequest(unsigned char* data, int size,
   auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
 
   if (abstract_parcel == nullptr ||
-      abstract_parcel->GetType() != ParcelableType::DepInfo)
+      abstract_parcel->GetType() != ParcelableType::DepInfo) {
+    result_ = std::make_shared<DepInfoParcelable>(
+        PMINFO_R_ERROR, std::vector<dependency_x*>{});
     return false;
+  }
 
   auto* parcel = dynamic_cast<DepInfoParcelable*>(abstract_parcel.get());
-  if (parcel == nullptr) return false;
+  if (parcel == nullptr) {
+    result_ = std::make_shared<DepInfoParcelable>(
+        PMINFO_R_ERROR, std::vector<dependency_x*>{});
+    return false;
+  }
 
   DepInfoGetDBHandler db(parcel->GetUid());
   db.SetPkgID(parcel->GetPkgID());
-  if (!db.Execute()) return false;
+  int ret = db.Execute();
 
-  result_ = std::make_shared<DepInfoParcelable>(db.GetDependencyList());
+  result_ = std::make_shared<DepInfoParcelable>(ret, db.GetDependencyList());
   return true;
 }
 

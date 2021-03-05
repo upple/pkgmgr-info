@@ -380,8 +380,8 @@ void AppInfoParcelable::ReadSplashscreens(tizen_base::Parcel* parcel, GList** li
 AppInfoParcelable::AppInfoParcelable()
     : AbstractParcelable(0, ParcelableType::AppInfo) {}
 
-AppInfoParcelable::AppInfoParcelable(std::vector<application_x *>&& app_list)
-    : AbstractParcelable(0, ParcelableType::AppInfo), app_list_(std::move(app_list)) {}
+AppInfoParcelable::AppInfoParcelable(int ret, std::vector<application_x *>&& app_list)
+    : AbstractParcelable(0, ParcelableType::AppInfo, ret), app_list_(std::move(app_list)) {}
 
 const std::vector<application_x *>& AppInfoParcelable::GetAppInfo() {
   return app_list_;

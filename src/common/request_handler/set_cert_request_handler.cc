@@ -20,22 +20,30 @@ bool SetCertRequestHandler::HandleRequest(unsigned char* data, int size,
   auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
 
   if (abstract_parcel == nullptr ||
-      abstract_parcel->GetType() != ParcelableType::CertInfo)
+      abstract_parcel->GetType() != ParcelableType::CertInfo) {
+    //need to set result
     return false;
+  }
 
   auto* parcel = dynamic_cast<CertInfoParcelable*>(abstract_parcel.get());
-  if (parcel == nullptr) return false;
+  if (parcel == nullptr) {
+    //need to set result
+    return false;
+  }
 
   CertSetDBHandler db(parcel->GetUid());
   db.SetLocale(locale);
   db.SetCertHandle(const_cast<pkgmgr_certinfo_x*>(parcel->GetCertInfo()));
 
-  if (db.Execute() == false) return false;
+  int ret = db.Execute();
+
+  //need to set result
 
   return true;
 }
 
 std::vector<uint8_t> SetCertRequestHandler::GetResult() {
+  //need to return valid result
   return std::vector<uint8_t>('0');
 }
 

@@ -19,6 +19,7 @@ class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
  public:
   PkgInfoParcelable();
   PkgInfoParcelable(uid_t uid, std::vector<package_x *>&& pkg_list, WriteType write_type = None);
+  PkgInfoParcelable(int ret, std::vector<package_x *>&& pkg_list);
   const std::vector<package_x *>& GetPkgInfo();
   WriteType GetWriteType();
 

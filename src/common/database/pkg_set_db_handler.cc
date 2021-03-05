@@ -35,15 +35,15 @@ std::vector<std::vector<std::string>>&& PkgSetDBHandler::GetResult() {
   return std::move(result_);
 }
 
-bool PkgSetDBHandler::Execute() {
+int PkgSetDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_WRITE);
   SetDBType(DB_TYPE_FILE_PKGDB);
-  result_.clear();
-  result_.resize(1);
+  //result_.clear();
+  //result_.resize(1);
 
   if (!Connect()) {
-    result_[0].emplace_back("FAIL");
-    return false;
+    //result_[0].emplace_back("FAIL");
+    return PMINFO_R_ERROR;
   }
 
   int ret = 0;
@@ -60,13 +60,13 @@ bool PkgSetDBHandler::Execute() {
   }
 
   if (ret != PM_PARSER_R_OK) {
-    result_[0].emplace_back("FAIL");
-    return false;
+    //result_[0].emplace_back("FAIL");
+    return ret;
   }
 
-  result_[0].emplace_back("SUCCESS");
+  //result_[0].emplace_back("SUCCESS");
 
-  return true;
+  return ret;
 }
 
 }  // namespace database

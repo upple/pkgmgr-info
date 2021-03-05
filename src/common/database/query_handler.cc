@@ -37,21 +37,21 @@ std::vector<std::vector<std::string>>&& QueryHandler::GetResult() {
   return std::move(result_);
 }
 
-bool QueryHandler::Execute() {
-  if (!Connect()) return false;
+int QueryHandler::Execute() {
+  if (!Connect()) return PMINFO_R_ERROR;
 
   // TODO: db handle should be delivered
   GList* list =nullptr;
   int row = 0;
   int col = 0;
   if (query_.size() == 0)
-    return false;
+    return PMINFO_R_ERROR;
 
   if (GetOpType() == OPERATION_TYPE_READ) {
     int ret = get_query_result(GetConnection(), query_[0].c_str(), &list, &row, &col);
     if (ret != PMINFO_R_OK) {
       // TODO: error log
-      return false;
+      return ret;
     }
 
     result_.clear();
@@ -65,25 +65,20 @@ bool QueryHandler::Execute() {
     }
 
     g_list_free(list);
-    return true;
+    return ret;
   } else {
-    result_.clear();
-    result_.resize(1);
     const char **queries = (const char **)calloc(query_.size(), sizeof(char *));
     if (queries == nullptr)
-      return false;
+      return PMINFO_R_ERROR;
 
     int i = 0;
     for (const auto& query : query_)
       queries[i++] = query.c_str();
 
     int ret = execute_write_queries(GetConnection(), queries, query_.size());
-    if (ret != 0)
-      result_[0].emplace_back("FAIL");
-    else
-      result_[0].emplace_back("SUCCESS");
+
     free(queries);
-    return true;
+    return ret;
   }
 }
 

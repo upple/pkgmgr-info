@@ -24,6 +24,7 @@
 #include "sqlite3.h"
 #include "glib.h"
 
+#include "pkgmgr_parser.h"
 #include "pkgmgrinfo_private.h"
 
 #include "logging.hh"
@@ -66,6 +67,16 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
 			std::static_pointer_cast<pkgmgr_common::parcel::PkgInfoParcelable>(
 					client.GetResultParcel()));
 
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
+
 	tizen_base::Parcel parcel;
 	parcel.ReadParcelable(return_parcel.get());
 
@@ -92,6 +103,16 @@ extern "C" EXPORT_API int _pkginfo_get_depends_on(uid_t uid,
 			std::static_pointer_cast<pkgmgr_common::parcel::DepInfoParcelable>(
 					client.GetResultParcel()));
 
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
+
 	tizen_base::Parcel parcel;
 	parcel.ReadParcelable(return_parcel.get());
 
@@ -115,6 +136,16 @@ extern "C" EXPORT_API int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 	std::shared_ptr<pkgmgr_common::parcel::AppInfoParcelable> return_parcel(
 			std::static_pointer_cast<pkgmgr_common::parcel::AppInfoParcelable>(
 					client.GetResultParcel()));
+
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
 
 	tizen_base::Parcel parcel;
 	parcel.ReadParcelable(return_parcel.get());
@@ -154,6 +185,17 @@ extern "C" EXPORT_API char *_appinfo_get_localed_label(
 	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
 				std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 						client.GetResultParcel()));
+
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return nullptr;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return nullptr;
+	}
+
 	tizen_base::Parcel parcel;
 	parcel.ReadParcelable(return_parcel.get());
 	sqlite3_free(query);
@@ -203,6 +245,17 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_info(
 	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
+
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
+
 	tizen_base::Parcel parcel;
 	parcel.ReadParcelable(return_parcel.get());
 	sqlite3_free(query);
@@ -253,6 +306,17 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_appid(
 	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
+
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
+
 	tizen_base::Parcel parcel;
 	parcel.ReadParcelable(return_parcel.get());
 	sqlite3_free(query);
@@ -304,6 +368,17 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
 	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
+
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
+
 	tizen_base::Parcel parcel;
 	parcel.ReadParcelable(return_parcel.get());
 	sqlite3_free(query);
@@ -356,6 +431,17 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_privileges(
 	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
+
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
+
 	tizen_base::Parcel parcel;
 	parcel.ReadParcelable(return_parcel.get());
 	sqlite3_free(query);
@@ -407,6 +493,17 @@ extern "C" EXPORT_API int _appinfo_get_appcontrol_privileges(
 	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
+
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
+
 	tizen_base::Parcel parcel;
 	parcel.ReadParcelable(return_parcel.get());
 	sqlite3_free(query);
@@ -472,6 +569,17 @@ extern "C" EXPORT_API int _plugininfo_get_appids(
 	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
+
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
+
   if (return_parcel->GetCol() != 1) {
     LOG(ERROR) << "Invalid result";
     return PMINFO_R_ERROR;
@@ -558,6 +666,17 @@ extern "C" EXPORT_API int _get_pkg_updateinfo(const char *pkgid,
 	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
+
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
+
   if (return_parcel->GetCol() != 3) {
     LOG(ERROR) << "Invalid result";
     return PMINFO_R_ERROR;
@@ -638,6 +757,16 @@ extern "C" EXPORT_API int _pkginfo_set_usr_installed_storage(const char *pkgid,
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
 
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
+
 	auto result_list = return_parcel->GetResult();
 	if (result_list.size() != 1) {
 		LOG(ERROR) << "Invalid result";
@@ -682,6 +811,16 @@ extern "C" EXPORT_API int _certinfo_compare_pkg_certinfo(const char *l_pkgid,
 	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
+
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
 
 	auto certinfo_list = return_parcel->GetResult();
 	if (certinfo_list.size() != 2)
@@ -734,6 +873,16 @@ extern "C" EXPORT_API int _certinfo_compare_app_certinfo(uid_t uid,
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
 
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
+
 	auto pkgid_list = return_parcel->GetResult();
 	std::map<std::string, std::string> result_map;
 	for (auto& pkgid : pkgid_list)
@@ -774,6 +923,16 @@ extern "C" EXPORT_API int _parser_execute_write_query(const char *query, uid_t u
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
 
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return -1;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return -1;
+	}
+
 	auto result_list = return_parcel->GetResult();
 	if (result_list.size() != 1) {
 		LOG(ERROR) << "Invalid result";
@@ -813,6 +972,16 @@ extern "C" EXPORT_API int _parser_execute_write_queries(const char **queries, in
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
 
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return -1;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return -1;
+	}
+
 	auto result_list = return_parcel->GetResult();
 	if (result_list.size() != 1) {
 		LOG(ERROR) << "Invalid result";
@@ -848,20 +1017,15 @@ extern "C" EXPORT_API int _parser_insert_manifest_info(manifest_x *mfx, uid_t ui
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
 
-	auto result_list = return_parcel->GetResult();
-	if (result_list.size() != 1) {
-		LOG(ERROR) << "Invalid result";
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
 		return -1;
 	}
 
-	if (result_list[0].size() != 1) {
-		LOG(ERROR) << "Invalid result";
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
 		return -1;
 	}
-
-	LOG(ERROR) << "result : " << result_list[0][0];
-	if (result_list[0][0] != "SUCCESS")
-		return -1;
 
 	return 0;
 }
@@ -883,20 +1047,15 @@ extern "C" EXPORT_API int _parser_update_manifest_info(manifest_x *mfx, uid_t ui
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
 
-	auto result_list = return_parcel->GetResult();
-	if (result_list.size() != 1) {
-		LOG(ERROR) << "Invalid result";
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
 		return -1;
 	}
 
-	if (result_list[0].size() != 1) {
-		LOG(ERROR) << "Invalid result";
+	if (return_parcel->GetRequestResult() != PM_PARSER_R_OK) {
+		LOG(ERROR) << "Request fail";
 		return -1;
 	}
-
-	LOG(ERROR) << "result : " << result_list[0][0];
-	if (result_list[0][0] != "SUCCESS")
-		return -1;
 
 	return 0;
 }
@@ -918,20 +1077,15 @@ extern "C" EXPORT_API int _parser_delete_manifest_info(manifest_x *mfx, uid_t ui
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
 
-	auto result_list = return_parcel->GetResult();
-	if (result_list.size() != 1) {
-		LOG(ERROR) << "Invalid result";
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
 		return -1;
 	}
 
-	if (result_list[0].size() != 1) {
-		LOG(ERROR) << "Invalid result";
+	if (return_parcel->GetRequestResult() != PM_PARSER_R_OK) {
+		LOG(ERROR) << "Request fail";
 		return -1;
 	}
-
-	LOG(ERROR) << "result : " << result_list[0][0];
-	if (result_list[0][0] != "SUCCESS")
-		return -1;
 
 	return 0;
 }
@@ -951,20 +1105,15 @@ extern "C" EXPORT_API int _pkginfo_insert_certinfo(const char* pkgid,
 		std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 				client.GetResultParcel()));
 
-	auto result_list = return_parcel->GetResult();
-	if (result_list.size() != 1) {
-		LOG(ERROR) << "Invalid result";
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (result_list[0].size() != 1) {
-		LOG(ERROR) << "Invalid result";
-		return PMINFO_R_ERROR;
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
 	}
-
-	LOG(ERROR) << "result : " << result_list[0][0];
-	if (result_list[0][0] != "SUCCESS")
-		return PMINFO_R_ERROR;
 
 	return PMINFO_R_OK;
 }
@@ -984,6 +1133,16 @@ extern "C" EXPORT_API int _pkginfo_get_certinfo(const char *pkgid,
 	std::shared_ptr<pkgmgr_common::parcel::CertInfoParcelable> return_parcel(
 		std::static_pointer_cast<pkgmgr_common::parcel::CertInfoParcelable>(
 				client.GetResultParcel()));
+
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
 
 	tizen_base::Parcel parcel;
 	parcel.ReadParcelable(return_parcel.get());
@@ -1022,6 +1181,16 @@ extern "C" EXPORT_API int _pkginfo_delete_certinfo(const char *pkgid)
 	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
 					client.GetResultParcel()));
+
+	if (return_parcel == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return return_parcel->GetRequestResult();
+	}
 
 	auto result_list = return_parcel->GetResult();
 	if (result_list.size() != 1) {

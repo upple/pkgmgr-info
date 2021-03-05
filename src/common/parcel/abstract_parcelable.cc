@@ -55,15 +55,18 @@ void AbstractParcelable::WriteString(tizen_base::Parcel* parcel, const char* str
 void AbstractParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   WriteInt(parcel, type_);
   WriteInt(parcel, uid_);
+  WriteInt(parcel, ret_);
 }
 
 void AbstractParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
-  int uid, type;
+  int uid, type, ret;
   ReadInt(parcel, &type);
   ReadInt(parcel, &uid);
+  ReadInt(parcel, &ret);
 
   uid_ = uid;
   type_ = static_cast<ParcelableType>(type);
+  ret_ = ret;
 }
 
 uid_t AbstractParcelable::GetUid() { return uid_; }
@@ -71,6 +74,8 @@ uid_t AbstractParcelable::GetUid() { return uid_; }
 void AbstractParcelable::SetUid(uid_t uid) { uid_ = uid; }
 
 ParcelableType AbstractParcelable::GetType() { return type_; }
+
+int AbstractParcelable::GetRequestResult() { return ret_; }
 
 }  // namespace parcel
 }  // namespace pkgmgr_common

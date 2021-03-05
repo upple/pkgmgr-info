@@ -107,7 +107,7 @@ TEST_F(ParcelTest, AppInfoParcelable) {
 
   origin_applications.emplace_back(GetTestApplication("test_appid1"));
   origin_applications.emplace_back(GetTestApplication("test_appid2"));
-  pp::AppInfoParcelable origin_parcelable(std::move(origin_applications));
+  pp::AppInfoParcelable origin_parcelable(0, std::move(origin_applications));
   pp::AppInfoParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
@@ -165,7 +165,7 @@ TEST_F(ParcelTest, ResultParcelable) {
   tizen_base::Parcel parcel;
   std::vector<std::vector<std::string>> vt{{"a1", "a2"}, {"b1", "b2"}};
 
-  pp::ResultParcelable origin_parcelable(std::move(vt));
+  pp::ResultParcelable origin_parcelable(0, std::move(vt));
   pp::ResultParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);

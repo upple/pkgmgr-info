@@ -86,6 +86,8 @@ std::unique_ptr<AbstractParcelable> ParcelableFactory::CreateParcel(
       parcel.ReadParcelable(res.get());
       break;
     case ParcelableType::Unknown:
+      res = std::make_unique<AbstractParcelable>();
+      parcel.ReadParcelable(res.get());
       break;
     default:
       break;

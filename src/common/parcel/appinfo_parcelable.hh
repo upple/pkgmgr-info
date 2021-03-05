@@ -17,7 +17,7 @@ namespace parcel {
 class EXPORT_API AppInfoParcelable : public AbstractParcelable {
  public:
   AppInfoParcelable();
-  AppInfoParcelable(std::vector<application_x *>&& app_list);
+  AppInfoParcelable(int ret, std::vector<application_x *>&& app_list);
   const std::vector<application_x *>& GetAppInfo();
   std::vector<application_x *>&&ExtractAppInfo();
 

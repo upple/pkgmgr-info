@@ -45,10 +45,10 @@ void PkgGetDBHandler::SetFilter(pkgmgrinfo_filter_x* filter) {
   filter_ = filter;
 }
 
-bool PkgGetDBHandler::Execute() {
+int PkgGetDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_READ);
   SetDBType(DB_TYPE_FILE_PKGDB);
-  if (!Connect()) return false;
+  if (!Connect()) return PMINFO_R_ERROR;
 
   // TODO: db handle should be delivered
   GHashTable* list;
@@ -56,13 +56,13 @@ bool PkgGetDBHandler::Execute() {
                                              GetLocale().c_str(), &list);
   if (ret != PMINFO_R_OK) {
     // TODO: error log
-    return false;
+    return ret;
   }
 
   g_hash_table_foreach(list, _move, &handle_list_);
   g_hash_table_destroy(list);
 
-  return true;
+  return ret;
 }
 
 }  // namespace database

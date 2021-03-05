@@ -20,18 +20,25 @@ bool GetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
   auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
 
   if (abstract_parcel == nullptr ||
-      abstract_parcel->GetType() != ParcelableType::Filter)
+      abstract_parcel->GetType() != ParcelableType::Filter) {
+    result_ = std::make_shared<PkgInfoParcelable>(
+        PMINFO_R_ERROR, std::vector<package_x*>{});
     return false;
+  }
 
   auto* parcel = dynamic_cast<FilterParcelable*>(abstract_parcel.get());
-  if (parcel == nullptr) return false;
+  if (parcel == nullptr) {
+    result_ = std::make_shared<PkgInfoParcelable>(
+        PMINFO_R_ERROR, std::vector<package_x*>{});
+    return false;
+  }
 
   PkgGetDBHandler db(parcel->GetUid());
   db.SetLocale(locale);
   db.SetFilter(const_cast<pkgmgrinfo_filter_x*>(parcel->GetFilter()));
-  if (db.Execute() == false) return false;
+  int ret = db.Execute();
 
-  result_ = std::make_shared<PkgInfoParcelable>(parcel->GetUid(), db.GetPkgHandle());
+  result_ = std::make_shared<PkgInfoParcelable>(ret, db.GetPkgHandle());
 
   return true;
 }

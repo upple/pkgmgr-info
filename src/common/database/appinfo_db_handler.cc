@@ -45,22 +45,18 @@ void AppInfoDBHandler::SetFilter(pkgmgrinfo_filter_x* filter) {
   filter_ = filter;
 }
 
-bool AppInfoDBHandler::Execute() {
+int AppInfoDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_READ);
   SetDBType(DB_TYPE_FILE_PKGDB);
-  if (!Connect()) return false;
+  if (!Connect()) return PMINFO_R_ERROR;
 
-  GHashTable* list;
+  GHashTable* list = nullptr;
   int ret = appinfo_internal_filter_get_list(GetConnection(), filter_, uid_,
                                              GetLocale().c_str(), &list);
-  if (ret != PMINFO_R_OK) {
-    // TODO: error log
-    return false;
-  }
 
   g_hash_table_foreach(list, _move, &handle_list_);
   g_hash_table_destroy(list);
-  return true;
+  return ret;
 }
 
 }  // namespace database

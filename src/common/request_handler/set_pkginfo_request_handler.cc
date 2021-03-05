@@ -6,6 +6,7 @@
 #include "parcelable_factory.hh"
 #include "pkginfo_parcelable.hh"
 #include "pkg_set_db_handler.hh"
+#include "pkgmgr_parser.h"
 
 #include <string>
 
@@ -20,22 +21,33 @@ bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
   auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
 
   if (abstract_parcel == nullptr ||
-      abstract_parcel->GetType() != ParcelableType::PkgInfo)
+      abstract_parcel->GetType() != ParcelableType::PkgInfo) {
+    result_ = std::make_shared<ResultParcelable>(
+        PM_PARSER_R_ERROR, std::vector<std::vector<std::string>>{});
     return false;
+  }
 
   auto* parcel = dynamic_cast<PkgInfoParcelable*>(abstract_parcel->GetUid(), abstract_parcel.get());
-  if (parcel == nullptr) return false;
+  if (parcel == nullptr) {
+    result_ = std::make_shared<ResultParcelable>(
+        PM_PARSER_R_ERROR, std::vector<std::vector<std::string>>{});
+    return false;
+  }
 
   PkgSetDBHandler db(parcel->GetUid());
   db.SetLocale(locale);
   db.SetWriteType(parcel->GetWriteType());
 
+  int ret = PM_PARSER_R_ERROR;
+
   for (auto& i : parcel->GetPkgInfo()) {
     db.SetPkgInfo(i);
-    if (db.Execute() == false) return false;
+    ret = db.Execute();
+    if (ret != PM_PARSER_R_OK)
+      break;
   }
 
-  result_ = std::make_shared<ResultParcelable>(db.GetResult());
+  result_ = std::make_shared<ResultParcelable>(ret, std::vector<std::vector<std::string>>{});
 
   return true;
 }

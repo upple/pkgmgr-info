@@ -37,7 +37,7 @@ class EXPORT_API CertSetDBHandler : public AbstractDBHandler{
   CertSetDBHandler(uid_t uid);
   ~CertSetDBHandler();
   void SetCertHandle (pkgmgr_certinfo_x* cert_info);
-  bool Execute() override;
+  int Execute() override;
 
  private:
   uid_t uid_;

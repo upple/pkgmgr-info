@@ -27,10 +27,10 @@ bool CacheDBHandler::InitCacheDB() { return true; }
 
 bool CacheDBHandler::RemoveCache(std::string pkgid) { return true; }
 
-bool CacheDBHandler::Execute() {
+int CacheDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_READ);
   SetDBType(DB_TYPE_MEMORY_PKGDB);
-  return true;
+  return PMINFO_R_OK;
 }
 
 }  // namespace database

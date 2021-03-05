@@ -17,7 +17,7 @@ namespace parcel {
 class EXPORT_API DepInfoParcelable : public AbstractParcelable {
  public:
   DepInfoParcelable();
-  DepInfoParcelable(std::vector<dependency_x *>&& dependency_list);
+  DepInfoParcelable(int ret, std::vector<dependency_x *>&& dependency_list);
   DepInfoParcelable(const std::string& pkgid);
   const std::vector<dependency_x *>& GetDependencyInfo();
   const std::string& GetPkgID();

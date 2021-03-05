@@ -23,6 +23,7 @@
 #include "query_request_handler.hh"
 #include "set_cert_request_handler.hh"
 #include "set_pkginfo_request_handler.hh"
+#include "abstract_parcelable.hh"
 #include "command_request_handler.hh"
 
 #ifdef LOG_TAG
@@ -86,19 +87,42 @@ void WorkerThread::Run() {
       LOGE("Failed to ReceiveData");
       continue;
     }
-
     pkgmgr_common::ReqType type = req->GetRequestType();
     LOGD("Request type(%d)", static_cast<int>(type));
-
     if (type <= pkgmgr_common::ReqType::REQ_TYPE_NONE
             || type >= pkgmgr_common::ReqType::MAX) {
       LOGE("Request type is invalid (%d)", static_cast<int>(type));
+
+      pkgmgr_common::parcel::AbstractParcelable parcelable(
+          0, pkgmgr_common::parcel::ParcelableType::Unknown, PMINFO_R_ERROR);
+      tizen_base::Parcel p;
+      p.WriteParcelable(parcelable);
+      std::vector<uint8_t> raw = p.GetRaw();
+      req->SendData(&raw[0], raw.size());
       continue;
     }
 
-    if (!handler[type]->HandleRequest(req->GetData(), req->GetSize(),
-                                      locale_.GetObject())) {
-      LOGE("Failed to handle request");
+    try {
+      if (!handler[type]->HandleRequest(req->GetData(), req->GetSize(),
+                                        locale_.GetObject()))
+        LOGE("Failed to handle request");
+    } catch (const std::exception& err) {
+      LOGE("Exception occurred (%s)", err.what());
+      pkgmgr_common::parcel::AbstractParcelable parcelable(
+          0, pkgmgr_common::parcel::ParcelableType::Unknown, PMINFO_R_ERROR);
+      tizen_base::Parcel p;
+      p.WriteParcelable(parcelable);
+      std::vector<uint8_t> raw = p.GetRaw();
+      req->SendData(&raw[0], raw.size());
+      continue;
+    } catch (...) {
+      LOGE("Exception occurred");
+      pkgmgr_common::parcel::AbstractParcelable parcelable(
+          0, pkgmgr_common::parcel::ParcelableType::Unknown, PMINFO_R_ERROR);
+      tizen_base::Parcel p;
+      p.WriteParcelable(parcelable);
+      std::vector<uint8_t> raw = p.GetRaw();
+      req->SendData(&raw[0], raw.size());
       continue;
     }
 

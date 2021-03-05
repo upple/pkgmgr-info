@@ -26,9 +26,9 @@ DepInfoParcelable::DepInfoParcelable()
     : AbstractParcelable(0, ParcelableType::DepInfo),
         pkgid_("") {}
 
-DepInfoParcelable::DepInfoParcelable(
+DepInfoParcelable::DepInfoParcelable(int ret,
     std::vector<dependency_x *>&& dependency_list)
-    : AbstractParcelable(0, ParcelableType::DepInfo),
+    : AbstractParcelable(0, ParcelableType::DepInfo, ret),
         pkgid_(""),
         dependency_list_(std::move(dependency_list)) {}
 

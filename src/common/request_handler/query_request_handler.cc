@@ -20,20 +20,27 @@ bool QueryRequestHandler::HandleRequest(unsigned char* data, int size,
   auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
 
   if (abstract_parcel == nullptr ||
-      abstract_parcel->GetType() != ParcelableType::Query)
+      abstract_parcel->GetType() != ParcelableType::Query) {
+    result_ = std::make_shared<ResultParcelable>(
+        PMINFO_R_ERROR, std::vector<std::vector<std::string>>{});
     return false;
+  }
 
   auto* parcel = dynamic_cast<QueryParcelable*>(abstract_parcel.get());
-  if (parcel == nullptr) return false;
+  if (parcel == nullptr) {
+    result_ = std::make_shared<ResultParcelable>(
+        PMINFO_R_ERROR, std::vector<std::vector<std::string>>{});
+    return false;
+  }
 
   QueryHandler db(parcel->GetUid());
   db.SetLocale(locale);
   db.SetQuery(parcel->GetQueries());
   db.SetDBType(parcel->GetDBType());
   db.SetOpType(parcel->GetOpType());
-  if (db.Execute() == false) return false;
+  int ret = db.Execute();
 
-  result_ = std::make_shared<ResultParcelable>(db.GetResult());
+  result_ = std::make_shared<ResultParcelable>(ret, db.GetResult());
 
   return true;
 }

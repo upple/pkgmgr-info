@@ -20,18 +20,25 @@ bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data, int size,
   auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
 
   if (abstract_parcel == nullptr ||
-      abstract_parcel->GetType() != ParcelableType::Filter)
+      abstract_parcel->GetType() != ParcelableType::Filter) {
+    result_ = std::make_shared<AppInfoParcelable>(
+        PMINFO_R_ERROR, std::vector<application_x*>{});
     return false;
+  }
 
   auto* parcel = dynamic_cast<FilterParcelable*>(abstract_parcel.get());
-  if (parcel == nullptr) return false;
+  if (parcel == nullptr) {
+    result_ = std::make_shared<AppInfoParcelable>(
+        PMINFO_R_ERROR, std::vector<application_x*>{});
+    return false;
+  }
 
   AppInfoDBHandler db(parcel->GetUid());
   db.SetLocale(locale);
   db.SetFilter(const_cast<pkgmgrinfo_filter_x*>(parcel->GetFilter()));
-  if (db.Execute() == false) return false;
+  int ret = db.Execute();
 
-  result_ = std::make_shared<AppInfoParcelable>(db.GetAppHandle());
+  result_ = std::make_shared<AppInfoParcelable>(ret, db.GetAppHandle());
 
   return true;
 }

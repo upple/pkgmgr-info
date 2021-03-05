@@ -19,20 +19,26 @@ bool GetCertRequestHandler::HandleRequest(unsigned char* data, int size,
   auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
 
   if (abstract_parcel == nullptr ||
-      abstract_parcel->GetType() != ParcelableType::CertInfo)
+      abstract_parcel->GetType() != ParcelableType::CertInfo) {
+    result_ = std::make_shared<CertInfoParcelable>(
+        PMINFO_R_ERROR, nullptr);
     return false;
+  }
 
   auto* parcel = dynamic_cast<CertInfoParcelable*>(abstract_parcel.get());
-  if (parcel == nullptr) return false;
+  if (parcel == nullptr) {
+    result_ = std::make_shared<CertInfoParcelable>(
+        PMINFO_R_ERROR, nullptr);
+    return false;
+  }
 
   CertGetDBHandler db(parcel->GetUid());
   db.SetLocale(locale);
   db.SetPkgID(parcel->GetPkgId());
 
-  if (db.Execute() == false) return false;
+  int ret = db.Execute();
 
-  result_ = std::make_shared<CertInfoParcelable>(parcel->GetUid(),
-                                                 db.GetCertHandle());
+  result_ = std::make_shared<CertInfoParcelable>(ret, db.GetCertHandle());
 
   return true;
 }

@@ -31,17 +31,15 @@ void CertSetDBHandler::SetCertHandle(pkgmgr_certinfo_x* cert_info) {
   handle_ = cert_info;
 }
 
-bool CertSetDBHandler::Execute() {
+int CertSetDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_WRITE);
   SetDBType(DB_TYPE_FILE_CERTDB);
 
   DBHandleProvider::GetInst(uid_).SetMemoryMode(true);
   int ret = certinfo_internal_set(
       GetConnection(), handle_->pkgid, handle_, uid_);
-  if (ret != PMINFO_R_OK)
-    return false;
 
-  return true;
+  return ret;
 }
 
 }  // namespace database

@@ -38,7 +38,7 @@ class EXPORT_API DepInfoGetDBHandler : public AbstractDBHandler{
   ~DepInfoGetDBHandler();
   std::vector<dependency_x*> GetDependencyList();
   void SetPkgID(const std::string& pkgid);
-  bool Execute() override;
+  int Execute() override;
 
  private:
   std::vector<dependency_x*> dependency_list_;

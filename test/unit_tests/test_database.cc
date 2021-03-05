@@ -16,6 +16,8 @@
 
 #include <gtest/gtest.h>
 
+#include <pkgmgrinfo_type.h>
+
 #include <cstdio>
 
 #include "common/database/abstract_db_handler.hh"
@@ -40,5 +42,5 @@ class DatabaseTest : public ::testing::Test {
 
 TEST_F(DatabaseTest, AppInfoDBHandler) {
   pd::AppInfoDBHandler db_handler(0);
-  EXPECT_FALSE(db_handler.Execute());
+  EXPECT_NE(db_handler.Execute(), PMINFO_R_OK);
 }
