@@ -8,7 +8,7 @@
 #include <dlog.h>
 
 #ifndef PROJECT_TAG
-#define PROJECT_TAG ""
+#define PROJECT_TAG "PKGMGR_INFO"
 #endif
 
 #ifdef LOG
