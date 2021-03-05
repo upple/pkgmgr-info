@@ -21,6 +21,7 @@ namespace parcel {
 class EXPORT_API CommandParcelable : public AbstractParcelable {
  public:
   CommandParcelable();
+  CommandParcelable(CommandType cmd);
   CommandType GetCmd();
   void SetCmd(CommandType cmd);
   void WriteToParcel(tizen_base::Parcel* parcel) const override;

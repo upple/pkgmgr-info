@@ -22,7 +22,10 @@
 namespace pkgmgr_common {
 namespace parcel {
 CommandParcelable::CommandParcelable()
-    : AbstractParcelable(0, ParcelableType::Command) {}
+    : AbstractParcelable(0, ParcelableType::Command), cmd_(CommandType::Unknown) {}
+
+CommandParcelable::CommandParcelable(CommandType cmd)
+    : AbstractParcelable(0, ParcelableType::Command), cmd_(cmd) {}
 
 void CommandParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
