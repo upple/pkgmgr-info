@@ -35,13 +35,6 @@ namespace {
 const char kMemoryDBPrefix[] = "file:memdb_";
 const char kMemoryDBPostFix[] = "?mode=memory&cache=shared";
 
-uid_t ConvertUID(uid_t uid) {
-  if (uid < REGULAR_USER)
-    return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
-  else
-    return uid;
-}
-
 #define BUSY_WAITING_USEC (1000000 / 10 / 2) /* 0.05 sec */
 #define BUSY_WAITING_MAX 100 /* wait for max 5 sec */
 
@@ -248,7 +241,8 @@ bool AbstractDBHandler::Connect() {
   std::string db_path = GetDBPath();
   int ret = 0;
   if (op_type_ == OPERATION_TYPE_READ)
-    ret = __open_read_db(db_path.c_str(), &db_, SQLITE_OPEN_READONLY);
+    ret = __open_read_db(db_path.c_str(), &db_, SQLITE_OPEN_READONLY |
+        SQLITE_OPEN_URI);
   else
     ret = __open_write_db(uid_, db_path.c_str(), &db_,
         SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
