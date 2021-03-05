@@ -24,6 +24,7 @@ enum ParcelableType {
   DepInfo,
   Query,
   Result,
+  Command
 };
 
 class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {

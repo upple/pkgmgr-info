@@ -23,6 +23,7 @@
 #include "query_request_handler.hh"
 #include "set_cert_request_handler.hh"
 #include "set_pkginfo_request_handler.hh"
+#include "command_request_handler.hh"
 
 #ifdef LOG_TAG
 #undef LOG_TAG
@@ -55,7 +56,7 @@ bool WorkerThread::PushQueue(std::shared_ptr<PkgRequest> req) {
 }
 
 void WorkerThread::Run() {
-  std::unique_ptr<request_handler::AbstractRequestHandler> handler[8];
+  std::unique_ptr<request_handler::AbstractRequestHandler> handler[pkgmgr_common::ReqType::MAX];
   handler[pkgmgr_common::ReqType::GET_PKG_INFO].reset(
       new request_handler::GetPkginfoRequestHandler());
   handler[pkgmgr_common::ReqType::GET_APP_INFO].reset(
@@ -68,6 +69,8 @@ void WorkerThread::Run() {
       new request_handler::GetCertRequestHandler());
   handler[pkgmgr_common::ReqType::QUERY].reset(
       new request_handler::QueryRequestHandler());
+  handler[pkgmgr_common::ReqType::COMMAND].reset(
+      new request_handler::CommandRequestHandler());
 
   LOGD("Initialize request handlers");
   while (true) {
@@ -86,6 +89,12 @@ void WorkerThread::Run() {
 
     pkgmgr_common::ReqType type = req->GetRequestType();
     LOGD("Request type(%d)", static_cast<int>(type));
+
+    if (type <= pkgmgr_common::ReqType::REQ_TYPE_NONE
+            || type >= pkgmgr_common::ReqType::MAX) {
+      LOGE("Request type is invalid (%d)", static_cast<int>(type));
+      continue;
+    }
 
     if (!handler[type]->HandleRequest(req->GetData(), req->GetSize(),
                                       locale_.GetObject())) {

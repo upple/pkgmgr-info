@@ -26,6 +26,7 @@
 #include "pkginfo_parcelable.hh"
 #include "query_parcelable.hh"
 #include "result_parcelable.hh"
+#include "command_parcelable.hh"
 
 namespace pkgmgr_common {
 namespace parcel {
@@ -78,6 +79,10 @@ std::unique_ptr<AbstractParcelable> ParcelableFactory::CreateParcel(
       break;
     case ParcelableType::Result:
       res = std::make_unique<ResultParcelable>();
+      parcel.ReadParcelable(res.get());
+      break;
+    case ParcelableType::Command:
+      res = std::make_unique<CommandParcelable>();
       parcel.ReadParcelable(res.get());
       break;
     case ParcelableType::Unknown:

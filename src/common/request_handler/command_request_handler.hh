@@ -1,0 +1,33 @@
+// Copyright (c) 2021 Samsung Electronics Co., Ltd All Rights Reserved
+// Use of this source code is governed by an apache-2.0 license that can be
+// found in the LICENSE file.
+
+#ifndef COMMAND_REQUEST_HANDLER_HH_
+#define COMMAND_REQUEST_HANDLER_HH_
+
+#include "abstract_request_handler.hh"
+#include "command_parcelable.hh"
+
+#include <string>
+
+namespace pkgmgr_server {
+namespace request_handler {
+
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
+class EXPORT_API CommandRequestHandler : public AbstractRequestHandler {
+ public:
+  bool HandleRequest(unsigned char* data, int size, std::string locale) override;
+
+  std::vector<uint8_t> GetResult() override;
+
+ private:
+  tizen_base::Parcel result_;
+};
+
+}  // namespace request_handler
+}  // namespace pkgmgr_server
+
+#endif  // COMMAND_REQUEST_HANDLER_HH_
