@@ -42,8 +42,10 @@ PkgInfoClient::~PkgInfoClient() {
 }
 
 bool PkgInfoClient::SendRequest() {
-  if (socket_ == nullptr) return false;
-
+  if (socket_ == nullptr) {
+    LOGE("Socket is not ready");
+    return false;
+  }
   if (!socket_->Connect()) {
     LOGE("Failed to connect client socket, try to direct access");
     socket_->Disconnect();
@@ -81,8 +83,10 @@ std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable>
 PkgInfoClient::GetResultParcel() {
   if (is_offline_) return result_parcel_;
 
-  if (socket_ == nullptr) return nullptr;
-
+  if (socket_ == nullptr) {
+    LOGE("Socket is not ready");
+    return nullptr;
+  }
   int len = 0;
   if (socket_->ReceiveData(&len, sizeof(len)) != 0) {
     LOGE("Fail to receive data");
