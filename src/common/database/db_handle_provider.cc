@@ -20,6 +20,8 @@
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_debug.h"
 
+#include <vector>
+
 #ifdef LOG_TAG
 #undef LOG_TAG
 #endif
@@ -28,6 +30,10 @@
 namespace {
 
 constexpr uid_t REGULAR_USER = 5000;
+
+uid_t GetGlobalUID() {
+  return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
+}
 
 uid_t ConvertUID(uid_t uid) {
   if (uid < REGULAR_USER)
@@ -47,7 +53,11 @@ bool DBHandleProvider::is_memory_ = false;
 DBHandleProvider::DBHandleProvider(uid_t uid) : uid_(uid),
     parser_memory_db_handle_(nullptr, sqlite3_close_v2),
     cert_memory_db_handle_(nullptr, sqlite3_close_v2) {
-  char* tmp_path = getUserPkgParserDBPathUID(uid_);
+  char *tmp_path = getUserPkgParserDBPathUID(GetGlobalUID());
+  global_parser_file_db_path_ = tmp_path;
+  free(tmp_path);
+
+  tmp_path = getUserPkgParserDBPathUID(uid_);
   parser_file_db_path_ = tmp_path;
   free(tmp_path);
 
@@ -55,6 +65,7 @@ DBHandleProvider::DBHandleProvider(uid_t uid) : uid_(uid),
   cert_file_db_path_ = tmp_path;
   free(tmp_path);
 
+  global_parser_memory_db_path_ = "file:parserdb?mode=memory&cache=shared";
   parser_memory_db_path_ = "file:parserdb" +
       std::to_string(static_cast<int>(uid_)) + "?mode=memory&cache=shared";
   cert_memory_db_path_ = "file:certdb" +
@@ -73,12 +84,17 @@ DBHandleProvider& DBHandleProvider::GetInst(uid_t uid) {
   return *prov;
 }
 
-std::string DBHandleProvider::GetParserDBPath() {
+std::vector<std::string> DBHandleProvider::GetParserDBPath() {
   std::unique_lock<std::mutex> u(lock_);
-  if (is_memory_)
-    return parser_memory_db_path_;
-  else
-    return parser_file_db_path_;
+  std::vector<std::string> db_path_list;
+  if (is_memory_) {
+    db_path_list.emplace_back(parser_memory_db_path_);
+    db_path_list.emplace_back(global_parser_memory_db_path_);
+  } else {
+    db_path_list.emplace_back(parser_file_db_path_);
+    db_path_list.emplace_back(global_parser_file_db_path_);
+  }
+  return db_path_list;
 }
 
 std::string DBHandleProvider::GetCertDBPath() {
