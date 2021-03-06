@@ -7,6 +7,8 @@
 #include "appinfo_db_handler.hh"
 #include "get_appinfo_request_handler.hh"
 
+#include "pkgmgrinfo_debug.h"
+
 #include <string>
 
 using namespace pkgmgr_common::parcel;
@@ -21,6 +23,7 @@ bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data, int size,
 
   if (abstract_parcel == nullptr ||
       abstract_parcel->GetType() != ParcelableType::Filter) {
+    _LOGE("Invalid parcel or type");
     result_ = std::make_shared<AppInfoParcelable>(
         PMINFO_R_ERROR, std::vector<application_x*>{});
     return false;
@@ -28,6 +31,7 @@ bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data, int size,
 
   auto* parcel = dynamic_cast<FilterParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
+    _LOGE("Parcel is empty");
     result_ = std::make_shared<AppInfoParcelable>(
         PMINFO_R_ERROR, std::vector<application_x*>{});
     return false;
