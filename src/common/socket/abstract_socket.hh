@@ -40,6 +40,7 @@ class EXPORT_API AbstractSocket {
 
   int GetFd();
   std::string GetPath();
+  int GetPID();
 
  protected:
   void SetOption();

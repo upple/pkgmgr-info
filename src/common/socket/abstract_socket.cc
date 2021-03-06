@@ -89,6 +89,16 @@ int AbstractSocket::GetFd() { return fd_; }
 
 std::string AbstractSocket::GetPath() { return path_; }
 
+int AbstractSocket::GetPID() {
+  int r;
+  struct ucred cred;
+  socklen_t len;
+
+  r = getsockopt(fd_, SOCK_STREAM, SO_PEERCRED, &cred, &len);
+
+  return cred.pid;
+}
+
 void AbstractSocket::SetOption() {
   int size = 2048;
   int ret = setsockopt(fd_, SOL_SOCKET, SO_SNDBUF, &size, sizeof(size));
