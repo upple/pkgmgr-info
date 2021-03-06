@@ -59,13 +59,10 @@ int AppInfoDBHandler::Execute() {
   for (auto conn : conn_list) {
     ret = appinfo_internal_filter_get_list(conn, filter_, uid_,
                                              GetLocale().c_str(), &list);
-    if (ret != PMINFO_R_OK)
+    if (ret == PMINFO_R_ERROR)
       break;
   }
-/*
-  int ret = appinfo_internal_filter_get_list(GetConnection(), filter_, uid_,
-                                             GetLocale().c_str(), &list);
-*/
+
   g_hash_table_foreach(list, _move, &handle_list_);
   g_hash_table_destroy(list);
   return ret;

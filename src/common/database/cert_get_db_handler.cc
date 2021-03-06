@@ -46,9 +46,8 @@ int CertGetDBHandler::Execute() {
     return ret;
 
   handle_ = static_cast<pkgmgr_certinfo_x*>(handle);
-  std::vector<sqlite3*> conn_list = GetConnection();
-  for (auto& conn : conn_list)
-    ret = certinfo_internal_get(conn, pkgid_.c_str(), uid_, handle_);
+  sqlite3* conn = GetConnection().front();
+  ret = certinfo_internal_get(conn, pkgid_.c_str(), uid_, handle_);
 
   return ret;
 }

@@ -54,7 +54,7 @@ int QueryHandler::Execute() {
   if (GetOpType() == OPERATION_TYPE_READ) {
     for (auto& conn : conn_list) {
       ret = get_query_result(conn, query_[0].c_str(), &list, &row, &col);
-      if (ret != PMINFO_R_OK) {
+      if (ret == PMINFO_R_ERROR) {
         // TODO: error log
         return ret;
       }
@@ -83,6 +83,7 @@ int QueryHandler::Execute() {
 
     for (auto& conn : conn_list) {
       ret = execute_write_queries(conn, queries, query_.size());
+      // TODO: error check?
     }
     free(queries);
     return ret;

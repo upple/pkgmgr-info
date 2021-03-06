@@ -47,7 +47,7 @@ int DepInfoGetDBHandler::Execute() {
   for (auto& conn : conn_list) {
     ret = pkginfo_internal_filter_get_depends_on(
         conn, pkgid_.c_str(), &list);
-    if (ret != PMINFO_R_OK)
+    if (ret == PMINFO_R_ERROR)
       break;
   }
   return ret;

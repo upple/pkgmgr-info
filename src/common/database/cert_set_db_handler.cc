@@ -38,11 +38,8 @@ int CertSetDBHandler::Execute() {
   SetDBType(DB_TYPE_FILE_CERTDB);
 
   DBHandleProvider::GetInst(uid_).SetMemoryMode(true);
-  std::vector<sqlite3*> conn_list = GetConnection();
-  int ret;
-  for (auto& conn : conn_list)
-    ret = certinfo_internal_set(
-        conn, handle_->pkgid, handle_, uid_);
+  sqlite3 *conn = GetConnection().front();
+  int ret = certinfo_internal_set(conn, handle_->pkgid, handle_, uid_);
 
   return ret;
 }
