@@ -16,7 +16,10 @@
 
 #include "appinfo_db_handler.hh"
 
+#include <vector>
+
 #include "pkgmgrinfo_internal.h"
+
 
 namespace {
 
@@ -51,9 +54,18 @@ int AppInfoDBHandler::Execute() {
   if (!Connect()) return PMINFO_R_ERROR;
 
   GHashTable* list = nullptr;
+  std::vector<sqlite3*> conn_list = GetConnection();
+  int ret = PMINFO_R_OK;
+  for (auto conn : conn_list) {
+    ret = appinfo_internal_filter_get_list(conn, filter_, uid_,
+                                             GetLocale().c_str(), &list);
+    if (ret != PMINFO_R_OK)
+      break;
+  }
+/*
   int ret = appinfo_internal_filter_get_list(GetConnection(), filter_, uid_,
                                              GetLocale().c_str(), &list);
-
+*/
   g_hash_table_foreach(list, _move, &handle_list_);
   g_hash_table_destroy(list);
   return ret;

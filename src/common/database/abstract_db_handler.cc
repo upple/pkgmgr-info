@@ -24,6 +24,7 @@
 #include <tzplatform_config.h>
 
 #include <string>
+#include <vector>
 
 #include "db_handle_provider.hh"
 #include "pkgmgr-info.h"
@@ -219,15 +220,16 @@ AbstractDBHandler::AbstractDBHandler(uid_t uid) { uid_ = uid; }
 
 AbstractDBHandler::~AbstractDBHandler() {
   // Is this necessary?
-  sqlite3_close(db_);
+  for (auto db_handle : db_handle_list_)
+    sqlite3_close(db_handle);
 }
 
-std::string AbstractDBHandler::GetDBPath() {
-  std::string db_path;
+std::vector<std::string> AbstractDBHandler::GetDBPath() {
+  std::vector<std::string> db_path;
   if (db_type_ == DB_TYPE_FILE_PKGDB) {
     db_path = DBHandleProvider::GetInst(uid_).GetParserDBPath();
   } else if (db_type_ == DB_TYPE_FILE_CERTDB) {
-    db_path = DBHandleProvider::GetInst(uid_).GetCertDBPath();
+    db_path.emplace_back(DBHandleProvider::GetInst(uid_).GetCertDBPath());
   }
 
   return db_path;
@@ -238,8 +240,25 @@ bool AbstractDBHandler::Connect() {
     // error log
     return false;
   }
-  std::string db_path = GetDBPath();
+  auto dbpath_list = GetDBPath();
   int ret = 0;
+  sqlite3* db;
+  for (auto dbpath : dbpath_list) {
+    if (op_type_ == OPERATION_TYPE_READ)
+      ret = __open_read_db(dbpath.c_str(), &db, SQLITE_OPEN_READONLY |
+          SQLITE_OPEN_URI);
+    else
+      ret = __open_write_db(uid_, dbpath.c_str(), &db,
+          SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
+    // TODO: if write request has received, only one database should be delivered
+    if (ret != SQLITE_OK)
+      return false;
+
+    db_handle_list_.emplace_back(db);
+  }
+
+  return true;
+/*
   if (op_type_ == OPERATION_TYPE_READ)
     ret = __open_read_db(db_path.c_str(), &db_, SQLITE_OPEN_READONLY |
         SQLITE_OPEN_URI);
@@ -252,9 +271,12 @@ bool AbstractDBHandler::Connect() {
     return false;
   }
   return true;
+*/
 }
 
-sqlite3* AbstractDBHandler::GetConnection() { return db_; }
+std::vector<sqlite3*> AbstractDBHandler::GetConnection() {
+  return db_handle_list_;
+}
 
 void AbstractDBHandler::SetOpType(OperationType type) {
   op_type_ = type;

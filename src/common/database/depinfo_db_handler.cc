@@ -16,6 +16,8 @@
 
 #include "depinfo_db_handler.hh"
 
+#include <vector>
+
 #include "pkgmgrinfo_internal.h"
 
 namespace pkgmgr_common {
@@ -40,9 +42,14 @@ int DepInfoGetDBHandler::Execute() {
 
   if (!Connect()) return PMINFO_R_ERROR;
   GList *list = nullptr;
-  int ret = pkginfo_internal_filter_get_depends_on(
-      GetConnection(), pkgid_.c_str(), &list);
-
+  std::vector<sqlite3*> conn_list = GetConnection();
+  int ret;
+  for (auto& conn : conn_list) {
+    ret = pkginfo_internal_filter_get_depends_on(
+        conn, pkgid_.c_str(), &list);
+    if (ret != PMINFO_R_OK)
+      break;
+  }
   return ret;
 }
 

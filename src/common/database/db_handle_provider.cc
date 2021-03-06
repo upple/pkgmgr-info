@@ -35,6 +35,10 @@ uid_t GetGlobalUID() {
   return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
 }
 
+bool IsUserRequest(uid_t uid) {
+  return (uid > REGULAR_USER);
+}
+
 uid_t ConvertUID(uid_t uid) {
   if (uid < REGULAR_USER)
     return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
@@ -89,10 +93,12 @@ std::vector<std::string> DBHandleProvider::GetParserDBPath() {
   std::vector<std::string> db_path_list;
   if (is_memory_) {
     db_path_list.emplace_back(parser_memory_db_path_);
-    db_path_list.emplace_back(global_parser_memory_db_path_);
+    if (IsUserRequest(uid_))
+      db_path_list.emplace_back(global_parser_memory_db_path_);
   } else {
     db_path_list.emplace_back(parser_file_db_path_);
-    db_path_list.emplace_back(global_parser_file_db_path_);
+    if (IsUserRequest(uid_))
+      db_path_list.emplace_back(global_parser_file_db_path_);
   }
   return db_path_list;
 }

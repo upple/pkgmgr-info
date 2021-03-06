@@ -16,6 +16,8 @@
 
 #include "query_handler.hh"
 
+#include <vector>
+
 #include "pkgmgrinfo_internal.h"
 
 namespace pkgmgr_common {
@@ -47,24 +49,28 @@ int QueryHandler::Execute() {
   if (query_.size() == 0)
     return PMINFO_R_ERROR;
 
+  int ret;
+  std::vector<sqlite3*> conn_list = GetConnection();
   if (GetOpType() == OPERATION_TYPE_READ) {
-    int ret = get_query_result(GetConnection(), query_[0].c_str(), &list, &row, &col);
-    if (ret != PMINFO_R_OK) {
-      // TODO: error log
-      return ret;
-    }
-
-    result_.clear();
-    result_.resize(row);
-    GList* tmp = list;
-    for (int i = 0; i < row; ++i) {
-      for (int j = 0; j < col; ++j) {
-        result_[i].emplace_back(reinterpret_cast<char *>(tmp->data));
-        tmp = tmp->next;
+    for (auto& conn : conn_list) {
+      ret = get_query_result(conn, query_[0].c_str(), &list, &row, &col);
+      if (ret != PMINFO_R_OK) {
+        // TODO: error log
+        return ret;
       }
-    }
 
-    g_list_free(list);
+      result_.clear();
+      result_.resize(row);
+      GList* tmp = list;
+      for (int i = 0; i < row; ++i) {
+        for (int j = 0; j < col; ++j) {
+          result_[i].emplace_back(reinterpret_cast<char *>(tmp->data));
+          tmp = tmp->next;
+        }
+      }
+
+      g_list_free(list);
+    }
     return ret;
   } else {
     const char **queries = (const char **)calloc(query_.size(), sizeof(char *));
@@ -75,8 +81,9 @@ int QueryHandler::Execute() {
     for (const auto& query : query_)
       queries[i++] = query.c_str();
 
-    int ret = execute_write_queries(GetConnection(), queries, query_.size());
-
+    for (auto& conn : conn_list) {
+      ret = execute_write_queries(conn, queries, query_.size());
+    }
     free(queries);
     return ret;
   }

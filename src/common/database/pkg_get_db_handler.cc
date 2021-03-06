@@ -16,6 +16,8 @@
 
 #include "pkg_get_db_handler.hh"
 
+#include <vector>
+
 #include "pkgmgrinfo_internal.h"
 
 namespace {
@@ -52,13 +54,18 @@ int PkgGetDBHandler::Execute() {
 
   // TODO: db handle should be delivered
   GHashTable* list;
-  int ret = pkginfo_internal_filter_get_list(GetConnection(), filter_, uid_,
-                                             GetLocale().c_str(), &list);
-  if (ret != PMINFO_R_OK) {
-    // TODO: error log
-    return ret;
+  std::vector<sqlite3*> conn_list = GetConnection();
+  int ret;
+  for (auto& conn : conn_list) {
+    ret = pkginfo_internal_filter_get_list(conn, filter_, uid_,
+                                            GetLocale().c_str(), &list);
+    if (ret != PMINFO_R_OK) {
+      g_hash_table_destroy(list);
+      return ret;
+    }
   }
 
+  // TODO: possible memory leak?
   g_hash_table_foreach(list, _move, &handle_list_);
   g_hash_table_destroy(list);
 
