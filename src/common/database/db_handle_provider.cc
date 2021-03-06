@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+#include <tzplatform_config.h>
+
 #include "db_handle_provider.hh"
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_debug.h"
@@ -23,9 +25,23 @@
 #endif
 #define LOG_TAG "PKGMGR_INFO"
 
+namespace {
+
+constexpr uid_t REGULAR_USER = 5000;
+
+uid_t ConvertUID(uid_t uid) {
+  if (uid < REGULAR_USER)
+    return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
+  else
+    return uid;
+}
+
+}  // namespace
+
 namespace pkgmgr_common {
 
-std::unordered_map<uid_t, std::unique_ptr<DBHandleProvider>> DBHandleProvider::provider_;
+std::unordered_map<uid_t, std::unique_ptr<DBHandleProvider>>
+    DBHandleProvider::provider_;
 bool DBHandleProvider::is_memory_ = false;
 
 DBHandleProvider::DBHandleProvider(uid_t uid) : uid_(uid),
@@ -48,6 +64,7 @@ DBHandleProvider::DBHandleProvider(uid_t uid) : uid_(uid),
 DBHandleProvider& DBHandleProvider::GetInst(uid_t uid) {
   static std::mutex singleton_lock;
   std::unique_lock<std::mutex> u(singleton_lock);
+  uid = ConvertUID(uid);
   auto& prov = provider_[uid];
   if (prov == nullptr) {
     prov.reset(new DBHandleProvider(uid));
@@ -76,16 +93,17 @@ sqlite3* DBHandleProvider::GetMemoryDBHandle(const std::string& filedb_path,
     const std::string& memorydb_path) {
   sqlite3* memorydb = nullptr;
   sqlite3* filedb = nullptr;
-
-  if (sqlite3_open_v2(memorydb_path.c_str(), &memorydb,
-      SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, NULL) != SQLITE_OK) {
-    LOGE("Failed to open memory DB");
+  int ret = sqlite3_open_v2(memorydb_path.c_str(), &memorydb,
+      SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nullptr);
+  if (ret != SQLITE_OK) {
+    LOGE("Failed to open memory DB %d(%s)", ret, memorydb_path.c_str());
     return nullptr;
   }
 
-  if (sqlite3_open_v2(filedb_path.c_str(), &filedb,
-      SQLITE_OPEN_READONLY, NULL) != SQLITE_OK) {
-    LOGE("Failed to open file DB");
+  ret = sqlite3_open_v2(filedb_path.c_str(), &filedb,
+      SQLITE_OPEN_READONLY, nullptr);
+  if (ret != SQLITE_OK) {
+    LOGE("Failed to open file DB %d(%s)", ret, filedb_path.c_str());
     sqlite3_close_v2(memorydb);
     return nullptr;
   }
@@ -100,7 +118,7 @@ sqlite3* DBHandleProvider::GetMemoryDBHandle(const std::string& filedb_path,
 
   sqlite3_backup_step(backup, -1);
   sqlite3_backup_finish(backup);
-  LOGD("Set memory DB");
+  LOGD("Set memory DB(%s)", memorydb_path.c_str());
   sqlite3_close_v2(filedb);
   return memorydb;
 }
