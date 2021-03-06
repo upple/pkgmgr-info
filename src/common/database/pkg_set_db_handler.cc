@@ -17,6 +17,7 @@
 #include "db_handle_provider.hh"
 #include "pkg_set_db_handler.hh"
 
+#include "pkgmgrinfo_debug.h"
 #include "pkgmgr_parser_db.h"
 
 namespace pkgmgr_common {
@@ -56,7 +57,7 @@ int PkgSetDBHandler::Execute() {
   } else if (write_type_ == Delete) {
     ret = pkgmgr_parser_delete_pkg_info(GetConnection(), package_->package, uid_);
   } else {
-
+    _LOGE("Unknown db write type");
   }
 
   if (ret != PM_PARSER_R_OK) {

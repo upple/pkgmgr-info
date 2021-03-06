@@ -16,6 +16,7 @@
 
 #include "query_handler.hh"
 
+#include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
 
 namespace pkgmgr_common {
@@ -38,19 +39,23 @@ std::vector<std::vector<std::string>>&& QueryHandler::GetResult() {
 }
 
 int QueryHandler::Execute() {
-  if (!Connect()) return PMINFO_R_ERROR;
+  if (!Connect()) {
+    _LOGE("Failed to connect database");
+    return PMINFO_R_ERROR;
+  }
 
-  // TODO: db handle should be delivered
   GList* list =nullptr;
   int row = 0;
   int col = 0;
-  if (query_.size() == 0)
+  if (query_.size() == 0) {
+    _LOGE("Empty query");
     return PMINFO_R_ERROR;
+  }
 
   if (GetOpType() == OPERATION_TYPE_READ) {
     int ret = get_query_result(GetConnection(), query_[0].c_str(), &list, &row, &col);
     if (ret != PMINFO_R_OK) {
-      // TODO: error log
+      _LOGE("Failed to execute query");
       return ret;
     }
 
@@ -68,8 +73,10 @@ int QueryHandler::Execute() {
     return ret;
   } else {
     const char **queries = (const char **)calloc(query_.size(), sizeof(char *));
-    if (queries == nullptr)
+    if (queries == nullptr) {
+      _LOGE("Out of memory");
       return PMINFO_R_ERROR;
+    }
 
     int i = 0;
     for (const auto& query : query_)
