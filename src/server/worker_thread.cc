@@ -20,6 +20,7 @@
 #include "get_appinfo_request_handler.hh"
 #include "get_cert_request_handler.hh"
 #include "get_pkginfo_request_handler.hh"
+#include "get_depinfo_request_handler.hh"
 #include "query_request_handler.hh"
 #include "set_cert_request_handler.hh"
 #include "set_pkginfo_request_handler.hh"
@@ -68,6 +69,8 @@ void WorkerThread::Run() {
       new request_handler::SetCertRequestHandler());
   handler[pkgmgr_common::ReqType::GET_CERT_INFO].reset(
       new request_handler::GetCertRequestHandler());
+  handler[pkgmgr_common::ReqType::GET_PKG_DEP_INFO].reset(
+      new request_handler::GetDepinfoRequestHandler());
   handler[pkgmgr_common::ReqType::QUERY].reset(
       new request_handler::QueryRequestHandler());
   handler[pkgmgr_common::ReqType::COMMAND].reset(
