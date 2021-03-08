@@ -156,6 +156,13 @@ API int pkgmgrinfo_save_certinfo(const char *pkgid,
     return PMINFO_R_EINVAL;
   }
   pkgmgr_certinfo_x *certinfo = (pkgmgr_certinfo_x *)handle;
+  if (certinfo->pkgid == NULL) {
+    certinfo->pkgid = strdup(pkgid);
+    if (certinfo->pkgid == NULL) {
+      _LOGE("Out of memory");
+      return PMINFO_R_ERROR;
+    }
+  }
   return _pkginfo_insert_certinfo(pkgid, certinfo, uid);
 }
 
