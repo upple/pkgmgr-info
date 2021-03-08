@@ -145,9 +145,14 @@ extern "C" EXPORT_API int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		return PMINFO_R_ERROR;
 	}
 
-	if (ptr->GetRequestResult() != PMINFO_R_OK) {
-		LOG(ERROR) << "Request fail";
-		return ptr->GetRequestResult();
+	int ret = return_parcel->GetRequestResult();
+	if (ret != PMINFO_R_OK) {
+		if (ret == PMINFO_R_ENOENT) {
+			LOG(DEBUG) << "No such application";
+		} else {
+			LOG(ERROR) << "Request fail";
+		}
+		return ret;
 	}
 
 	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::AppInfo) {
