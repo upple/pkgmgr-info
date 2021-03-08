@@ -21,6 +21,13 @@ class EXPORT_API AbstractRequestHandler {
   virtual bool HandleRequest(unsigned char* data, int size, std::string locale) = 0;
 
   virtual std::vector<uint8_t> GetResult() = 0;
+  void SetPID(int pid);
+
+ protected:
+  int GetPID();
+
+ private:
+  int pid_;
 };
 
 }  // namespace request_handler
