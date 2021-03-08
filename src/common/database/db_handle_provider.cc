@@ -99,7 +99,7 @@ std::vector<std::string> DBHandleProvider::GetParserDBPath(int pid) {
   if (it == pid_list_.end())
     is_file_access = true;
 
-  if (is_file_access) {
+  if (!is_file_access) {
     db_path_list.emplace_back(parser_memory_db_path_);
     if (IsUserRequest(uid_))
       db_path_list.emplace_back(global_parser_memory_db_path_);
@@ -119,7 +119,7 @@ std::string DBHandleProvider::GetCertDBPath(int pid) {
   if (it == pid_list_.end())
     is_file_access = true;
 
-  if (is_file_access)
+  if (!is_file_access)
     return cert_memory_db_path_;
   else
     return cert_file_db_path_;
