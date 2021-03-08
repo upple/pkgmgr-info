@@ -284,6 +284,12 @@ void AbstractDBHandler::SetOpType(OperationType type) {
 
 std::string AbstractDBHandler::GetLocale() { return locale_; }
 
+int AbstractDBHandler::GetPID() { return pid_; }
+
+void AbstractDBHandler::SetPID(int pid) {
+  pid_ = pid;
+}
+
 void AbstractDBHandler::SetLocale(const std::string& locale) {
   locale_ = locale;
 }
