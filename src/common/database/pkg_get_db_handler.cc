@@ -18,6 +18,7 @@
 
 #include <vector>
 
+#include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
 
 namespace {
@@ -50,7 +51,10 @@ void PkgGetDBHandler::SetFilter(pkgmgrinfo_filter_x* filter) {
 int PkgGetDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_READ);
   SetDBType(DB_TYPE_FILE_PKGDB);
-  if (!Connect()) return PMINFO_R_ERROR;
+  if (!Connect()) {
+    _LOGE("Failed to connect database");
+    return PMINFO_R_ERROR;
+  }
 
   // TODO: db handle should be delivered
   GHashTable* list;

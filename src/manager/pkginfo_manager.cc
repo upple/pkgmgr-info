@@ -63,22 +63,25 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
 	if (!client.SendRequest())
       return PMINFO_R_ERROR;
 
-	std::shared_ptr<pkgmgr_common::parcel::PkgInfoParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::PkgInfoParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
+		return ptr->GetRequestResult();
 	}
 
-	tizen_base::Parcel parcel;
-	parcel.ReadParcelable(return_parcel.get());
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::PkgInfo) {
+		LOG(ERROR) << "Invalid parcelable type";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::PkgInfoParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::PkgInfoParcelable>(
+					ptr));
 
 	auto result_list = return_parcel->GetPkgInfo();
 	// TODO: check noentry error has returned if size of result_list is 0
@@ -99,22 +102,25 @@ extern "C" EXPORT_API int _pkginfo_get_depends_on(uid_t uid,
 	if (!client.SendRequest())
       return PMINFO_R_ERROR;
 
-	std::shared_ptr<pkgmgr_common::parcel::DepInfoParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::DepInfoParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
+		return ptr->GetRequestResult();
 	}
 
-	tizen_base::Parcel parcel;
-	parcel.ReadParcelable(return_parcel.get());
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::DepInfo) {
+		LOG(ERROR) << "Invalid parcelable type";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::DepInfoParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::DepInfoParcelable>(
+					ptr));
 
 	auto dependency_list = return_parcel->GetDependencyInfo();
 	for (auto& dependency : dependency_list)
@@ -133,22 +139,31 @@ extern "C" EXPORT_API int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 	if (!client.SendRequest())
       return PMINFO_R_ERROR;
 
-	std::shared_ptr<pkgmgr_common::parcel::AppInfoParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::AppInfoParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
-		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
+	int ret = ptr->GetRequestResult();
+	if (ret != PMINFO_R_OK) {
+		if (ret == PMINFO_R_ENOENT) {
+			LOG(DEBUG) << "No such application";
+		} else {
+			LOG(ERROR) << "Request fail";
+		}
+		return ret;
 	}
 
-	tizen_base::Parcel parcel;
-	parcel.ReadParcelable(return_parcel.get());
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::AppInfo) {
+		LOG(ERROR) << "Invalid parcelable type";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::AppInfoParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::AppInfoParcelable>(
+					ptr));
+
 	auto result_list = return_parcel->GetAppInfo();
 	for (auto& appinfo : result_list)
 		g_hash_table_insert(packages, (gpointer)appinfo->appid,
@@ -174,31 +189,34 @@ extern "C" EXPORT_API char *_appinfo_get_localed_label(
 			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query),
           pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
+	sqlite3_free(query);
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::QUERY);
 	if (!client.SendRequest()) {
-		sqlite3_free(query);
+		return nullptr;
+	}
+
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return nullptr;
+	}
+
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return nullptr;
+	}
+
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
 		return nullptr;
 	}
 
 	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
 				std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-						client.GetResultParcel()));
+						ptr));
 
-	if (return_parcel == nullptr) {
-		LOG(ERROR) << "Fail to get return parcelable";
-		return nullptr;
-	}
-
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
-		LOG(ERROR) << "Request fail";
-		return nullptr;
-	}
-
-	tizen_base::Parcel parcel;
-	parcel.ReadParcelable(return_parcel.get());
-	sqlite3_free(query);
 	// result_list is vector of string vector
 	char *label = nullptr;
 	auto result_list = return_parcel->GetResult();
@@ -234,31 +252,34 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_info(
 			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query),
           pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
+	sqlite3_free(query);
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::QUERY);
 	if (!client.SendRequest()) {
-		sqlite3_free(query);
+		return PMINFO_R_ERROR;
+	}
+
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return ptr->GetRequestResult();
+	}
+
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
 		return PMINFO_R_ERROR;
 	}
 
 	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
 			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
+					ptr));
 
-	if (return_parcel == nullptr) {
-		LOG(ERROR) << "Fail to get return parcelable";
-		return PMINFO_R_ERROR;
-	}
-
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
-		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
-	}
-
-	tizen_base::Parcel parcel;
-	parcel.ReadParcelable(return_parcel.get());
-	sqlite3_free(query);
 	// result_list is vector of string vector
 	auto result_list = return_parcel->GetResult();
 	if (result_list.size() == 0)
@@ -294,32 +315,33 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_appid(
 			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query),
           pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
+	sqlite3_free(query);
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::QUERY);
 	if (!client.SendRequest()) {
-		sqlite3_free(query);
 		return PMINFO_R_ERROR;
 	}
-	// TODO: deliver rawdata to reqhandler directly if server is not working
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
+		return ptr->GetRequestResult();
 	}
 
-	tizen_base::Parcel parcel;
-	parcel.ReadParcelable(return_parcel.get());
-	sqlite3_free(query);
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
+					ptr));
 
 	// result_list is vector of string vector
 	auto result_list = return_parcel->GetResult();
@@ -356,32 +378,34 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
 			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query),
           pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
+	sqlite3_free(query);
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::QUERY);
 	if (!client.SendRequest()) {
-		sqlite3_free(query);
 		return PMINFO_R_ERROR;
 	}
-	// TODO: deliver rawdata to reqhandler directly if server is not working
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
+		return ptr->GetRequestResult();
 	}
 
-	tizen_base::Parcel parcel;
-	parcel.ReadParcelable(return_parcel.get());
-	sqlite3_free(query);
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
+					ptr));
+
 	// result_list is vector of string vector
 	auto result_list = return_parcel->GetResult();
 	if (result_list.size() == 0)
@@ -419,32 +443,34 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_privileges(
 			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query),
           pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
+	sqlite3_free(query);
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::QUERY);
 	if (!client.SendRequest()) {
-		sqlite3_free(query);
 		return PMINFO_R_ERROR;
 	}
-	// TODO: deliver rawdata to reqhandler directly if server is not working
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
+		return ptr->GetRequestResult();
 	}
 
-	tizen_base::Parcel parcel;
-	parcel.ReadParcelable(return_parcel.get());
-	sqlite3_free(query);
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
+					ptr));
+
 	// result_list is vector of string vector
 	auto result_list = return_parcel->GetResult();
 	if (result_list.size() == 0)
@@ -481,32 +507,34 @@ extern "C" EXPORT_API int _appinfo_get_appcontrol_privileges(
 			new pkgmgr_common::parcel::QueryParcelable(uid, std::string(query),
           pkgmgr_common::database::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::database::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
+	sqlite3_free(query);
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::QUERY);
 	if (!client.SendRequest()) {
-		sqlite3_free(query);
 		return PMINFO_R_ERROR;
 	}
-	// TODO: deliver rawdata to reqhandler directly if server is not working
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
+		return ptr->GetRequestResult();
 	}
 
-	tizen_base::Parcel parcel;
-	parcel.ReadParcelable(return_parcel.get());
-	sqlite3_free(query);
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
+					ptr));
+
 	// result_list is vector of string vector
 	auto result_list = return_parcel->GetResult();
 	if (result_list.size() == 0)
@@ -566,19 +594,25 @@ extern "C" EXPORT_API int _plugininfo_get_appids(
 		return PMINFO_R_ERROR;
 	}
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
+		return ptr->GetRequestResult();
 	}
+
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
+					ptr));
 
   if (return_parcel->GetCol() != 1) {
     LOG(ERROR) << "Invalid result";
@@ -663,19 +697,25 @@ extern "C" EXPORT_API int _get_pkg_updateinfo(const char *pkgid,
 		return PMINFO_R_ERROR;
 	}
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
+		return ptr->GetRequestResult();
 	}
+
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
+					ptr));
 
   if (return_parcel->GetCol() != 3) {
     LOG(ERROR) << "Invalid result";
@@ -753,34 +793,21 @@ extern "C" EXPORT_API int _pkginfo_set_usr_installed_storage(const char *pkgid,
 		return PMINFO_R_ERROR;
 	}
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
+		return ptr->GetRequestResult();
 	}
 
-	auto result_list = return_parcel->GetResult();
-	if (result_list.size() != 1) {
-		LOG(ERROR) << "Invalid result";
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
 		return PMINFO_R_ERROR;
 	}
-
-	if (result_list[0].size() != 1) {
-		LOG(ERROR) << "Invalid result";
-		return PMINFO_R_ERROR;
-	}
-
-	LOG(ERROR) << "result : " << result_list[0][0];
-	if (result_list[0][0] != "SUCCESS")
-		return PMINFO_R_ERROR;
 
 	return PMINFO_R_OK;
 }
@@ -808,19 +835,25 @@ extern "C" EXPORT_API int _certinfo_compare_pkg_certinfo(const char *l_pkgid,
 		return PMINFO_R_ERROR;
 	}
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
+		return ptr->GetRequestResult();
 	}
+
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
+					ptr));
 
 	auto certinfo_list = return_parcel->GetResult();
 	if (certinfo_list.size() != 2)
@@ -869,19 +902,25 @@ extern "C" EXPORT_API int _certinfo_compare_app_certinfo(uid_t uid,
 		return PMINFO_R_ERROR;
 	}
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
+		return ptr->GetRequestResult();
 	}
+
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
+			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
+					ptr));
 
 	auto pkgid_list = return_parcel->GetResult();
 	std::map<std::string, std::string> result_map;
@@ -919,34 +958,21 @@ extern "C" EXPORT_API int _parser_execute_write_query(const char *query, uid_t u
 		return -1;
 	}
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return -1;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
 		return -1;
 	}
 
-	auto result_list = return_parcel->GetResult();
-	if (result_list.size() != 1) {
-		LOG(ERROR) << "Invalid result";
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
 		return -1;
 	}
-
-	if (result_list[0].size() != 1) {
-		LOG(ERROR) << "Invalid result";
-		return -1;
-	}
-
-	LOG(ERROR) << "result : " << result_list[0][0];
-	if (result_list[0][0] != "SUCCESS")
-		return -1;
 
 	return 0;
 }
@@ -968,34 +994,21 @@ extern "C" EXPORT_API int _parser_execute_write_queries(const char **queries, in
 		return -1;
 	}
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return -1;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
 		return -1;
 	}
 
-	auto result_list = return_parcel->GetResult();
-	if (result_list.size() != 1) {
-		LOG(ERROR) << "Invalid result";
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
 		return -1;
 	}
-
-	if (result_list[0].size() != 1) {
-		LOG(ERROR) << "Invalid result";
-		return -1;
-	}
-
-	LOG(ERROR) << "result : " << result_list[0][0];
-	if (result_list[0][0] != "SUCCESS")
-		return -1;
 
 	return 0;
 }
@@ -1013,17 +1026,19 @@ extern "C" EXPORT_API int _parser_insert_manifest_info(manifest_x *mfx, uid_t ui
 		return -1;
 	}
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return -1;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
+		return -1;
+	}
+
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
 		return -1;
 	}
 
@@ -1043,17 +1058,19 @@ extern "C" EXPORT_API int _parser_update_manifest_info(manifest_x *mfx, uid_t ui
 		return -1;
 	}
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return -1;
 	}
 
-	if (return_parcel->GetRequestResult() != PM_PARSER_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
+		return -1;
+	}
+
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
 		return -1;
 	}
 
@@ -1073,17 +1090,19 @@ extern "C" EXPORT_API int _parser_delete_manifest_info(manifest_x *mfx, uid_t ui
 		return -1;
 	}
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return -1;
 	}
 
-	if (return_parcel->GetRequestResult() != PM_PARSER_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
+		return -1;
+	}
+
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
 		return -1;
 	}
 
@@ -1101,18 +1120,20 @@ extern "C" EXPORT_API int _pkginfo_insert_certinfo(const char* pkgid,
 	if (!client.SendRequest())
         return PMINFO_R_ERROR;
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-		std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-				client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
+		return ptr->GetRequestResult();
+	}
+
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
+		return PMINFO_R_ERROR;
 	}
 
 	return PMINFO_R_OK;
@@ -1130,22 +1151,26 @@ extern "C" EXPORT_API int _pkginfo_get_certinfo(const char *pkgid,
 	if (!client.SendRequest())
         return PMINFO_R_ERROR;
 
-	std::shared_ptr<pkgmgr_common::parcel::CertInfoParcelable> return_parcel(
-		std::static_pointer_cast<pkgmgr_common::parcel::CertInfoParcelable>(
-				client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
+		return ptr->GetRequestResult();
 	}
 
-	tizen_base::Parcel parcel;
-	parcel.ReadParcelable(return_parcel.get());
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::CertInfo) {
+		LOG(ERROR) << "Invalid parcelable type";
+		return PMINFO_R_ERROR;
+	}
+
+	std::shared_ptr<pkgmgr_common::parcel::CertInfoParcelable> return_parcel(
+		std::static_pointer_cast<pkgmgr_common::parcel::CertInfoParcelable>(
+				ptr));
+
 	auto certinfo = return_parcel->GetCertInfo();
 	if (certinfo == nullptr)
 		return PMINFO_R_ERROR;
@@ -1178,34 +1203,21 @@ extern "C" EXPORT_API int _pkginfo_delete_certinfo(const char *pkgid)
 		return PMINFO_R_ERROR;
 	}
 
-	std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> return_parcel(
-			std::static_pointer_cast<pkgmgr_common::parcel::ResultParcelable>(
-					client.GetResultParcel()));
-
-	if (return_parcel == nullptr) {
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
 		LOG(ERROR) << "Fail to get return parcelable";
 		return PMINFO_R_ERROR;
 	}
 
-	if (return_parcel->GetRequestResult() != PMINFO_R_OK) {
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
 		LOG(ERROR) << "Request fail";
-		return return_parcel->GetRequestResult();
-	}
-
-	auto result_list = return_parcel->GetResult();
-	if (result_list.size() != 1) {
-		LOG(ERROR) << "Invalid result";
 		return PMINFO_R_ERROR;
 	}
 
-	if (result_list[0].size() != 1) {
-		LOG(ERROR) << "Invalid result";
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
 		return PMINFO_R_ERROR;
 	}
-
-	LOG(ERROR) << "result : " << result_list[0][0];
-	if (result_list[0][0] != "SUCCESS")
-		return PMINFO_R_ERROR;
 
 	return PMINFO_R_OK;
 }

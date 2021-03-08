@@ -7,6 +7,8 @@
 #include "pkginfo_parcelable.hh"
 #include "db_handle_provider.hh"
 
+#include "pkgmgrinfo_debug.h"
+
 #include <string>
 
 using namespace pkgmgr_common::parcel;
@@ -20,12 +22,18 @@ bool CommandRequestHandler::HandleRequest(unsigned char* data, int size,
   auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
 
   if (abstract_parcel == nullptr ||
-      abstract_parcel->GetType() != ParcelableType::Command)
+      abstract_parcel->GetType() != ParcelableType::Command) {
+    _LOGE("Invalid parcel or type");
+    // TODO: return something
     return false;
+  }
 
   auto* parcel = dynamic_cast<CommandParcelable*>(abstract_parcel.get());
-  if (parcel == nullptr)
+  if (parcel == nullptr) {
+    _LOGE("Parcel is empty");
+    // TODO: return something
     return false;
+  }
 
   if (parcel->GetCmd() == CommandType::RemoveCache) {
     pkgmgr_common::DBHandleProvider::GetInst(parcel->GetUid()).SetMemoryMode(false);

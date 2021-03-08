@@ -7,6 +7,8 @@
 #include "depinfo_db_handler.hh"
 #include "get_depinfo_request_handler.hh"
 
+#include "pkgmgrinfo_debug.h"
+
 #include <string>
 
 using namespace pkgmgr_common::parcel;
@@ -21,6 +23,7 @@ bool GetDepinfoRequestHandler::HandleRequest(unsigned char* data, int size,
 
   if (abstract_parcel == nullptr ||
       abstract_parcel->GetType() != ParcelableType::DepInfo) {
+    _LOGE("Invalid parcel or type");
     result_ = std::make_shared<DepInfoParcelable>(
         PMINFO_R_ERROR, std::vector<dependency_x*>{});
     return false;
@@ -28,6 +31,7 @@ bool GetDepinfoRequestHandler::HandleRequest(unsigned char* data, int size,
 
   auto* parcel = dynamic_cast<DepInfoParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
+    _LOGE("Parcel is empty");
     result_ = std::make_shared<DepInfoParcelable>(
         PMINFO_R_ERROR, std::vector<dependency_x*>{});
     return false;

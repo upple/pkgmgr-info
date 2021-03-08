@@ -34,6 +34,10 @@ unsigned char* PkgRequest::GetData() { return data_; }
 
 int PkgRequest::GetSize() { return data_size_; }
 
+int PkgRequest::GetSenderPID() {
+  return socket_->GetPID();
+}
+
 pkgmgr_common::ReqType PkgRequest::GetRequestType() { return request_type_; }
 
 bool PkgRequest::ReceiveData() {

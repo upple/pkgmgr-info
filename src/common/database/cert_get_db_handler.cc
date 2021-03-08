@@ -18,6 +18,7 @@
 
 #include <vector>
 
+#include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
 
 namespace pkgmgr_common {
@@ -37,8 +38,10 @@ void CertGetDBHandler::SetPkgID(std::string pkgid) {
 int CertGetDBHandler::Execute() {
   SetOpType(OPERATION_TYPE_READ);
   SetDBType(DB_TYPE_FILE_CERTDB);
-  if (!Connect())
+  if (!Connect()) {
+    _LOGE("Failed to connect database");
     return PMINFO_R_ERROR;
+  }
 
   pkgmgrinfo_certinfo_h handle;
   int ret = pkgmgrinfo_pkginfo_create_certinfo(&handle);
