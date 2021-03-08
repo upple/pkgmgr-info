@@ -34,7 +34,6 @@ bool IS_STR_EQ(const char *a, const char *b) {
           << #str_b << "(" << str_b << ")" <<  std::endl;                      \
       return false;                                                            \
     }                                                                          \
-    return true;                                                               \
 } while (0);
 
 #define INT_EQ(a, b) do {                                                      \
@@ -43,7 +42,6 @@ bool IS_STR_EQ(const char *a, const char *b) {
           << #b << "(" << b << ")" <<  std::endl;                              \
       return false;                                                            \
     }                                                                          \
-    return true;                                                               \
 } while (0);
 
 application_x *GetTestApplication(std::string appid) {
@@ -604,7 +602,8 @@ bool IsEqualPackage(package_x *packageA, package_x *packageB) {
 
 bool IsEqualPackages(const std::vector<package_x *>&packagesA,
     const std::vector<package_x *>&packagesB) {
-  if (packagesA.size() != packagesB.size());
+  if (packagesA.size() != packagesB.size())
+    return false;
 
   for (unsigned int i = 0; i < packagesA.size(); ++i) {
     if (!IsEqualPackage(packagesA[i], packagesB[i]))
@@ -668,6 +667,8 @@ bool IsEqualFilter(const pkgmgrinfo_filter_x *filterA,
     STR_EQ(node_a->key, node_b->key);
     STR_EQ(node_a->value, node_b->value);
   }
+
+  return true;
 }
 
 pkgmgr_certinfo_x *GetTestCertInfo() {
@@ -698,4 +699,6 @@ bool IsEqualCertInfo(const pkgmgr_certinfo_x *certA,
     STR_EQ(certA->cert_info[i], certB->cert_info[i]);
   for (int i = 0; i < MAX_CERT_TYPE; ++i)
     INT_EQ(certA->cert_id[i], certB->cert_id[i]);
+
+  return true;
 }
