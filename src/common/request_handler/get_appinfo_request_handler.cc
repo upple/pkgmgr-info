@@ -38,6 +38,7 @@ bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data, int size,
   }
 
   AppInfoDBHandler db(parcel->GetUid());
+  db.SetPID(GetPID());
   db.SetLocale(locale);
   db.SetFilter(const_cast<pkgmgrinfo_filter_x*>(parcel->GetFilter()));
   int ret = db.Execute();

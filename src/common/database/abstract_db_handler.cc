@@ -227,9 +227,9 @@ AbstractDBHandler::~AbstractDBHandler() {
 std::vector<std::string> AbstractDBHandler::GetDBPath() {
   std::vector<std::string> db_path;
   if (db_type_ == DB_TYPE_FILE_PKGDB) {
-    db_path = DBHandleProvider::GetInst(uid_).GetParserDBPath();
+    db_path = DBHandleProvider::GetInst(uid_).GetParserDBPath(pid_);
   } else if (db_type_ == DB_TYPE_FILE_CERTDB) {
-    db_path.emplace_back(DBHandleProvider::GetInst(uid_).GetCertDBPath());
+    db_path.emplace_back(DBHandleProvider::GetInst(uid_).GetCertDBPath(pid_));
   }
 
   return db_path;

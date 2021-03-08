@@ -20,6 +20,7 @@
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_debug.h"
 
+#include <algorithm>
 #include <vector>
 
 #ifdef LOG_TAG
@@ -89,10 +90,16 @@ DBHandleProvider& DBHandleProvider::GetInst(uid_t uid) {
   return *prov;
 }
 
-std::vector<std::string> DBHandleProvider::GetParserDBPath() {
+std::vector<std::string> DBHandleProvider::GetParserDBPath(int pid) {
   std::unique_lock<std::mutex> u(lock_);
   std::vector<std::string> db_path_list;
-  if (is_memory_) {
+  bool is_file_access = is_memory_;
+  std::vector<int>::iterator it = std::find(pid_list_.begin(),
+      pid_list_.end(), pid);
+  if (it == pid_list_.end())
+    is_file_access = true;
+
+  if (is_file_access) {
     db_path_list.emplace_back(parser_memory_db_path_);
     if (IsUserRequest(uid_))
       db_path_list.emplace_back(global_parser_memory_db_path_);
@@ -104,9 +111,15 @@ std::vector<std::string> DBHandleProvider::GetParserDBPath() {
   return db_path_list;
 }
 
-std::string DBHandleProvider::GetCertDBPath() {
+std::string DBHandleProvider::GetCertDBPath(int pid) {
   std::unique_lock<std::mutex> u(lock_);
-  if (is_memory_)
+  bool is_file_access = is_memory_;
+  std::vector<int>::iterator it = std::find(pid_list_.begin(),
+      pid_list_.end(), pid);
+  if (it == pid_list_.end())
+    is_file_access = true;
+
+  if (is_file_access)
     return cert_memory_db_path_;
   else
     return cert_file_db_path_;
