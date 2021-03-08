@@ -22,6 +22,9 @@
 #include <unistd.h>
 #include <sys/types.h>
 
+#include <sqlite3.h>
+
+#include "pkgmgr_parser.h"
 #include "pkgmgrinfo_type.h"
 #include "pkgmgr-info.h"
 #ifdef __cplusplus
@@ -37,6 +40,11 @@ int certinfo_internal_delete(sqlite3 *db, const char *pkgid);
 int get_query_result(sqlite3 *db, const char *query, GList **list, int *row, int *col);
 int pkginfo_internal_filter_get_depends_on(sqlite3 *db, const char *pkgid, GList **list);
 int execute_write_queries(sqlite3 *db, const char **queries, int len);
+
+int pkgmgr_parser_insert_pkg_info(sqlite3 *db, manifest_x *mfx, uid_t uid);
+int pkgmgr_parser_update_pkg_info(sqlite3 *db, manifest_x *mfx, uid_t uid);
+int pkgmgr_parser_delete_pkg_info(sqlite3 *db, const char *package, uid_t uid);
+
 /** @} */
 #ifdef __cplusplus
 }

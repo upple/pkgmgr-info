@@ -20,7 +20,7 @@
 #include <vector>
 
 #include "pkgmgrinfo_debug.h"
-#include "pkgmgr_parser_db.h"
+#include "pkgmgrinfo_internal.h"
 
 namespace pkgmgr_common {
 namespace database {
