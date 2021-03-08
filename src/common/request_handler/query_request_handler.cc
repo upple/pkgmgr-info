@@ -38,6 +38,7 @@ bool QueryRequestHandler::HandleRequest(unsigned char* data, int size,
   }
 
   QueryHandler db(parcel->GetUid());
+  db.SetPID(GetPID());
   db.SetLocale(locale);
   db.SetQuery(parcel->GetQueries());
   db.SetDBType(parcel->GetDBType());
