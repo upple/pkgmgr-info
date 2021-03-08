@@ -46,8 +46,6 @@
 extern "C" {
 #endif
 
-#include <sqlite3.h>
-
 #include "pkgmgr_parser.h"
 #include "pkgmgrinfo_type.h"
 
