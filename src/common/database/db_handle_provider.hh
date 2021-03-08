@@ -24,6 +24,7 @@
 #include <memory>
 #include <mutex>
 #include <unordered_map>
+#include <vector>
 
 #include "shared_object.hh"
 
@@ -37,7 +38,7 @@ class EXPORT_API DBHandleProvider {
  public:
   ~DBHandleProvider() = default;
   static DBHandleProvider& GetInst(uid_t uid);
-  std::string GetParserDBPath();
+  std::vector<std::string> GetParserDBPath();
   std::string GetCertDBPath();
   void SetMemoryMode(bool flag);
 
@@ -49,10 +50,13 @@ class EXPORT_API DBHandleProvider {
  private:
   static std::unordered_map<uid_t, std::unique_ptr<DBHandleProvider>> provider_;
   uid_t uid_;
+  std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*> global_parser_memory_db_handle_;
   std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*> parser_memory_db_handle_;
   std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*> cert_memory_db_handle_;
   std::string parser_memory_db_path_;
+  std::string global_parser_memory_db_path_;
   std::string parser_file_db_path_;
+  std::string global_parser_file_db_path_;
   std::string cert_memory_db_path_;
   std::string cert_file_db_path_;
   static bool is_memory_;

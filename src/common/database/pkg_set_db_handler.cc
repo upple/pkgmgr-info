@@ -17,6 +17,8 @@
 #include "db_handle_provider.hh"
 #include "pkg_set_db_handler.hh"
 
+#include <vector>
+
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgr_parser_db.h"
 
@@ -50,12 +52,14 @@ int PkgSetDBHandler::Execute() {
   int ret = 0;
 
   DBHandleProvider::GetInst(uid_).SetMemoryMode(true);
+  std::vector<sqlite3*> conn_list = GetConnection();
+  sqlite3* conn = conn_list.front();
   if (write_type_ == Insert) {
-    ret = pkgmgr_parser_insert_pkg_info(GetConnection(), package_, uid_);
+    ret = pkgmgr_parser_insert_pkg_info(conn, package_, uid_);
   } else if (write_type_ == Update) {
-    ret = pkgmgr_parser_update_pkg_info(GetConnection(), package_, uid_);
+    ret = pkgmgr_parser_update_pkg_info(conn, package_, uid_);
   } else if (write_type_ == Delete) {
-    ret = pkgmgr_parser_delete_pkg_info(GetConnection(), package_->package, uid_);
+    ret = pkgmgr_parser_delete_pkg_info(conn, package_->package, uid_);
   } else {
     _LOGE("Unknown db write type");
   }

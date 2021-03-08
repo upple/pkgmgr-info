@@ -18,6 +18,7 @@
 #define ABSTRACT_DB_HANDLER_HH_
 
 #include <string>
+#include <vector>
 
 #include <sys/types.h>
 #include <sqlite3.h>
@@ -53,16 +54,16 @@ class EXPORT_API AbstractDBHandler {
 
  protected:
   bool Connect();
-  sqlite3* GetConnection();
+  std::vector<sqlite3*> GetConnection();
   std::string GetLocale();
 
  private:
-  std::string GetDBPath();
+  std::vector<std::string> GetDBPath();
   DBType db_type_ = DB_TYPE_NONE;
   OperationType op_type_ = OPERATION_TYPE_NONE;
   uid_t uid_;
   std::string locale_;
-  sqlite3* db_ = nullptr;
+  std::vector<sqlite3*> db_handle_list_;
 };
 
 }  // namespace database

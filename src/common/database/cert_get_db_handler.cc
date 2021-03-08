@@ -16,6 +16,8 @@
 
 #include "cert_get_db_handler.hh"
 
+#include <vector>
+
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
 
@@ -47,8 +49,8 @@ int CertGetDBHandler::Execute() {
     return ret;
 
   handle_ = static_cast<pkgmgr_certinfo_x*>(handle);
-  // TODO: db handle should be delivered
-  ret = certinfo_internal_get(GetConnection(), pkgid_.c_str(), uid_, handle_);
+  sqlite3* conn = GetConnection().front();
+  ret = certinfo_internal_get(conn, pkgid_.c_str(), uid_, handle_);
 
   return ret;
 }

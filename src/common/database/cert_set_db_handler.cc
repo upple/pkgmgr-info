@@ -17,6 +17,8 @@
 #include "db_handle_provider.hh"
 #include "cert_set_db_handler.hh"
 
+#include <vector>
+
 #include "pkgmgrinfo_internal.h"
 
 namespace pkgmgr_common {
@@ -36,8 +38,8 @@ int CertSetDBHandler::Execute() {
   SetDBType(DB_TYPE_FILE_CERTDB);
 
   DBHandleProvider::GetInst(uid_).SetMemoryMode(true);
-  int ret = certinfo_internal_set(
-      GetConnection(), handle_->pkgid, handle_, uid_);
+  sqlite3 *conn = GetConnection().front();
+  int ret = certinfo_internal_set(conn, handle_->pkgid, handle_, uid_);
 
   return ret;
 }
