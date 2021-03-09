@@ -19,6 +19,7 @@
 
 #include <sqlite3.h>
 #include <stdlib.h>
+#include <sys/types.h>
 
 #include <string>
 #include <memory>
@@ -38,9 +39,9 @@ class EXPORT_API DBHandleProvider {
  public:
   ~DBHandleProvider() = default;
   static DBHandleProvider& GetInst(uid_t uid);
-  std::vector<std::string> GetParserDBPath();
-  std::string GetCertDBPath();
-  void SetMemoryMode(bool flag);
+  std::vector<std::string> GetParserDBPath(int pid);
+  std::string GetCertDBPath(int pid);
+  void SetMemoryMode(int pid, bool flag);
 
  private:
   DBHandleProvider(uid_t uid);
@@ -60,6 +61,7 @@ class EXPORT_API DBHandleProvider {
   std::string cert_memory_db_path_;
   std::string cert_file_db_path_;
   static bool is_memory_;
+  static std::vector<pid_t> pid_list_;
   std::mutex lock_;
 };
 

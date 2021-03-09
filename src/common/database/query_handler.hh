@@ -35,7 +35,7 @@ namespace database {
 
 class EXPORT_API QueryHandler : public AbstractDBHandler{
  public:
-  QueryHandler(uid_t uid);
+  QueryHandler(uid_t uid, int pid);
   ~QueryHandler();
   void SetQuery(std::vector<std::string> query);
   bool BindString(std::string value);

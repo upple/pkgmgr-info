@@ -44,7 +44,7 @@ class EXPORT_API AbstractDBHandler {
     OPERATION_TYPE_WRITE
   };
 
-  AbstractDBHandler(uid_t uid);
+  AbstractDBHandler(uid_t uid, pid_t pid);
   virtual ~AbstractDBHandler();
   virtual int Execute() = 0;
   void SetLocale(const std::string& locale);
@@ -54,6 +54,7 @@ class EXPORT_API AbstractDBHandler {
 
  protected:
   bool Connect();
+  int GetPID();
   std::vector<sqlite3*> GetConnection();
   std::string GetLocale();
 
@@ -62,6 +63,7 @@ class EXPORT_API AbstractDBHandler {
   DBType db_type_ = DB_TYPE_NONE;
   OperationType op_type_ = OPERATION_TYPE_NONE;
   uid_t uid_;
+  pid_t pid_;
   std::string locale_;
   std::vector<sqlite3*> db_handle_list_;
 };

@@ -34,7 +34,7 @@ namespace database {
 
 class EXPORT_API CertGetDBHandler : public AbstractDBHandler{
  public:
-  CertGetDBHandler(uid_t uid);
+  CertGetDBHandler(uid_t uid, int pid);
   ~CertGetDBHandler();
   pkgmgr_certinfo_x* GetCertHandle();
   void SetPkgID (std::string pkgid);

@@ -6,6 +6,9 @@
 #define SERVER_ABSTRACT_REQUEST_HANDLER_HH_
 
 #include <string>
+
+#include <sys/types.h>
+
 #include <parcel.hh>
 
 namespace pkgmgr_server {
@@ -21,6 +24,13 @@ class EXPORT_API AbstractRequestHandler {
   virtual bool HandleRequest(unsigned char* data, int size, std::string locale) = 0;
 
   virtual std::vector<uint8_t> GetResult() = 0;
+  void SetPID(pid_t pid);
+
+ protected:
+  pid_t GetPID();
+
+ private:
+  pid_t pid_;
 };
 
 }  // namespace request_handler

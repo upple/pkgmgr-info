@@ -37,7 +37,7 @@ bool GetDepinfoRequestHandler::HandleRequest(unsigned char* data, int size,
     return false;
   }
 
-  DepInfoGetDBHandler db(parcel->GetUid());
+  DepInfoGetDBHandler db(parcel->GetUid(), GetPID());
   db.SetPkgID(parcel->GetPkgID());
   int ret = db.Execute();
 

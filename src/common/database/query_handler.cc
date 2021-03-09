@@ -24,7 +24,8 @@
 namespace pkgmgr_common {
 namespace database {
 
-QueryHandler::QueryHandler(uid_t uid) : AbstractDBHandler(uid), uid_(uid) {}
+QueryHandler::QueryHandler(uid_t uid, int pid)
+    : AbstractDBHandler(uid, pid), uid_(uid) {}
 
 QueryHandler::~QueryHandler() {}
 
@@ -63,7 +64,7 @@ int QueryHandler::Execute() {
         _LOGE("Failed to execute query");
         return ret;
       }
-      
+
       result_.clear();
       result_.resize(row);
       GList* tmp = list;

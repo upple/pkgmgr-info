@@ -34,7 +34,7 @@ namespace database {
 
 class EXPORT_API AppInfoDBHandler : public AbstractDBHandler{
  public:
-  AppInfoDBHandler(uid_t uid);
+  AppInfoDBHandler(uid_t uid, int pid);
   ~AppInfoDBHandler();
   std::vector<application_x*> GetAppHandle();
   void SetFilter(pkgmgrinfo_filter_x* filter);
