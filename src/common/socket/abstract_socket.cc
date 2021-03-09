@@ -94,7 +94,11 @@ pid_t AbstractSocket::GetPID() {
   struct ucred cred;
   socklen_t len;
 
-  r = getsockopt(fd_, SOCK_STREAM, SO_PEERCRED, &cred, &len);
+  r = getsockopt(fd_, SOL_SOCKET, SO_PEERCRED, &cred, &len);
+  if (r < 0) {
+    LOGE("getsockopt has failed, errno[%d]", errno);
+    return -1;
+  }
 
   return cred.pid;
 }
