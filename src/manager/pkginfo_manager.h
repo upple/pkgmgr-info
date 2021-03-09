@@ -84,7 +84,7 @@ int _parser_delete_manifest_info(manifest_x *mfx, uid_t uid);
 
 int _pkginfo_insert_certinfo(const char *pkgid, pkgmgr_certinfo_x* cert, uid_t uid);
 
-int _pkginfo_get_certinfo(const char *pkgid, pkgmgr_certinfo_x** cert, uid_t uid);
+int _pkginfo_get_certinfo(const char *pkgid, pkgmgr_certinfo_x* cert, uid_t uid);
 
 int _pkginfo_delete_certinfo(const char *pkgid);
 

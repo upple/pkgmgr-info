@@ -70,14 +70,13 @@ API int pkgmgrinfo_pkginfo_load_certinfo(const char *pkgid,
                                          pkgmgrinfo_certinfo_h handle,
                                          uid_t uid) {
   int ret;
-  pkgmgr_certinfo_x *info = (pkgmgr_certinfo_x *)handle;
 
   if (pkgid == NULL || handle == NULL) {
     _LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
 
-  ret = _pkginfo_get_certinfo(pkgid, &info, uid);
+  ret = _pkginfo_get_certinfo(pkgid, handle, uid);
   if (ret != PMINFO_R_OK) _LOGE("failed to get certinfo of %s ", pkgid);
 
   return ret;
