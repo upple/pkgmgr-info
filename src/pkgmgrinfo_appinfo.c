@@ -1549,7 +1549,7 @@ API int pkgmgrinfo_appinfo_usr_foreach_datacontrol_privileges(
 	}
 
 	ret = _appinfo_get_datacontrol_privileges(providerid, type, uid, &list);
-	if (PMINFO_R_ERROR) {
+	if (ret == PMINFO_R_ERROR) {
 		g_list_free_full(list, free);
 		return ret;
 	}
