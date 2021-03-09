@@ -22,7 +22,6 @@
 
 #include "common/database/abstract_db_handler.hh"
 #include "common/database/appinfo_db_handler.hh"
-#include "common/database/cache_db_handler.hh"
 #include "common/database/cert_get_db_handler.hh"
 #include "common/database/cert_set_db_handler.hh"
 #include "common/database/pkg_get_db_handler.hh"

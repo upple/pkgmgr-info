@@ -54,6 +54,10 @@ int DepInfoGetDBHandler::Execute() {
     if (ret == PMINFO_R_ERROR)
       break;
   }
+
+  for (GList *tmp = list; tmp; tmp = tmp->next)
+    dependency_list_.emplace_back(reinterpret_cast<dependency_x *>(tmp->data));
+
   return ret;
 }
 
