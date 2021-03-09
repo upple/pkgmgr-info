@@ -11,11 +11,11 @@
 namespace pkgmgr_server {
 namespace request_handler {
 
-void AbstractRequestHandler::SetPID(int pid) {
+void AbstractRequestHandler::SetPID(pid_t pid) {
   pid_ = pid;
 }
 
-int AbstractRequestHandler::GetPID() {
+pid_t AbstractRequestHandler::GetPID() {
   return pid_;
 }
 

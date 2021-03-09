@@ -18,6 +18,7 @@
 #define COMMON_ABSTRACT_SOCKET_HH_
 
 #include <sys/un.h>
+#include <sys/types.h>
 
 #include <string>
 
@@ -40,7 +41,7 @@ class EXPORT_API AbstractSocket {
 
   int GetFd();
   std::string GetPath();
-  int GetPID();
+  pid_t GetPID();
 
  protected:
   void SetOption();

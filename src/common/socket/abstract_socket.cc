@@ -89,7 +89,7 @@ int AbstractSocket::GetFd() { return fd_; }
 
 std::string AbstractSocket::GetPath() { return path_; }
 
-int AbstractSocket::GetPID() {
+pid_t AbstractSocket::GetPID() {
   int r;
   struct ucred cred;
   socklen_t len;

@@ -18,6 +18,9 @@
 #define SERVER_PKG_REQUEST_HH_
 
 #include <memory>
+
+#include <sys/types.h>
+
 #include "data_socket.hh"
 #include "request_type.hh"
 
@@ -33,7 +36,7 @@ class EXPORT_API PkgRequest {
   ~PkgRequest();
   unsigned char* GetData();
   int GetSize();
-  int GetSenderPID();
+  pid_t GetSenderPID();
   pkgmgr_common::ReqType GetRequestType();
   bool ReceiveData();
   bool SendData(unsigned char* data, int size);

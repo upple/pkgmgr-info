@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+#include <sys/types.h>
+
 #include <tzplatform_config.h>
 
 #include "db_handle_provider.hh"
@@ -90,11 +92,11 @@ DBHandleProvider& DBHandleProvider::GetInst(uid_t uid) {
   return *prov;
 }
 
-std::vector<std::string> DBHandleProvider::GetParserDBPath(int pid) {
+std::vector<std::string> DBHandleProvider::GetParserDBPath(pid_t pid) {
   std::unique_lock<std::mutex> u(lock_);
   std::vector<std::string> db_path_list;
   bool is_file_access = is_memory_;
-  std::vector<int>::iterator it = std::find(pid_list_.begin(),
+  std::vector<pid_t>::iterator it = std::find(pid_list_.begin(),
       pid_list_.end(), pid);
   if (it == pid_list_.end())
     is_file_access = true;
@@ -111,10 +113,10 @@ std::vector<std::string> DBHandleProvider::GetParserDBPath(int pid) {
   return db_path_list;
 }
 
-std::string DBHandleProvider::GetCertDBPath(int pid) {
+std::string DBHandleProvider::GetCertDBPath(pid_t pid) {
   std::unique_lock<std::mutex> u(lock_);
   bool is_file_access = is_memory_;
-  std::vector<int>::iterator it = std::find(pid_list_.begin(),
+  std::vector<pid_t>::iterator it = std::find(pid_list_.begin(),
       pid_list_.end(), pid);
   if (it == pid_list_.end())
     is_file_access = true;
@@ -159,7 +161,7 @@ sqlite3* DBHandleProvider::GetMemoryDBHandle(const std::string& filedb_path,
   return memorydb;
 }
 
-void DBHandleProvider::SetMemoryMode(int pid, bool flag) {
+void DBHandleProvider::SetMemoryMode(pid_t pid, bool flag) {
   std::unique_lock<std::mutex> u(lock_);
   if (is_memory_ == flag)
     return;
@@ -182,7 +184,7 @@ void DBHandleProvider::SetMemoryMode(int pid, bool flag) {
     parser_memory_db_handle_.reset(nullptr);
     cert_memory_db_handle_.reset(nullptr);
     global_parser_memory_db_handle_.reset(nullptr);
-    std::vector<int>::iterator it =
+    std::vector<pid_t>::iterator it =
         std::find(pid_list_.begin(), pid_list_.end(), pid);
     if (it != pid_list_.end())
       pid_list_.erase(it);
