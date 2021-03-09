@@ -106,6 +106,7 @@ void WorkerThread::Run() {
     }
 
     try {
+      handler[type]->SetPID(req->GetSenderPID());
       if (!handler[type]->HandleRequest(req->GetData(), req->GetSize(),
                                         locale_.GetObject()))
         LOGE("Failed to handle request");
