@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 namespace database {
 
-CacheDBHandler::CacheDBHandler(uid_t uid) : AbstractDBHandler(uid), uid_(uid) {}
+CacheDBHandler::CacheDBHandler(uid_t uid, int pid) : AbstractDBHandler(uid, pid), uid_(uid) {}
 
 CacheDBHandler::~CacheDBHandler() {}
 

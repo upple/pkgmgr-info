@@ -24,8 +24,8 @@
 namespace pkgmgr_common {
 namespace database {
 
-DepInfoGetDBHandler::DepInfoGetDBHandler(uid_t uid)
-    : AbstractDBHandler(uid), uid_(uid) {}
+DepInfoGetDBHandler::DepInfoGetDBHandler(uid_t uid, int pid)
+    : AbstractDBHandler(uid, pid), uid_(uid) {}
 
 DepInfoGetDBHandler::~DepInfoGetDBHandler() {}
 

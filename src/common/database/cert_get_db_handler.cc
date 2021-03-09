@@ -24,8 +24,8 @@
 namespace pkgmgr_common {
 namespace database {
 
-CertGetDBHandler::CertGetDBHandler(uid_t uid)
-    : AbstractDBHandler(uid), uid_(uid) {}
+CertGetDBHandler::CertGetDBHandler(uid_t uid, int pid)
+    : AbstractDBHandler(uid, pid), uid_(uid) {}
 
 CertGetDBHandler::~CertGetDBHandler() {}
 

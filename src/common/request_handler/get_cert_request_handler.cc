@@ -36,8 +36,7 @@ bool GetCertRequestHandler::HandleRequest(unsigned char* data, int size,
     return false;
   }
 
-  CertGetDBHandler db(parcel->GetUid());
-  db.SetPID(GetPID());
+  CertGetDBHandler db(parcel->GetUid(), GetPID());
   db.SetLocale(locale);
   db.SetPkgID(parcel->GetPkgId());
 

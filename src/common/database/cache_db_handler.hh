@@ -34,7 +34,7 @@ namespace database {
 
 class EXPORT_API CacheDBHandler : public AbstractDBHandler{
  public:
-  CacheDBHandler(uid_t uid);
+  CacheDBHandler(uid_t uid, int pid);
   ~CacheDBHandler();
   bool InitCacheDB();
   bool RemoveCache(std::string pkgid);

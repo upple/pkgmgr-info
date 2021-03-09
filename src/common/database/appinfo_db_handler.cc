@@ -35,8 +35,8 @@ void _move(gpointer key, gpointer value, gpointer user_data) {
 namespace pkgmgr_common {
 namespace database {
 
-AppInfoDBHandler::AppInfoDBHandler(uid_t uid)
-    : AbstractDBHandler(uid), uid_(uid) {}
+AppInfoDBHandler::AppInfoDBHandler(uid_t uid, int pid)
+    : AbstractDBHandler(uid, pid), uid_(uid) {}
 
 AppInfoDBHandler::~AppInfoDBHandler() {}
 

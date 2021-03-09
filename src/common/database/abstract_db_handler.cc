@@ -216,7 +216,10 @@ static int __open_write_db(uid_t uid, const char *path, sqlite3 **db, int flags)
 namespace pkgmgr_common {
 namespace database {
 
-AbstractDBHandler::AbstractDBHandler(uid_t uid) { uid_ = uid; }
+AbstractDBHandler::AbstractDBHandler(uid_t uid, int pid) {
+  uid_ = uid;
+  pid_ = pid;
+}
 
 AbstractDBHandler::~AbstractDBHandler() {
   // Is this necessary?
@@ -285,10 +288,6 @@ void AbstractDBHandler::SetOpType(OperationType type) {
 std::string AbstractDBHandler::GetLocale() { return locale_; }
 
 int AbstractDBHandler::GetPID() { return pid_; }
-
-void AbstractDBHandler::SetPID(int pid) {
-  pid_ = pid;
-}
 
 void AbstractDBHandler::SetLocale(const std::string& locale) {
   locale_ = locale;

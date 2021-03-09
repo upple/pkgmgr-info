@@ -34,7 +34,7 @@ namespace database {
 
 class EXPORT_API DepInfoGetDBHandler : public AbstractDBHandler{
  public:
-  DepInfoGetDBHandler(uid_t uid);
+  DepInfoGetDBHandler(uid_t uid, int pid);
   ~DepInfoGetDBHandler();
   std::vector<dependency_x*> GetDependencyList();
   void SetPkgID(const std::string& pkgid);

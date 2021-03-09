@@ -41,6 +41,6 @@ class DatabaseTest : public ::testing::Test {
 };
 
 TEST_F(DatabaseTest, AppInfoDBHandler) {
-  pd::AppInfoDBHandler db_handler(0);
+  pd::AppInfoDBHandler db_handler(0, 0);
   EXPECT_NE(db_handler.Execute(), PMINFO_R_OK);
 }
