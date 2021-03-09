@@ -61,7 +61,7 @@ class EXPORT_API DBHandleProvider {
   std::string cert_memory_db_path_;
   std::string cert_file_db_path_;
   static bool is_memory_;
-  static std::vector<pid_t> pid_list_;
+  std::vector<pid_t> pid_list_;
   std::mutex lock_;
 };
 
