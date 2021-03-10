@@ -25,6 +25,7 @@
 #include <memory>
 #include <mutex>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "shared_object.hh"
@@ -50,19 +51,24 @@ class EXPORT_API DBHandleProvider {
 
  private:
   static std::unordered_map<uid_t, std::unique_ptr<DBHandleProvider>> provider_;
+  static bool is_memory_global_;
+  static std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*>
+      global_parser_memory_db_handle_;
+  static std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*>
+      cert_memory_db_handle_;
+  static std::string global_parser_memory_db_path_;
+  static std::string global_parser_file_db_path_;
+  static std::string cert_memory_db_path_;
+  static std::string cert_file_db_path_;
+  static std::unordered_set<pid_t> pid_list_;
+  static std::mutex global_lock_;
+
   uid_t uid_;
-  std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*> global_parser_memory_db_handle_;
   std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*> parser_memory_db_handle_;
-  std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*> cert_memory_db_handle_;
   std::string parser_memory_db_path_;
-  std::string global_parser_memory_db_path_;
   std::string parser_file_db_path_;
-  std::string global_parser_file_db_path_;
-  std::string cert_memory_db_path_;
-  std::string cert_file_db_path_;
-  static bool is_memory_;
-  static std::vector<pid_t> pid_list_;
-  std::mutex lock_;
+  bool is_memory_;
+  std::recursive_mutex lock_;
 };
 
 }  // namespace pkgmgr_common

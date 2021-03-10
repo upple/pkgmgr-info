@@ -91,8 +91,8 @@ std::string AbstractSocket::GetPath() { return path_; }
 
 pid_t AbstractSocket::GetPID() {
   int r;
-  struct ucred cred;
-  socklen_t len;
+  struct ucred cred = {};
+  socklen_t len = sizeof(cred);
 
   r = getsockopt(fd_, SOL_SOCKET, SO_PEERCRED, &cred, &len);
   if (r < 0) {

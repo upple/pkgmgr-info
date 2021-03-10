@@ -38,10 +38,6 @@ uid_t GetGlobalUID() {
   return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
 }
 
-bool IsUserRequest(uid_t uid) {
-  return (uid > REGULAR_USER);
-}
-
 uid_t ConvertUID(uid_t uid) {
   if (uid < REGULAR_USER)
     return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
@@ -55,29 +51,38 @@ namespace pkgmgr_common {
 
 std::unordered_map<uid_t, std::unique_ptr<DBHandleProvider>>
     DBHandleProvider::provider_;
-bool DBHandleProvider::is_memory_ = false;
-std::vector<pid_t> DBHandleProvider::pid_list_;
+bool DBHandleProvider::is_memory_global_ = false;
+std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*>
+    DBHandleProvider::global_parser_memory_db_handle_(nullptr, sqlite3_close_v2);
+std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*>
+    DBHandleProvider::cert_memory_db_handle_(nullptr, sqlite3_close_v2);
+std::string DBHandleProvider::global_parser_memory_db_path_ =
+    "file:parserdb?mode=memory&cache=shared";
+std::string DBHandleProvider::global_parser_file_db_path_;
+std::string DBHandleProvider::cert_memory_db_path_ =
+    "file:certdb?mode=memory&cache=shared";
+std::string DBHandleProvider::cert_file_db_path_;
+std::unordered_set<pid_t> DBHandleProvider::pid_list_;
+std::mutex DBHandleProvider::global_lock_;
 
 DBHandleProvider::DBHandleProvider(uid_t uid) : uid_(uid),
-    global_parser_memory_db_handle_(nullptr, sqlite3_close_v2),
-    parser_memory_db_handle_(nullptr, sqlite3_close_v2),
-    cert_memory_db_handle_(nullptr, sqlite3_close_v2) {
-  char *tmp_path = getUserPkgParserDBPathUID(GetGlobalUID());
-  global_parser_file_db_path_ = tmp_path;
-  free(tmp_path);
+    is_memory_(false), parser_memory_db_handle_(nullptr, sqlite3_close_v2) {
+  char* tmp_path = nullptr;
+  if (global_parser_file_db_path_.empty()) {
+    tmp_path = getUserPkgParserDBPathUID(GetGlobalUID());
+    global_parser_file_db_path_ = tmp_path;
+    free(tmp_path);
+
+    tmp_path = getUserPkgCertDBPath();
+    cert_file_db_path_ = tmp_path;
+    free(tmp_path);
+  }
 
   tmp_path = getUserPkgParserDBPathUID(uid_);
   parser_file_db_path_ = tmp_path;
   free(tmp_path);
 
-  tmp_path = getUserPkgCertDBPath();
-  cert_file_db_path_ = tmp_path;
-  free(tmp_path);
-
-  global_parser_memory_db_path_ = "file:parserdb?mode=memory&cache=shared";
   parser_memory_db_path_ = "file:parserdb" +
-      std::to_string(static_cast<int>(uid_)) + "?mode=memory&cache=shared";
-  cert_memory_db_path_ = "file:certdb" +
       std::to_string(static_cast<int>(uid_)) + "?mode=memory&cache=shared";
 }
 
@@ -94,45 +99,33 @@ DBHandleProvider& DBHandleProvider::GetInst(uid_t uid) {
 }
 
 std::vector<std::string> DBHandleProvider::GetParserDBPath(pid_t pid) {
-  std::unique_lock<std::mutex> u(lock_);
+  std::unique_lock<std::recursive_mutex> u(lock_);
   std::vector<std::string> db_path_list;
-  bool tmp_is_memory = is_memory_;
+  if (is_memory_ != is_memory_global_)
+    SetMemoryMode(pid, is_memory_global_);
 
-  if (tmp_is_memory) {
-    std::vector<pid_t>::iterator it = std::find(pid_list_.begin(),
-        pid_list_.end(), pid);
-    if (it != pid_list_.end())
-      tmp_is_memory = false;
-  }
-
-
-  if (tmp_is_memory) {
+  if (is_memory_ && pid_list_.find(pid) == pid_list_.end()) {
     db_path_list.emplace_back(parser_memory_db_path_);
-    if (IsUserRequest(uid_))
-      db_path_list.emplace_back(global_parser_memory_db_path_);
+    db_path_list.emplace_back(global_parser_memory_db_path_);
   } else {
     db_path_list.emplace_back(parser_file_db_path_);
-    if (IsUserRequest(uid_))
-      db_path_list.emplace_back(global_parser_file_db_path_);
+    db_path_list.emplace_back(global_parser_file_db_path_);
   }
+  LOGD("local db path : %s", db_path_list[0].c_str());
+  LOGD("global db path : %s", db_path_list[1].c_str());
   return db_path_list;
 }
 
 std::string DBHandleProvider::GetCertDBPath(pid_t pid) {
-  std::unique_lock<std::mutex> u(lock_);
-  bool tmp_is_memory = is_memory_;
+  std::unique_lock<std::recursive_mutex> u(lock_);
+  if (is_memory_ != is_memory_global_)
+    SetMemoryMode(pid, is_memory_global_);
 
-  if (tmp_is_memory) {
-    std::vector<pid_t>::iterator it = std::find(pid_list_.begin(),
-        pid_list_.end(), pid);
-    if (it != pid_list_.end())
-      tmp_is_memory = false;
+  if (is_memory_ && pid_list_.find(pid) == pid_list_.end()) {
+     return cert_memory_db_path_;
+  } else {
+     return cert_file_db_path_;
   }
-
-  if (tmp_is_memory)
-    return cert_memory_db_path_;
-  else
-    return cert_file_db_path_;
 }
 
 sqlite3* DBHandleProvider::GetMemoryDBHandle(const std::string& filedb_path,
@@ -170,41 +163,43 @@ sqlite3* DBHandleProvider::GetMemoryDBHandle(const std::string& filedb_path,
 }
 
 void DBHandleProvider::SetMemoryMode(pid_t pid, bool flag) {
-  std::unique_lock<std::mutex> u(lock_);
-  if (is_memory_ == flag)
+  std::unique_lock<std::recursive_mutex>(lock_);
+  std::unique_lock<std::recursive_mutex>(global_lock_);
+  if (flag == is_memory_global_ && flag == is_memory_)
     return;
 
-  is_memory_ = flag;
-  if (is_memory_ == true) {
+  if (flag == true) {
     sqlite3* parser_db = GetMemoryDBHandle(parser_file_db_path_,
         parser_memory_db_path_);
     if (parser_db != nullptr)
       parser_memory_db_handle_.reset(parser_db);
-    sqlite3* global_parser_file_db = GetMemoryDBHandle(global_parser_file_db_path_,
-        global_parser_memory_db_path_);
-    if (global_parser_file_db)
-      global_parser_memory_db_handle_.reset(global_parser_file_db);
-    sqlite3* cert_db = GetMemoryDBHandle(cert_file_db_path_,
-        cert_memory_db_path_);
-    if (cert_db != nullptr)
-      cert_memory_db_handle_.reset(cert_db);
-    std::vector<pid_t>::iterator it =
-        std::find(pid_list_.begin(), pid_list_.end(), pid);
 
-    if (it == pid_list_.end())
-      pid_list_.emplace_back(pid);
+    if (is_memory_ == is_memory_global_) {  /* first call */
+      sqlite3* global_parser_file_db = GetMemoryDBHandle(global_parser_file_db_path_,
+          global_parser_memory_db_path_);
+      if (global_parser_file_db)
+        global_parser_memory_db_handle_.reset(global_parser_file_db);
+      sqlite3* cert_db = GetMemoryDBHandle(cert_file_db_path_,
+          cert_memory_db_path_);
+      if (cert_db != nullptr)
+        cert_memory_db_handle_.reset(cert_db);
+
+      if (pid_list_.find(pid) == pid_list_.end())
+        pid_list_.insert(pid);
+    }
   } else {
     parser_memory_db_handle_.reset(nullptr);
     cert_memory_db_handle_.reset(nullptr);
     global_parser_memory_db_handle_.reset(nullptr);
-    std::vector<pid_t>::iterator it =
-        std::find(pid_list_.begin(), pid_list_.end(), pid);
+
+    auto it = pid_list_.find(pid);
     if (it != pid_list_.end())
       pid_list_.erase(it);
     else
       LOGE("Given pid is not exists in pid list : %d", pid);
   }
-
+  is_memory_ = flag;
+  is_memory_global_ = flag;
   LOGD("Set Memory mode : %s", flag ? "Memory" : "File");
 }
 

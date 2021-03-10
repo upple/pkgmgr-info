@@ -19,7 +19,7 @@
 #include <vector>
 
 #include "pkgmgrinfo_internal.h"
-
+#include "pkgmgrinfo_debug.h"
 
 namespace {
 
@@ -59,8 +59,10 @@ int AppInfoDBHandler::Execute() {
   for (auto conn : conn_list) {
     ret = appinfo_internal_filter_get_list(conn, filter_, uid_,
                                              GetLocale().c_str(), &list);
-    if (ret == PMINFO_R_ERROR)
+    if (ret == PMINFO_R_ERROR) {
+      _LOGE("Failed to appinfo_internal_filter_get_list (%d)", ret);
       break;
+    }
   }
 
   g_hash_table_foreach(list, _move, &handle_list_);
