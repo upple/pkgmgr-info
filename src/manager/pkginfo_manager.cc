@@ -32,6 +32,7 @@
 #include "common/database/pkg_set_db_handler.hh"
 #include "common/parcel/appinfo_parcelable.hh"
 #include "common/parcel/certinfo_parcelable.hh"
+#include "common/parcel/command_parcelable.hh"
 #include "common/parcel/depinfo_parcelable.hh"
 #include "common/parcel/filter_parcelable.hh"
 #include "common/parcel/pkginfo_parcelable.hh"
@@ -1206,6 +1207,37 @@ extern "C" EXPORT_API int _pkginfo_delete_certinfo(const char *pkgid)
 
 	pkgmgr_client::PkgInfoClient client(parcelable, 0,
 			pkgmgr_common::ReqType::QUERY);
+	if (!client.SendRequest()) {
+		return PMINFO_R_ERROR;
+	}
+
+	auto ptr = client.GetResultParcel();
+	if (ptr == nullptr) {
+		LOG(ERROR) << "Fail to get return parcelable";
+		return PMINFO_R_ERROR;
+	}
+
+	if (ptr->GetRequestResult() != PMINFO_R_OK) {
+		LOG(ERROR) << "Request fail";
+		return PMINFO_R_ERROR;
+	}
+
+	if (ptr->GetType() != pkgmgr_common::parcel::ParcelableType::Result) {
+		LOG(ERROR) << "Invalid parcelable type";
+		return PMINFO_R_ERROR;
+	}
+
+	return PMINFO_R_OK;
+}
+
+extern "C" EXPORT_API int _parser_clear_cache_memory_db(uid_t uid)
+{
+	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
+			new pkgmgr_common::parcel::CommandParcelable(uid, CommandType::RemoveCache));
+
+	pkgmgr_client::PkgInfoClient client(parcelable, uid,
+			pkgmgr_common::ReqType::COMMAND);
+
 	if (!client.SendRequest()) {
 		return PMINFO_R_ERROR;
 	}

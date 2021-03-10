@@ -21,13 +21,14 @@ namespace parcel {
 class EXPORT_API CommandParcelable : public AbstractParcelable {
  public:
   CommandParcelable();
-  CommandParcelable(CommandType cmd);
+  CommandParcelable(uid_t uid, CommandType cmd);
   CommandType GetCmd();
   void SetCmd(CommandType cmd);
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
 
  private:
+  uid_t uid_;
   CommandType cmd_;
 };
 

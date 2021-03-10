@@ -24,27 +24,33 @@ bool CommandRequestHandler::HandleRequest(unsigned char* data, int size,
   if (abstract_parcel == nullptr ||
       abstract_parcel->GetType() != ParcelableType::Command) {
     _LOGE("Invalid parcel or type");
-    // TODO: return something
+    result_ = std::make_shared<ResultParcelable>(PMINFO_R_ERROR, std::vector<std::vector<std::string>>{});
     return false;
   }
 
   auto* parcel = dynamic_cast<CommandParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
     _LOGE("Parcel is empty");
-    // TODO: return something
+    result_ = std::make_shared<ResultParcelable>(PMINFO_R_ERROR, std::vector<std::vector<std::string>>{});
     return false;
   }
 
   if (parcel->GetCmd() == CommandType::RemoveCache) {
     pkgmgr_common::DBHandleProvider::GetInst(parcel->GetUid()).SetMemoryMode(GetPID(), false);
-    result_.WriteInt32(0);
+    result_ = std::make_shared<ResultParcelable>(PMINFO_R_OK, std::vector<std::vector<std::string>>{});
+    return true;
   }
 
   return true;
 }
 
 std::vector<uint8_t> CommandRequestHandler::GetResult() {
-  return result_.GetRaw();
+  tizen_base::Parcel parcel;
+
+  parcel.WriteParcelable(*result_.get());
+  std::vector<uint8_t> raw = parcel.GetRaw();
+
+  return raw;
 }
 
 }  // namespace request_handler

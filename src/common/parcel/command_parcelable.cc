@@ -22,22 +22,26 @@
 namespace pkgmgr_common {
 namespace parcel {
 CommandParcelable::CommandParcelable()
-    : AbstractParcelable(0, ParcelableType::Command), cmd_(CommandType::Unknown) {}
+    : AbstractParcelable(0, ParcelableType::Command), uid_(0), cmd_(CommandType::Unknown) {}
 
-CommandParcelable::CommandParcelable(CommandType cmd)
-    : AbstractParcelable(0, ParcelableType::Command), cmd_(cmd) {}
+CommandParcelable::CommandParcelable(uid_t uid, CommandType cmd)
+    : AbstractParcelable(0, ParcelableType::Command), uid_(uid), cmd_(cmd) {}
 
 void CommandParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
+  parcel->WriteUInt32(static_cast<int>(uid_));
   parcel->WriteUInt32(static_cast<int>(cmd_));
 }
 
 void CommandParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   AbstractParcelable::ReadFromParcel(parcel);
 
-  uint32_t val;
-  parcel->ReadUInt32(&val);
-  cmd_ = static_cast<CommandType>(val);
+  uint32_t cmd, uid;
+
+  parcel->ReadUInt32(&uid);
+  uid_ = uid;
+  parcel->ReadUInt32(&cmd);
+  cmd_ = static_cast<CommandType>(cmd);
 }
 
 CommandType CommandParcelable::GetCmd() {

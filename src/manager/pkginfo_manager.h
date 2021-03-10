@@ -88,6 +88,8 @@ int _pkginfo_get_certinfo(const char *pkgid, pkgmgr_certinfo_x* cert, uid_t uid)
 
 int _pkginfo_delete_certinfo(const char *pkgid);
 
+int _parser_clear_cache_memory_db(uid_t uid);
+
 #ifdef __cplusplus
 }
 #endif

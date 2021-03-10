@@ -7,6 +7,7 @@
 
 #include "abstract_request_handler.hh"
 #include "command_parcelable.hh"
+#include "result_parcelable.hh"
 
 #include <string>
 
@@ -24,7 +25,7 @@ class EXPORT_API CommandRequestHandler : public AbstractRequestHandler {
   std::vector<uint8_t> GetResult() override;
 
  private:
-  tizen_base::Parcel result_;
+  std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> result_;
 };
 
 }  // namespace request_handler
