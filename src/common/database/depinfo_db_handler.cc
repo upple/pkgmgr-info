@@ -47,7 +47,7 @@ int DepInfoGetDBHandler::Execute() {
   }
   GList *list = nullptr;
   std::vector<sqlite3*> conn_list = GetConnection();
-  int ret;
+  int ret = PMINFO_R_OK;
   for (auto& conn : conn_list) {
     ret = pkginfo_internal_filter_get_depends_on(
         conn, pkgid_.c_str(), &list);
