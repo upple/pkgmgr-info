@@ -682,7 +682,7 @@ API int pkgmgr_parser_update_global_app_disable_for_uid_info_in_db(
 
 	query = sqlite3_mprintf("INSERT OR REPLACE INTO package_app_info_for_uid ("
 			"  app_id, uid, is_disabled, is_splash_screen_enabled) "
-			"VALUES (%Q, %Q, %Q,"
+			"VALUES (%Q, %u, %Q,"
 			"  (SELECT app_splash_screen_display FROM package_app_info"
 			"   WHERE app_id=%Q))", appid, uid,
 			(is_disable ? "true" : "false"), appid);
