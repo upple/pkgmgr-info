@@ -127,7 +127,8 @@ std::string DBHandleProvider::GetCertDBPath(pid_t pid) {
         pid_list_.end(), pid);
     if (it != pid_list_.end())
       tmp_is_memory = false;
-  
+  }
+
   if (tmp_is_memory)
     return cert_memory_db_path_;
   else
