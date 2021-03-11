@@ -72,6 +72,9 @@ int AppInfoDBHandler::Execute() {
     }
   }
 
+  if (g_hash_table_size(list) == 0)
+    ret = PMINFO_R_ENOENT;
+
   if (ret == PMINFO_R_OK)
     g_hash_table_foreach_steal(list, _move_func, &handle_list_);
 

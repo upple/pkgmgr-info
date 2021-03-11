@@ -636,12 +636,6 @@ API int pkginfo_internal_filter_get_list(
 		ret = _pkginfo_get_packages(db, GLOBAL_USER, locale, filter,
 				PMINFO_PKGINFO_GET_ALL, pkginfo_list);
 
-	if (ret == PMINFO_R_ERROR)
-		return ret;
-
-	if (!g_hash_table_size(pkginfo_list))
-		return PMINFO_R_ENOENT;
-
 	return PMINFO_R_OK;
 }
 
