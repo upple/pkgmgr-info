@@ -18,6 +18,7 @@
 
 #include <vector>
 
+#include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_internal.h"
 #include "pkgmgrinfo_debug.h"
 
@@ -53,14 +54,16 @@ int AppInfoDBHandler::Execute() {
   SetDBType(DB_TYPE_FILE_PKGDB);
   if (!Connect()) return PMINFO_R_ERROR;
 
-  GHashTable* list = nullptr;
+  GHashTable* list = g_hash_table_new_full(g_str_hash, g_str_equal,
+      NULL, NULL);
   std::vector<sqlite3*> conn_list = GetConnection();
   int ret = PMINFO_R_OK;
   for (auto conn : conn_list) {
     ret = appinfo_internal_filter_get_list(conn, filter_, uid_,
-                                             GetLocale().c_str(), &list);
+                                             GetLocale().c_str(), list);
     if (ret == PMINFO_R_ERROR) {
       _LOGE("Failed to appinfo_internal_filter_get_list (%d)", ret);
+      g_hash_table_destroy(list);
       break;
     }
   }

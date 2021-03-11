@@ -16,12 +16,6 @@
 #include "pkgmgr_parser.h"
 #include "pkgmgrinfo_internal.h"
 
-static int __free_applications(gpointer key, gpointer value,
-                               gpointer user_data) {
-  pkgmgrinfo_basic_free_application((application_x *)value);
-  return 0;
-}
-
 static void __parse_appcontrol(GList **appcontrol, char *appcontrol_str,
                                char *visibility, char *id) {
   char *dup;
@@ -665,36 +659,25 @@ static int _appinfo_get_applications(sqlite3 *db, uid_t db_uid, uid_t uid,
 API int appinfo_internal_filter_get_list(sqlite3 *db,
                                          pkgmgrinfo_appinfo_filter_h filter,
                                          uid_t uid, const char *locale,
-                                         GHashTable **appinfo_list) {
+                                         GHashTable *appinfo_list) {
   int ret;
-  GHashTable *list;
 
   if (db == NULL || filter == NULL || appinfo_list == NULL) {
     // TODO: add log
     return PMINFO_R_EINVAL;
   }
 
-  list = g_hash_table_new(g_str_hash, g_str_equal);
-  if (list == NULL) return PMINFO_R_ERROR;
-
   ret = _appinfo_get_applications(db, uid, uid, locale, filter,
-                                  PMINFO_APPINFO_GET_ALL, list);
-  if (!g_hash_table_size(list) && uid != GLOBAL_USER)
+                                  PMINFO_APPINFO_GET_ALL, appinfo_list);
+  if (!g_hash_table_size(appinfo_list) && uid != GLOBAL_USER)
     ret = _appinfo_get_applications(db, GLOBAL_USER, uid, locale, filter,
-                                    PMINFO_APPINFO_GET_ALL, list);
+                                    PMINFO_APPINFO_GET_ALL, appinfo_list);
 
-  if (ret != PMINFO_R_OK) {
-    g_hash_table_foreach_remove(list, __free_applications, NULL);
-    g_hash_table_destroy(list);
+  if (ret != PMINFO_R_OK)
     return ret;
-  }
 
-  if (!g_hash_table_size(list)) {
-    // TODO: add logs that failed to find appid
-    g_hash_table_destroy(list);
+  if (!g_hash_table_size(appinfo_list))
     return PMINFO_R_ENOENT;
-  }
 
-  *appinfo_list = list;
   return ret;
 }
