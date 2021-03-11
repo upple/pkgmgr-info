@@ -29,7 +29,6 @@ gboolean _move_func(gpointer key, gpointer value, gpointer user_data) {
       static_cast<std::vector<package_x*>*>(user_data);
   app_list->emplace_back(appinfo);
 
-  _LOGE("jungh move pkgid[%s]", appinfo->package);
   return true;
 }
 
