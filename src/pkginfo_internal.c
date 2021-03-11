@@ -92,14 +92,6 @@ do {                                                                           \
 #define XXHDPI_MIN 481
 #define XXHDPI_MAX 600
 
-static int __free_packages(gpointer key, gpointer value,
-		gpointer user_data)
-{
-	pkgmgrinfo_basic_free_package((package_x *)value);
-
-	return 0;
-}
-
 static const char join_localized_info[] =
 	" LEFT OUTER JOIN package_localized_info"
 	"  ON pi.package=package_localized_info.package"
@@ -630,8 +622,7 @@ catch:
 
 API int pkginfo_internal_filter_get_list(
 		sqlite3 *db, pkgmgrinfo_pkginfo_filter_h filter,
-		uid_t uid, const char *locale, GHashTable **pkginfo_list) {
-	GHashTable *list;
+		uid_t uid, const char *locale, GHashTable *pkginfo_list) {
 	int ret;
 
 	if (filter == NULL || pkginfo_list == NULL) {
@@ -639,24 +630,18 @@ API int pkginfo_internal_filter_get_list(
 		return PMINFO_R_EINVAL;
 	}
 
-	list = g_hash_table_new_full(g_str_hash, g_str_equal, NULL,
-			NULL);
-	if (list == NULL)
-		return PMINFO_R_ERROR;
-
 	ret = _pkginfo_get_packages(db, uid, locale, filter,
-			PMINFO_PKGINFO_GET_ALL, list);
+			PMINFO_PKGINFO_GET_ALL, pkginfo_list);
 	if (ret == PMINFO_R_OK && uid != GLOBAL_USER)
 		ret = _pkginfo_get_packages(db, GLOBAL_USER, locale, filter,
-				PMINFO_PKGINFO_GET_ALL, list);
+				PMINFO_PKGINFO_GET_ALL, pkginfo_list);
 
-	if (ret != PMINFO_R_OK) {
-		g_hash_table_foreach_remove(list, __free_packages, NULL);
-		g_hash_table_destroy(list);
+	if (ret == PMINFO_R_ERROR)
 		return ret;
-	}
 
-	*pkginfo_list = list;
+	if (!g_hash_table_size(pkginfo_list))
+		return PMINFO_R_ENOENT;
+
 	return PMINFO_R_OK;
 }
 
