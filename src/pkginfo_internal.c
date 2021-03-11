@@ -626,7 +626,7 @@ API int pkginfo_internal_filter_get_list(
 	int ret;
 
 	if (filter == NULL || pkginfo_list == NULL) {
-		// TODO: print error log
+		LOGE("Invalid argument");
 		return PMINFO_R_EINVAL;
 	}
 
@@ -636,7 +636,7 @@ API int pkginfo_internal_filter_get_list(
 		ret = _pkginfo_get_packages(db, GLOBAL_USER, locale, filter,
 				PMINFO_PKGINFO_GET_ALL, pkginfo_list);
 
-	return PMINFO_R_OK;
+	return ret;
 }
 
 API int get_query_result(sqlite3 *db, const char *query,

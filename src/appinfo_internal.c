@@ -663,7 +663,7 @@ API int appinfo_internal_filter_get_list(sqlite3 *db,
   int ret;
 
   if (db == NULL || filter == NULL || appinfo_list == NULL) {
-    // TODO: add log
+    LOGE("Invalid argument");
     return PMINFO_R_EINVAL;
   }
 
