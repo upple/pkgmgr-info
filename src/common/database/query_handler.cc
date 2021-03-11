@@ -55,7 +55,7 @@ int QueryHandler::Execute() {
     return PMINFO_R_ERROR;
   }
 
-  int ret;
+  int ret = PMINFO_R_ERROR;
   std::vector<sqlite3*> conn_list = GetConnection();
   if (GetOpType() == OPERATION_TYPE_READ) {
     for (auto& conn : conn_list) {
@@ -65,17 +65,18 @@ int QueryHandler::Execute() {
         return ret;
       }
 
-      result_.clear();
-      result_.resize(row);
       GList* tmp = list;
       for (int i = 0; i < row; ++i) {
+        std::vector<std::string> vt;
         for (int j = 0; j < col; ++j) {
-          result_[i].emplace_back(reinterpret_cast<char *>(tmp->data));
+          vt.emplace_back(reinterpret_cast<char *>(tmp->data));
           tmp = tmp->next;
         }
+        result_.emplace_back(std::move(vt));
       }
 
       g_list_free(list);
+      break;
     }
     return ret;
   } else {
@@ -96,6 +97,8 @@ int QueryHandler::Execute() {
     free(queries);
     return ret;
   }
+
+  return ret;
 }
 
 }  // namespace database
