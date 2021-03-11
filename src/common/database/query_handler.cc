@@ -75,7 +75,7 @@ int QueryHandler::Execute() {
         result_.emplace_back(std::move(vt));
       }
 
-      g_list_free(list);
+      g_list_free_full(list, free);
     }
     return ret;
   } else {
