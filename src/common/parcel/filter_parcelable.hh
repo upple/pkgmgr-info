@@ -17,7 +17,8 @@ namespace parcel {
 class EXPORT_API FilterParcelable : public AbstractParcelable {
  public:
   FilterParcelable();
-  FilterParcelable(uid_t uid, pkgmgrinfo_filter_x *filter, int flag);
+  FilterParcelable(uid_t uid, pkgmgrinfo_filter_x *filter, int flag, bool auto_release);
+  ~FilterParcelable();
   const pkgmgrinfo_filter_x* GetFilter();
   int GetFlag();
 
@@ -34,6 +35,7 @@ class EXPORT_API FilterParcelable : public AbstractParcelable {
 
   pkgmgrinfo_filter_x *filter_;
   int flag_;
+  bool auto_release_;
 };
 
 }  // namespace parcel

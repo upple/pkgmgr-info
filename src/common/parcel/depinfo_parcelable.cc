@@ -24,21 +24,35 @@ namespace parcel {
 
 DepInfoParcelable::DepInfoParcelable()
     : AbstractParcelable(0, ParcelableType::DepInfo),
-        pkgid_("") {}
+        pkgid_(""), auto_release_(true) {}
 
 DepInfoParcelable::DepInfoParcelable(int ret,
-    std::vector<dependency_x *>&& dependency_list)
+    std::vector<dependency_x *>&& dependency_list, bool auto_release)
     : AbstractParcelable(0, ParcelableType::DepInfo, ret),
         pkgid_(""),
-        dependency_list_(std::move(dependency_list)) {}
+        dependency_list_(std::move(dependency_list)),
+        auto_release_(auto_release) {}
 
 DepInfoParcelable::DepInfoParcelable(const std::string& pkgid)
     : AbstractParcelable(0, ParcelableType::DepInfo),
-        pkgid_(pkgid) {}
+        pkgid_(pkgid), auto_release_(true) {}
+
+DepInfoParcelable::~DepInfoParcelable() {
+  if (!auto_release_)
+    return;
+
+  for (auto dep : dependency_list_) {
+    pkgmgrinfo_basic_free_dependency(dep);
+  }
+}
 
 
 const std::vector<dependency_x *>& DepInfoParcelable::GetDependencyInfo() {
   return dependency_list_;
+}
+
+std::vector<dependency_x *>&& DepInfoParcelable::ExtractDependencyInfo() {
+  return std::move(dependency_list_);
 }
 
 const std::string& DepInfoParcelable::GetPkgID() {

@@ -18,9 +18,11 @@ namespace parcel {
 class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
  public:
   PkgInfoParcelable();
-  PkgInfoParcelable(uid_t uid, std::vector<package_x *>&& pkg_list, WriteType write_type = None);
-  PkgInfoParcelable(int ret, std::vector<package_x *>&& pkg_list);
+  PkgInfoParcelable(uid_t uid, std::vector<package_x *>&& pkg_list, WriteType write_type, bool auto_release);
+  PkgInfoParcelable(int ret, std::vector<package_x *>&& pkg_list, bool auto_release);
+  ~PkgInfoParcelable();
   const std::vector<package_x *>& GetPkgInfo();
+  std::vector<package_x *>&& ExtractPkgInfo();
   WriteType GetWriteType();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
@@ -58,6 +60,7 @@ class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
 
   std::vector<package_x *> pkg_list_;
   WriteType write_type_;
+  bool auto_release_;
 };
 
 }  // namespace parcel

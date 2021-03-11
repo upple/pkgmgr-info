@@ -26,31 +26,51 @@ namespace parcel {
 CertInfoParcelable::CertInfoParcelable()
     : AbstractParcelable(0, ParcelableType::CertInfo),
       cert_info_(nullptr),
-      pkgid_("") {}
+      pkgid_(""),
+      auto_release_(true) {}
 
-CertInfoParcelable::CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x* cert_info)
+CertInfoParcelable::CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x* cert_info, bool auto_release)
     : AbstractParcelable(uid, ParcelableType::CertInfo),
       cert_info_(cert_info),
-      pkgid_("") {}
+      pkgid_(""),
+      auto_release_(auto_release) {}
 
-CertInfoParcelable::CertInfoParcelable(int ret, pkgmgr_certinfo_x* cert_info)
+CertInfoParcelable::CertInfoParcelable(int ret, pkgmgr_certinfo_x* cert_info, bool auto_release)
     : AbstractParcelable(0, ParcelableType::CertInfo, ret),
       cert_info_(cert_info),
-      pkgid_("") {}
+      pkgid_(""),
+      auto_release_(auto_release) {}
 
 CertInfoParcelable::CertInfoParcelable(uid_t uid, std::string pkgid)
     : AbstractParcelable(uid, ParcelableType::CertInfo),
       cert_info_(nullptr),
-      pkgid_(pkgid) {}
+      pkgid_(pkgid),
+      auto_release_(true) {}
 
 CertInfoParcelable::CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x* cert_info,
-                                       std::string pkgid)
+                                       std::string pkgid, bool auto_release)
     : AbstractParcelable(uid, ParcelableType::CertInfo),
       cert_info_(cert_info),
-      pkgid_(pkgid) {}
+      pkgid_(pkgid),
+      auto_release_(auto_release) {}
+
+CertInfoParcelable::~CertInfoParcelable() {
+  if (!auto_release_)
+    return;
+
+  if (cert_info_ != nullptr)
+    pkgmgrinfo_pkginfo_destroy_certinfo(cert_info_);
+}
 
 const pkgmgr_certinfo_x* CertInfoParcelable::GetCertInfo() {
   return cert_info_;
+}
+
+pkgmgr_certinfo_x* CertInfoParcelable::ExtractCertInfo() {
+  pkgmgr_certinfo_x* cert = cert_info_;
+  cert_info_ = nullptr;
+
+  return cert;
 }
 
 const std::string& CertInfoParcelable::GetPkgId() { return pkgid_; }

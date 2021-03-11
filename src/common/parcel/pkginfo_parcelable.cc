@@ -127,7 +127,7 @@ void PkgInfoParcelable::WriteApplication(tizen_base::Parcel* parcel, GList* appl
     app_vt.push_back(ptr);
   }
 
-  AppInfoParcelable apps(0, std::move(app_vt));
+  AppInfoParcelable apps(0, std::move(app_vt), false);
 
   parcel->WriteParcelable(apps);
 }
@@ -333,7 +333,9 @@ void PkgInfoParcelable::ReadApplication(tizen_base::Parcel* parcel, GList** list
   AppInfoParcelable apps;
   parcel->ReadParcelable(&apps);
 
-  for (const auto& application : apps.GetAppInfo())
+  std::vector<application_x *> vt = apps.ExtractAppInfo();
+
+  for (application_x *application : vt)
     *list = g_list_append(*list, application);
 }
 
@@ -434,16 +436,29 @@ package_x *PkgInfoParcelable::ReadPackage(tizen_base::Parcel* parcel) {
 }
 
 PkgInfoParcelable::PkgInfoParcelable()
-    : AbstractParcelable(0, ParcelableType::PkgInfo), write_type_(WriteType::None) {}
+    : AbstractParcelable(0, ParcelableType::PkgInfo), write_type_(WriteType::None), auto_release_(true) {}
 
-PkgInfoParcelable::PkgInfoParcelable(uid_t uid, std::vector<package_x *>&& pkg_list, WriteType write_type)
-    : AbstractParcelable(uid, ParcelableType::PkgInfo), pkg_list_(std::move(pkg_list)), write_type_(write_type) {}
+PkgInfoParcelable::PkgInfoParcelable(uid_t uid, std::vector<package_x *>&& pkg_list, WriteType write_type, bool auto_release)
+    : AbstractParcelable(uid, ParcelableType::PkgInfo), pkg_list_(std::move(pkg_list)), write_type_(write_type), auto_release_(auto_release) {}
 
-PkgInfoParcelable::PkgInfoParcelable(int ret, std::vector<package_x *>&& pkg_list)
-    : AbstractParcelable(0, ParcelableType::PkgInfo, ret), pkg_list_(std::move(pkg_list)), write_type_(WriteType::None) {}
+PkgInfoParcelable::PkgInfoParcelable(int ret, std::vector<package_x *>&& pkg_list, bool auto_release)
+    : AbstractParcelable(0, ParcelableType::PkgInfo, ret), pkg_list_(std::move(pkg_list)), write_type_(WriteType::None), auto_release_(auto_release) {}
+
+PkgInfoParcelable::~PkgInfoParcelable() {
+  if (!auto_release_)
+    return;
+
+  for (auto pkg : pkg_list_) {
+    pkgmgrinfo_basic_free_package(pkg);
+  }
+}
 
 const std::vector<package_x *>& PkgInfoParcelable::GetPkgInfo() {
   return pkg_list_;
+}
+
+std::vector<package_x *>&& PkgInfoParcelable::ExtractPkgInfo() {
+  return std::move(pkg_list_);
 }
 
 WriteType PkgInfoParcelable::GetWriteType() {

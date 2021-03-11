@@ -28,13 +28,22 @@ namespace parcel {
 FilterParcelable::FilterParcelable()
     : AbstractParcelable(0, ParcelableType::Filter),
       filter_(nullptr),
-      flag_(0) {}
+      flag_(0), auto_release_(true) {}
 
 FilterParcelable::FilterParcelable(uid_t uid, pkgmgrinfo_filter_x *filter,
-                                   int flag)
+                                   int flag, bool auto_release)
     : AbstractParcelable(uid, ParcelableType::Filter),
       filter_(filter),
-      flag_(flag) {}
+      flag_(flag), auto_release_(auto_release) {}
+
+FilterParcelable::~FilterParcelable() {
+  if (!auto_release_)
+    return;
+
+  if (filter_ != nullptr)
+    pkgmgrinfo_pkginfo_filter_destroy(filter_);
+
+}
 
 const pkgmgrinfo_filter_x *FilterParcelable::GetFilter() { return filter_; }
 

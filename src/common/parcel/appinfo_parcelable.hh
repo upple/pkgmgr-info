@@ -17,9 +17,10 @@ namespace parcel {
 class EXPORT_API AppInfoParcelable : public AbstractParcelable {
  public:
   AppInfoParcelable();
-  AppInfoParcelable(int ret, std::vector<application_x *>&& app_list);
+  AppInfoParcelable(int ret, std::vector<application_x *>&& app_list, bool auto_release);
+  ~AppInfoParcelable();
   const std::vector<application_x *>& GetAppInfo();
-  std::vector<application_x *>&&ExtractAppInfo();
+  std::vector<application_x *>&& ExtractAppInfo();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
@@ -55,6 +56,7 @@ class EXPORT_API AppInfoParcelable : public AbstractParcelable {
   application_x *ReadApplication(tizen_base::Parcel* parcel);
 
   std::vector<application_x *> app_list_;
+  bool auto_release_;
 };
 
 }  // namespace parcel

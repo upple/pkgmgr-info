@@ -57,7 +57,7 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
 	    pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages) {
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
 			new pkgmgr_common::parcel::FilterParcelable(uid,
-					static_cast<pkgmgrinfo_filter_x*>(filter), flag));
+					static_cast<pkgmgrinfo_filter_x*>(filter), flag, false));
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::GET_PKG_INFO);
@@ -84,7 +84,7 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
 			std::static_pointer_cast<pkgmgr_common::parcel::PkgInfoParcelable>(
 					ptr));
 
-	auto result_list = return_parcel->GetPkgInfo();
+	auto result_list = return_parcel->ExtractPkgInfo();
 	// TODO: check noentry error has returned if size of result_list is 0
 	for (auto& pkginfo : result_list)
 		g_hash_table_insert(packages, (gpointer)pkginfo->package,
@@ -123,7 +123,7 @@ extern "C" EXPORT_API int _pkginfo_get_depends_on(uid_t uid,
 			std::static_pointer_cast<pkgmgr_common::parcel::DepInfoParcelable>(
 					ptr));
 
-	auto dependency_list = return_parcel->GetDependencyInfo();
+	auto dependency_list = return_parcel->ExtractDependencyInfo();
 	for (auto& dependency : dependency_list)
 		*dependencies = g_list_prepend(*dependencies, dependency);
 	return PMINFO_R_OK;
@@ -134,7 +134,7 @@ extern "C" EXPORT_API int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 		pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages) {
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
 			new pkgmgr_common::parcel::FilterParcelable(uid,
-					static_cast<pkgmgrinfo_filter_x*>(filter), flag));
+					static_cast<pkgmgrinfo_filter_x*>(filter), flag, false));
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid, pkgmgr_common::ReqType::GET_APP_INFO);
 	if (!client.SendRequest())
@@ -165,10 +165,10 @@ extern "C" EXPORT_API int _appinfo_get_applications(uid_t db_uid, uid_t uid,
 			std::static_pointer_cast<pkgmgr_common::parcel::AppInfoParcelable>(
 					ptr));
 
-	auto result_list = return_parcel->GetAppInfo();
-	for (auto& appinfo : result_list)
-		g_hash_table_insert(packages, (gpointer)appinfo->appid,
-				(gpointer)appinfo);
+	std::vector<application_x *> result_list = return_parcel->ExtractAppInfo();
+	for (application_x *app : result_list)
+		g_hash_table_insert(packages, (gpointer)app->appid,
+				(gpointer)app);
 
 	return PMINFO_R_OK;
 }
@@ -1016,10 +1016,9 @@ extern "C" EXPORT_API int _parser_execute_write_queries(const char **queries, in
 
 extern "C" EXPORT_API int _parser_insert_manifest_info(manifest_x *mfx, uid_t uid)
 {
-	std::vector<package_x *> vt { mfx };
-
-	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
-			new pkgmgr_common::parcel::PkgInfoParcelable(uid, std::move(vt), WriteType::Insert));
+	auto parcelable =
+			std::make_shared<pkgmgr_common::parcel::PkgInfoParcelable>(uid,
+					std::vector<package_x *>{ mfx }, WriteType::Insert, false);
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::SET_PKG_INFO);
@@ -1048,10 +1047,9 @@ extern "C" EXPORT_API int _parser_insert_manifest_info(manifest_x *mfx, uid_t ui
 
 extern "C" EXPORT_API int _parser_update_manifest_info(manifest_x *mfx, uid_t uid)
 {
-	std::vector<package_x *> vt { mfx };
-
-	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
-			new pkgmgr_common::parcel::PkgInfoParcelable(uid, std::move(vt), WriteType::Update));
+	auto parcelable =
+			std::make_shared<pkgmgr_common::parcel::PkgInfoParcelable>(uid,
+					std::vector<package_x *>{ mfx }, WriteType::Update, false);
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::SET_PKG_INFO);
@@ -1080,10 +1078,9 @@ extern "C" EXPORT_API int _parser_update_manifest_info(manifest_x *mfx, uid_t ui
 
 extern "C" EXPORT_API int _parser_delete_manifest_info(manifest_x *mfx, uid_t uid)
 {
-	std::vector<package_x *> vt { mfx };
-
-	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
-			new pkgmgr_common::parcel::PkgInfoParcelable(uid, std::move(vt), WriteType::Delete));
+	auto parcelable =
+			std::make_shared<pkgmgr_common::parcel::PkgInfoParcelable>(uid,
+					std::vector<package_x *>{ mfx }, WriteType::Delete, false);
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::SET_PKG_INFO);
@@ -1114,7 +1111,7 @@ extern "C" EXPORT_API int _pkginfo_insert_certinfo(const char* pkgid,
 		pkgmgr_certinfo_x* cert, uid_t uid)
 {
 	std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcelable(
-			new pkgmgr_common::parcel::CertInfoParcelable(uid, cert));
+			new pkgmgr_common::parcel::CertInfoParcelable(uid, cert, false));
 
 	pkgmgr_client::PkgInfoClient client(parcelable, uid,
 			pkgmgr_common::ReqType::SET_CERT_INFO);
@@ -1172,17 +1169,23 @@ extern "C" EXPORT_API int _pkginfo_get_certinfo(const char *pkgid,
 		std::static_pointer_cast<pkgmgr_common::parcel::CertInfoParcelable>(
 				ptr));
 
-	const pkgmgr_certinfo_x *certinfo = return_parcel->GetCertInfo();
+	pkgmgr_certinfo_x *certinfo = return_parcel->ExtractCertInfo();
 	if (certinfo == nullptr)
 		return PMINFO_R_ERROR;
 
 	cert->for_all_users = certinfo->for_all_users;
 	cert->pkgid = certinfo->pkgid;
+	certinfo->pkgid = nullptr;
 	cert->cert_value = certinfo->cert_value;
-	for (int i = 0; i < MAX_CERT_TYPE; i++)
+	certinfo->cert_value = nullptr;
+	for (int i = 0; i < MAX_CERT_TYPE; i++) {
 		cert->cert_info[i] = certinfo->cert_info[i];
+		certinfo->cert_info[i] = nullptr;
+	}
 	for (int i = 0; i < MAX_CERT_TYPE; i++)
 		cert->cert_id[i] = certinfo->cert_id[i];
+
+	free(certinfo);
 
 	return PMINFO_R_OK;
 }
