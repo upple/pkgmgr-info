@@ -66,7 +66,7 @@ int PkgGetDBHandler::Execute() {
   GHashTable* list = g_hash_table_new_full(g_str_hash, g_str_equal,
       NULL, __free_packages);
   std::vector<sqlite3*> conn_list = GetConnection();
-  int ret;
+  int ret = PMINFO_R_OK;
   for (auto& conn : conn_list) {
     ret = pkginfo_internal_filter_get_list(conn, filter_, uid_,
                                             GetLocale().c_str(), list);
