@@ -396,7 +396,7 @@ const std::vector<application_x *>& AppInfoParcelable::GetAppInfo() {
   return app_list_;
 }
 
-std::vector<application_x *>&& AppInfoParcelable::ExtractAppInfo() {
+std::vector<application_x *> AppInfoParcelable::ExtractAppInfo() {
   return std::move(app_list_);
 }
 

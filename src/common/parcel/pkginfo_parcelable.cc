@@ -457,7 +457,7 @@ const std::vector<package_x *>& PkgInfoParcelable::GetPkgInfo() {
   return pkg_list_;
 }
 
-std::vector<package_x *>&& PkgInfoParcelable::ExtractPkgInfo() {
+std::vector<package_x *> PkgInfoParcelable::ExtractPkgInfo() {
   return std::move(pkg_list_);
 }
 

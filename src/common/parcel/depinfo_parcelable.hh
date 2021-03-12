@@ -21,7 +21,7 @@ class EXPORT_API DepInfoParcelable : public AbstractParcelable {
   DepInfoParcelable(const std::string& pkgid);
   ~DepInfoParcelable();
   const std::vector<dependency_x *>& GetDependencyInfo();
-  std::vector<dependency_x *>&& ExtractDependencyInfo();
+  std::vector<dependency_x *> ExtractDependencyInfo();
   const std::string& GetPkgID();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;

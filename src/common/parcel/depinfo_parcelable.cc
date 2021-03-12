@@ -51,7 +51,7 @@ const std::vector<dependency_x *>& DepInfoParcelable::GetDependencyInfo() {
   return dependency_list_;
 }
 
-std::vector<dependency_x *>&& DepInfoParcelable::ExtractDependencyInfo() {
+std::vector<dependency_x *> DepInfoParcelable::ExtractDependencyInfo() {
   return std::move(dependency_list_);
 }
 
