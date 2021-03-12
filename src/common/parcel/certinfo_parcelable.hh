@@ -19,10 +19,10 @@ class EXPORT_API CertInfoParcelable : public AbstractParcelable {
  public:
   CertInfoParcelable();
   CertInfoParcelable(uid_t uid, std::string pkgid);
-  CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x *cert_info, bool auto_release);
-  CertInfoParcelable(int ret, pkgmgr_certinfo_x *cert_info, bool auto_release);
+  CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x *cert_info, bool auto_release = true);
+  CertInfoParcelable(int ret, pkgmgr_certinfo_x *cert_info, bool auto_release = true);
   CertInfoParcelable(uid_t uid,
-      pkgmgr_certinfo_x *cert_info, std::string pkgid, bool auto_release);
+      pkgmgr_certinfo_x *cert_info, std::string pkgid, bool auto_release = true);
   ~CertInfoParcelable();
   const pkgmgr_certinfo_x *GetCertInfo();
   pkgmgr_certinfo_x *ExtractCertInfo();
