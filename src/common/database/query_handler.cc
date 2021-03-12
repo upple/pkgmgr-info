@@ -76,7 +76,6 @@ int QueryHandler::Execute() {
       }
 
       g_list_free(list);
-      break;
     }
     return ret;
   } else {

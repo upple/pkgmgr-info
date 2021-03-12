@@ -61,13 +61,13 @@ class EXPORT_API DBHandleProvider {
   static std::string cert_memory_db_path_;
   static std::string cert_file_db_path_;
   static std::unordered_set<pid_t> pid_list_;
-  static std::mutex global_lock_;
+  static std::recursive_mutex global_lock_;
 
   uid_t uid_;
+  bool is_memory_;
   std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*> parser_memory_db_handle_;
   std::string parser_memory_db_path_;
   std::string parser_file_db_path_;
-  bool is_memory_;
   std::recursive_mutex lock_;
 };
 

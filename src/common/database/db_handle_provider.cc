@@ -63,7 +63,7 @@ std::string DBHandleProvider::cert_memory_db_path_ =
     "file:certdb?mode=memory&cache=shared";
 std::string DBHandleProvider::cert_file_db_path_;
 std::unordered_set<pid_t> DBHandleProvider::pid_list_;
-std::mutex DBHandleProvider::global_lock_;
+std::recursive_mutex DBHandleProvider::global_lock_;
 
 DBHandleProvider::DBHandleProvider(uid_t uid) : uid_(uid),
     is_memory_(false), parser_memory_db_handle_(nullptr, sqlite3_close_v2) {
@@ -100,6 +100,7 @@ DBHandleProvider& DBHandleProvider::GetInst(uid_t uid) {
 
 std::vector<std::string> DBHandleProvider::GetParserDBPath(pid_t pid) {
   std::unique_lock<std::recursive_mutex> u(lock_);
+  std::unique_lock<std::recursive_mutex> gu(global_lock_);
   std::vector<std::string> db_path_list;
   if (is_memory_ != is_memory_global_)
     SetMemoryMode(pid, is_memory_global_);
@@ -126,6 +127,7 @@ std::vector<std::string> DBHandleProvider::GetParserDBPath(pid_t pid) {
 
 std::string DBHandleProvider::GetCertDBPath(pid_t pid) {
   std::unique_lock<std::recursive_mutex> u(lock_);
+  std::unique_lock<std::recursive_mutex> gu(global_lock_);
   if (is_memory_ != is_memory_global_)
     SetMemoryMode(pid, is_memory_global_);
 
@@ -171,8 +173,8 @@ sqlite3* DBHandleProvider::GetMemoryDBHandle(const std::string& filedb_path,
 }
 
 void DBHandleProvider::SetMemoryMode(pid_t pid, bool flag) {
-  std::unique_lock<std::recursive_mutex>(lock_);
-  std::unique_lock<std::recursive_mutex>(global_lock_);
+  std::unique_lock<std::recursive_mutex> u(lock_);
+  std::unique_lock<std::recursive_mutex> gu(global_lock_);
   if (flag == is_memory_global_ && flag == is_memory_)
     return;
 

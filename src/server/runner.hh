@@ -18,9 +18,11 @@
 #define SERVER_RUNNER_HH_
 
 #include <gio/gio.h>
+#include <glib-unix.h>
 #include <vconf.h>
 
 #include <memory>
+#include <unordered_map>
 
 #include "server_socket.hh"
 #include "worker_thread.hh"
@@ -40,10 +42,12 @@ class EXPORT_API Runner {
   static int OnReceiveRequest(int fd, GIOCondition cond, void* user_data);
   static void OnLanguageChange(keynode_t* key, void* user_data);
   bool QueueRequest(int client_fd);
+  static int FdErrorHandler(int fd, GIOCondition cond, void* user_data);
 
  private:
   int sid_;
   int thread_num_;
+  std::unordered_map<int, int> sid_map_;
   std::unique_ptr<pkgmgr_common::socket::ServerSocket> server_;
   std::unique_ptr<WorkerThread> thread_pool_;
 };

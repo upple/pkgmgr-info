@@ -46,6 +46,21 @@ Runner::~Runner() {
   vconf_ignore_key_changed(VCONFKEY_LANGSET, OnLanguageChange);
 }
 
+int Runner::FdErrorHandler(int fd, GIOCondition cond, void* user_data) {
+  auto runner = static_cast<Runner*>(user_data);
+  if (static_cast<int>(cond) & (G_IO_ERR | G_IO_HUP)) {
+    auto it = runner->sid_map_.find(fd);
+    if (it != runner->sid_map_.end()) {
+      LOGW("Socket disconnect. fd(%d) condition(%d)", fd, static_cast<int>(cond));
+      g_source_remove(it->second);
+      runner->sid_map_.erase(it);
+    }
+    close(fd);
+  }
+
+  return G_SOURCE_CONTINUE;
+}
+
 int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
   auto runner = static_cast<Runner*>(user_data);
   int client_fd = runner->server_->Accept();
@@ -54,6 +69,9 @@ int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
     return G_SOURCE_CONTINUE;
   }
 
+  auto condition = static_cast<GIOCondition>(G_IO_ERR | G_IO_HUP);
+  int sid = g_unix_fd_add(client_fd, condition, FdErrorHandler, runner);
+  runner->sid_map_[client_fd] = sid;
   runner->QueueRequest(client_fd);
   return G_SOURCE_CONTINUE;
 }
