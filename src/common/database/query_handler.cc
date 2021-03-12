@@ -46,10 +46,6 @@ int QueryHandler::Execute() {
     _LOGE("Failed to connect database");
     return PMINFO_R_ERROR;
   }
-
-  GList* list =nullptr;
-  int row = 0;
-  int col = 0;
   if (query_.size() == 0) {
     _LOGE("Empty query");
     return PMINFO_R_ERROR;
@@ -59,6 +55,10 @@ int QueryHandler::Execute() {
   std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
   if (GetOpType() == OPERATION_TYPE_READ) {
     for (auto& conn : conn_list) {
+      GList* list =nullptr;
+      int row = 0;
+      int col = 0;
+
       ret = get_query_result(conn.first, query_[0].c_str(), &list, &row, &col);
       if (ret == PMINFO_R_ERROR) {
         _LOGE("Failed to execute query");
