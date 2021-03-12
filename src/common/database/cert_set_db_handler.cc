@@ -40,7 +40,7 @@ int CertSetDBHandler::Execute() {
     return PMINFO_R_ERROR;
 
   DBHandleProvider::GetInst(uid_).SetMemoryMode(GetPID(), true);
-  sqlite3 *conn = GetConnection().front();
+  sqlite3 *conn = GetConnection().front().first;
   int ret = certinfo_internal_set(conn, handle_->pkgid, handle_, uid_);
 
   return ret;

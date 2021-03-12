@@ -52,8 +52,8 @@ int PkgSetDBHandler::Execute() {
   int ret = 0;
 
   DBHandleProvider::GetInst(uid_).SetMemoryMode(GetPID(), true);
-  std::vector<sqlite3*> conn_list = GetConnection();
-  sqlite3* conn = conn_list.front();
+  std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
+  sqlite3* conn = conn_list.front().first;
   if (write_type_ == Insert) {
     ret = pkgmgr_parser_insert_pkg_info(conn, package_, uid_);
   } else if (write_type_ == Update) {

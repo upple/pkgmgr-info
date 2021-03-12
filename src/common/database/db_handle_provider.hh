@@ -40,7 +40,7 @@ class EXPORT_API DBHandleProvider {
  public:
   ~DBHandleProvider() = default;
   static DBHandleProvider& GetInst(uid_t uid);
-  std::vector<std::string> GetParserDBPath(int pid);
+  std::vector<std::pair<std::string, uid_t>> GetParserDBPath(int pid);
   std::string GetCertDBPath(int pid);
   void SetMemoryMode(int pid, bool flag);
 

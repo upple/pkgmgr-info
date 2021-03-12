@@ -55,17 +55,17 @@ class EXPORT_API AbstractDBHandler {
  protected:
   bool Connect();
   int GetPID();
-  std::vector<sqlite3*> GetConnection();
+  std::vector<std::pair<sqlite3*, uid_t>> GetConnection();
   std::string GetLocale();
 
  private:
-  std::vector<std::string> GetDBPath();
+  std::vector<std::pair<std::string, uid_t>> GetDBPath();
   DBType db_type_ = DB_TYPE_NONE;
   OperationType op_type_ = OPERATION_TYPE_NONE;
   uid_t uid_;
   pid_t pid_;
   std::string locale_;
-  std::vector<sqlite3*> db_handle_list_;
+  std::vector<std::pair<sqlite3*, uid_t>> db_handle_list_;
 };
 
 }  // namespace database

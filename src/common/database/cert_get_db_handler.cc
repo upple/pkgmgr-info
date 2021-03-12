@@ -49,7 +49,7 @@ int CertGetDBHandler::Execute() {
     return ret;
 
   handle_ = static_cast<pkgmgr_certinfo_x*>(handle);
-  sqlite3* conn = GetConnection().front();
+  sqlite3* conn = GetConnection().front().first;
   ret = certinfo_internal_get(conn, pkgid_.c_str(), uid_, handle_);
 
   return ret;

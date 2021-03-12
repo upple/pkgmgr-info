@@ -61,10 +61,10 @@ int AppInfoDBHandler::Execute() {
 
   GHashTable* list = g_hash_table_new_full(g_str_hash, g_str_equal,
       NULL, __free_applications);
-  std::vector<sqlite3*> conn_list = GetConnection();
+  std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
   int ret = PMINFO_R_OK;
   for (auto conn : conn_list) {
-    ret = appinfo_internal_filter_get_list(conn, filter_, uid_,
+    ret = appinfo_internal_filter_get_list(conn.first, filter_, conn.second,
                                              GetLocale().c_str(), list);
     if (ret == PMINFO_R_ERROR) {
       _LOGE("Failed to appinfo_internal_filter_get_list (%d)", ret);

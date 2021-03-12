@@ -56,10 +56,10 @@ int QueryHandler::Execute() {
   }
 
   int ret = PMINFO_R_ERROR;
-  std::vector<sqlite3*> conn_list = GetConnection();
+  std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
   if (GetOpType() == OPERATION_TYPE_READ) {
     for (auto& conn : conn_list) {
-      ret = get_query_result(conn, query_[0].c_str(), &list, &row, &col);
+      ret = get_query_result(conn.first, query_[0].c_str(), &list, &row, &col);
       if (ret == PMINFO_R_ERROR) {
         _LOGE("Failed to execute query");
         return ret;
@@ -90,7 +90,7 @@ int QueryHandler::Execute() {
       queries[i++] = query.c_str();
 
     for (auto& conn : conn_list) {
-      ret = execute_write_queries(conn, queries, query_.size());
+      ret = execute_write_queries(conn.first, queries, query_.size());
       // TODO: error check?
     }
     free(queries);

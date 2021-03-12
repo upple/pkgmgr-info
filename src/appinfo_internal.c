@@ -669,8 +669,5 @@ API int appinfo_internal_filter_get_list(sqlite3 *db,
 
   ret = _appinfo_get_applications(db, uid, uid, locale, filter,
                                   PMINFO_APPINFO_GET_ALL, appinfo_list);
-  if (!g_hash_table_size(appinfo_list) && uid != GLOBAL_USER)
-    ret = _appinfo_get_applications(db, GLOBAL_USER, uid, locale, filter,
-                                    PMINFO_APPINFO_GET_ALL, appinfo_list);
   return ret;
 }

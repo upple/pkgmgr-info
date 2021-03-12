@@ -98,28 +98,28 @@ DBHandleProvider& DBHandleProvider::GetInst(uid_t uid) {
   return *prov;
 }
 
-std::vector<std::string> DBHandleProvider::GetParserDBPath(pid_t pid) {
+std::vector<std::pair<std::string, uid_t>> DBHandleProvider::GetParserDBPath(pid_t pid) {
   std::unique_lock<std::recursive_mutex> u(lock_);
   std::unique_lock<std::recursive_mutex> gu(global_lock_);
-  std::vector<std::string> db_path_list;
+  std::vector<std::pair<std::string, uid_t>> db_path_list;
   if (is_memory_ != is_memory_global_)
     SetMemoryMode(pid, is_memory_global_);
 
   if (is_memory_ && pid_list_.find(pid) == pid_list_.end()) {
     if (uid_ > REGULAR_USER)
-      db_path_list.emplace_back(parser_memory_db_path_);
-    db_path_list.emplace_back(global_parser_memory_db_path_);
+      db_path_list.emplace_back(std::make_pair(parser_memory_db_path_, uid_));
+    db_path_list.emplace_back(std::make_pair(global_parser_memory_db_path_, GetGlobalUID()));
   } else {
     if (uid_ > REGULAR_USER)
-      db_path_list.emplace_back(parser_file_db_path_);
-    db_path_list.emplace_back(global_parser_file_db_path_);
+      db_path_list.emplace_back(std::make_pair(parser_file_db_path_, uid_));
+    db_path_list.emplace_back(std::make_pair(global_parser_file_db_path_, GetGlobalUID()));
   }
 
   if (db_path_list.size() == 1) {
-    LOGD("global db path : %s", db_path_list[0].c_str());
+    LOGD("global db path : %s", db_path_list[0].first.c_str());
   } else {
-    LOGD("local db path : %s", db_path_list[0].c_str());
-    LOGD("global db path : %s", db_path_list[1].c_str());
+    LOGD("local db path : %s", db_path_list[0].first.c_str());
+    LOGD("global db path : %s", db_path_list[1].first.c_str());
   }
 
   return db_path_list;

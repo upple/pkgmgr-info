@@ -224,15 +224,15 @@ AbstractDBHandler::AbstractDBHandler(uid_t uid, int pid) {
 AbstractDBHandler::~AbstractDBHandler() {
   // Is this necessary?
   for (auto db_handle : db_handle_list_)
-    sqlite3_close(db_handle);
+    sqlite3_close(db_handle.first);
 }
 
-std::vector<std::string> AbstractDBHandler::GetDBPath() {
-  std::vector<std::string> db_path;
+std::vector<std::pair<std::string, uid_t>> AbstractDBHandler::GetDBPath() {
+  std::vector<std::pair<std::string, uid_t>> db_path;
   if (db_type_ == DB_TYPE_FILE_PKGDB) {
     db_path = DBHandleProvider::GetInst(uid_).GetParserDBPath(pid_);
   } else if (db_type_ == DB_TYPE_FILE_CERTDB) {
-    db_path.emplace_back(DBHandleProvider::GetInst(uid_).GetCertDBPath(pid_));
+    db_path.emplace_back(std::make_pair(DBHandleProvider::GetInst(uid_).GetCertDBPath(pid_), uid_));
   }
 
   return db_path;
@@ -247,17 +247,20 @@ bool AbstractDBHandler::Connect() {
   int ret = 0;
   sqlite3* db;
   for (auto dbpath : dbpath_list) {
-    if (op_type_ == OPERATION_TYPE_READ)
-      ret = __open_read_db(dbpath.c_str(), &db, SQLITE_OPEN_READONLY |
+    if (op_type_ == OPERATION_TYPE_READ) {
+      ret = __open_read_db(dbpath.first.c_str(), &db, SQLITE_OPEN_READONLY |
           SQLITE_OPEN_URI);
-    else
-      ret = __open_write_db(uid_, dbpath.c_str(), &db,
+    } else {
+      if (dbpath.second != uid_)
+        continue;
+      ret = __open_write_db(uid_, dbpath.first.c_str(), &db,
           SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
-    // TODO: if write request has received, only one database should be delivered
+    }
+
     if (ret != SQLITE_OK)
       return false;
 
-    db_handle_list_.emplace_back(db);
+    db_handle_list_.emplace_back(std::make_pair(db, dbpath.second));
   }
 
   return true;
@@ -277,7 +280,7 @@ bool AbstractDBHandler::Connect() {
 */
 }
 
-std::vector<sqlite3*> AbstractDBHandler::GetConnection() {
+std::vector<std::pair<sqlite3*, uid_t>> AbstractDBHandler::GetConnection() {
   return db_handle_list_;
 }
 
