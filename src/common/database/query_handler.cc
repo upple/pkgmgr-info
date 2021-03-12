@@ -37,7 +37,7 @@ std::string QueryHandler::GetString() { return std::string(); }
 int QueryHandler::GetInt() { return 0; }
 int QueryHandler::GetRecordCount() { return 0; }
 
-std::vector<std::vector<std::string>>&& QueryHandler::GetResult() {
+std::vector<std::vector<std::string>> QueryHandler::GetResult() {
   return std::move(result_);
 }
 

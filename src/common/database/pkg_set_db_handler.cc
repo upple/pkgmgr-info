@@ -34,7 +34,7 @@ void PkgSetDBHandler::SetPkgInfo(package_x* package) { package_ = package; }
 void PkgSetDBHandler::SetPkgID(std::string pkgid) { pkgid = std::move(pkgid); }
 void PkgSetDBHandler::SetWriteType(WriteType write_type) { write_type_ = write_type; }
 
-std::vector<std::vector<std::string>>&& PkgSetDBHandler::GetResult() {
+std::vector<std::vector<std::string>> PkgSetDBHandler::GetResult() {
   return std::move(result_);
 }
 

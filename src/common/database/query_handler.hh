@@ -44,7 +44,7 @@ class EXPORT_API QueryHandler : public AbstractDBHandler{
   int GetInt();
   int GetRecordCount();
   int Execute() override;
-  std::vector<std::vector<std::string>>&& GetResult();
+  std::vector<std::vector<std::string>> GetResult();
 
  private:
   uid_t uid_;

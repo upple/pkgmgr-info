@@ -49,7 +49,7 @@ class EXPORT_API PkgSetDBHandler : public AbstractDBHandler{
   void SetPkgID(std::string pkgid);
   void SetWriteType(WriteType write_type);
   int Execute() override;
-  std::vector<std::vector<std::string>>&& GetResult();
+  std::vector<std::vector<std::string>> GetResult();
 
  private:
   std::string pkgid_;
