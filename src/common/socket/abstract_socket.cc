@@ -21,7 +21,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#include "debug.h"
+#include "pkgmgrinfo_debug.h"
 #include "abstract_socket.hh"
 
 namespace pkgmgr_common {

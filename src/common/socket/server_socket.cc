@@ -22,7 +22,7 @@
 #include <sys/un.h>
 #include <unistd.h>
 
-#include "debug.h"
+#include "pkgmgrinfo_debug.h"
 #include "server_socket.hh"
 
 namespace pkgmgr_common {

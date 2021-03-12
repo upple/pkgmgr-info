@@ -22,7 +22,7 @@
 #include <unistd.h>
 
 #include "client_socket.hh"
-#include "dlog.h"
+#include "pkgmgrinfo_debug.h"
 
 namespace pkgmgr_common {
 namespace socket {
