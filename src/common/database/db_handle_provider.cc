@@ -14,16 +14,18 @@
  * limitations under the License.
  */
 
+#include "db_handle_provider.hh"
+
 #include <sys/types.h>
 
 #include <tzplatform_config.h>
 
-#include "db_handle_provider.hh"
-#include "pkgmgr-info.h"
-#include "pkgmgrinfo_debug.h"
-
 #include <algorithm>
 #include <vector>
+
+#include "pkgmgrinfo_debug.h"
+#include "pkgmgr-info.h"
+
 
 #ifdef LOG_TAG
 #undef LOG_TAG
@@ -53,7 +55,8 @@ std::unordered_map<uid_t, std::unique_ptr<DBHandleProvider>>
     DBHandleProvider::provider_;
 bool DBHandleProvider::is_memory_global_ = false;
 std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*>
-    DBHandleProvider::global_parser_memory_db_handle_(nullptr, sqlite3_close_v2);
+    DBHandleProvider::global_parser_memory_db_handle_(
+        nullptr, sqlite3_close_v2);
 std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*>
     DBHandleProvider::cert_memory_db_handle_(nullptr, sqlite3_close_v2);
 std::string DBHandleProvider::global_parser_memory_db_path_ =
@@ -91,14 +94,14 @@ DBHandleProvider& DBHandleProvider::GetInst(uid_t uid) {
   std::unique_lock<std::mutex> u(singleton_lock);
   uid = ConvertUID(uid);
   auto& prov = provider_[uid];
-  if (prov == nullptr) {
+  if (prov == nullptr)
     prov.reset(new DBHandleProvider(uid));
-  }
 
   return *prov;
 }
 
-std::vector<std::pair<std::string, uid_t>> DBHandleProvider::GetParserDBPath(pid_t pid) {
+std::vector<std::pair<std::string, uid_t>> DBHandleProvider::GetParserDBPath(
+    pid_t pid) {
   std::unique_lock<std::recursive_mutex> u(lock_);
   std::unique_lock<std::recursive_mutex> gu(global_lock_);
   std::vector<std::pair<std::string, uid_t>> db_path_list;
@@ -108,11 +111,13 @@ std::vector<std::pair<std::string, uid_t>> DBHandleProvider::GetParserDBPath(pid
   if (is_memory_ && pid_list_.find(pid) == pid_list_.end()) {
     if (uid_ > REGULAR_USER)
       db_path_list.emplace_back(std::make_pair(parser_memory_db_path_, uid_));
-    db_path_list.emplace_back(std::make_pair(global_parser_memory_db_path_, GetGlobalUID()));
+    db_path_list.emplace_back(
+        std::make_pair(global_parser_memory_db_path_, GetGlobalUID()));
   } else {
     if (uid_ > REGULAR_USER)
       db_path_list.emplace_back(std::make_pair(parser_file_db_path_, uid_));
-    db_path_list.emplace_back(std::make_pair(global_parser_file_db_path_, GetGlobalUID()));
+    db_path_list.emplace_back(
+        std::make_pair(global_parser_file_db_path_, GetGlobalUID()));
   }
 
   if (db_path_list.size() == 1) {
@@ -131,11 +136,10 @@ std::string DBHandleProvider::GetCertDBPath(pid_t pid) {
   if (is_memory_ != is_memory_global_)
     SetMemoryMode(pid, is_memory_global_);
 
-  if (is_memory_ && pid_list_.find(pid) == pid_list_.end()) {
-     return cert_memory_db_path_;
-  } else {
-     return cert_file_db_path_;
-  }
+  if (is_memory_ && pid_list_.find(pid) == pid_list_.end())
+    return cert_memory_db_path_;
+  else
+    return cert_file_db_path_;
 }
 
 sqlite3* DBHandleProvider::GetMemoryDBHandle(const std::string& filedb_path,
@@ -185,8 +189,8 @@ void DBHandleProvider::SetMemoryMode(pid_t pid, bool flag) {
       parser_memory_db_handle_.reset(parser_db);
 
     if (is_memory_ == is_memory_global_) {  /* first call */
-      sqlite3* global_parser_file_db = GetMemoryDBHandle(global_parser_file_db_path_,
-          global_parser_memory_db_path_);
+      sqlite3* global_parser_file_db = GetMemoryDBHandle(
+          global_parser_file_db_path_, global_parser_memory_db_path_);
       if (global_parser_file_db)
         global_parser_memory_db_handle_.reset(global_parser_file_db);
       sqlite3* cert_db = GetMemoryDBHandle(cert_file_db_path_,

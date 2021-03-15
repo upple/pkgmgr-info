@@ -14,10 +14,11 @@
  * limitations under the License.
  */
 
-#include "db_handle_provider.hh"
 #include "cert_set_db_handler.hh"
 
 #include <vector>
+
+#include "db_handle_provider.hh"
 
 #include "pkgmgrinfo_internal.h"
 

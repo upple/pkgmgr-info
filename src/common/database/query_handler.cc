@@ -55,7 +55,7 @@ int QueryHandler::Execute() {
   std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
   if (GetOpType() == OPERATION_TYPE_READ) {
     for (auto& conn : conn_list) {
-      GList* list =nullptr;
+      GList* list = nullptr;
       int row = 0;
       int col = 0;
 

@@ -33,7 +33,7 @@ gboolean _move_func(gpointer key, gpointer value, gpointer user_data) {
 }
 
 void __free_applications(gpointer data) {
-  pkgmgrinfo_basic_free_application((application_x*)data);
+  pkgmgrinfo_basic_free_application(reinterpret_cast<application_x*>(data));
 }
 
 }  // namespace
