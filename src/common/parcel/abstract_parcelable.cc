@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include "abstract_parcelable.hh"
 
 #include <cstring>
@@ -43,7 +44,8 @@ void AbstractParcelable::WriteInt(tizen_base::Parcel* parcel, int i) const {
   parcel->WriteInt32(i);
 }
 
-void AbstractParcelable::WriteString(tizen_base::Parcel* parcel, const char* str) const {
+void AbstractParcelable::WriteString(tizen_base::Parcel* parcel,
+    const char* str) const {
   if (str == nullptr) {
     parcel->WriteBool(true);
     return;

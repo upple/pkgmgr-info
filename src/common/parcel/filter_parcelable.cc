@@ -42,7 +42,6 @@ FilterParcelable::~FilterParcelable() {
 
   if (filter_ != nullptr)
     pkgmgrinfo_pkginfo_filter_destroy(filter_);
-
 }
 
 const pkgmgrinfo_filter_x *FilterParcelable::GetFilter() { return filter_; }

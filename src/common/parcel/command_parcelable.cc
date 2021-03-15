@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include "command_parcelable.hh"
 
 #include <vector>
@@ -22,7 +23,8 @@
 namespace pkgmgr_common {
 namespace parcel {
 CommandParcelable::CommandParcelable()
-    : AbstractParcelable(0, ParcelableType::Command), uid_(0), cmd_(CommandType::Unknown) {}
+    : AbstractParcelable(0, ParcelableType::Command),
+    uid_(0), cmd_(CommandType::Unknown) {}
 
 CommandParcelable::CommandParcelable(uid_t uid, CommandType cmd)
     : AbstractParcelable(0, ParcelableType::Command), uid_(uid), cmd_(cmd) {}

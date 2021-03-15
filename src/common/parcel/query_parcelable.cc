@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include "query_parcelable.hh"
 
 #include <vector>
@@ -25,15 +26,23 @@ namespace pkgmgr_common {
 namespace parcel {
 
 QueryParcelable::QueryParcelable()
-    : AbstractParcelable(0, ParcelableType::Query), db_type_(AbstractDBHandler::DBType::DB_TYPE_NONE), op_type_(AbstractDBHandler::OperationType::OPERATION_TYPE_NONE) {}
+    : AbstractParcelable(0, ParcelableType::Query),
+    db_type_(AbstractDBHandler::DBType::DB_TYPE_NONE),
+    op_type_(AbstractDBHandler::OperationType::OPERATION_TYPE_NONE) {}
 
 
 QueryParcelable::QueryParcelable(uid_t uid, std::string query,
-    AbstractDBHandler::DBType db_type, AbstractDBHandler::OperationType op_type)
-    : AbstractParcelable(0, ParcelableType::Query), queries_(std::vector<std::string>{query}), db_type_(db_type), op_type_(op_type) {}
+    AbstractDBHandler::DBType db_type,
+    AbstractDBHandler::OperationType op_type)
+    : AbstractParcelable(0, ParcelableType::Query),
+    queries_(std::vector<std::string>{query}),
+    db_type_(db_type), op_type_(op_type) {}
 
-QueryParcelable::QueryParcelable(uid_t uid, std::vector<std::string> queries, AbstractDBHandler::DBType db_type, AbstractDBHandler::OperationType op_type)
-    : AbstractParcelable(uid, ParcelableType::Query), queries_(queries), db_type_(db_type), op_type_(op_type) {}
+QueryParcelable::QueryParcelable(uid_t uid, std::vector<std::string> queries,
+    AbstractDBHandler::DBType db_type,
+    AbstractDBHandler::OperationType op_type)
+    : AbstractParcelable(uid, ParcelableType::Query),
+    queries_(queries), db_type_(db_type), op_type_(op_type) {}
 
 void QueryParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);

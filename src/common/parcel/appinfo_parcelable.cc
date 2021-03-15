@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include "appinfo_parcelable.hh"
 
 #include <vector>
@@ -22,7 +23,8 @@
 namespace pkgmgr_common {
 namespace parcel {
 
-void AppInfoParcelable::WriteLabel(tizen_base::Parcel* parcel, GList* label) const {
+void AppInfoParcelable::WriteLabel(tizen_base::Parcel* parcel,
+    GList* label) const {
   int size = g_list_length(label);
   WriteInt(parcel, size);
 
@@ -34,7 +36,8 @@ void AppInfoParcelable::WriteLabel(tizen_base::Parcel* parcel, GList* label) con
   }
 }
 
-void AppInfoParcelable::WriteIcon(tizen_base::Parcel* parcel, GList* icon) const {
+void AppInfoParcelable::WriteIcon(tizen_base::Parcel* parcel,
+    GList* icon) const {
   int size = g_list_length(icon);
   WriteInt(parcel, size);
 
@@ -48,7 +51,8 @@ void AppInfoParcelable::WriteIcon(tizen_base::Parcel* parcel, GList* icon) const
     WriteString(parcel, ptr->dpi);
   }
 }
-void AppInfoParcelable::WriteImage(tizen_base::Parcel* parcel, GList* image) const {
+void AppInfoParcelable::WriteImage(tizen_base::Parcel* parcel,
+    GList* image) const {
   int size = g_list_length(image);
   WriteInt(parcel, size);
 
@@ -59,14 +63,16 @@ void AppInfoParcelable::WriteImage(tizen_base::Parcel* parcel, GList* image) con
     WriteString(parcel, ptr->section);
   }
 }
-void AppInfoParcelable::WriteCategory(tizen_base::Parcel* parcel, GList* category) const {
+void AppInfoParcelable::WriteCategory(tizen_base::Parcel* parcel,
+    GList* category) const {
   int size = g_list_length(category);
   WriteInt(parcel, size);
   for (GList* tmp = category; tmp; tmp = tmp->next) {
     WriteString(parcel, reinterpret_cast<char *>(tmp->data));
   }
 }
-void AppInfoParcelable::WriteMetadata(tizen_base::Parcel* parcel, GList* metadata) const {
+void AppInfoParcelable::WriteMetadata(tizen_base::Parcel* parcel,
+    GList* metadata) const {
   int size = g_list_length(metadata);
   WriteInt(parcel, size);
 
@@ -77,55 +83,20 @@ void AppInfoParcelable::WriteMetadata(tizen_base::Parcel* parcel, GList* metadat
   }
 }
 
-void AppInfoParcelable::WritePermission(tizen_base::Parcel* parcel, GList* permission) const {
-//   int size = g_list_length(permission);
-//    WriteInt(parcel, size);
-//
-//   for (GList* tmp = permission; tmp; tmp = tmp->next) {
-//     label_x* ptr = reinterpret_cast<label_x*>(tmp->data);
-//     ReadString(&label->lang);
-//     ReadString(&label->name);
-//     ReadString(&label->text);
-//   }
-}
+void AppInfoParcelable::WritePermission(tizen_base::Parcel* parcel,
+    GList* permission) const {}
 
-void AppInfoParcelable::WriteLaunchConditions(tizen_base::Parcel* parcel, GList* launchconditions) const {
-//  int size = g_list_length(launchconditions);
-//    WriteInt(parcel, size);
-//
-//  for (GList* tmp = launchconditions; tmp; tmp = tmp->next) {
-//    label_x* ptr = reinterpret_cast<label_x*>(tmp->data);
-//    ReadString(&label->lang);
-//    ReadString(&label->name);
-//    ReadString(&label->text);
-//  }
-}
+void AppInfoParcelable::WriteLaunchConditions(tizen_base::Parcel* parcel,
+    GList* launchconditions) const {}
 
-void AppInfoParcelable::WriteNotification(tizen_base::Parcel* parcel, GList* notification) const {
-//  int size = g_list_length(notification);
-//    WriteInt(parcel, size);
-//
-//  for (GList* tmp = notification; tmp; tmp = tmp->next) {
-//    label_x* ptr = reinterpret_cast<label_x*>(tmp->data);
-//    ReadString(&label->lang);
-//    ReadString(&label->name);
-//    ReadString(&label->text);
-//  }
-}
+void AppInfoParcelable::WriteNotification(tizen_base::Parcel* parcel,
+    GList* notification) const {}
 
-void AppInfoParcelable::WriteDatashare(tizen_base::Parcel* parcel, GList* datashare) const {
-//  int size = g_list_length(datashare);
-//    WriteInt(parcel, size);
-//
-//  for (GList* tmp = datashare; tmp; tmp = tmp->next) {
-//    label_x* ptr = reinterpret_cast<label_x*>(tmp->data);
-//    ReadString(&label->lang);
-//    ReadString(&label->name);
-//    ReadString(&label->text);
-//  }
-}
+void AppInfoParcelable::WriteDatashare(tizen_base::Parcel* parcel,
+    GList* datashare) const {}
 
-void AppInfoParcelable::WriteDatacontrol(tizen_base::Parcel* parcel, GList* datacontrol) const {
+void AppInfoParcelable::WriteDatacontrol(tizen_base::Parcel* parcel,
+    GList* datacontrol) const {
   int size = g_list_length(datacontrol);
   WriteInt(parcel, size);
 
@@ -141,14 +112,16 @@ void AppInfoParcelable::WriteDatacontrol(tizen_base::Parcel* parcel, GList* data
   }
 }
 
-void AppInfoParcelable::WriteBackgroundCategory(tizen_base::Parcel* parcel, GList* backgroundcategory) const {
+void AppInfoParcelable::WriteBackgroundCategory(tizen_base::Parcel* parcel,
+    GList* backgroundcategory) const {
   int size = g_list_length(backgroundcategory);
   WriteInt(parcel, size);
   for (GList* tmp = backgroundcategory; tmp; tmp = tmp->next)
     WriteString(parcel, reinterpret_cast<char *>(tmp->data));
 }
 
-void AppInfoParcelable::WriteAppcontrol(tizen_base::Parcel* parcel, GList* appcontrol) const {
+void AppInfoParcelable::WriteAppcontrol(tizen_base::Parcel* parcel,
+    GList* appcontrol) const {
   int size = g_list_length(appcontrol);
   WriteInt(parcel, size);
 
@@ -165,7 +138,8 @@ void AppInfoParcelable::WriteAppcontrol(tizen_base::Parcel* parcel, GList* appco
   }
 }
 
-void AppInfoParcelable::WriteSplashscreens(tizen_base::Parcel* parcel, GList* splashscreens) const {
+void AppInfoParcelable::WriteSplashscreens(tizen_base::Parcel* parcel,
+    GList* splashscreens) const {
   int size = g_list_length(splashscreens);
   WriteInt(parcel, size);
 
@@ -226,7 +200,8 @@ void AppInfoParcelable::ReadImage(tizen_base::Parcel* parcel, GList** list) {
   }
 }
 
-void AppInfoParcelable::ReadCategory(tizen_base::Parcel* parcel, GList** list) {
+void AppInfoParcelable::ReadCategory(tizen_base::Parcel* parcel,
+    GList** list) {
   int size = 0;
   ReadInt(parcel, &size);
 
@@ -237,12 +212,14 @@ void AppInfoParcelable::ReadCategory(tizen_base::Parcel* parcel, GList** list) {
   }
 }
 
-void AppInfoParcelable::ReadMetadata(tizen_base::Parcel* parcel, GList** list) {
+void AppInfoParcelable::ReadMetadata(tizen_base::Parcel* parcel,
+    GList** list) {
   int size = 0;
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    metadata_x* metadata = reinterpret_cast<metadata_x*>(calloc(1, sizeof(metadata_x)));
+    metadata_x* metadata =
+        reinterpret_cast<metadata_x*>(calloc(1, sizeof(metadata_x)));
     ReadString(parcel, &metadata->key);
     ReadString(parcel, &metadata->value);
 
@@ -250,68 +227,26 @@ void AppInfoParcelable::ReadMetadata(tizen_base::Parcel* parcel, GList** list) {
   }
 }
 
-void AppInfoParcelable::ReadPermission(tizen_base::Parcel* parcel, GList** list) {
-//  int size = 0;
-//  ReadInt(parcel, &size);
-//
-//   for (int i = 0; i < size; ++i) {
-//     label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
-//     ReadString(parcel, &label->lang);
-//     ReadString(parcel, &label->name);
-//     ReadString(parcel, &label->text);
-//
-//     *list = g_list_append(*list, label);
-//   }
-}
+void AppInfoParcelable::ReadPermission(
+    tizen_base::Parcel* parcel, GList** list) {}
 
-void AppInfoParcelable::ReadLaunchConditions(tizen_base::Parcel* parcel, GList** list) {
-//  int size = 0;
-//  ReadInt(parcel, &size);
-//
-//  for (int i = 0; i < size; ++i) {
-//    label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
-//    ReadString(parcel, &label->lang);
-//    ReadString(parcel, &label->name);
-//    ReadString(parcel, &label->text);
-//
-//    *list = g_list_append(*list, label);
-//  }
-}
+void AppInfoParcelable::ReadLaunchConditions(
+    tizen_base::Parcel* parcel, GList** list) {}
 
-void AppInfoParcelable::ReadNotification(tizen_base::Parcel* parcel, GList** list) {
-//  int size = 0;
-//  ReadInt(parcel, &size);
-//
-//  for (int i = 0; i < size; ++i) {
-//    label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
-//    ReadString(parcel, &label->lang);
-//    ReadString(parcel, &label->name);
-//    ReadString(parcel, &label->text);
-//
-//    *list = g_list_append(*list, label);
-//  }
-}
+void AppInfoParcelable::ReadNotification(
+    tizen_base::Parcel* parcel, GList** list) {}
 
-void AppInfoParcelable::ReadDatashare(tizen_base::Parcel* parcel, GList** list) {
-//  int size = 0;
-//  ReadInt(parcel, &size);
-//
-//  for (int i = 0; i < size; ++i) {
-//    label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
-//    ReadString(parcel, &label->lang);
-//    ReadString(parcel, &label->name);
-//    ReadString(parcel, &label->text);
-//
-//    *list = g_list_append(*list, label);
-//  }
-}
+void AppInfoParcelable::ReadDatashare(
+    tizen_base::Parcel* parcel, GList** list) {}
 
-void AppInfoParcelable::ReadDatacontrol(tizen_base::Parcel* parcel, GList** list) {
+void AppInfoParcelable::ReadDatacontrol(
+    tizen_base::Parcel* parcel, GList** list) {
   int size = 0;
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    datacontrol_x* datacontrol = reinterpret_cast<datacontrol_x*>(calloc(1, sizeof(datacontrol_x)));
+    datacontrol_x* datacontrol =
+        reinterpret_cast<datacontrol_x*>(calloc(1, sizeof(datacontrol_x)));
     ReadString(parcel, &datacontrol->providerid);
     ReadString(parcel, &datacontrol->access);
     ReadString(parcel, &datacontrol->type);
@@ -321,13 +256,15 @@ void AppInfoParcelable::ReadDatacontrol(tizen_base::Parcel* parcel, GList** list
     for (int i = 0; i < privilege_size; ++i) {
       char *privilege = nullptr;
       ReadString(parcel, &privilege);
-      datacontrol->privileges = g_list_append(datacontrol->privileges, privilege);
+      datacontrol->privileges =
+          g_list_append(datacontrol->privileges, privilege);
     }
 
     *list = g_list_append(*list, datacontrol);
   }
 }
-void AppInfoParcelable::ReadBackgroundCategory(tizen_base::Parcel* parcel, GList** list) {
+void AppInfoParcelable::ReadBackgroundCategory(
+    tizen_base::Parcel* parcel, GList** list) {
   int size = 0;
   ReadInt(parcel, &size);
 
@@ -337,12 +274,14 @@ void AppInfoParcelable::ReadBackgroundCategory(tizen_base::Parcel* parcel, GList
     *list = g_list_append(*list, category);
   }
 }
-void AppInfoParcelable::ReadAppcontrol(tizen_base::Parcel* parcel, GList** list) {
+void AppInfoParcelable::ReadAppcontrol(
+    tizen_base::Parcel* parcel, GList** list) {
   int size = 0;
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    appcontrol_x* appcontrol = reinterpret_cast<appcontrol_x*>(calloc(1, sizeof(appcontrol_x)));
+    appcontrol_x* appcontrol =
+        reinterpret_cast<appcontrol_x*>(calloc(1, sizeof(appcontrol_x)));
     ReadString(parcel, &appcontrol->operation);
     ReadString(parcel, &appcontrol->uri);
     ReadString(parcel, &appcontrol->mime);
@@ -353,18 +292,21 @@ void AppInfoParcelable::ReadAppcontrol(tizen_base::Parcel* parcel, GList** list)
     for (int i = 0; i < privilege_len; ++i) {
       char *privilege = nullptr;
       ReadString(parcel, &privilege);
-      appcontrol->privileges = g_list_append(appcontrol->privileges, privilege);
+      appcontrol->privileges =
+          g_list_append(appcontrol->privileges, privilege);
     }
 
     *list = g_list_append(*list, appcontrol);
   }
 }
-void AppInfoParcelable::ReadSplashscreens(tizen_base::Parcel* parcel, GList** list) {
+void AppInfoParcelable::ReadSplashscreens(
+    tizen_base::Parcel* parcel, GList** list) {
   int size = 0;
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    splashscreen_x* splashscreen = reinterpret_cast<splashscreen_x*>(calloc(1, sizeof(splashscreen_x)));
+    splashscreen_x* splashscreen =
+        reinterpret_cast<splashscreen_x*>(calloc(1, sizeof(splashscreen_x)));
     ReadString(parcel, &splashscreen->src);
     ReadString(parcel, &splashscreen->type);
     ReadString(parcel, &splashscreen->dpi);
@@ -380,8 +322,10 @@ void AppInfoParcelable::ReadSplashscreens(tizen_base::Parcel* parcel, GList** li
 AppInfoParcelable::AppInfoParcelable()
     : AbstractParcelable(0, ParcelableType::AppInfo), auto_release_(true) {}
 
-AppInfoParcelable::AppInfoParcelable(int ret, std::vector<application_x *>&& app_list, bool auto_release)
-    : AbstractParcelable(0, ParcelableType::AppInfo, ret), app_list_(std::move(app_list)), auto_release_(auto_release) {}
+AppInfoParcelable::AppInfoParcelable(int ret,
+    std::vector<application_x *>&& app_list, bool auto_release)
+    : AbstractParcelable(0, ParcelableType::AppInfo, ret),
+    app_list_(std::move(app_list)), auto_release_(auto_release) {}
 
 AppInfoParcelable::~AppInfoParcelable() {
   if (!auto_release_)
@@ -459,10 +403,6 @@ application_x *AppInfoParcelable::ReadApplication(tizen_base::Parcel* parcel) {
   ReadImage(parcel, &application->image);
   ReadCategory(parcel, &application->category);
   ReadMetadata(parcel, &application->metadata);
-  //ReadPermission(parcel, &application->permission);
-  //ReadLaunchConditions(parcel, &application->launchconditions);
-  //ReadNotification(parcel, &application->notification);
-  //ReadDatashare(parcel, &application->datashare);
   ReadDatacontrol(parcel, &application->datacontrol);
   ReadBackgroundCategory(parcel, &application->background_category);
   ReadAppcontrol(parcel, &application->appcontrol);
@@ -471,7 +411,8 @@ application_x *AppInfoParcelable::ReadApplication(tizen_base::Parcel* parcel) {
   return application;
 }
 
-bool AppInfoParcelable::WriteApplication(tizen_base::Parcel* parcel, application_x *application) const {
+bool AppInfoParcelable::WriteApplication(tizen_base::Parcel* parcel,
+    application_x *application) const {
   WriteString(parcel, application->appid);
   WriteString(parcel, application->exec);
   WriteString(parcel, application->nodisplay);
@@ -528,10 +469,6 @@ bool AppInfoParcelable::WriteApplication(tizen_base::Parcel* parcel, application
   WriteImage(parcel, application->image);
   WriteCategory(parcel, application->category);
   WriteMetadata(parcel, application->metadata);
-  //WritePermission(parcel, application->permission);
-  //WriteLaunchConditions(parcel, application->launchconditions);
-  //WriteNotification(parcel, application->notification);
-  //WriteDatashare(parcel, application->datashare);
   WriteDatacontrol(parcel, application->datacontrol);
   WriteBackgroundCategory(parcel, application->background_category);
   WriteAppcontrol(parcel, application->appcontrol);
@@ -544,9 +481,8 @@ void AppInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
   WriteInt(parcel, app_list_.size());
 
-  for (const auto app : app_list_) {
+  for (const auto app : app_list_)
     WriteApplication(parcel, app);
-  }
 }
 
 void AppInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
@@ -555,9 +491,8 @@ void AppInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
 
   ReadInt(parcel, &len);
 
-  for (int i = 0; i < len ; ++i) {
+  for (int i = 0; i < len ; ++i)
     app_list_.emplace_back(ReadApplication(parcel));
-  }
 }
 
 }  // namespace parcel
