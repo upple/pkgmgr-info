@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#ifndef __MANAGER_PKGINFO_MANAGER__
+#ifndef MANAGER_PKGINFO_MANAGER_H_
 #define __MANAGER_PKGINFO_MANAGER__
 
 #include <sys/types.h>
@@ -53,7 +53,8 @@ int _appinfo_get_datacontrol_privileges(
 		GList **privileges);
 
 int _appinfo_get_appcontrol_privileges(
-		const char *appid, const char *operation, uid_t uid, GList **privileges);
+		const char *appid, const char *operation, uid_t uid,
+		GList **privileges);
 
 int _plugininfo_get_appids(
 		const char *pkgid, const char *plugin_type,
@@ -82,9 +83,11 @@ int _parser_update_manifest_info(manifest_x *mfx, uid_t uid);
 
 int _parser_delete_manifest_info(manifest_x *mfx, uid_t uid);
 
-int _pkginfo_insert_certinfo(const char *pkgid, pkgmgr_certinfo_x* cert, uid_t uid);
+int _pkginfo_insert_certinfo(const char *pkgid, pkgmgr_certinfo_x* cert,
+		uid_t uid);
 
-int _pkginfo_get_certinfo(const char *pkgid, pkgmgr_certinfo_x* cert, uid_t uid);
+int _pkginfo_get_certinfo(const char *pkgid, pkgmgr_certinfo_x* cert,
+		uid_t uid);
 
 int _pkginfo_delete_certinfo(const char *pkgid);
 
