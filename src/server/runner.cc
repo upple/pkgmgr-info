@@ -33,7 +33,12 @@ namespace pkgmgr_server {
 
 static const std::string SOCK_PATH = "/run/pkgmgr-info-server";
 
-Runner::Runner(int thread_num) : sid_(-1), thread_num_(thread_num) {
+Runner::Runner(int thread_num) : sid_(-1) {
+  if (thread_num > std::thread::hardware_concurrency())
+    thread_num_ = std::thread::hardware_concurrency();
+  else
+    thread_num_ = thread_num;
+
   server_ = std::make_unique<pkgmgr_common::socket::ServerSocket>(SOCK_PATH);
   thread_pool_ = std::make_unique<WorkerThread>(thread_num_);
   sid_ = g_unix_fd_add(server_->GetFd(), G_IO_IN, OnReceiveRequest, this);

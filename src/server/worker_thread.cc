@@ -15,6 +15,8 @@
  */
 
 #include "worker_thread.hh"
+#include <sqlite3.h>
+#include <malloc.h>
 
 #include "pkgmgrinfo_debug.h"
 #include "get_appinfo_request_handler.hh"
@@ -136,6 +138,12 @@ void WorkerThread::Run() {
 }
 
 std::shared_ptr<PkgRequest> WorkerThread::PopQueue() {
+  static int cnt = 0;
+  if (++cnt % 50 == 0) { /* trim memory */
+    sqlite3_release_memory(-1);
+    malloc_trim(0);
+  }
+
   auto req = queue_.front();
   queue_.pop();
   return req;
