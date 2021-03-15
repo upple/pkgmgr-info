@@ -38,12 +38,12 @@ Runner::Runner(int thread_num) : sid_(-1), thread_num_(thread_num) {
   thread_pool_ = std::make_unique<WorkerThread>(thread_num_);
   sid_ = g_unix_fd_add(server_->GetFd(), G_IO_IN, OnReceiveRequest, this);
   vconf_notify_key_changed(VCONFKEY_LANGSET, OnLanguageChange, this);
-  char *locale = _get_system_locale();
-  if (locale == nullptr)
+  std::unique_ptr<char, decltype(std::free)*> locale(
+      _get_system_locale(), std::free);
+  if (locale.get() == nullptr)
     return;
 
-  thread_pool_->SetLocale(locale);
-  free(locale);
+  thread_pool_->SetLocale(locale.get());
   LOGI("Start Runner");
 }
 
@@ -84,12 +84,12 @@ int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
 
 void Runner::OnLanguageChange(keynode_t* key, void* user_data) {
   auto runner = static_cast<Runner*>(user_data);
-  char *locale = _get_system_locale();
-  if (locale == nullptr)
+  std::unique_ptr<char, decltype(std::free)*> locale(
+      _get_system_locale(), std::free);
+  if (locale.get() == nullptr)
     return;
 
-  runner->thread_pool_->SetLocale(locale);
-  free(locale);
+  runner->thread_pool_->SetLocale(locale.get());
 }
 
 bool Runner::QueueRequest(int client_fd) {
