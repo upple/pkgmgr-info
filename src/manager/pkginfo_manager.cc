@@ -768,7 +768,7 @@ extern "C" EXPORT_API int _pkginfo_set_usr_installed_storage(const char* pkgid,
   /* package_app_info table */
   query = sqlite3_mprintf(
       "UPDATE package_app_info SET app_installed_storage=%Q, "
-      "app_external_path=%Q WGERE package=%Q",
+      "app_external_path=%Q WHERE package=%Q",
       location_str, external_pkg_path, pkgid);
   queries.emplace_back(query);
   sqlite3_free(query);
