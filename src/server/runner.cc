@@ -34,8 +34,8 @@ namespace pkgmgr_server {
 static const std::string SOCK_PATH = "/run/pkgmgr-info-server";
 
 Runner::Runner(int thread_num) : sid_(-1) {
-  if (thread_num > std::thread::hardware_concurrency())
-    thread_num_ = std::thread::hardware_concurrency();
+  if (thread_num > static_cast<int>(std::thread::hardware_concurrency()))
+    thread_num_ = static_cast<int>(std::thread::hardware_concurrency());
   else
     thread_num_ = thread_num;
 
