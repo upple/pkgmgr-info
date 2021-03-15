@@ -160,8 +160,12 @@ bool PkgInfoClient::RequestHandlerDirectAccess() {
   tizen_base::Parcel p;
   p.WriteParcelable(*parcel_.get());
   std::vector<uint8_t> raw = p.GetRaw();
+  char *locale = _get_system_locale();
+  if (locale == nullptr)
+    return false;
 
-  handler->HandleRequest(&raw[0], raw.size(), vconf_get_str(VCONFKEY_LANGSET));
+  handler->HandleRequest(&raw[0], raw.size(), locale);
+  free(locale);
   auto result = handler->GetResult();
   if (result.size() == 0) return true;
 
