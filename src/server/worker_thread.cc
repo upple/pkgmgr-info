@@ -130,7 +130,7 @@ void WorkerThread::Run() {
       continue;
     }
 
-    std::vector<uint8_t> result_data = handler[type]->GetResult();
+    std::vector<uint8_t> result_data = handler[type]->ExtractResult();
     req->SendData(result_data.data(), result_data.size());
   }
 }

@@ -166,7 +166,7 @@ bool PkgInfoClient::RequestHandlerDirectAccess() {
 
   handler->HandleRequest(&raw[0], raw.size(), locale);
   free(locale);
-  auto result = handler->GetResult();
+  auto result = handler->ExtractResult();
   if (result.size() == 0) return true;
 
   result_parcel_.reset(pkgmgr_common::parcel::ParcelableFactory::GetInst()

@@ -21,7 +21,7 @@ class EXPORT_API GetDepinfoRequestHandler : public AbstractRequestHandler {
  public:
   bool HandleRequest(unsigned char* data, int size, std::string locale) override;
 
-  std::vector<uint8_t> GetResult() override;
+  std::vector<uint8_t> ExtractResult() override;
 
  private:
   std::shared_ptr<pkgmgr_common::parcel::DepInfoParcelable> result_;

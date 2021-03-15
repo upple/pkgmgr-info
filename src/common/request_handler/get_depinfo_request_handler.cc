@@ -45,11 +45,13 @@ bool GetDepinfoRequestHandler::HandleRequest(unsigned char* data, int size,
   return true;
 }
 
-std::vector<uint8_t> GetDepinfoRequestHandler::GetResult() {
+std::vector<uint8_t> GetDepinfoRequestHandler::ExtractResult() {
   tizen_base::Parcel parcel;
 
   parcel.WriteParcelable(*result_.get());
   std::vector<uint8_t> raw = parcel.GetRaw();
+
+  result_.reset();
 
   return raw;
 }
