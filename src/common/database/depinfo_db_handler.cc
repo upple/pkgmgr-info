@@ -58,6 +58,8 @@ int DepInfoGetDBHandler::Execute() {
   for (GList *tmp = list; tmp; tmp = tmp->next)
     dependency_list_.emplace_back(reinterpret_cast<dependency_x *>(tmp->data));
 
+  g_list_free(list);
+
   return ret;
 }
 
