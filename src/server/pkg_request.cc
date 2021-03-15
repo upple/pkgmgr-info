@@ -64,7 +64,7 @@ bool PkgRequest::ReceiveData() {
     request_type_ = pkgmgr_common::REQ_TYPE_NONE;
     return false;
   }
-  ret = socket_->ReceiveData((void*)data_, data_size_);
+  ret = socket_->ReceiveData(reinterpret_cast<void*>(data_), data_size_);
   if (ret < 0) {
     LOGE("Failed to ReceiveData");
     delete[] data_;

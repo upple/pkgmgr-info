@@ -60,7 +60,8 @@ bool WorkerThread::PushQueue(std::shared_ptr<PkgRequest> req) {
 }
 
 void WorkerThread::Run() {
-  std::unique_ptr<request_handler::AbstractRequestHandler> handler[pkgmgr_common::ReqType::MAX];
+  std::unique_ptr<request_handler::AbstractRequestHandler>
+      handler[pkgmgr_common::ReqType::MAX];
   handler[pkgmgr_common::ReqType::GET_PKG_INFO].reset(
       new request_handler::GetPkginfoRequestHandler());
   handler[pkgmgr_common::ReqType::GET_APP_INFO].reset(
@@ -93,7 +94,8 @@ void WorkerThread::Run() {
       continue;
     }
     pkgmgr_common::ReqType type = req->GetRequestType();
-    LOGD("Request type(%d), pid(%d)", static_cast<int>(type), req->GetSenderPID());
+    LOGD("Request type(%d), pid(%d)",
+        static_cast<int>(type), req->GetSenderPID());
     if (type <= pkgmgr_common::ReqType::REQ_TYPE_NONE
             || type >= pkgmgr_common::ReqType::MAX) {
       LOGE("Request type is invalid (%d)", static_cast<int>(type));

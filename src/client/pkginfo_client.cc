@@ -4,6 +4,11 @@
 
 #include "pkginfo_client.hh"
 
+#include <parcel.hh>
+#include <vconf.h>
+
+#include <string>
+
 #include "parcelable_factory.hh"
 #include "get_appinfo_request_handler.hh"
 #include "get_cert_request_handler.hh"
@@ -13,13 +18,8 @@
 #include "set_cert_request_handler.hh"
 #include "set_pkginfo_request_handler.hh"
 
-#include <parcel.hh>
-
-#include <vconf.h>
-
 #include "pkgmgrinfo_debug.h"
 
-#include <string>
 
 namespace pkgmgr_client {
 
