@@ -10,6 +10,8 @@
 #include "cert_set_db_handler.hh"
 #include "parcelable_factory.hh"
 
+#include "pkgmgrinfo_debug.h"
+
 namespace pcp = pkgmgr_common::parcel;
 namespace pcd = pkgmgr_common::database;
 
@@ -23,13 +25,17 @@ bool SetCertRequestHandler::HandleRequest(unsigned char* data, int size,
 
   if (abstract_parcel == nullptr ||
       abstract_parcel->GetType() != pcp::ParcelableType::CertInfo) {
-    // TODO: need to set result
+    _LOGE("Invalid parcel");
+    result_ = std::make_shared<pcp::ResultParcelable>(
+        PMINFO_R_ERROR, std::vector<std::vector<std::string>>{});
     return false;
   }
 
   auto* parcel = dynamic_cast<pcp::CertInfoParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
-    // TODO: need to set result
+    _LOGE("Parcel is empty");
+    result_ = std::make_shared<pcp::ResultParcelable>(
+        PMINFO_R_ERROR, std::vector<std::vector<std::string>>{});
     return false;
   }
 
@@ -40,7 +46,6 @@ bool SetCertRequestHandler::HandleRequest(unsigned char* data, int size,
   int ret = db.Execute();
   result_ = std::make_shared<pcp::ResultParcelable>(
       ret, std::vector<std::vector<std::string>>{});
-  // TODO: need to set result
 
   return true;
 }

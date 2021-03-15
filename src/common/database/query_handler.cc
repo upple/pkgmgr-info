@@ -91,7 +91,10 @@ int QueryHandler::Execute() {
 
     for (auto& conn : conn_list) {
       ret = execute_write_queries(conn.first, queries, query_.size());
-      // TODO: error check?
+      if (ret != PMINFO_R_OK) {
+        _LOGE("Failed to execute");
+        break;
+      }
     }
     free(queries);
     return ret;

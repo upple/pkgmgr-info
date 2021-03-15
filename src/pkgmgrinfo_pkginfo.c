@@ -1482,7 +1482,6 @@ static void __free_depends_on(gpointer data)
 	pkgmgrinfo_basic_free_dependency(dep);
 }
 
-// TODO: need to change this
 API int pkgmgrinfo_pkginfo_foreach_depends_on(pkgmgrinfo_pkginfo_h handle,
 		pkgmgrinfo_pkg_dependency_list_cb dependency_cb,
 		void *user_data)

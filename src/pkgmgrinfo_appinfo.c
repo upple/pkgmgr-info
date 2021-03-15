@@ -90,7 +90,6 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
 	if (list == NULL)
 		return PMINFO_R_ERROR;
 
-	// TODO: need to use pkginfo-client APIs
 	ret = _appinfo_get_applications(uid, uid, filter,
 			PMINFO_APPINFO_GET_ALL, list);
 	if (ret != PMINFO_R_OK) {
@@ -2340,7 +2339,6 @@ API int pkgmgrinfo_appinfo_usr_filter_count(pkgmgrinfo_appinfo_filter_h handle, 
 		}
 	}
 
-	// TODO: use pkginfo-client APIs
 	*count = g_hash_table_size(list);
 	g_hash_table_destroy(list);
 

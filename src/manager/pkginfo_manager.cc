@@ -89,7 +89,10 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
           ptr));
 
   auto result_list = return_parcel->ExtractPkgInfo();
-  // TODO: check noentry error has returned if size of result_list is 0
+  if (result_list.size() == 0) {
+    LOG(DEBUG) << "No packages meets given condition for user " << uid;
+    return PMINFO_R_ENOENT;
+  }
   for (auto &pkginfo : result_list)
     g_hash_table_insert(packages, (gpointer)pkginfo->package,
                         (gpointer)pkginfo);
