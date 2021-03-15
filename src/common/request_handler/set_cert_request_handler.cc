@@ -3,41 +3,44 @@
 // found in the LICENSE file.
 
 #include "set_cert_request_handler.hh"
-#include "parcelable_factory.hh"
-#include "certinfo_parcelable.hh"
-#include "cert_set_db_handler.hh"
 
 #include <string>
 
-using namespace pkgmgr_common::parcel;
-using namespace pkgmgr_common::database;
+#include "certinfo_parcelable.hh"
+#include "cert_set_db_handler.hh"
+#include "parcelable_factory.hh"
+
+namespace pcp = pkgmgr_common::parcel;
+namespace pcd = pkgmgr_common::database;
 
 namespace pkgmgr_server {
 namespace request_handler {
 
 bool SetCertRequestHandler::HandleRequest(unsigned char* data, int size,
                                           std::string locale) {
-  auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
+  auto abstract_parcel =
+      pcp::ParcelableFactory::GetInst().CreateParcel(data, size);
 
   if (abstract_parcel == nullptr ||
-      abstract_parcel->GetType() != ParcelableType::CertInfo) {
-    //need to set result
+      abstract_parcel->GetType() != pcp::ParcelableType::CertInfo) {
+    // TODO: need to set result
     return false;
   }
 
-  auto* parcel = dynamic_cast<CertInfoParcelable*>(abstract_parcel.get());
+  auto* parcel = dynamic_cast<pcp::CertInfoParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
-    //need to set result
+    // TODO: need to set result
     return false;
   }
 
-  CertSetDBHandler db(parcel->GetUid(), GetPID());
+  pcd::CertSetDBHandler db(parcel->GetUid(), GetPID());
   db.SetLocale(locale);
   db.SetCertHandle(const_cast<pkgmgr_certinfo_x*>(parcel->GetCertInfo()));
 
   int ret = db.Execute();
-  result_ = std::make_shared<ResultParcelable>(ret, std::vector<std::vector<std::string>>{});
-  //need to set result
+  result_ = std::make_shared<pcp::ResultParcelable>(
+      ret, std::vector<std::vector<std::string>>{});
+  // TODO: need to set result
 
   return true;
 }

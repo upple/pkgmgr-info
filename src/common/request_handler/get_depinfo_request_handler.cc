@@ -2,46 +2,49 @@
 // Use of this source code is governed by an apache-2.0 license that can be
 // found in the LICENSE file.
 
-#include "parcelable_factory.hh"
-#include "depinfo_parcelable.hh"
-#include "depinfo_db_handler.hh"
 #include "get_depinfo_request_handler.hh"
-
-#include "pkgmgrinfo_debug.h"
 
 #include <string>
 
-using namespace pkgmgr_common::parcel;
-using namespace pkgmgr_common::database;
+#include "depinfo_db_handler.hh"
+#include "depinfo_parcelable.hh"
+#include "parcelable_factory.hh"
+
+#include "pkgmgrinfo_debug.h"
+
+namespace pcp = pkgmgr_common::parcel;
+namespace pcd = pkgmgr_common::database;
 
 namespace pkgmgr_server {
 namespace request_handler {
 
 bool GetDepinfoRequestHandler::HandleRequest(unsigned char* data, int size,
                                              std::string locale) {
-  auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
+  auto abstract_parcel =
+      pcp::ParcelableFactory::GetInst().CreateParcel(data, size);
 
   if (abstract_parcel == nullptr ||
-      abstract_parcel->GetType() != ParcelableType::DepInfo) {
+      abstract_parcel->GetType() != pcp::ParcelableType::DepInfo) {
     _LOGE("Invalid parcel or type");
-    result_ = std::make_shared<DepInfoParcelable>(
+    result_ = std::make_shared<pcp::DepInfoParcelable>(
         PMINFO_R_ERROR, std::vector<dependency_x*>{});
     return false;
   }
 
-  auto* parcel = dynamic_cast<DepInfoParcelable*>(abstract_parcel.get());
+  auto* parcel = dynamic_cast<pcp::DepInfoParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
     _LOGE("Parcel is empty");
-    result_ = std::make_shared<DepInfoParcelable>(
+    result_ = std::make_shared<pcp::DepInfoParcelable>(
         PMINFO_R_ERROR, std::vector<dependency_x*>{});
     return false;
   }
 
-  DepInfoGetDBHandler db(parcel->GetUid(), GetPID());
+  pcd::DepInfoGetDBHandler db(parcel->GetUid(), GetPID());
   db.SetPkgID(parcel->GetPkgID());
   int ret = db.Execute();
 
-  result_ = std::make_shared<DepInfoParcelable>(ret, db.GetDependencyList());
+  result_ = std::make_shared<pcp::DepInfoParcelable>(
+      ret, db.GetDependencyList());
   return true;
 }
 

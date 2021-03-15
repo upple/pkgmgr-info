@@ -3,46 +3,48 @@
 // found in the LICENSE file.
 
 #include "get_cert_request_handler.hh"
-#include "parcelable_factory.hh"
-#include "cert_get_db_handler.hh"
-
-#include "pkgmgrinfo_debug.h"
 
 #include <string>
 
-using namespace pkgmgr_common::parcel;
-using namespace pkgmgr_common::database;
+#include "cert_get_db_handler.hh"
+#include "parcelable_factory.hh"
+
+#include "pkgmgrinfo_debug.h"
+
+namespace pcp = pkgmgr_common::parcel;
+namespace pcd = pkgmgr_common::database;
 
 namespace pkgmgr_server {
 namespace request_handler {
 
 bool GetCertRequestHandler::HandleRequest(unsigned char* data, int size,
                                           std::string locale) {
-  auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
+  auto abstract_parcel =
+      pcp::ParcelableFactory::GetInst().CreateParcel(data, size);
 
   if (abstract_parcel == nullptr ||
-      abstract_parcel->GetType() != ParcelableType::CertInfo) {
+      abstract_parcel->GetType() != pcp::ParcelableType::CertInfo) {
     _LOGE("Invalid parcel or type");
-    result_ = std::make_shared<CertInfoParcelable>(
+    result_ = std::make_shared<pcp::CertInfoParcelable>(
         PMINFO_R_ERROR, nullptr);
     return false;
   }
 
-  auto* parcel = dynamic_cast<CertInfoParcelable*>(abstract_parcel.get());
+  auto* parcel = dynamic_cast<pcp::CertInfoParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
     _LOGE("Parcel is empty");
-    result_ = std::make_shared<CertInfoParcelable>(
+    result_ = std::make_shared<pcp::CertInfoParcelable>(
         PMINFO_R_ERROR, nullptr);
     return false;
   }
 
-  CertGetDBHandler db(parcel->GetUid(), GetPID());
+  pcd::CertGetDBHandler db(parcel->GetUid(), GetPID());
   db.SetLocale(locale);
   db.SetPkgID(parcel->GetPkgId());
 
   int ret = db.Execute();
 
-  result_ = std::make_shared<CertInfoParcelable>(ret, db.GetCertHandle());
+  result_ = std::make_shared<pcp::CertInfoParcelable>(ret, db.GetCertHandle());
 
   return true;
 }

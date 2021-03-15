@@ -3,48 +3,50 @@
 // found in the LICENSE file.
 
 #include "query_request_handler.hh"
-#include "parcelable_factory.hh"
-#include "query_parcelable.hh"
-#include "query_handler.hh"
-
-#include "pkgmgrinfo_debug.h"
 
 #include <string>
 
-using namespace pkgmgr_common::parcel;
-using namespace pkgmgr_common::database;
+#include "parcelable_factory.hh"
+#include "query_handler.hh"
+#include "query_parcelable.hh"
+
+#include "pkgmgrinfo_debug.h"
+
+namespace pcp = pkgmgr_common::parcel;
+namespace pcd = pkgmgr_common::database;
 
 namespace pkgmgr_server {
 namespace request_handler {
 
 bool QueryRequestHandler::HandleRequest(unsigned char* data, int size,
                                         std::string locale) {
-  auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
+  auto abstract_parcel =
+      pcp::ParcelableFactory::GetInst().CreateParcel(data, size);
 
   if (abstract_parcel == nullptr ||
-      abstract_parcel->GetType() != ParcelableType::Query) {
+      abstract_parcel->GetType() != pcp::ParcelableType::Query) {
     _LOGE("Invalid parcel or type");
-    result_ = std::make_shared<ResultParcelable>(
+    result_ = std::make_shared<pcp::ResultParcelable>(
         PMINFO_R_ERROR, std::vector<std::vector<std::string>>{});
     return false;
   }
 
-  auto* parcel = dynamic_cast<QueryParcelable*>(abstract_parcel.get());
+  auto* parcel = dynamic_cast<pcp::QueryParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
     _LOGE("Parcel is empty");
-    result_ = std::make_shared<ResultParcelable>(
+    result_ = std::make_shared<pcp::ResultParcelable>(
         PMINFO_R_ERROR, std::vector<std::vector<std::string>>{});
     return false;
   }
 
-  QueryHandler db(parcel->GetUid(), GetPID());
+  pcd::QueryHandler db(parcel->GetUid(), GetPID());
   db.SetLocale(locale);
   db.SetQuery(parcel->GetQueries());
   db.SetDBType(parcel->GetDBType());
   db.SetOpType(parcel->GetOpType());
   int ret = db.Execute();
 
-  result_ = std::make_shared<ResultParcelable>(ret, db.GetResult());
+  result_ = std::make_shared<pcp::ResultParcelable>(ret, db.GetResult());
 
   return true;
 }

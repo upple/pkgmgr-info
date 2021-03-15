@@ -4,9 +4,9 @@
 
 #include "abstract_request_handler.hh"
 
-#include "pkgmgrinfo_debug.h"
-
 #include <string>
+
+#include "pkgmgrinfo_debug.h"
 
 namespace pkgmgr_server {
 namespace request_handler {

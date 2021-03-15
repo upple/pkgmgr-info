@@ -3,42 +3,45 @@
 // found in the LICENSE file.
 
 #include "set_pkginfo_request_handler.hh"
+
+#include <string>
+
 #include "parcelable_factory.hh"
 #include "pkginfo_parcelable.hh"
 #include "pkg_set_db_handler.hh"
+
 #include "pkgmgr_parser.h"
 
 #include "pkgmgrinfo_debug.h"
 
-#include <string>
-
-using namespace pkgmgr_common::parcel;
-using namespace pkgmgr_common::database;
+namespace pcp = pkgmgr_common::parcel;
+namespace pcd = pkgmgr_common::database;
 
 namespace pkgmgr_server {
 namespace request_handler {
 
 bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
                                              std::string locale) {
-  auto abstract_parcel = ParcelableFactory::GetInst().CreateParcel(data, size);
+  auto abstract_parcel =
+      pcp::ParcelableFactory::GetInst().CreateParcel(data, size);
 
   if (abstract_parcel == nullptr ||
-      abstract_parcel->GetType() != ParcelableType::PkgInfo) {
+      abstract_parcel->GetType() != pcp::ParcelableType::PkgInfo) {
     _LOGE("Invalid parcel or type");
-    result_ = std::make_shared<ResultParcelable>(
+    result_ = std::make_shared<pcp::ResultParcelable>(
         PM_PARSER_R_ERROR, std::vector<std::vector<std::string>>{});
     return false;
   }
 
-  auto* parcel = dynamic_cast<PkgInfoParcelable*>(abstract_parcel.get());
+  auto* parcel = dynamic_cast<pcp::PkgInfoParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
     _LOGE("Parcel is empty");
-    result_ = std::make_shared<ResultParcelable>(
+    result_ = std::make_shared<pcp::ResultParcelable>(
         PM_PARSER_R_ERROR, std::vector<std::vector<std::string>>{});
     return false;
   }
 
-  PkgSetDBHandler db(parcel->GetUid(), GetPID());
+  pcd::PkgSetDBHandler db(parcel->GetUid(), GetPID());
   db.SetLocale(locale);
   db.SetWriteType(parcel->GetWriteType());
 
@@ -53,7 +56,8 @@ bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
     }
   }
 
-  result_ = std::make_shared<ResultParcelable>(ret, std::vector<std::vector<std::string>>{});
+  result_ = std::make_shared<pcp::ResultParcelable>(
+      ret, std::vector<std::vector<std::string>>{});
 
   return true;
 }
