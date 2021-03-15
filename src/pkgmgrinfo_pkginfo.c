@@ -238,17 +238,11 @@ API int pkgmgrinfo_pkginfo_get_usr_pkginfo(const char *pkgid, uid_t uid,
 {
 	int ret;
 	pkgmgrinfo_pkginfo_filter_h filter;
-	GHashTable *list;
 
 	if (pkgid == NULL || handle == NULL) {
 		LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
-
-	list = g_hash_table_new_full(g_str_hash, g_str_equal, NULL,
-			__free_packages);
-	if (list == NULL)
-		return PMINFO_R_ERROR;
 
 	ret = pkgmgrinfo_pkginfo_filter_create(&filter);
 	if (ret != PMINFO_R_OK)

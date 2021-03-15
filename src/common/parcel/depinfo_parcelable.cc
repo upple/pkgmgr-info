@@ -61,7 +61,7 @@ const std::string& DepInfoParcelable::GetPkgID() {
 
 void DepInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
-  WriteString(parcel, pkgid_.c_str());
+  parcel->WriteString(pkgid_);
   WriteInt(parcel, dependency_list_.size());
 
   for (auto dependency : dependency_list_) {
@@ -73,8 +73,7 @@ void DepInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   int len = 0;
   char *pkgid;
   AbstractParcelable::ReadFromParcel(parcel);
-  ReadString(parcel, &pkgid);
-  pkgid_ = std::string(pkgid);
+  pkgid_ = parcel->ReadString();
   ReadInt(parcel, &len);
 
   for (int i = 0; i < len ; ++i) {
