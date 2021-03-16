@@ -238,11 +238,12 @@ AbstractDBHandler::~AbstractDBHandler() {
 std::vector<std::pair<std::string, uid_t>> AbstractDBHandler::GetDBPath() {
   std::vector<std::pair<std::string, uid_t>> db_path;
   if (db_type_ == DB_TYPE_FILE_PKGDB)
-    db_path = DBHandleProvider::GetInst(uid_).GetParserDBPath(pid_);
+    db_path = DBHandleProvider::GetInst(uid_).GetParserDBPath(pid_,
+        op_type_ == OPERATION_TYPE_WRITE);
   else if (db_type_ == DB_TYPE_FILE_CERTDB)
     db_path.emplace_back(
-        std::make_pair(
-            DBHandleProvider::GetInst(uid_).GetCertDBPath(pid_), uid_));
+        std::make_pair(DBHandleProvider::GetInst(uid_).GetCertDBPath(pid_,
+	    op_type_ == OPERATION_TYPE_WRITE), uid_));
 
   return db_path;
 }
