@@ -35,7 +35,7 @@ namespace pkgmgr_server {
 
 class EXPORT_API Runner {
  public:
-  Runner(int thread_num);
+  Runner(unsigned int thread_num);
   ~Runner();
 
  private:
@@ -46,7 +46,7 @@ class EXPORT_API Runner {
 
  private:
   int sid_;
-  int thread_num_;
+  unsigned int thread_num_;
   std::unordered_map<int, int> sid_map_;
   std::unique_ptr<pkgmgr_common::socket::ServerSocket> server_;
   std::unique_ptr<WorkerThread> thread_pool_;

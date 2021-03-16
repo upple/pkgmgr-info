@@ -17,6 +17,7 @@
 #include <glib-unix.h>
 #include <vconf.h>
 
+#include <algorithm>
 #include <string>
 
 #include "pkg_request.hh"
@@ -33,11 +34,9 @@ namespace pkgmgr_server {
 
 static const std::string SOCK_PATH = "/run/pkgmgr-info-server";
 
-Runner::Runner(int thread_num) : sid_(-1) {
-  if (thread_num > static_cast<int>(std::thread::hardware_concurrency()))
-    thread_num_ = static_cast<int>(std::thread::hardware_concurrency());
-  else
-    thread_num_ = thread_num;
+Runner::Runner(unsigned int thread_num) : sid_(-1) {
+  /* thread_num_ <= hardware_concurrency */
+  thread_num_ = std::min(thread_num, std::thread::hardware_concurrency());
 
   server_ = std::make_unique<pkgmgr_common::socket::ServerSocket>(SOCK_PATH);
   thread_pool_ = std::make_unique<WorkerThread>(thread_num_);

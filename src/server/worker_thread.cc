@@ -34,12 +34,17 @@
 #endif
 #define LOG_TAG "PKGMGR_INFO"
 
+#ifndef SQLITE_ENABLE_MEMORY_MANAGEMENT
+#define SQLITE_ENABLE_MEMORY_MANAGEMENT
+#endif
+
 namespace pkgmgr_server {
 
-WorkerThread::WorkerThread(int num) : stop_all_(false) {
+WorkerThread::WorkerThread(unsigned int num) : stop_all_(false) {
   threads_.reserve(num);
-  for (int i = 0; i < num; ++i)
+  for (unsigned int i = 0; i < num; ++i)
     threads_.emplace_back([this]() -> void { this->Run(); });
+
   LOGD("%d Worker threads are created", num);
 }
 
@@ -139,13 +144,26 @@ void WorkerThread::Run() {
   }
 }
 
-std::shared_ptr<PkgRequest> WorkerThread::PopQueue() {
-  static int cnt = 0;
-  if (++cnt % 50 == 0) { /* trim memory */
-    sqlite3_release_memory(-1);
-    malloc_trim(0);
-  }
+void WorkerThread::SetMemoryTrimTimer() {
+  static guint timer = 0;
+  if (timer > 0)
+    g_source_remove(timer);
 
+  timer = g_timeout_add(3000, TrimMemory, &timer);
+}
+
+gboolean WorkerThread::TrimMemory(void* data) {
+  LOGD("Trim memory");
+  guint* timer = static_cast<guint*>(data);
+  sqlite3_release_memory(-1);
+  malloc_trim(0);
+  *timer = 0;
+
+  return false;
+}
+
+std::shared_ptr<PkgRequest> WorkerThread::PopQueue() {
+  SetMemoryTrimTimer();
   auto req = queue_.front();
   queue_.pop();
   return req;

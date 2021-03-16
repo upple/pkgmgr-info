@@ -17,6 +17,8 @@
 #ifndef SERVER_WORKER_THREAD_HH_
 #define SERVER_WORKER_THREAD_HH_
 
+#include <glib-2.0/glib.h>
+
 #include <condition_variable>
 #include <memory>
 #include <mutex>
@@ -36,12 +38,14 @@ namespace pkgmgr_server {
 
 class EXPORT_API WorkerThread {
  public:
-  WorkerThread(int num);
+  WorkerThread(unsigned int num);
   ~WorkerThread();
   bool PushQueue(std::shared_ptr<PkgRequest> req);
   void SetLocale(std::string locale);
  private:
   void Run();
+  static void SetMemoryTrimTimer();
+  static gboolean TrimMemory(void* data);
   std::shared_ptr<PkgRequest> PopQueue();
 
  private:
