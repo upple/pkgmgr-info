@@ -243,7 +243,7 @@ std::vector<std::pair<std::string, uid_t>> AbstractDBHandler::GetDBPath() {
   else if (db_type_ == DB_TYPE_FILE_CERTDB)
     db_path.emplace_back(
         std::make_pair(DBHandleProvider::GetInst(uid_).GetCertDBPath(pid_,
-	    op_type_ == OPERATION_TYPE_WRITE), uid_));
+            op_type_ == OPERATION_TYPE_WRITE), uid_));
 
   return db_path;
 }
