@@ -105,18 +105,22 @@ static int __init_signal_handler(void) {
 }
 
 static void __finish(void) {
-  if (sig_source > 0) g_source_remove(sig_source);
+  if (sig_source > 0)
+    g_source_remove(sig_source);
 
-  if (channel) g_io_channel_unref(channel);
+  if (channel)
+    g_io_channel_unref(channel);
 
-  if (runner) delete runner;
+  if (runner)
+    delete runner;
 }
 
 static void __pkgmgr_init() { runner = new pkgmgr_server::Runner(5); }
 
 int main() {
   main_loop = g_main_loop_new(NULL, FALSE);
-  if (!main_loop) return -1;
+  if (!main_loop)
+    return -1;
 
 #if (GLIB_MAJOR_VERSION <= 2 && GLIB_MINOR_VERSION < 36)
   g_type_init();
@@ -125,7 +129,8 @@ int main() {
   sd_notify(0, "READY=1");
   __pkgmgr_init();
 
-  if (__init_signal_handler() < 0) _LOGE("Failed to init signal handler");
+  if (__init_signal_handler() < 0)
+    _LOGE("Failed to init signal handler");
 
   g_main_loop_run(main_loop);
 

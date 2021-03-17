@@ -3,7 +3,8 @@
  *
  * Copyright (c) 2000 - 2019 Samsung Electronics Co., Ltd. All rights reserved.
  *
- * Contact: Junghyun Yeon <jungh.yeon@samsung.com>, Sangyoon Jang <jeremy.jang@samsung.com>
+ * Contact: Junghyun Yeon <jungh.yeon@samsung.com>,
+ * Sangyoon Jang <jeremy.jang@samsung.com>
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,18 +45,20 @@ API int pkgmgrinfo_plugininfo_foreach_plugininfo(const char *pkgid,
 		return PMINFO_R_EINVAL;
 	}
 
-	ret = _plugininfo_get_appids(pkgid, plugin_type, plugin_name, &appid_list);
+	ret = _plugininfo_get_appids(pkgid, plugin_type, plugin_name,
+			&appid_list);
 	if (ret != PMINFO_R_OK) {
 		_LOGE("Fail to get plugininfo");
 		return ret;
 	}
 
-	for (tmp_list = appid_list; tmp_list != NULL; tmp_list = tmp_list->next) {
+	for (tmp_list = appid_list; tmp_list != NULL;
+			tmp_list = tmp_list->next) {
 		appid = (char *)tmp_list->data;
 		if (!appid)
 			continue;
 		ret = plugin_list_cb(pkgid, appid, plugin_type,
-							 plugin_name, user_data);
+				plugin_name, user_data);
 		if (ret != 0)
 			break;
 	}

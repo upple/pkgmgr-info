@@ -17,10 +17,10 @@
 #include "abstract_db_handler.hh"
 
 #include <gio/gio.h>
-#include <sys/stat.h>
-#include <sys/types.h>
-#include <sys/sysmacros.h>
 #include <stdlib.h>
+#include <sys/stat.h>
+#include <sys/sysmacros.h>
+#include <sys/types.h>
 #include <tzplatform_config.h>
 
 #include <string>

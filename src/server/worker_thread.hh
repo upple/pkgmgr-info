@@ -42,6 +42,7 @@ class EXPORT_API WorkerThread {
   ~WorkerThread();
   bool PushQueue(std::shared_ptr<PkgRequest> req);
   void SetLocale(std::string locale);
+
  private:
   void Run();
   static void SetMemoryTrimTimer();

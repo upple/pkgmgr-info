@@ -46,13 +46,14 @@ static int __ps_remove_appsvc_db(manifest_x *mfx, uid_t uid)
 	GList *tmp;
 	application_x *application;
 
-	if ((lib_handle = dlopen(LIBAPPSVC_PATH, RTLD_LAZY)) == NULL) {
+	lib_handle = dlopen(LIBAPPSVC_PATH, RTLD_LAZY);
+	if (lib_handle == NULL) {
 		_LOGE("dlopen is failed LIBAPPSVC_PATH[%s]\n", LIBAPPSVC_PATH);
 		goto END;
 	}
 
-	if ((appsvc_operation =
-		 dlsym(lib_handle, "appsvc_unset_defapp")) == NULL || dlerror() != NULL) {
+	appsvc_operation = dlsym(lib_handle, "appsvc_unset_defapp");
+	if (appsvc_operation == NULL || dlerror() != NULL) {
 		_LOGE("can not find symbol \n");
 		goto END;
 	}
@@ -88,7 +89,7 @@ API int pkgmgr_parser_update_tep(const char *pkgid, const char *tep_path)
 	return pkgmgr_parser_update_tep_info_in_db(pkgid, tep_path);
 }
 
-API int pkgmgr_parser_process_manifest_x_for_installation(manifest_x* mfx)
+API int pkgmgr_parser_process_manifest_x_for_installation(manifest_x *mfx)
 {
 	retvm_if(mfx == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
 	int ret = -1;
@@ -100,7 +101,7 @@ API int pkgmgr_parser_process_manifest_x_for_installation(manifest_x* mfx)
 	return PMINFO_R_OK;
 }
 
-API int pkgmgr_parser_process_usr_manifest_x_for_installation(manifest_x* mfx, uid_t uid)
+API int pkgmgr_parser_process_usr_manifest_x_for_installation(manifest_x *mfx, uid_t uid)
 {
 	retvm_if(mfx == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
 	int ret = -1;
@@ -112,7 +113,7 @@ API int pkgmgr_parser_process_usr_manifest_x_for_installation(manifest_x* mfx, u
 	return PMINFO_R_OK;
 }
 
-API int pkgmgr_parser_process_manifest_x_for_upgrade(manifest_x* mfx)
+API int pkgmgr_parser_process_manifest_x_for_upgrade(manifest_x *mfx)
 {
 	retvm_if(mfx == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
 	int ret = -1;
@@ -124,7 +125,7 @@ API int pkgmgr_parser_process_manifest_x_for_upgrade(manifest_x* mfx)
 	return PMINFO_R_OK;
 }
 
-API int pkgmgr_parser_process_usr_manifest_x_for_upgrade(manifest_x* mfx, uid_t uid)
+API int pkgmgr_parser_process_usr_manifest_x_for_upgrade(manifest_x *mfx, uid_t uid)
 {
 	retvm_if(mfx == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
 	int ret = -1;
@@ -136,7 +137,7 @@ API int pkgmgr_parser_process_usr_manifest_x_for_upgrade(manifest_x* mfx, uid_t 
 	return PMINFO_R_OK;
 }
 
-API int pkgmgr_parser_process_manifest_x_for_uninstallation(manifest_x* mfx)
+API int pkgmgr_parser_process_manifest_x_for_uninstallation(manifest_x *mfx)
 {
 	retvm_if(mfx == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
 	int ret = -1;
@@ -150,7 +151,7 @@ API int pkgmgr_parser_process_manifest_x_for_uninstallation(manifest_x* mfx)
 	return PMINFO_R_OK;
 }
 
-API int pkgmgr_parser_process_usr_manifest_x_for_uninstallation(manifest_x* mfx, uid_t uid)
+API int pkgmgr_parser_process_usr_manifest_x_for_uninstallation(manifest_x *mfx, uid_t uid)
 {
 	retvm_if(mfx == NULL, PMINFO_R_ERROR, "argument supplied is NULL");
 	int ret = -1;

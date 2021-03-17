@@ -52,7 +52,8 @@ WorkerThread::~WorkerThread() {
   stop_all_ = true;
   cv_.notify_all();
 
-  for (auto& t : threads_) t.join();
+  for (auto& t : threads_)
+    t.join();
 }
 
 bool WorkerThread::PushQueue(std::shared_ptr<PkgRequest> req) {
@@ -90,7 +91,8 @@ void WorkerThread::Run() {
     {
       std::unique_lock<std::mutex> u(lock_);
       cv_.wait(u, [this] { return !this->queue_.empty() || stop_all_; });
-      if (stop_all_ && queue_.empty()) return;
+      if (stop_all_ && queue_.empty())
+        return;
       req = PopQueue();
     }
 
@@ -172,7 +174,7 @@ std::shared_ptr<PkgRequest> WorkerThread::PopQueue() {
 
 void WorkerThread::SetLocale(std::string locale) {
   LOGD("Change locale (%s) -> (%s)", locale_.GetObject().c_str(),
-       locale.c_str());
+      locale.c_str());
   locale_.SetObject(std::move(locale));
 }
 

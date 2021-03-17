@@ -81,7 +81,8 @@ bool PkgInfoClient::SendRequest() {
 
 std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable>
 PkgInfoClient::GetResultParcel() {
-  if (is_offline_) return result_parcel_;
+  if (is_offline_)
+    return result_parcel_;
 
   if (socket_ == nullptr) {
     LOGE("Socket is not ready");
@@ -167,11 +168,12 @@ bool PkgInfoClient::RequestHandlerDirectAccess() {
 
   handler->HandleRequest(&raw[0], raw.size(), locale.get());
   auto result = handler->ExtractResult();
-  if (result.size() == 0) return true;
+  if (result.size() == 0)
+    return true;
 
   result_parcel_.reset(pkgmgr_common::parcel::ParcelableFactory::GetInst()
-                           .CreateParcel(&result[0], result.size())
-                           .release());
+      .CreateParcel(&result[0], result.size())
+      .release());
 
   return true;
 }

@@ -1133,7 +1133,7 @@ API int pkgmgr_parser_clear_cache_usr_memory_db(uid_t uid)
 	return _parser_clear_cache_memory_db(uid);
 }
 
-API int pkgmgr_parser_clear_cache_memory_db()
+API int pkgmgr_parser_clear_cache_memory_db(void)
 {
 	return pkgmgr_parser_clear_cache_usr_memory_db(__getuid());
 }

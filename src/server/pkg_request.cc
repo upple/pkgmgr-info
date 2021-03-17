@@ -23,22 +23,30 @@ PkgRequest::PkgRequest(int fd)
     : fd_(fd), request_type_(pkgmgr_common::REQ_TYPE_NONE), data_size_(-1) {
   socket_ = std::unique_ptr<pkgmgr_common::socket::DataSocket>(
       new (std::nothrow) pkgmgr_common::socket::DataSocket(fd_));
-  if (socket_ == nullptr) LOGE("Out of memory");
+  if (socket_ == nullptr)
+    LOGE("Out of memory");
 }
 
 PkgRequest::~PkgRequest() {
-  if (data_ != nullptr) delete[] data_;
+  if (data_ != nullptr)
+    delete[] data_;
 }
 
-unsigned char* PkgRequest::GetData() { return data_; }
+unsigned char* PkgRequest::GetData() {
+  return data_;
+}
 
-int PkgRequest::GetSize() { return data_size_; }
+int PkgRequest::GetSize() {
+  return data_size_;
+}
 
 pid_t PkgRequest::GetSenderPID() {
   return socket_->GetPID();
 }
 
-pkgmgr_common::ReqType PkgRequest::GetRequestType() { return request_type_; }
+pkgmgr_common::ReqType PkgRequest::GetRequestType() {
+  return request_type_;
+}
 
 bool PkgRequest::ReceiveData() {
   int ret = socket_->ReceiveData(&request_type_, sizeof(request_type_));

@@ -560,7 +560,7 @@ struct type_map {
 	const char *type;
 };
 
-struct type_map type_map[] = {
+const struct type_map type_map[] = {
 	{ "res/wgt/config.xml", "wgt" },
 	{ "config.xml", "wgt" },
 	{ "tizen-manifest.xml", "tpk" },
@@ -638,13 +638,14 @@ API pkg_plugin_set *__load_library(const char *pkg_type)
 		return plugin_set;
 	}
 
-	if ((library_handle = dlopen(library_path, RTLD_LAZY)) == NULL) {
+	library_handle = dlopen(library_path, RTLD_LAZY);
+	if (library_handle == NULL) {
 		_LOGE("dlopen is failed library_path[%s]", library_path);
 		return NULL;
 	}
 
-	if ((on_load = dlsym(library_handle, "pkg_plugin_on_load")) == NULL ||
-			dlerror() != NULL) {
+	on_load = dlsym(library_handle, "pkg_plugin_on_load");
+	if (on_load == NULL || dlerror() != NULL) {
 		_LOGE("cannot find symbol");
 		dlclose(library_handle);
 		return NULL;
