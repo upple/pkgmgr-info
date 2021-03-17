@@ -2465,6 +2465,7 @@ API int pkgmgrinfo_appinfo_usr_filter_count(
 {
 	GHashTable *list;
 	int ret;
+	int query_count;
 	pkgmgrinfo_filter_x *filter;
 
 	if (handle == NULL || count == NULL) {
@@ -2497,14 +2498,12 @@ API int pkgmgrinfo_appinfo_usr_filter_count(
 	}
 
 	ret = _appinfo_get_applications(uid, uid, filter, 0, list);
-	if (ret != PMINFO_R_OK) {
-		g_hash_table_destroy(list);
-		return PMINFO_R_ERROR;
-	}
-
-	*count = g_hash_table_size(list);
+	query_count = g_hash_table_size(list);
 	g_hash_table_destroy(list);
+	if (ret == PMINFO_R_ERROR)
+		return ret;
 
+	*count = query_count;
 	return PMINFO_R_OK;
 }
 

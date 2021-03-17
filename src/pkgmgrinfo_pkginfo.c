@@ -1297,6 +1297,7 @@ API int pkgmgrinfo_pkginfo_filter_add_string(pkgmgrinfo_pkginfo_filter_h handle,
 API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h handle, int *count, uid_t uid)
 {
 	int ret;
+	int query_count;
 	GHashTable *list = NULL;
 
 	if (handle == NULL || count == NULL) {
@@ -1319,14 +1320,11 @@ API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h handle, 
 	}
 
 	ret = _pkginfo_get_packages(uid, handle, PMINFO_PKGINFO_GET_BASICINFO, list);
-	if (ret != PMINFO_R_OK) {
-		g_hash_table_destroy(list);
-		return PMINFO_R_ERROR;
-	}
-	*count = g_hash_table_size(list);
-
+	query_count = g_hash_table_size(list);
 	g_hash_table_destroy(list);
-
+	if (ret == PMINFO_R_ERROR)
+		return ret;
+	*count = query_count;
 	return PMINFO_R_OK;
 }
 
