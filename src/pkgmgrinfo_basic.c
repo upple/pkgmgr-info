@@ -9,6 +9,7 @@
 static void __ps_free_metadata(gpointer data)
 {
 	metadata_x *metadata = (metadata_x *)data;
+
 	if (metadata == NULL)
 		return;
 	if (metadata->key)
@@ -21,6 +22,7 @@ static void __ps_free_metadata(gpointer data)
 static void __ps_free_permission(gpointer data)
 {
 	permission_x *permission = (permission_x *)data;
+
 	if (permission == NULL)
 		return;
 	if (permission->type)
@@ -33,6 +35,7 @@ static void __ps_free_permission(gpointer data)
 static void __ps_free_icon(gpointer data)
 {
 	icon_x *icon = (icon_x *)data;
+
 	if (icon == NULL)
 		return;
 	if (icon->text)
@@ -53,6 +56,7 @@ static void __ps_free_icon(gpointer data)
 static void __ps_free_image(gpointer data)
 {
 	image_x *image = (image_x *)data;
+
 	if (image == NULL)
 		return;
 	if (image->text)
@@ -67,6 +71,7 @@ static void __ps_free_image(gpointer data)
 static void __ps_free_notification(gpointer data)
 {
 	notification_x *notification = (notification_x *)data;
+
 	if (notification == NULL)
 		return;
 	if (notification->text)
@@ -79,6 +84,7 @@ static void __ps_free_notification(gpointer data)
 static void __ps_free_compatibility(gpointer data)
 {
 	compatibility_x *compatibility = (compatibility_x *)data;
+
 	if (compatibility == NULL)
 		return;
 	if (compatibility->text)
@@ -91,6 +97,7 @@ static void __ps_free_compatibility(gpointer data)
 static void __ps_free_plugin_info(gpointer data)
 {
 	plugin_x *plugin = (plugin_x *)data;
+
 	if (plugin == NULL)
 		return;
 	if (plugin->pkgid)
@@ -107,6 +114,7 @@ static void __ps_free_plugin_info(gpointer data)
 static void __ps_free_appcontrol(gpointer data)
 {
 	appcontrol_x *appcontrol = (appcontrol_x *)data;
+
 	if (appcontrol == NULL)
 		return;
 	/*Free Operation*/
@@ -148,6 +156,7 @@ static void __ps_free_define(gpointer data)
 static void __ps_free_datashare(gpointer data)
 {
 	datashare_x *datashare = (datashare_x *)data;
+
 	if (datashare == NULL)
 		return;
 	/*Free Define*/
@@ -160,6 +169,7 @@ static void __ps_free_datashare(gpointer data)
 static void __ps_free_label(gpointer data)
 {
 	label_x *label = (label_x *)data;
+
 	if (label == NULL)
 		return;
 	if (label->name)
@@ -174,6 +184,7 @@ static void __ps_free_label(gpointer data)
 static void __ps_free_author(gpointer data)
 {
 	author_x *author = (author_x *)data;
+
 	if (author == NULL)
 		return;
 	if (author->email)
@@ -190,6 +201,7 @@ static void __ps_free_author(gpointer data)
 static void __ps_free_description(gpointer data)
 {
 	description_x *description = (description_x *)data;
+
 	if (description == NULL)
 		return;
 	if (description->name)
@@ -204,6 +216,7 @@ static void __ps_free_description(gpointer data)
 static void __ps_free_license(gpointer data)
 {
 	license_x *license = (license_x *)data;
+
 	if (license == NULL)
 		return;
 	if (license->text)
@@ -216,6 +229,7 @@ static void __ps_free_license(gpointer data)
 static void __ps_free_splashscreen(gpointer data)
 {
 	splashscreen_x *splashscreen = (splashscreen_x *)data;
+
 	if (splashscreen == NULL)
 		return;
 	if (splashscreen->src)
@@ -238,6 +252,7 @@ static void __ps_free_splashscreen(gpointer data)
 static void __ps_free_privilege(gpointer data)
 {
 	privilege_x *privilege = (privilege_x *)data;
+
 	if (privilege == NULL)
 		return;
 	if (privilege->type)
@@ -250,6 +265,7 @@ static void __ps_free_privilege(gpointer data)
 static void __ps_free_appdefined_privilege(gpointer data)
 {
 	appdefined_privilege_x *privilege = (appdefined_privilege_x *)data;
+
 	if (privilege == NULL)
 		return;
 	if (privilege->type)
@@ -264,6 +280,7 @@ static void __ps_free_appdefined_privilege(gpointer data)
 static void __ps_free_datacontrol(gpointer data)
 {
 	datacontrol_x *datacontrol = (datacontrol_x *)data;
+
 	if (datacontrol == NULL)
 		return;
 	if (datacontrol->providerid)
@@ -282,6 +299,7 @@ static void __ps_free_datacontrol(gpointer data)
 static void __ps_free_dependency(gpointer data)
 {
 	dependency_x *dependency = (dependency_x *)data;
+
 	if (dependency == NULL)
 		return;
 	if (dependency->pkgid)
@@ -298,6 +316,7 @@ static void __ps_free_dependency(gpointer data)
 static void __ps_free_application(gpointer data)
 {
 	application_x *application = (application_x *)data;
+
 	if (application == NULL)
 		return;
 

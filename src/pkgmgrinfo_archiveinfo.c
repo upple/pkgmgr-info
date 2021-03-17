@@ -109,7 +109,7 @@ API int pkgmgrinfo_archiveinfo_get_type(pkgmgrinfo_archiveinfo_h handle,
 	package_manager_pkg_detail_info_t *info =
 		(package_manager_pkg_detail_info_t *)handle;
 
-	if (info == NULL || strlen(info->pkg_type) == 0 || type == NULL ) {
+	if (info == NULL || strlen(info->pkg_type) == 0 || type == NULL) {
 		_LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}

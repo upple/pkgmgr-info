@@ -22,9 +22,10 @@
 #include "pkgmgr_parser_db.h"
 #include "manager/pkginfo_manager.h"
 
-typedef int (*sqlite_query_callback)(void *data, int ncols, char **coltxt, char **colname);
+typedef int (*sqlite_query_callback)(void *data, int ncols,
+		char **coltxt, char **colname);
 
-static int _mkdir_for_user(const char* dir, uid_t uid, gid_t gid)
+static int _mkdir_for_user(const char *dir, uid_t uid, gid_t gid)
 {
 	int ret;
 	char *fullpath;
@@ -78,8 +79,9 @@ static int _mkdir_for_user(const char* dir, uid_t uid, gid_t gid)
 		}
 		ret = fchown(fd, uid, gid);
 		if (ret == -1) {
-			_LOGE("FAIL : fchown %s %d.%d, because %s", dir, uid,
-					gid, strerror_r(errno, buf, sizeof(buf)));
+			_LOGE("FAIL : fchown %s %d.%d, because %s",
+					dir, uid, gid,
+					strerror_r(errno, buf, sizeof(buf)));
 			close(fd);
 			free(fullpath);
 			return -1;
@@ -220,7 +222,8 @@ API const char *getUserManifestPath(uid_t uid, bool readonly)
 	}
 
 	/* just allow certain users to create the icon directory if needed. */
-	if (uid_caller == ROOT_UID || uid_caller == APPFW_UID || uid_caller == uid)
+	if (uid_caller == ROOT_UID || uid_caller == APPFW_UID ||
+			uid_caller == uid)
 		_mkdir_for_user(path, uid, gid);
 
 	return path;
@@ -240,13 +243,18 @@ inline void _save_column_str(sqlite3_stmt *stmt, int idx, char **str)
 		*str = strdup(val);
 }
 
-API int pkgmgrinfo_pkginfo_set_usr_installed_storage(const char *pkgid, INSTALL_LOCATION location, const char *external_pkg_path, uid_t uid)
+API int pkgmgrinfo_pkginfo_set_usr_installed_storage(const char *pkgid,
+		INSTALL_LOCATION location, const char *external_pkg_path,
+		uid_t uid)
 {
 	retvm_if(pkgid == NULL, PMINFO_R_EINVAL, "pkgid is NULL\n");
-	return _pkginfo_set_usr_installed_storage(pkgid, location, external_pkg_path, uid);
+	return _pkginfo_set_usr_installed_storage(pkgid,
+			location, external_pkg_path, uid);
 }
 
-API int pkgmgrinfo_pkginfo_set_installed_storage(const char *pkgid, INSTALL_LOCATION location, const char *external_pkg_path)
+API int pkgmgrinfo_pkginfo_set_installed_storage(const char *pkgid,
+		INSTALL_LOCATION location, const char *external_pkg_path)
 {
-	return pkgmgrinfo_pkginfo_set_usr_installed_storage(pkgid, location, external_pkg_path, _getuid());
+	return pkgmgrinfo_pkginfo_set_usr_installed_storage(pkgid,
+			location, external_pkg_path, _getuid());
 }

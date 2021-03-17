@@ -101,7 +101,8 @@ static const char join_privilege_info[] =
 	"  ON pi.package=package_privilege_info.package";
 
 static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
-		const char *locale, uid_t uid, char **query, GList **bind_params)
+		const char *locale, uid_t uid,
+		char **query, GList **bind_params)
 {
 	int joined = 0;
 	int size;
@@ -128,11 +129,13 @@ static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 	}
 
 	if (joined & E_PMINFO_PKGINFO_JOIN_LOCALIZED_INFO) {
-		strncat(buf2, join_localized_info, sizeof(buf2) - strlen(buf2) - 1);
+		strncat(buf2, join_localized_info,
+				sizeof(buf2) - strlen(buf2) - 1);
 		*bind_params = g_list_append(*bind_params, strdup(locale));
 	}
 	if (joined & E_PMINFO_PKGINFO_JOIN_PRIVILEGE_INFO)
-		strncat(buf2, join_privilege_info, sizeof(buf2) - strlen(buf2) - 1);
+		strncat(buf2, join_privilege_info,
+				sizeof(buf2) - strlen(buf2) - 1);
 
 	size = strlen(buf2) + strlen(buf) + 1;
 	*query = (char *)calloc(1, size);
@@ -154,7 +157,8 @@ static int __bind_params(sqlite3_stmt *stmt, GList *params)
 
 	tmp_list = params;
 	while (tmp_list) {
-		ret = sqlite3_bind_text(stmt, ++idx, (char *)tmp_list->data, -1, SQLITE_STATIC);
+		ret = sqlite3_bind_text(stmt, ++idx,
+				(char *)tmp_list->data, -1, SQLITE_STATIC);
 		if (ret != SQLITE_OK)
 			return PMINFO_R_ERROR;
 		tmp_list = tmp_list->next;
@@ -169,7 +173,8 @@ static bool __check_package_storage_status(pkgmgrinfo_filter_x *tmp_filter)
 	pkgmgrinfo_node_x *tmp_node = NULL;
 	int property = -1;
 
-	property = _pminfo_pkginfo_convert_to_prop_bool(PMINFO_PKGINFO_PROP_PACKAGE_CHECK_STORAGE);
+	property = _pminfo_pkginfo_convert_to_prop_bool(
+				PMINFO_PKGINFO_PROP_PACKAGE_CHECK_STORAGE);
 	for (tmp_list = tmp_filter->list; tmp_list != NULL;
 			tmp_list = g_slist_next(tmp_list)) {
 		tmp_node = (pkgmgrinfo_node_x *)tmp_list->data;
@@ -446,13 +451,15 @@ static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 		bind_params = g_list_append(bind_params, strdup(locale));
 	}
 	if (flag & PMINFO_PKGINFO_GET_DESCRIPTION) {
-		strncat(query, query_description, sizeof(query) - strlen(query) - 1);
+		strncat(query, query_description,
+				sizeof(query) - strlen(query) - 1);
 		bind_params = g_list_append(bind_params, strdup(locale));
 	}
 
 	strncat(query, query_from_clause, sizeof(query) - strlen(query) - 1);
 
-	ret = _get_filtered_query(filter, locale, uid, &constraints, &bind_params);
+	ret = _get_filtered_query(filter, locale, uid,
+			&constraints, &bind_params);
 	if (ret != PMINFO_R_OK) {
 		LOGE("Failed to get WHERE clause");
 		goto catch;
@@ -521,7 +528,8 @@ static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 		info->for_all_users =
 			strdup((uid != global_user_uid) ? "false" : "true");
 
-		if (_pkginfo_get_plugin_execution_info(db, info->package, &info->plugin)) {
+		if (_pkginfo_get_plugin_execution_info(db,
+				info->package, &info->plugin)) {
 			ret = PMINFO_R_ERROR;
 			goto catch;
 		}
@@ -543,7 +551,8 @@ static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 			tmp_record = NULL;
 			_save_column_str(stmt, idx++, &tmp_record);
 
-			if (_add_label_info_into_list(locale, tmp_record, &info->label)) {
+			if (_add_label_info_into_list(locale,
+					tmp_record, &info->label)) {
 				ret = PMINFO_R_ERROR;
 				goto catch;
 			}
@@ -552,7 +561,8 @@ static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 		if (flag & PMINFO_PKGINFO_GET_ICON) {
 			tmp_record = NULL;
 			_save_column_str(stmt, idx++, &tmp_record);
-			if (_add_icon_info_into_list(locale, tmp_record, &info->icon)) {
+			if (_add_icon_info_into_list(locale,
+					tmp_record, &info->icon)) {
 				ret = PMINFO_R_ERROR;
 				goto catch;
 			}
@@ -561,8 +571,8 @@ static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 		if (flag & PMINFO_PKGINFO_GET_DESCRIPTION) {
 			tmp_record = NULL;
 			_save_column_str(stmt, idx++, &tmp_record);
-			if (_pkginfo_add_description_info_into_list(locale, tmp_record,
-					&info->description)) {
+			if (_pkginfo_add_description_info_into_list(locale,
+					tmp_record, &info->description)) {
 				ret = PMINFO_R_ERROR;
 				goto catch;
 			}
@@ -593,7 +603,8 @@ static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 		}
 
 		if (is_check_storage &&
-				__pkginfo_check_installed_storage(info) != PMINFO_R_OK) {
+				__pkginfo_check_installed_storage(info) !=
+						PMINFO_R_OK) {
 			ret = PMINFO_R_ERROR;
 			pkgmgrinfo_basic_free_package(info);
 			info = NULL;
@@ -622,7 +633,8 @@ catch:
 
 API int pkginfo_internal_filter_get_list(
 		sqlite3 *db, pkgmgrinfo_pkginfo_filter_h filter,
-		uid_t uid, const char *locale, GHashTable *pkginfo_list) {
+		uid_t uid, const char *locale, GHashTable *pkginfo_list)
+{
 	int ret;
 
 	if (filter == NULL || pkginfo_list == NULL) {
@@ -636,7 +648,8 @@ API int pkginfo_internal_filter_get_list(
 }
 
 API int get_query_result(sqlite3 *db, const char *query,
-		GList **list, int *row, int *col) {
+		GList **list, int *row, int *col)
+{
 	int ret = 0;
 	int col_cnt = 0;
 	int row_cnt = 0;
@@ -720,6 +733,7 @@ static int _get_depends_on(sqlite3 *db, const char *pkgid, GQueue **queue,
 static void __free_depends_on(gpointer data)
 {
 	struct dependency_x *dep = (struct dependency_x *)data;
+
 	free(dep->pkgid);
 	free(dep->depends_on);
 	free(dep->type);
@@ -728,7 +742,8 @@ static void __free_depends_on(gpointer data)
 }
 
 API int pkginfo_internal_filter_get_depends_on(sqlite3 *db, const char *pkgid,
-		GList **list) {
+		GList **list)
+{
 	GQueue *queue;
 	GHashTable *table;
 	char *item;
@@ -760,7 +775,8 @@ API int pkginfo_internal_filter_get_depends_on(sqlite3 *db, const char *pkgid,
 	return PMINFO_R_OK;
 }
 
-static int __execute_query(sqlite3 *db, const char *query) {
+static int __execute_query(sqlite3 *db, const char *query)
+{
 	int ret = 0;
 	sqlite3_stmt *stmt = NULL;
 
@@ -782,13 +798,13 @@ static int __execute_query(sqlite3 *db, const char *query) {
 	return 0;
 }
 
-API int execute_write_queries(sqlite3 *db, const char **queries, int len) {
+API int execute_write_queries(sqlite3 *db, const char **queries, int len)
+{
 	int i;
 
 	__BEGIN_TRANSACTION(db);
-	for (i = 0; i < len; ++i) {
+	for (i = 0; i < len; ++i)
 		__DO_TRANSACTION(db, __execute_query(db, queries[i]));
-	}
 	__END_TRANSACTION(db);
 
 	// Is db handel freed by AbstractDBHandler?
@@ -796,8 +812,6 @@ API int execute_write_queries(sqlite3 *db, const char **queries, int len) {
 
 	return 0;
 }
-
-/*###############################################################################*/
 
 static int __check_dpi(const char *dpi_char, int dpi_int)
 {
@@ -1299,7 +1313,7 @@ static gint __check_icon_resolution(const char *orig_icon_path,
 	for (i = 0; i < 2; i++) {
 		ret = snprintf(modified_iconpath, BUFSIZE - 1, "%s/%s%s",
 				icon_path, dpi_path[i], icon_filename);
-		if (ret < 0 || ret > BUFSIZE -1) {
+		if (ret < 0 || ret > BUFSIZE - 1) {
 			_LOGE("snprintf fail");
 			return -1;
 		}
@@ -1689,7 +1703,8 @@ static int __insert_datacontrol_info(sqlite3 *db, application_x *app)
 		}
 
 		if (dc->privileges &&
-				__insert_app_data_control_privilege_info(db, dc)) {
+				__insert_app_data_control_privilege_info(
+						db, dc)) {
 			sqlite3_finalize(stmt);
 			return -1;
 		}
@@ -2341,7 +2356,8 @@ static int __delete_package_info(sqlite3 *db, const char *pkgid)
 	return 0;
 }
 
-API int pkgmgr_parser_delete_pkg_info(sqlite3 *db, const char *package, uid_t uid)
+API int pkgmgr_parser_delete_pkg_info(sqlite3 *db,
+		const char *package, uid_t uid)
 {
 	if (db == NULL || package == NULL) {
 		_LOGE("invalid parameter");
