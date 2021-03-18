@@ -42,7 +42,6 @@ class EXPORT_API PkgRequest {
   bool SendData(unsigned char* data, int size);
 
  private:
-  int fd_;
   std::unique_ptr<pkgmgr_common::socket::DataSocket> socket_;
   unsigned char* data_ = nullptr;
   pkgmgr_common::ReqType request_type_;

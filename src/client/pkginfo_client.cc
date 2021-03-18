@@ -23,7 +23,7 @@
 
 namespace pkgmgr_client {
 
-static const char SOCK_PATH[] = "/run/pkgmgr-info-server";
+constexpr const char SOCK_PATH[] = "/run/pkgmgr-info-server";
 
 PkgInfoClient::PkgInfoClient(
     std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel,

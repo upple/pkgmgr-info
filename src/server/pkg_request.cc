@@ -20,9 +20,9 @@
 namespace pkgmgr_server {
 
 PkgRequest::PkgRequest(int fd)
-    : fd_(fd), request_type_(pkgmgr_common::REQ_TYPE_NONE), data_size_(-1) {
+    : request_type_(pkgmgr_common::REQ_TYPE_NONE), data_size_(-1) {
   socket_ = std::unique_ptr<pkgmgr_common::socket::DataSocket>(
-      new (std::nothrow) pkgmgr_common::socket::DataSocket(fd_));
+      new (std::nothrow) pkgmgr_common::socket::DataSocket(fd));
   if (socket_ == nullptr)
     LOGE("Out of memory");
 }

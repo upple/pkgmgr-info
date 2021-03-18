@@ -33,13 +33,10 @@
 
 namespace {
 
-const char kMemoryDBPrefix[] = "file:memdb_";
-const char kMemoryDBPostFix[] = "?mode=memory&cache=shared";
+constexpr useconds_t BUSY_WAITING_USEC = (1000000 / 10 / 2); /* 0.05 sec */
+constexpr int BUSY_WAITING_MAX = 100; /* wait for max 5 sec */
 
-#define BUSY_WAITING_USEC (1000000 / 10 / 2) /* 0.05 sec */
-#define BUSY_WAITING_MAX 100 /* wait for max 5 sec */
-
-static int __readdb_busy_handler(void *data, int count) {
+int __readdb_busy_handler(void *data, int count) {
   if (count < BUSY_WAITING_MAX) {
     usleep(BUSY_WAITING_USEC);
     return 1;
@@ -69,12 +66,13 @@ int __open_read_db(const char *path, sqlite3 **db, int flags) {
   return ret;
 }
 
-#define RESOURCED_BUS_NAME "org.tizen.resourced"
-#define RESOURCED_PROC_PATH "/Org/Tizen/ResourceD/Process"
-#define RESOURCED_PROC_INTERFACE "org.tizen.resourced.process"
-#define RESOURCED_PROC_METHOD "ProcExclude"
+constexpr const char RESOURCED_BUS_NAME[] = "org.tizen.resourced";
+constexpr const char RESOURCED_PROC_PATH[] = "/Org/Tizen/ResourceD/Process";
+constexpr const char RESOURCED_PROC_INTERFACE[] = "org.tizen.resourced.process";
+constexpr const char RESOURCED_PROC_METHOD[] = "ProcExclude";
+
 // This should be removed when the client server structure is complete
-static void __send_wakeup_signal_to_resourced(pid_t pid) {
+void __send_wakeup_signal_to_resourced(pid_t pid) {
   GError *error = NULL;
   GDBusConnection *conn;
   GDBusProxy *proxy;
@@ -113,7 +111,7 @@ static void __send_wakeup_signal_to_resourced(pid_t pid) {
   g_object_unref(conn);
 }
 
-static void __check_db_lock(const char *dbpath) {
+void __check_db_lock(const char *dbpath) {
   FILE *fp;
   FILE *fp_cmdline;
   struct stat sb;
@@ -166,7 +164,7 @@ static void __check_db_lock(const char *dbpath) {
   fclose(fp);
 }
 
-static int __writedb_busy_handler(void *data, int count) {
+int __writedb_busy_handler(void *data, int count) {
   if (count < (BUSY_WAITING_MAX / 2)) {
     usleep(BUSY_WAITING_USEC);
     return 1;
@@ -183,7 +181,7 @@ static int __writedb_busy_handler(void *data, int count) {
   }
 }
 
-static int __open_write_db(uid_t uid, const char* path,
+int __open_write_db(uid_t uid, const char* path,
     sqlite3** db, int flags) {
   int ret;
 

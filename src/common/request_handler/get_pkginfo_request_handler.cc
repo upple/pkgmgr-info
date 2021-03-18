@@ -53,7 +53,7 @@ bool GetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
 std::vector<uint8_t> GetPkginfoRequestHandler::ExtractResult() {
   tizen_base::Parcel parcel;
 
-  parcel.WriteParcelable(*result_.get());
+  parcel.WriteParcelable(*result_);
   std::vector<uint8_t> raw = parcel.GetRaw();
 
   result_.reset();
