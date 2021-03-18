@@ -14,9 +14,11 @@
  * limitations under the License.
  */
 
-#include "worker_thread.hh"
 #include <sqlite3.h>
 #include <malloc.h>
+
+#include "worker_thread.hh"
+#include "db_handle_provider.hh"
 
 #include "pkgmgrinfo_debug.h"
 #include "get_appinfo_request_handler.hh"
@@ -161,6 +163,10 @@ gboolean WorkerThread::TrimMemory(void* data) {
   sqlite3_release_memory(-1);
   malloc_trim(0);
   *timer = 0;
+
+  if (pkgmgr_common::DBHandleProvider::IsCrashedWriteRequest())
+    pkgmgr_common::DBHandleProvider::
+        GetInst(getuid()).SetMemoryMode(getpid(), false);
 
   return false;
 }

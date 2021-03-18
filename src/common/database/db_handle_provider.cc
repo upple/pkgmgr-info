@@ -14,15 +14,16 @@
  * limitations under the License.
  */
 
-#include "db_handle_provider.hh"
-
+#include <fcntl.h>
 #include <sys/types.h>
 
 #include <tzplatform_config.h>
 
 #include <algorithm>
+#include <string>
 #include <vector>
 
+#include "db_handle_provider.hh"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgr-info.h"
 
@@ -98,6 +99,32 @@ DBHandleProvider& DBHandleProvider::GetInst(uid_t uid) {
     prov.reset(new DBHandleProvider(uid));
 
   return *prov;
+}
+
+bool DBHandleProvider::IsCrashedWriteRequest() {
+  std::unique_lock<std::recursive_mutex> u(lock_);
+  if (pid_list_.empty())
+    return false;
+  bool ret = true;
+  LOGD("Check process count : %d", pid_list_.size());
+  std::vector<pid_t> remove_pids;
+  for (pid_t pid : pid_list_) {
+    std::string status_path = "/proc/" + std::to_string(pid) + "/status";
+
+    int fd = open(status_path.c_str(), O_RDONLY);
+    if (fd < 0) {
+      LOGE("Process is crashed (%d)", pid);
+      remove_pids.push_back(pid);
+    } else {
+      ret = false;
+      close(fd);
+    }
+  }
+
+  for (pid_t pid : remove_pids)
+    pid_list_.erase(pid);
+
+  return ret;
 }
 
 std::vector<std::pair<std::string, uid_t>> DBHandleProvider::GetParserDBPath(
