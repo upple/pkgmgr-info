@@ -16,6 +16,7 @@
 
 #include "query_handler.hh"
 
+#include <shared_mutex>
 #include <vector>
 
 #include "pkgmgrinfo_debug.h"
@@ -42,6 +43,7 @@ std::vector<std::vector<std::string>> QueryHandler::GetResult() {
 }
 
 int QueryHandler::Execute() {
+  std::shared_lock<std::shared_timed_mutex> s(lock_);
   if (!Connect()) {
     _LOGE("Failed to connect database");
     return PMINFO_R_ERROR;

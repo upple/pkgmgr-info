@@ -223,6 +223,8 @@ uid_t ConvertUID(uid_t uid) {
 namespace pkgmgr_common {
 namespace database {
 
+std::shared_timed_mutex AbstractDBHandler::lock_;
+
 AbstractDBHandler::AbstractDBHandler(uid_t uid, int pid) {
   uid_ = uid;
   pid_ = pid;

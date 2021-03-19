@@ -17,6 +17,7 @@
 #include "appinfo_db_handler.hh"
 
 #include <vector>
+#include <shared_mutex>
 
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_internal.h"
@@ -55,6 +56,7 @@ void AppInfoDBHandler::SetFilter(pkgmgrinfo_filter_x* filter) {
 }
 
 int AppInfoDBHandler::Execute() {
+  std::shared_lock<std::shared_timed_mutex> s(lock_);
   SetOpType(OPERATION_TYPE_READ);
   SetDBType(DB_TYPE_FILE_PKGDB);
   if (!Connect())
