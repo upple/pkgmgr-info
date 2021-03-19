@@ -644,7 +644,7 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
 
 	ret = _appinfo_get_applications(uid, uid, filter,
 			flag | PMINFO_APPINFO_GET_BASICINFO, list);
-	if (ret != PMINFO_R_OK) {
+	if (ret == PMINFO_R_ERROR) {
 		g_hash_table_destroy(list);
 		return ret;
 	}

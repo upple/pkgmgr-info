@@ -157,9 +157,9 @@ static int _pkginfo_get_filtered_foreach_pkginfo(uid_t uid,
 	}
 
 	ret = _pkginfo_get_packages(uid, filter, flag, list);
-	if (ret != PMINFO_R_OK) {
+	if (ret == PMINFO_R_ERROR) {
 		g_hash_table_destroy(list);
-		return PMINFO_R_ERROR;
+		return ret;
 	}
 
 	g_hash_table_iter_init(&iter, list);
