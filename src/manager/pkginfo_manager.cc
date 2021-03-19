@@ -846,12 +846,13 @@ extern "C" EXPORT_API int _certinfo_compare_pkg_certinfo(const char* l_pkgid,
           ptr));
 
   auto certinfo_list = return_parcel->GetResult();
-  if (certinfo_list.size() != 2)
-    return PMINFO_R_ERROR;
 
   std::map<std::string, std::string> result_map;
+  result_map.insert(make_pair(std::string(l_pkgid), "-1"));
+  result_map.insert(make_pair(std::string(r_pkgid), "-1"));
+
   for (auto &certinfo : certinfo_list)
-    result_map.insert(make_pair(certinfo.front(), certinfo.back()));
+    result_map[certinfo.front()] = certinfo.back();
 
   if (result_map.find(std::string(l_pkgid))->second == "-1" &&
       result_map.find(std::string(r_pkgid))->second == "-1")
