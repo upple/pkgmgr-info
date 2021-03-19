@@ -60,7 +60,7 @@ bool PkgRequest::ReceiveData() {
     request_type_ = pkgmgr_common::REQ_TYPE_NONE;
     return false;
   }
-  if (data_size_ < 0) {
+  if (data_size_ <= 0) {
     LOGE("Invalid data");
     request_type_ = pkgmgr_common::REQ_TYPE_NONE;
     return false;
