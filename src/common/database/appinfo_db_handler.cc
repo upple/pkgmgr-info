@@ -68,7 +68,7 @@ int AppInfoDBHandler::Execute() {
   int ret = PMINFO_R_OK;
   for (auto conn : conn_list) {
     ret = appinfo_internal_filter_get_list(conn.first, filter_, conn.second,
-        GetLocale().c_str(), list);
+        uid_, GetLocale().c_str(), list);
     if (ret == PMINFO_R_ERROR) {
       _LOGD("Failed to appinfo_internal_filter_get_list (%d)", ret);
       break;

@@ -703,7 +703,7 @@ catch:
 }
 
 API int appinfo_internal_filter_get_list(sqlite3 *db,
-		pkgmgrinfo_appinfo_filter_h filter, uid_t uid,
+		pkgmgrinfo_appinfo_filter_h filter, uid_t db_uid, uid_t uid,
 		const char *locale, GHashTable *appinfo_list)
 {
 	int ret;
@@ -713,7 +713,7 @@ API int appinfo_internal_filter_get_list(sqlite3 *db,
 		return PMINFO_R_EINVAL;
 	}
 
-	ret = _appinfo_get_applications(db, uid, uid, locale, filter,
+	ret = _appinfo_get_applications(db, db_uid, uid, locale, filter,
 			PMINFO_APPINFO_GET_ALL, appinfo_list);
 	return ret;
 }

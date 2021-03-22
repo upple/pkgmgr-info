@@ -90,7 +90,7 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
 	if (list == NULL)
 		return PMINFO_R_ERROR;
 
-	ret = _appinfo_get_applications(uid, uid, filter,
+	ret = _appinfo_get_applications(uid, filter,
 			PMINFO_APPINFO_GET_ALL, list);
 	if (ret != PMINFO_R_OK) {
 		g_hash_table_destroy(list);
@@ -642,7 +642,7 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
 	if (list == NULL)
 		return PMINFO_R_ERROR;
 
-	ret = _appinfo_get_applications(uid, uid, filter,
+	ret = _appinfo_get_applications(uid, filter,
 			flag | PMINFO_APPINFO_GET_BASICINFO, list);
 	if (ret == PMINFO_R_ERROR) {
 		g_hash_table_destroy(list);
@@ -2497,7 +2497,7 @@ API int pkgmgrinfo_appinfo_usr_filter_count(
 		}
 	}
 
-	ret = _appinfo_get_applications(uid, uid, filter, 0, list);
+	ret = _appinfo_get_applications(uid, filter, 0, list);
 	query_count = g_hash_table_size(list);
 	g_hash_table_destroy(list);
 	if (ret == PMINFO_R_ERROR)
