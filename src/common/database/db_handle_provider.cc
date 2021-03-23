@@ -106,7 +106,7 @@ bool DBHandleProvider::IsCrashedWriteRequest() {
   if (pid_list_.empty())
     return false;
   bool ret = true;
-  LOGD("Check process count : %d", pid_list_.size());
+  LOGD("Check process count : %zu", pid_list_.size());
   std::vector<pid_t> remove_pids;
   for (pid_t pid : pid_list_) {
     std::string status_path = "/proc/" + std::to_string(pid) + "/status";
