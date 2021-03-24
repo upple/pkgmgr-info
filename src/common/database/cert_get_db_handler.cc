@@ -16,6 +16,7 @@
 
 #include "cert_get_db_handler.hh"
 
+#include <shared_mutex>
 #include <vector>
 
 #include "pkgmgrinfo_debug.h"
@@ -38,6 +39,7 @@ void CertGetDBHandler::SetPkgID(std::string pkgid) {
 }
 
 int CertGetDBHandler::Execute() {
+  std::shared_lock<std::shared_timed_mutex> s(lock_);
   SetOpType(OPERATION_TYPE_READ);
   SetDBType(DB_TYPE_FILE_CERTDB);
   if (!Connect()) {

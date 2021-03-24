@@ -17,6 +17,7 @@
 #ifndef ABSTRACT_DB_HANDLER_HH_
 #define ABSTRACT_DB_HANDLER_HH_
 
+#include <shared_mutex>
 #include <string>
 #include <vector>
 
@@ -57,7 +58,7 @@ class EXPORT_API AbstractDBHandler {
   int GetPID();
   std::vector<std::pair<sqlite3*, uid_t>> GetConnection();
   std::string GetLocale();
-
+  static std::shared_timed_mutex lock_;
  private:
   std::vector<std::pair<std::string, uid_t>> GetDBPath();
   DBType db_type_ = DB_TYPE_NONE;
