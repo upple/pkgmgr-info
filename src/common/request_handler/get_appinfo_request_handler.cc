@@ -43,8 +43,6 @@ bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data, int size,
   db.SetLocale(locale);
   db.SetFilter(const_cast<pkgmgrinfo_filter_x*>(parcel->GetFilter()));
   int ret = db.Execute();
-  if (ret < 0)
-    _LOGE("Failed to execute");
 
   result_ = std::make_shared<pcp::AppInfoParcelable>(ret, db.GetAppHandle());
 
