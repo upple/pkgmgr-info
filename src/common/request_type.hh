@@ -17,6 +17,12 @@
 #ifndef COMMON_REQUEST_TYPE_HH_
 #define COMMON_REQUEST_TYPE_HH_
 
+#include <string>
+
+#ifndef EXPORT_API
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
+
 namespace pkgmgr_common {
 
 enum ReqType {
@@ -31,6 +37,8 @@ enum ReqType {
   COMMAND,
   MAX
 };
+
+EXPORT_API const std::string& ReqTypeToString(ReqType type);
 
 }  // namespace pkgmgr_common
 
