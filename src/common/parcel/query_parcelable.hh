@@ -20,9 +20,11 @@ namespace parcel {
 class EXPORT_API QueryParcelable : public AbstractParcelable {
  public:
   QueryParcelable();
-  QueryParcelable(uid_t uid, std::string query, AbstractDBHandler::DBType db_type, AbstractDBHandler::OperationType op_type);
-  QueryParcelable(uid_t uid, std::vector<std::string> query, AbstractDBHandler::DBType db_type, AbstractDBHandler::OperationType op_type);
-  const std::vector<std::string>& GetQueries();
+  QueryParcelable(uid_t uid, std::pair<int, std::vector<std::string>> query_args,
+      AbstractDBHandler::DBType db_type, AbstractDBHandler::OperationType op_type);
+  QueryParcelable(uid_t uid, std::vector<std::pair<int, std::vector<std::string>>> query_args,
+      AbstractDBHandler::DBType db_type, AbstractDBHandler::OperationType op_type);
+  const std::vector<std::pair<int, std::vector<std::string>>>& GetQueryArgs();
   AbstractDBHandler::DBType GetDBType();
   AbstractDBHandler::OperationType GetOpType();
 
@@ -30,7 +32,7 @@ class EXPORT_API QueryParcelable : public AbstractParcelable {
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
 
  private:
-  std::vector<std::string> queries_;
+  std::vector<std::pair<int, std::vector<std::string>>> query_args_;
   AbstractDBHandler::DBType db_type_;
   AbstractDBHandler::OperationType op_type_;
 };

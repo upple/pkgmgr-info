@@ -29,6 +29,7 @@
 
 #include "pkgmgr_parser.h"
 #include "pkgmgrinfo_private.h"
+#include "pkgmgr_query_index.h"
 
 #include "client/pkginfo_client.hh"
 #include "common/database/abstract_db_handler.hh"
@@ -180,23 +181,11 @@ extern "C" EXPORT_API int _appinfo_get_applications(uid_t uid,
 
 extern "C" EXPORT_API char* _appinfo_get_localed_label(
     const char* appid, const char* locale, uid_t uid) {
-  char* query = nullptr;
-  query = sqlite3_mprintf(
-      "SELECT COALESCE((SELECT app_label FROM package_app_localized_info "
-      "WHERE app_id=%Q AND app_locale=%Q),"
-      "(SELECT app_label FROM package_app_localized_info WHERE "
-      "app_id=%Q AND app_locale='No Locale'))",
-      appid, locale, appid);
-  if (query == nullptr) {
-    LOG(ERROR) << "Out of memory";
-    return nullptr;
-  }
-
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, std::string(query),
+      new pcp::QueryParcelable(uid,
+          { QUERY_INDEX_APPINFO_GET_LOCALED_LABEL, { appid, locale, appid } },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
-  sqlite3_free(query);
 
   pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::QUERY);
@@ -243,21 +232,11 @@ extern "C" EXPORT_API char* _appinfo_get_localed_label(
 extern "C" EXPORT_API int _appinfo_get_datacontrol_info(
     const char* providerid, const char* type, uid_t uid,
     char** appid, char** access) {
-  char* query = nullptr;
-  query = sqlite3_mprintf("SELECT app_id, access FROM "
-    "package_app_data_control WHERE "
-    "providerid=%Q AND type=%Q",
-    providerid, type);
-  if (query == nullptr) {
-    LOG(ERROR) << "Out of memory";
-    return PMINFO_R_ERROR;
-  }
-
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, std::string(query),
+      new pcp::QueryParcelable(uid,
+          { QUERY_INDEX_APPINFO_GET_DATACONTROL_INFO, { providerid, type } },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
-  sqlite3_free(query);
 
   pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::QUERY);
@@ -305,20 +284,11 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_info(
 
 extern "C" EXPORT_API int _appinfo_get_datacontrol_appid(
     const char* providerid, uid_t uid, char** appid) {
-  char* query = nullptr;
-
-  query = sqlite3_mprintf("SELECT app_id FROM package_app_data_control "
-                          "WHERE providerid=%Q",
-                          providerid);
-  if (query == nullptr) {
-    LOGE("Out of memory");
-    return PMINFO_R_ERROR;
-  }
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, std::string(query),
+      new pcp::QueryParcelable(uid,
+          { QUERY_INDEX_APPINFO_GET_DATACONTROL_APPID, { providerid } },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
-  sqlite3_free(query);
 
   pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::QUERY);
@@ -366,21 +336,11 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_appid(
 extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
     const char* providerid, const char* type, uid_t uid,
     char** appid, char** trusted) {
-  char* query = nullptr;
-  query = sqlite3_mprintf(
-      "SELECT app_id, trusted FROM package_app_data_control "
-      "WHERE providerid=%Q AND type=%Q",
-      providerid, type);
-  if (query == nullptr) {
-    LOGE("Out of memory");
-    return PMINFO_R_ERROR;
-  }
-
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, std::string(query),
+      new pcp::QueryParcelable(uid,
+          { QUERY_INDEX_APPINFO_GET_DATACONTROL_TRUSTED_INFO, { providerid, type } },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
-  sqlite3_free(query);
 
   pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::QUERY);
@@ -429,21 +389,11 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
 
 extern "C" EXPORT_API int _appinfo_get_datacontrol_privileges(
     const char* providerid, const char* type, uid_t uid, GList** privileges) {
-  char* query = nullptr;
-  query = sqlite3_mprintf(
-      "SELECT privilege FROM package_app_data_control_privilege "
-      "WHERE providerid=%Q AND type=%Q",
-      providerid, type);
-  if (query == nullptr) {
-    LOGE("Out of memory");
-    return PMINFO_R_ERROR;
-  }
-
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, std::string(query),
+      new pcp::QueryParcelable(uid,
+          { QUERY_INDEX_APPINFO_GET_DATACONTROL_PRIVILEGES, { providerid, type } },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
-  sqlite3_free(query);
 
   pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::QUERY);
@@ -492,20 +442,11 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_privileges(
 
 extern "C" EXPORT_API int _appinfo_get_appcontrol_privileges(
     const char* appid, const char* operation, uid_t uid, GList** privileges) {
-  char* query = nullptr;
-  query = sqlite3_mprintf(
-      "SELECT app_control, privilege FROM package_app_app_control_privilege "
-      "WHERE app_id=%Q", appid);
-  if (query == nullptr) {
-    LOG(ERROR) << "Out of memory";
-    return PMINFO_R_ERROR;
-  }
-
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, std::string(query),
+      new pcp::QueryParcelable(uid,
+          { QUERY_INDEX_APPINFO_GET_APPCONTROL_PRIVILEGES, { appid } },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
-  sqlite3_free(query);
 
   pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::QUERY);
@@ -567,22 +508,11 @@ extern "C" EXPORT_API int _plugininfo_get_appids(
     return PMINFO_R_EINVAL;
   }
 
-  char* query = nullptr;
-  query = sqlite3_mprintf(
-      "SELECT appid FROM "
-      "package_plugin_info WHERE pkgid=%Q AND "
-      "plugin_type=%Q AND plugin_name=%Q",
-      pkgid, plugin_type, plugin_name);
-  if (query == nullptr) {
-    LOG(ERROR) << "Out of memory";
-    return PMINFO_R_ERROR;
-  }
-
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(_getuid(), std::string(query),
+      new pcp::QueryParcelable(_getuid(),
+          { QUERY_INDEX_PLUGININFO_GET_APPIDS, { pkgid, plugin_type, plugin_name } },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
-  sqlite3_free(query);
 
   pkgmgr_client::PkgInfoClient client(parcelable, _getuid(),
       pkgmgr_common::ReqType::QUERY);
@@ -659,28 +589,22 @@ static void __free_update_info(gpointer data) {
 
 extern "C" EXPORT_API int _get_pkg_updateinfo(const char* pkgid,
     GSList** update_info_list, uid_t uid) {
-  char* query = nullptr;
   int ret;
 
-  if (pkgid == nullptr)
-    query = sqlite3_mprintf(
-        "SELECT package, update_version, update_type "
-        "FROM package_update_info");
-  else
-    query = sqlite3_mprintf(
-        "SELECT package, update_version, update_type "
-        "FROM package_update_info WHERE package=%Q",
-        pkgid);
-  if (query == nullptr) {
-    LOG(ERROR) << "Out of memory";
-    return PMINFO_R_ERROR;
+  std::pair<int, std::vector<std::string>> info;
+
+  if (pkgid == nullptr) {
+    info = std::pair<int, std::vector<std::string>>(
+              QUERY_INDEX_GET_PKG_UPDATEINFO_1, {});
+  } else {
+    info = std::pair<int, std::vector<std::string>>(
+              QUERY_INDEX_GET_PKG_UPDATEINFO_2, { pkgid });
   }
 
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, std::string(query),
+      new pcp::QueryParcelable(uid, std::move(info),
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
-  sqlite3_free(query);
 
   pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::QUERY);
@@ -746,9 +670,7 @@ extern "C" EXPORT_API int _get_pkg_updateinfo(const char* pkgid,
 
 extern "C" EXPORT_API int _pkginfo_set_usr_installed_storage(const char* pkgid,
     INSTALL_LOCATION location, const char* external_pkg_path, uid_t uid) {
-  char* query = nullptr;
   const char* location_str;
-  std::vector<std::string> queries;
 
   if (location == INSTALL_INTERNAL)
     location_str = "installed_internal";
@@ -756,24 +678,22 @@ extern "C" EXPORT_API int _pkginfo_set_usr_installed_storage(const char* pkgid,
     location_str = "installed_external";
   else
     location_str = "installed_extended";
-  /* pkgcakge_info table */
-  query = sqlite3_mprintf(
-      "UPDATE package_info SET installed_storage=%Q, external_path=%Q "
-      "WHERE package=%Q",
-      location_str, external_pkg_path, pkgid);
-  queries.emplace_back(query);
-  sqlite3_free(query);
-
-  /* package_app_info table */
-  query = sqlite3_mprintf(
-      "UPDATE package_app_info SET app_installed_storage=%Q, "
-      "app_external_path=%Q WHERE package=%Q",
-      location_str, external_pkg_path, pkgid);
-  queries.emplace_back(query);
-  sqlite3_free(query);
 
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, queries,
+      new pcp::QueryParcelable(uid, { {
+              QUERY_INDEX_PKGINFO_SET_USR_INSTALLED_STORAGE_1, {
+                location_str,
+                external_pkg_path,
+                pkgid
+              }
+            }, {
+              QUERY_INDEX_PKGINFO_SET_USR_INSTALLED_STORAGE_2, {
+                location_str,
+                external_pkg_path,
+                pkgid
+              }
+            },
+          },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_WRITE));
 
@@ -803,20 +723,9 @@ extern "C" EXPORT_API int _pkginfo_set_usr_installed_storage(const char* pkgid,
 
 extern "C" EXPORT_API int _certinfo_compare_pkg_certinfo(const char* l_pkgid,
     const char* r_pkgid, pkgmgrinfo_cert_compare_result_type_e* result) {
-  char* query = sqlite3_mprintf("SELECT package, "
-      "COALESCE(author_signer_cert, -1) FROM package_cert_info WHERE "
-      "package IN (%Q, %Q)",
-      l_pkgid, r_pkgid);
-  if (query == nullptr) {
-    LOG(ERROR) << "Out of memory";
-    return PMINFO_R_ERROR;
-  }
-  std::vector<std::string> queries;
-  queries.emplace_back(query);
-  sqlite3_free(query);
-
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(0, queries,
+      new pcp::QueryParcelable(0,
+          { QUERY_INDEX_CERTINFO_COMPARE_PKG_CERTINFO, { l_pkgid, r_pkgid } },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_CERTDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
   pkgmgr_client::PkgInfoClient client(parcelable, 0,
@@ -872,19 +781,9 @@ extern "C" EXPORT_API int _certinfo_compare_pkg_certinfo(const char* l_pkgid,
 extern "C" EXPORT_API int _certinfo_compare_app_certinfo(uid_t uid,
     const char* l_appid, const char* r_appid,
     pkgmgrinfo_cert_compare_result_type_e* result) {
-  char* query = sqlite3_mprintf("SELECT app_id, package FROM "
-                                "package_app_info WHERE app_id IN (%Q, %Q)",
-                                l_appid, r_appid);
-  if (query == nullptr) {
-    LOG(ERROR) << "Out of memory";
-    return PMINFO_R_ERROR;
-  }
-  std::vector<std::string> queries;
-  queries.emplace_back(query);
-  sqlite3_free(query);
-
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, queries,
+      new pcp::QueryParcelable(uid,
+          { QUERY_INDEX_CERTINFO_COMPARE_APP_CERTINFO, { l_appid, r_appid } },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
   pkgmgr_client::PkgInfoClient client(parcelable, uid,
@@ -933,9 +832,18 @@ extern "C" EXPORT_API int _certinfo_compare_app_certinfo(uid_t uid,
 }
 
 extern "C" EXPORT_API int _parser_execute_write_query(
-    const char* query, uid_t uid) {
+    int query_index, const char** query_args, unsigned int arg_cnt, uid_t uid) {
+  std::vector<std::string> args;
+
+  for (unsigned int i = 0; i < arg_cnt; i++) {
+    if (query_args[i])
+      args.push_back(query_args[i]);
+    else
+      args.push_back("");
+  }
+
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, query,
+      new pcp::QueryParcelable(uid, { query_index, std::move(args) },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_WRITE));
 
@@ -959,18 +867,27 @@ extern "C" EXPORT_API int _parser_execute_write_query(
     LOG(ERROR) << "Invalid parcelable type";
     return -1;
   }
-
   return 0;
 }
 
 extern "C" EXPORT_API int _parser_execute_write_queries(
-    const char** queries, int len, uid_t uid) {
-  std::vector<std::string> query_vt;
-  for (int i = 0; i < len; ++i)
-    query_vt.emplace_back(queries[i]);
+    int query_index, const char*** query_args, unsigned int arg_cnt,
+    unsigned int query_cnt, uid_t uid) {
+  std::vector<std::pair<int, std::vector<std::string>>> queries;
+
+  for (unsigned int i = 0; i < query_cnt; i++) {
+    std::vector<std::string> args;
+    for (unsigned int j = 0; j < arg_cnt; j++) {
+      if (query_args[i][j])
+        args.push_back(query_args[i][j]);
+      else
+        args.push_back("");
+    }
+    queries.push_back({ query_index, std::move(args) });
+  }
 
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, query_vt,
+      new pcp::QueryParcelable(uid, std::move(queries),
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_WRITE));
 
@@ -1169,19 +1086,9 @@ extern "C" EXPORT_API int _pkginfo_get_certinfo(const char* pkgid,
 }
 
 extern "C" EXPORT_API int _pkginfo_delete_certinfo(const char* pkgid) {
-  char* query = sqlite3_mprintf("UPDATE package_cert_info SET "
-      "package_count = package_count - 1 WHERE package=%Q", pkgid);
-  if (query == nullptr) {
-    LOG(ERROR) << "Out of memory";
-    return PMINFO_R_ERROR;
-  }
-
-  std::vector<std::string> queries;
-  queries.emplace_back(query);
-  sqlite3_free(query);
-
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(0, queries,
+      new pcp::QueryParcelable(0,
+          { QUERY_INDEX_PKGINFO_DELETE_CERTINFO, { pkgid } },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_CERTDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_WRITE));
 

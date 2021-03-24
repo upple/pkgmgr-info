@@ -73,9 +73,11 @@ int _certinfo_compare_pkg_certinfo(const char *l_pkgid, const char *r_pkgid,
 int _certinfo_compare_app_certinfo(uid_t uid, const char *l_appid,
 		const char *r_appid, pkgmgrinfo_cert_compare_result_type_e *result);
 
-int _parser_execute_write_query(const char *query, uid_t uid);
+int _parser_execute_write_query(int query_index, const char** query_args,
+		unsigned int arg_cnt, uid_t uid);
 
-int _parser_execute_write_queries(const char **queries, int len, uid_t uid);
+int _parser_execute_write_queries(int query_index, const char*** query_args,
+		unsigned int arg_cnt, unsigned int query_cnt, uid_t uid);
 
 int _parser_insert_manifest_info(manifest_x *mfx, uid_t uid);
 

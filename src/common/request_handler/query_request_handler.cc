@@ -41,7 +41,7 @@ bool QueryRequestHandler::HandleRequest(unsigned char* data, int size,
 
   pcd::QueryHandler db(parcel->GetUid(), GetPID());
   db.SetLocale(locale);
-  db.SetQuery(parcel->GetQueries());
+  db.SetQueryArgs(parcel->GetQueryArgs());
   db.SetDBType(parcel->GetDBType());
   db.SetOpType(parcel->GetOpType());
   int ret = db.Execute();

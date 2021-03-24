@@ -41,6 +41,7 @@
 #include "pkgmgr_parser_debug.h"
 #include "pkgmgr_parser_internal.h"
 #include "manager/pkginfo_manager.h"
+#include "pkgmgr_query_index.h"
 
 #ifndef OWNER_ROOT
 #define OWNER_ROOT 0
@@ -70,6 +71,8 @@
 #define XHDPI_MAX 480
 #define XXHDPI_MIN 481
 #define XXHDPI_MAX 600
+
+#define MAX_UID_LENGTH 64
 
 /* app background category value */
 #define APP_BG_CATEGORY_USER_DISABLE_FALSE_VAL 0x00000
@@ -558,17 +561,28 @@ static int __insert_package_plugin_execution_info(
 {
 	GList *tmp;
 	plugin_x *plugin;
-	char **queries = NULL;
 	int idx = 0;
-	int i = 0;
+	const char ***args;
+	int i;
+	int ret = PM_PARSER_R_ERROR;
 
 	if (!mfx->plugin)
 		return PM_PARSER_R_OK;
 
-	queries = calloc(g_list_length(mfx->plugin), sizeof (char *));
-	if (queries == NULL) {
+	int len = g_list_length(mfx->plugin);
+
+	args = calloc(len, sizeof(char **));
+	if (args == NULL) {
 		_LOGE("Out of memory");
 		return PM_PARSER_R_ERROR;
+	}
+
+	for (i = 0; i < len; i++) {
+		args[i] = calloc(4, sizeof(char *));
+		if (args[i] == NULL) {
+			_LOGE("Out of memory");
+			goto clear;
+		}
 	}
 
 	for (tmp = mfx->plugin; tmp; tmp = tmp->next) {
@@ -576,54 +590,39 @@ static int __insert_package_plugin_execution_info(
 		if (plugin == NULL)
 			continue;
 
-		queries[idx] = sqlite3_mprintf("INSERT INTO package_plugin_info "
-				"(pkgid, appid, plugin_type, plugin_name) "
-				"VALUES (%Q, %Q, %Q, %Q)",
-				plugin->pkgid, plugin->appid,
-				plugin->plugin_type, plugin->plugin_name);
-		if (queries[idx] == NULL) {
-			_LOGE("Out of memory");
-			for (i = 0; i < idx; ++i)
-				sqlite3_free(queries[i]);
-			free(queries);
-			return PM_PARSER_R_ERROR;
-		}
-
+		args[idx][0] = plugin->pkgid;
+		args[idx][1] = plugin->appid;
+		args[idx][2] = plugin->plugin_type;
+		args[idx][3] = plugin->plugin_name;
 		idx++;
 	}
 
-	if (_parser_execute_write_queries((const char **)queries, idx, uid) < 0) {
+	if (_parser_execute_write_queries(QUERY_INDEX_INSERT_PACKAGE_PLUGIN_EXECUTION_INFO,
+			args, 4, idx, uid) < 0) {
 		_LOGE("Fail to write to db");
-		for (i = 0; i < idx; ++i)
-			sqlite3_free(queries[i]);
-		free(queries);
+		goto clear;
 		return PM_PARSER_R_ERROR;
 	}
 
-	for (i = 0; i < idx; ++i)
-		sqlite3_free(queries[i]);
-	free(queries);
+	ret = PM_PARSER_R_OK;
+clear:
+	for (i = 0; i < len; i++)
+		free(args[i]);
 
-	return PM_PARSER_R_OK;
+	free(args);
+
+	return ret;
 }
 
 static int __delete_package_plugin_execution_info(const char *pkgid, uid_t uid)
 {
-	char *query = NULL;
+	const char *args[1] = { pkgid };
 
-	query = sqlite3_mprintf(
-			"DELETE FROM package_plugin_info WHERE pkgid=%Q", pkgid);
-	if (query == NULL) {
-		_LOGE("Out of memory");
-		return PM_PARSER_R_ERROR;
-	}
-
-	if (_parser_execute_write_query(query, uid) < 0) {
+	if (_parser_execute_write_query(QUERY_INDEX_DELETE_PACKAGE_PLUGIN_EXECUTION_INFO,
+			args, 1, uid) < 0) {
 		_LOGE("Fail to write to db");
-		sqlite3_free(query);
 		return PM_PARSER_R_ERROR;
 	}
-	sqlite3_free(query);
 
 	return PM_PARSER_R_OK;
 }
@@ -677,26 +676,23 @@ API int pkgmgr_parser_update_manifest_info_in_db(manifest_x *mfx)
 API int pkgmgr_parser_update_global_app_disable_for_uid_info_in_db(
 		const char *appid, uid_t uid, int is_disable)
 {
-	// TODO: construct query at here and send it to server
-	char *query = NULL;
+	char uid_str[MAX_UID_LENGTH] = { 0, };
+	const char *args[4];
+	int r;
 
-	query = sqlite3_mprintf("INSERT OR REPLACE INTO package_app_info_for_uid ("
-			"  app_id, uid, is_disabled, is_splash_screen_enabled) "
-			"VALUES (%Q, %u, %Q,"
-			"  (SELECT app_splash_screen_display FROM package_app_info"
-			"   WHERE app_id=%Q))", appid, uid,
-			(is_disable ? "true" : "false"), appid);
-	if (query == NULL) {
-		_LOGE("Out of memory");
+	r = snprintf(uid_str, sizeof(uid_str), "%d", uid);
+	if (r < 0 || r >= sizeof(uid_str))
 		return PM_PARSER_R_ERROR;
-	}
+	args[0] = appid;
+	args[1] = uid_str;
+	args[2] = is_disable ? "true" : "false";
+	args[3] = appid;
 
-	if (_parser_execute_write_query(query, uid) < 0) {
+	if (_parser_execute_write_query(QUERY_INDEX_UPDATE_GLOBAL_APP_DISABLE,
+			args, 4, uid) < 0) {
 		_LOGE("Fail to write to db");
-		sqlite3_free(query);
 		return PM_PARSER_R_ERROR;
 	}
-	sqlite3_free(query);
 
 	return PM_PARSER_R_OK;
 }
@@ -704,21 +700,15 @@ API int pkgmgr_parser_update_global_app_disable_for_uid_info_in_db(
 API int pkgmgr_parser_update_app_disable_info_in_usr_db(const char *appid,
 		uid_t uid, int is_disable)
 {
-	char *query = NULL;
+	const char *args[2];
+	args[0] = is_disable ? "true" : "false";
+	args[1] = appid;
 
-	query = sqlite3_mprintf("UPDATE package_app_info SET app_disable=%Q "
-		"WHERE app_id=%Q", (is_disable ? "true" : "false"), appid);
-	if (query == NULL) {
-		_LOGE("Out of memory");
-		return PM_PARSER_R_ERROR;
-	}
-
-	if (_parser_execute_write_query(query, uid) < 0) {
+	if (_parser_execute_write_query(QUERY_INDEX_UPDATE_APP_DISABLE_INFO,
+			args, 2, uid) < 0) {
 		_LOGE("Fail to write to db");
-		sqlite3_free(query);
 		return PM_PARSER_R_ERROR;
 	}
-	sqlite3_free(query);
 
 	return PM_PARSER_R_OK;
 }
@@ -733,21 +723,15 @@ API int pkgmgr_parser_update_app_disable_info_in_db(const char *appid,
 API int pkgmgr_parser_update_pkg_disable_info_in_usr_db(const char *pkgid,
 		uid_t uid, int is_disable)
 {
-	char *query = NULL;
+	const char *args[2];
+	args[0] = is_disable ? "true" : "false";
+	args[1] = pkgid;
 
-	query = sqlite3_mprintf("UPDATE package_info SET package_disable=%Q "
-			"WHERE package=%Q", (is_disable ? "true" : "false"), pkgid);
-	if (query == NULL) {
-		_LOGE("Out of memory");
-		return PM_PARSER_R_ERROR;
-	}
-
-	if (_parser_execute_write_query(query, uid) < 0) {
+	if (_parser_execute_write_query(QUERY_INDEX_UPDATE_PKG_DISABLE_INFO,
+			args, 2, uid) < 0) {
 		_LOGE("Fail to write to db");
-		sqlite3_free(query);
 		return PM_PARSER_R_ERROR;
 	}
-	sqlite3_free(query);
 
 	return PM_PARSER_R_OK;
 }
@@ -762,22 +746,23 @@ API int pkgmgr_parser_update_pkg_disable_info_in_db(const char *pkgid,
 API int pkgmgr_parser_update_global_app_splash_screen_display_info_in_usr_db(
 		const char *appid, uid_t uid, int flag)
 {
-	char *query = NULL;
+	const char *args[3];
+	char uid_str[MAX_UID_LENGTH] = { 0, };
+	int r;
 
-	query = sqlite3_mprintf("INSERT OR REPLACE INTO package_app_info_for_uid("
-		"  app_id, uid, is_splash_screen_enabled) "
-		"VALUES (%Q, %u, %Q)", appid, uid, (flag == 1 ? "true" : "false"));
-	if (query == NULL) {
-		_LOGE("Out of memory");
+	r = snprintf(uid_str, sizeof(uid_str), "%d", uid);
+	if (r < 0 || r >= sizeof(uid_str))
 		return PM_PARSER_R_ERROR;
-	}
+	args[0] = appid;
+	args[1] = uid_str;
+	args[2] = (flag == 1 ? "true" : "false");
 
-	if (_parser_execute_write_query(query, uid) < 0) {
+	if (_parser_execute_write_query(
+			QUERY_INDEX_UPDATE_GLOBAL_APP_SPLASH_SCREEN_DISPLAY_INFO,
+			args, 3, uid) < 0) {
 		_LOGE("Fail to write to db");
-		sqlite3_free(query);
 		return PM_PARSER_R_ERROR;
 	}
-	sqlite3_free(query);
 
 	return PM_PARSER_R_OK;
 }
@@ -785,21 +770,17 @@ API int pkgmgr_parser_update_global_app_splash_screen_display_info_in_usr_db(
 API int pkgmgr_parser_update_app_splash_screen_display_info_in_usr_db(
 		const char *appid, uid_t uid, int flag)
 {
-	char *query = NULL;
+	const char *args[2];
 
-	query = sqlite3_mprintf("UPDATE package_app_info SET app_splash_screen_display=%Q "
-		"WHERE app_id=%Q", (flag == 1 ? "true" : "false"), appid);
-	if (query == NULL) {
-		_LOGE("Out of memory");
-		return PM_PARSER_R_ERROR;
-	}
+	args[0] = (flag == 1 ? "true" : "false");
+	args[1] = appid;
 
-	if (_parser_execute_write_query(query, uid) < 0) {
+	if (_parser_execute_write_query(
+			QUERY_INDEX_UPDATE_APP_SPLASH_SCREEN_DISPLAY_INFO,
+			args, 2, uid) < 0) {
 		_LOGE("Fail to write to db");
-		sqlite3_free(query);
 		return PM_PARSER_R_ERROR;
 	}
-	sqlite3_free(query);
 
 	return PM_PARSER_R_OK;
 }
@@ -814,21 +795,13 @@ API int pkgmgr_parser_update_app_splash_screen_display_info_in_db(
 API int pkgmgr_parser_update_app_label_info_in_usr_db(const char *appid,
 		uid_t uid, const char *label)
 {
-	char *query = NULL;
+	const char *args[2] = { label, appid };
 
-	query = sqlite3_mprintf("UPDATE package_app_localized_info SET app_label=%Q "
-		"WHERE app_id=%Q AND app_label IS NOT NULL", label, appid);
-	if (query == NULL) {
-		_LOGE("Out of memory");
-		return PM_PARSER_R_ERROR;
-	}
-
-	if (_parser_execute_write_query(query, uid) < 0) {
+	if (_parser_execute_write_query(QUERY_INDEX_UPDATE_APP_LABEL_INFO,
+			args, 2, uid) < 0) {
 		_LOGE("Fail to write to db");
-		sqlite3_free(query);
 		return PM_PARSER_R_ERROR;
 	}
-	sqlite3_free(query);
 
 	return PM_PARSER_R_OK;
 }
@@ -843,21 +816,13 @@ API int pkgmgr_parser_update_app_label_info_in_db(const char *appid,
 API int pkgmgr_parser_update_app_icon_info_in_usr_db(const char *appid,
 		uid_t uid, const char *icon_path)
 {
-	char *query = NULL;
+	const char *args[2] = { icon_path, appid };
 
-	query = sqlite3_mprintf("UPDATE package_app_localized_info SET app_icon=%Q "
-		"WHERE app_id=%Q AND app_icon IS NOT NULL", icon_path, appid);
-	if (query == NULL) {
-		_LOGE("Out of memory");
-		return PM_PARSER_R_ERROR;
-	}
-
-	if (_parser_execute_write_query(query, uid) < 0) {
+	if (_parser_execute_write_query(QUERY_INDEX_UPDATE_APP_ICON_INFO,
+			args, 2, uid) < 0) {
 		_LOGE("Fail to write to db");
-		sqlite3_free(query);
 		return PM_PARSER_R_ERROR;
 	}
-	sqlite3_free(query);
 
 	return PM_PARSER_R_OK;
 }
@@ -872,21 +837,13 @@ API int pkgmgr_parser_update_app_icon_info_in_db(const char *appid,
 API int pkgmgr_parser_update_tep_info_in_usr_db(const char *pkgid,
 		const char *tep_path, uid_t uid)
 {
-	char *query = NULL;
+	const char *args[2] = { tep_path, pkgid };
 
-	query = sqlite3_mprintf("UPDATE package_info SET package_tep_name=%Q "
-		"WHERE package=%Q", tep_path, pkgid);
-	if (query == NULL) {
-		_LOGE("Out of memory");
-		return PM_PARSER_R_ERROR;
-	}
-
-	if (_parser_execute_write_query(query, uid) < 0) {
+	if (_parser_execute_write_query(QUERY_INDEX_UPDATE_TEP_INFO,
+			args, 2, uid) < 0) {
 		_LOGE("Fail to write to db");
-		sqlite3_free(query);
 		return PM_PARSER_R_ERROR;
 	}
-	sqlite3_free(query);
 
 	return PM_PARSER_R_OK;
 }
@@ -915,22 +872,13 @@ static int __convert_update_type(pkgmgrinfo_updateinfo_update_type type,
 static int __register_pkg_update_info(updateinfo_x *info,
 		const char *update_type, uid_t uid)
 {
-	char *query = NULL;
+	const char *args[3] = { info->version, update_type, info->pkgid };
 
-	query = sqlite3_mprintf("UPDATE package_update_info "
-		"SET update_version=%Q, update_type=%Q "
-		"WHERE package=%Q", info->version, update_type, info->pkgid);
-	if (query == NULL) {
-		_LOGE("Out of memory");
-		return PM_PARSER_R_ERROR;
-	}
-
-	if (_parser_execute_write_query(query, uid) < 0) {
+	if (_parser_execute_write_query(QUERY_INDEX_REGISTER_PKG_UPDATE_INFO,
+			args, 3, uid) < 0) {
 		_LOGE("Fail to write to db");
-		sqlite3_free(query);
 		return PM_PARSER_R_ERROR;
 	}
-	sqlite3_free(query);
 
 	return PM_PARSER_R_OK;
 }
@@ -1005,21 +953,13 @@ API int pkgmgr_parser_register_pkg_update_info_in_db(
 
 static int __unregister_pkg_update_info(const char *pkgid, uid_t uid)
 {
-	char *query = NULL;
+	const char *args[1] = { pkgid };
 
-	query = sqlite3_mprintf("UPDATE package_update_info "
-		"SET update_type='none' WHERE package=%Q", pkgid);
-	if (query == NULL) {
-		_LOGE("Out of memory");
-		return PM_PARSER_R_ERROR;
-	}
-
-	if (_parser_execute_write_query(query, uid) < 0) {
+	if (_parser_execute_write_query(QUERY_INDEX_UNREGISTER_PKG_UPDATE_INFO,
+			args, 1, uid) < 0) {
 		_LOGE("Fail to write to db");
-		sqlite3_free(query);
 		return PM_PARSER_R_ERROR;
 	}
-	sqlite3_free(query);
 
 	return PM_PARSER_R_OK;
 }
@@ -1060,21 +1000,11 @@ API int pkgmgr_parser_unregister_pkg_update_info_in_db(const char *pkgid)
 
 API int pkgmgr_parser_unregister_all_pkg_update_info_in_usr_db(uid_t uid)
 {
-	char *query = NULL;
-
-	query = sqlite3_mprintf("UPDATE package_update_info "
-			"SET update_type='none'");
-	if (query == NULL) {
-		_LOGE("Out of memory");
-		return PM_PARSER_R_ERROR;
-	}
-
-	if (_parser_execute_write_query(query, uid) < 0) {
+	if (_parser_execute_write_query(QUERY_INDEX_UNREGISTER_ALL_PKG_UPDATE_INFO,
+		NULL, 0, uid) < 0) {
 		_LOGE("Fail to write to db");
-		sqlite3_free(query);
 		return PM_PARSER_R_ERROR;
 	}
-	sqlite3_free(query);
 
 	return PM_PARSER_R_OK;
 }
