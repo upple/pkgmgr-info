@@ -61,8 +61,6 @@ int Runner::FdErrorHandler(int fd, GIOCondition cond, void* user_data) {
   if (static_cast<int>(cond) & (G_IO_ERR | G_IO_HUP)) {
     auto it = runner->sid_map_.find(fd);
     if (it != runner->sid_map_.end()) {
-      LOGW("Socket disconnect. fd(%d) condition(%d)",
-          fd, static_cast<int>(cond));
       g_source_remove(it->second);
       runner->sid_map_.erase(it);
     }

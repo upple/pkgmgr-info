@@ -196,7 +196,6 @@ sqlite3* DBHandleProvider::GetMemoryDBHandle(const std::string& filedb_path,
 
   sqlite3_backup_step(backup, -1);
   sqlite3_backup_finish(backup);
-  LOGD("Set memory DB(%s)", memorydb_path.c_str());
   sqlite3_close_v2(filedb);
   return memorydb;
 }

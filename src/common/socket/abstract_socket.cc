@@ -130,10 +130,9 @@ int AbstractSocket::Create() {
 }
 
 void AbstractSocket::Disconnect() {
-  if (fd_ > 0) {
-    LOGW("Close fd(%d)", fd_);
+  if (fd_ > 0)
     close(fd_);
-  }
+
   fd_ = -1;
 }
 
