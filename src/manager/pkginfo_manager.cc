@@ -25,6 +25,7 @@
 
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "pkgmgr_parser.h"
@@ -338,7 +339,8 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
     char** appid, char** trusted) {
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
       new pcp::QueryParcelable(uid,
-          { QUERY_INDEX_APPINFO_GET_DATACONTROL_TRUSTED_INFO, { providerid, type } },
+          { QUERY_INDEX_APPINFO_GET_DATACONTROL_TRUSTED_INFO,
+              { providerid, type } },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
 
@@ -391,7 +393,8 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_privileges(
     const char* providerid, const char* type, uid_t uid, GList** privileges) {
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
       new pcp::QueryParcelable(uid,
-          { QUERY_INDEX_APPINFO_GET_DATACONTROL_PRIVILEGES, { providerid, type } },
+          { QUERY_INDEX_APPINFO_GET_DATACONTROL_PRIVILEGES,
+              { providerid, type } },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
 
@@ -510,7 +513,8 @@ extern "C" EXPORT_API int _plugininfo_get_appids(
 
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
       new pcp::QueryParcelable(_getuid(),
-          { QUERY_INDEX_PLUGININFO_GET_APPIDS, { pkgid, plugin_type, plugin_name } },
+          { QUERY_INDEX_PLUGININFO_GET_APPIDS,
+              { pkgid, plugin_type, plugin_name } },
           pcd::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
           pcd::AbstractDBHandler::OperationType::OPERATION_TYPE_READ));
 
