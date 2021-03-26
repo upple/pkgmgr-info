@@ -27,7 +27,6 @@
 #include <dlfcn.h>
 
 #include <vconf.h>
-#include <sqlite3.h>
 #include <glib.h>
 #include <unzip.h>
 

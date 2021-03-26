@@ -27,21 +27,21 @@ namespace parcel {
 
 QueryParcelable::QueryParcelable()
     : AbstractParcelable(0, ParcelableType::Query),
-    db_type_(AbstractDBHandler::DBType::DB_TYPE_NONE),
-    op_type_(AbstractDBHandler::OperationType::OPERATION_TYPE_NONE) {}
+    db_type_(DBType::DB_TYPE_NONE),
+    op_type_(DBOperationType::OPERATION_TYPE_NONE) {}
 
 QueryParcelable::QueryParcelable(uid_t uid,
     QueryArgs query_args,
-    AbstractDBHandler::DBType db_type,
-    AbstractDBHandler::OperationType op_type)
+    DBType db_type,
+    DBOperationType op_type)
     : AbstractParcelable(0, ParcelableType::Query),
     query_args_(std::vector<QueryArgs>{query_args}),
     db_type_(db_type), op_type_(op_type) {}
 
 QueryParcelable::QueryParcelable(uid_t uid,
     std::vector<QueryArgs> query_args,
-    AbstractDBHandler::DBType db_type,
-    AbstractDBHandler::OperationType op_type)
+    DBType db_type,
+    DBOperationType op_type)
     : AbstractParcelable(uid, ParcelableType::Query),
     query_args_(std::move(query_args)), db_type_(db_type), op_type_(op_type) {}
 
@@ -54,8 +54,8 @@ void QueryParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
     for (const auto& args : query_info.second)
       parcel->WriteString(args);
   }
-  WriteInt(parcel, db_type_);
-  WriteInt(parcel, op_type_);
+  WriteInt(parcel, static_cast<int>(db_type_));
+  WriteInt(parcel, static_cast<int>(op_type_));
 }
 
 void QueryParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
@@ -78,20 +78,20 @@ void QueryParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
     query_args_.push_back(QueryArgs(index, std::move(args)));
   }
   ReadInt(parcel, &db_type);
-  db_type_ = static_cast<AbstractDBHandler::DBType>(db_type);
+  db_type_ = static_cast<DBType>(db_type);
   ReadInt(parcel, &op_type);
-  op_type_ = static_cast<AbstractDBHandler::OperationType>(op_type);
+  op_type_ = static_cast<DBOperationType>(op_type);
 }
 
 const std::vector<QueryArgs>& QueryParcelable::GetQueryArgs() {
   return query_args_;
 }
 
-AbstractDBHandler::DBType QueryParcelable::GetDBType() {
+DBType QueryParcelable::GetDBType() {
   return db_type_;
 }
 
-AbstractDBHandler::OperationType QueryParcelable::GetOpType() {
+DBOperationType QueryParcelable::GetOpType() {
   return op_type_;
 }
 

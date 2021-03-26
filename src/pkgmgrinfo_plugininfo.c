@@ -24,7 +24,6 @@
 
 #include <stdlib.h>
 #include <stdbool.h>
-#include <sqlite3.h>
 
 #include "manager/pkginfo_manager.h"
 #include "pkgmgrinfo_private.h"

@@ -164,8 +164,8 @@ gboolean WorkerThread::TrimMemory(void* data) {
   malloc_trim(0);
   *timer = 0;
 
-  if (pkgmgr_common::DBHandleProvider::IsCrashedWriteRequest())
-    pkgmgr_common::DBHandleProvider::
+  if (database::DBHandleProvider::IsCrashedWriteRequest())
+    database::DBHandleProvider::
         GetInst(getuid()).SetMemoryMode(getpid(), false);
 
   return false;
