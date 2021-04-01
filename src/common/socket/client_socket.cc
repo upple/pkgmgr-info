@@ -61,6 +61,10 @@ bool ClientSocket::Connect() {
     } else if (ret < -1) {
       LOGE("Maybe peer not launched or peer dead. path(%s), fd(%d)",
            GetPath().c_str(), GetFd());
+      if (getuid() == 0) {
+        // If requester is root, don't wait
+        return false;
+      }
       usleep(100 * 1000);
       --retry_cnt;
     } else if (ret < 0) {
