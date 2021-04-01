@@ -38,7 +38,7 @@ enum ReqType {
   MAX
 };
 
-EXPORT_API const std::string& ReqTypeToString(ReqType type);
+EXPORT_API const char* ReqTypeToString(ReqType type);
 
 }  // namespace pkgmgr_common
 

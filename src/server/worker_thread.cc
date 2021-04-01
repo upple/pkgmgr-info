@@ -104,7 +104,7 @@ void WorkerThread::Run() {
     }
     pkgmgr_common::ReqType type = req->GetRequestType();
     LOGD("Request type(%s), pid(%d)",
-        pkgmgr_common::ReqTypeToString(type).c_str(), req->GetSenderPID());
+        pkgmgr_common::ReqTypeToString(type), req->GetSenderPID());
     if (type <= pkgmgr_common::ReqType::REQ_TYPE_NONE
             || type >= pkgmgr_common::ReqType::MAX) {
       LOGE("Request type is invalid (%d)", static_cast<int>(type));

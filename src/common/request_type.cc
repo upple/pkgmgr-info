@@ -18,9 +18,9 @@
 
 namespace pkgmgr_common {
 
-const std::string& ReqTypeToString(ReqType type) {
-  static std::string convertArray[] = {
-      "GET_PKG_INFO"
+const char* ReqTypeToString(ReqType type) {
+  static const char* convertArray[] = {
+      "GET_PKG_INFO",
       "GET_APP_INFO",
       "SET_PKG_INFO",
       "SET_CERT_INFO",
