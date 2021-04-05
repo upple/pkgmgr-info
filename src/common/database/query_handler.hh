@@ -47,9 +47,6 @@ class EXPORT_API QueryHandler : public AbstractDBHandler{
   std::vector<std::vector<std::string>> GetResult();
 
  private:
-  int MakeQuery();
-
- private:
   uid_t uid_;
   std::vector<std::string> query_;
   std::vector<std::pair<int, std::vector<std::string>>> query_args_;

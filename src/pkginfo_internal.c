@@ -23,6 +23,8 @@
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgr-info.h"
 
+#include "pkgmgrinfo_internal.h"
+
 #define __BEGIN_TRANSACTION(db)                                                \
 do {                                                                           \
 	if (sqlite3_exec(db, "BEGIN DEFERRED", NULL, NULL, NULL) !=            \
@@ -647,7 +649,7 @@ API int pkginfo_internal_filter_get_list(
 	return ret;
 }
 
-API int get_query_result(sqlite3 *db, const char *query,
+API int get_query_result(sqlite3 *db, const char *query, GList *param,
 		GList **list, int *row, int *col)
 {
 	int ret = 0;
@@ -661,6 +663,14 @@ API int get_query_result(sqlite3 *db, const char *query,
 	if (ret != SQLITE_OK) {
 		LOGE("prepare failed: %s", sqlite3_errmsg(db));
 		return PMINFO_R_ERROR;
+	}
+
+	if (g_list_length(param) != 0) {
+		ret = __bind_params(stmt, param);
+		if (ret != PMINFO_R_OK) {
+			LOGE("failed to bind parameters: %s", sqlite3_errmsg(db));
+			return ret;
+		}
 	}
 
 	col_cnt = sqlite3_column_count(stmt);
@@ -775,7 +785,7 @@ API int pkginfo_internal_filter_get_depends_on(sqlite3 *db, const char *pkgid,
 	return PMINFO_R_OK;
 }
 
-static int __execute_query(sqlite3 *db, const char *query)
+static int __execute_query(sqlite3 *db, const char *query, GList *param)
 {
 	int ret = 0;
 	sqlite3_stmt *stmt = NULL;
@@ -786,31 +796,48 @@ static int __execute_query(sqlite3 *db, const char *query)
 		return -1;
 	}
 
+	if (g_list_length(param) != 0) {
+		ret = __bind_params(stmt, param);
+		if (ret != PMINFO_R_OK) {
+			LOGE("failed to bind parameters: %s", sqlite3_errmsg(db));
+			return ret;
+		}
+	}
+
 	ret = sqlite3_step(stmt);
-	if (ret != SQLITE_DONE) {
-		LOGE("step failed: %s", sqlite3_errmsg(db));
+	if (ret != SQLITE_DONE && ret != SQLITE_OK) {
+		LOGE("step failed:%d %s", ret, sqlite3_errmsg(db));
 		sqlite3_finalize(stmt);
 		return -1;
 	}
 
 	sqlite3_finalize(stmt);
 
-	return 0;
+	return PMINFO_R_OK;
 }
 
-API int execute_write_queries(sqlite3 *db, const char **queries, int len)
+API int execute_write_queries(sqlite3 *db, GList *queries, GList *params_list)
 {
 	int i;
-
+	int j;
+	GList *list = NULL;
+	query_args *tmp_ptr = NULL;
 	__BEGIN_TRANSACTION(db);
-	for (i = 0; i < len; ++i)
-		__DO_TRANSACTION(db, __execute_query(db, queries[i]));
+	for (i = 0; i < g_list_length(queries); ++i) {
+		tmp_ptr = (query_args *)g_list_nth_data(params_list, i);
+		if (tmp_ptr == NULL) {
+			_LOGE("Failed to get parameter list");
+			sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
+			return PMINFO_R_ERROR;
+		}
+
+		__DO_TRANSACTION(db,
+				__execute_query(db,
+						g_list_nth_data(queries, i), list));
+	}
 	__END_TRANSACTION(db);
 
-	// Is db handel freed by AbstractDBHandler?
-	// sqlite3_close_v2(db);
-
-	return 0;
+	return PMINFO_R_OK;
 }
 
 static int __check_dpi(const char *dpi_char, int dpi_int)
