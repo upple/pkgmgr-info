@@ -820,7 +820,6 @@ API int execute_write_queries(sqlite3 *db, GList *queries, GList *params_list)
 {
 	int i;
 	int j;
-	GList *list = NULL;
 	query_args *tmp_ptr = NULL;
 	__BEGIN_TRANSACTION(db);
 	for (i = 0; i < g_list_length(queries); ++i) {
@@ -832,8 +831,8 @@ API int execute_write_queries(sqlite3 *db, GList *queries, GList *params_list)
 		}
 
 		__DO_TRANSACTION(db,
-				__execute_query(db,
-						g_list_nth_data(queries, i), list));
+				__execute_query(db, g_list_nth_data(queries, i),
+						tmp_ptr->argument));
 	}
 	__END_TRANSACTION(db);
 
