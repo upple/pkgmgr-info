@@ -1,4 +1,18 @@
-// copyright
+/*
+ * Copyright (c) 2021 Samsung Electronics Co., Ltd All Rights Reserved
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #define _GNU_SOURCE
 #include <stdio.h>
@@ -146,7 +160,7 @@ API int certinfo_internal_get(sqlite3 *db, const char *pkgid, uid_t uid,
 	int ret;
 	pkgmgr_certinfo_x *info = (pkgmgr_certinfo_x *)certinfo;
 
-	if (pkgid == NULL || certinfo == NULL)
+	if (db == NULL || pkgid == NULL || certinfo == NULL)
 		return PMINFO_R_EINVAL;
 	ret = _pkginfo_get_certinfo(db, pkgid, info);
 	if (ret != PMINFO_R_OK)
@@ -314,7 +328,7 @@ API int certinfo_internal_set(sqlite3 *db, const char *pkgid,
 	int ret;
 	pkgmgr_certinfo_x *info = (pkgmgr_certinfo_x *)handle;
 
-	if (pkgid == NULL || handle == NULL) {
+	if (db == NULL || pkgid == NULL || handle == NULL) {
 		_LOGE("invalid parameter");
 		return PMINFO_R_EINVAL;
 	}
@@ -362,6 +376,9 @@ API int certinfo_internal_delete(sqlite3 *db, const char *pkgid)
 	char *query = NULL;
 	int ret;
 	sqlite3_stmt *stmt;
+
+	if (db == NULL || pkgid == NULL)
+		return PMINFO_R_EINVAL;
 
 	query = sqlite3_mprintf("UPDATE package_cert_info "
 			"SET package_count = package_count - 1 "
