@@ -744,3 +744,32 @@ bool IsEqualCertInfo(const pkgmgr_certinfo_x *certA,
 
   return true;
 }
+
+dependency_x *GetTestDepInfo(std::string pkgid) {
+  dependency_x *dependency;
+  dependency = reinterpret_cast<dependency_x *>(
+      calloc(1, sizeof(dependency_x)));
+
+  dependency->pkgid = strdup(pkgid.c_str());
+  dependency->depends_on = strdup("test_depends_on");
+  dependency->required_version = strdup("test_required_version");
+  dependency->type = strdup("test_type");
+
+  return dependency;
+}
+
+bool IsEqualDepInfo(const std::vector<dependency_x *>& depA,
+    const std::vector<dependency_x *>& depB) {
+  INT_EQ(depA.size(), depB.size());
+
+  for (int i = 0; i < depA.size(); ++i) {
+    dependency_x *A = depA[0];
+    dependency_x *B = depB[0];
+    STR_EQ(A->depends_on, B->depends_on);
+    STR_EQ(A->pkgid, B->pkgid);
+    STR_EQ(A->required_version, B->required_version);
+    STR_EQ(A->type, B->type);
+  }
+
+  return true;
+}

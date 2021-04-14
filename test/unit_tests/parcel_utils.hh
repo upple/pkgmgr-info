@@ -38,3 +38,8 @@ pkgmgr_certinfo_x *GetTestCertInfo();
 
 bool IsEqualCertInfo(const pkgmgr_certinfo_x *certA,
     const pkgmgr_certinfo_x *certB);
+
+dependency_x *GetTestDepInfo(std::string pkgid);
+
+bool IsEqualDepInfo(const std::vector<dependency_x *>& depA,
+    const std::vector<dependency_x *>& depB);
