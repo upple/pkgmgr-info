@@ -132,7 +132,7 @@ application_x *GetTestApplication(std::string appid) {
 
   datacontrol_x* datacontrol =
       reinterpret_cast<datacontrol_x*>(calloc(1, sizeof(datacontrol_x)));
-  datacontrol->providerid = strdup("test_providerid");
+  datacontrol->providerid = strdup(appid.c_str());
   datacontrol->access = strdup("test_access");
   datacontrol->type = strdup("test_type");
   datacontrol->trusted = strdup("test_trusted");
