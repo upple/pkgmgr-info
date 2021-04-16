@@ -45,10 +45,10 @@ class EXPORT_API AbstractDBHandler {
   pkgmgr_common::DBOperationType GetOpType();
 
  protected:
-  bool Connect();
+  virtual bool Connect();
   int GetPID();
   uid_t GetUID();
-  std::vector<std::pair<sqlite3*, uid_t>> GetConnection();
+  virtual std::vector<std::pair<sqlite3*, uid_t>> GetConnection();
   void ClearDBHandle();
   std::string GetLocale();
   static std::shared_timed_mutex lock_;

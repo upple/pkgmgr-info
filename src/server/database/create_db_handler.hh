@@ -43,6 +43,7 @@ class EXPORT_API CreateDBHandler : public AbstractDBHandler {
   std::vector<std::vector<std::string>> GetResult();
   int CreateParserDB();
   int CreateCertDB();
+  virtual int SetDBVersion(sqlite3* conn);
 
  private:
   std::vector<std::vector<std::string>> result_;
