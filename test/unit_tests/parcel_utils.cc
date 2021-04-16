@@ -91,7 +91,7 @@ application_x *GetTestApplication(std::string appid) {
   application->root_path = strdup("test_root_path");
   application->api_version = strdup("test_api_version");
   application->for_all_users = strdup("test_for_all_users");
-  application->is_disabled = strdup("test_is_disabled");
+  application->is_disabled = strdup("false");
   application->splash_screen_display = strdup("test_splash_screen_display");
   application->external_path = strdup("test_external_path");
   application->package_system = strdup("test_package_system");
@@ -369,7 +369,7 @@ package_x *GetTestPackage(std::string pkgid) {
   package = reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
 
   package->for_all_users = strdup("test_for_all_users");
-  package->package = strdup("test_package");
+  package->package = strdup(pkgid.c_str());
   package->version = strdup("test_version");
   package->installlocation = strdup("test_installlocation");
   package->ns = strdup("test_ns");
