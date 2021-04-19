@@ -2376,8 +2376,6 @@ API int pkgmgr_parser_update_pkg_info(sqlite3 *db, manifest_x *mfx, uid_t uid)
 	__DO_TRANSACTION(db, __insert_package_info(db, mfx));
 	__END_TRANSACTION(db);
 
-	sqlite3_close_v2(db);
-
 	return PM_PARSER_R_OK;
 }
 
@@ -2391,8 +2389,6 @@ API int pkgmgr_parser_insert_pkg_info(sqlite3 *db, manifest_x *mfx, uid_t uid)
 	__BEGIN_TRANSACTION(db);
 	__DO_TRANSACTION(db, __insert_package_info(db, mfx));
 	__END_TRANSACTION(db);
-
-	sqlite3_close_v2(db);
 
 	return PM_PARSER_R_OK;
 }

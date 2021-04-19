@@ -140,16 +140,12 @@ static int _pkginfo_get_certinfo(sqlite3 *db,
 	int ret;
 
 	ret = _pkginfo_get_certid(db, pkgid, info->cert_id);
-	if (ret != PMINFO_R_OK) {
-		sqlite3_close_v2(db);
+	if (ret != PMINFO_R_OK)
 		return ret;
-	}
 
 	ret = _pkginfo_get_cert(db, info->cert_id, info->cert_info);
-	if (ret != PMINFO_R_OK) {
-		sqlite3_close_v2(db);
+	if (ret != PMINFO_R_OK)
 		return ret;
-	}
 
 	return PMINFO_R_OK;
 }
