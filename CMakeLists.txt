@@ -26,7 +26,8 @@ INCLUDE_DIRECTORIES(
 INCLUDE(FindPkgConfig)
 
 pkg_check_modules(libpkgs REQUIRED
-  glib-2.0 gio-2.0
+  glib-2.0
+  gio-2.0
   gio-unix-2.0
   dlog
   vconf
@@ -44,7 +45,8 @@ FOREACH(flag ${libpkgs_CFLAGS})
 ENDFOREACH(flag)
 
 pkg_check_modules(libpkgs_server REQUIRED
-  glib-2.0 gio-2.0
+  glib-2.0
+  gio-2.0
   gio-unix-2.0
   dlog
   vconf
