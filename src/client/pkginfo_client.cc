@@ -44,6 +44,13 @@ bool PkgInfoClient::SendRequest() {
     LOGE("Socket is not ready");
     return false;
   }
+
+  // CREATE_DB request type need to be executed directly by the caller
+  if (req_type_ == pkgmgr_common::ReqType::CREATE_DB) {
+    is_offline_ = true;
+    return RequestHandlerDirectAccess();
+  }
+
   if (!socket_->Connect()) {
     LOGE("Failed to connect client socket, try to direct access");
     socket_->Disconnect();

@@ -38,60 +38,6 @@
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgr-info.h"
 
-#include "pkgmgrinfo_internal.h"
-
-#define __BEGIN_TRANSACTION(db)                                                \
-do {                                                                           \
-	if (sqlite3_exec(db, "BEGIN DEFERRED", NULL, NULL, NULL) !=            \
-			SQLITE_OK) {                                           \
-		_LOGE("begin transaction failed: %s", sqlite3_errmsg(db));     \
-		return -1;                                                     \
-	}                                                                      \
-} while (0)                                                                    \
-
-#define __DO_TRANSACTION(db, func)                                             \
-do {                                                                           \
-	if (func) {                                                            \
-		_LOGE("transaction failed: %s, rollback", sqlite3_errmsg(db)); \
-		if (sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL) !=          \
-				SQLITE_OK)                                     \
-			_LOGE("roll back transaction failed: %s",              \
-					sqlite3_errmsg(db));                   \
-		return -1;                                                     \
-	}                                                                      \
-} while (0)                                                                    \
-
-#define __END_TRANSACTION(db)                                                  \
-do {                                                                           \
-	if (sqlite3_exec(db, "COMMIT", NULL, NULL, NULL) !=                    \
-			SQLITE_OK) {                                           \
-		_LOGE("commit failed: %s, rollback", sqlite3_errmsg(db));      \
-		if (sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL) !=          \
-				SQLITE_OK)                                     \
-			_LOGE("roll back transaction failed: %s",              \
-					sqlite3_errmsg(db));                   \
-		return -1;                                                     \
-	}                                                                      \
-} while (0)                                                                    \
-
-#define __BIND_TEXT(db, stmt, i, text)                                         \
-do {                                                                           \
-	if (sqlite3_bind_text(stmt, i, text, -1, SQLITE_STATIC) != SQLITE_OK) {\
-		_LOGE("bind error(index %d): %s", i, sqlite3_errmsg(db));      \
-		sqlite3_finalize(stmt);                                        \
-		return -1;                                                     \
-	}                                                                      \
-} while (0)
-
-#define __BIND_INT(db, stmt, i, int)                                           \
-do {                                                                           \
-	if (sqlite3_bind_int(stmt, i, int) != SQLITE_OK) {                     \
-		_LOGE("bind error(index %d): %s", i, sqlite3_errmsg(db));      \
-		sqlite3_finalize(stmt);                                        \
-		return -1;                                                     \
-	}                                                                      \
-} while (0)
-
 #define LDPI "ldpi"
 #define MDPI "mdpi"
 #define HDPI "hdpi"

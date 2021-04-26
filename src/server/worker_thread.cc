@@ -25,6 +25,7 @@
 #include "get_cert_request_handler.hh"
 #include "get_pkginfo_request_handler.hh"
 #include "get_depinfo_request_handler.hh"
+#include "create_db_request_handler.hh"
 #include "query_request_handler.hh"
 #include "set_cert_request_handler.hh"
 #include "set_pkginfo_request_handler.hh"
@@ -86,6 +87,8 @@ void WorkerThread::Run() {
       new request_handler::QueryRequestHandler());
   handler[pkgmgr_common::ReqType::COMMAND].reset(
       new request_handler::CommandRequestHandler());
+  handler[pkgmgr_common::ReqType::CREATE_DB].reset(
+      new request_handler::CreateDBRequestHandler());
 
   LOGD("Initialize request handlers");
   while (true) {

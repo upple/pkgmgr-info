@@ -36,6 +36,58 @@ typedef struct {
     GList *argument;
 } query_args;
 
+#define __BEGIN_TRANSACTION(db)                                                \
+do {                                                                           \
+	if (sqlite3_exec(db, "BEGIN DEFERRED", NULL, NULL, NULL) !=            \
+			SQLITE_OK) {                                           \
+		_LOGE("begin transaction failed: %s", sqlite3_errmsg(db));     \
+		return -1;                                                     \
+	}                                                                      \
+} while (0)                                                                    \
+
+#define __DO_TRANSACTION(db, func)                                             \
+do {                                                                           \
+	if (func) {                                                            \
+		_LOGE("transaction failed: %s, rollback", sqlite3_errmsg(db)); \
+		if (sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL) !=          \
+				SQLITE_OK)                                     \
+			_LOGE("roll back transaction failed: %s",              \
+					sqlite3_errmsg(db));                   \
+		return -1;                                                     \
+	}                                                                      \
+} while (0)                                                                    \
+
+#define __END_TRANSACTION(db)                                                  \
+do {                                                                           \
+	if (sqlite3_exec(db, "COMMIT", NULL, NULL, NULL) !=                    \
+			SQLITE_OK) {                                           \
+		_LOGE("commit failed: %s, rollback", sqlite3_errmsg(db));      \
+		if (sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL) !=          \
+				SQLITE_OK)                                     \
+			_LOGE("roll back transaction failed: %s",              \
+					sqlite3_errmsg(db));                   \
+		return -1;                                                     \
+	}                                                                      \
+} while (0)                                                                    \
+
+#define __BIND_TEXT(db, stmt, i, text)                                         \
+do {                                                                           \
+	if (sqlite3_bind_text(stmt, i, text, -1, SQLITE_STATIC) != SQLITE_OK) {\
+		_LOGE("bind error(index %d): %s", i, sqlite3_errmsg(db));      \
+		sqlite3_finalize(stmt);                                        \
+		return -1;                                                     \
+	}                                                                      \
+} while (0)
+
+#define __BIND_INT(db, stmt, i, int)                                           \
+do {                                                                           \
+	if (sqlite3_bind_int(stmt, i, int) != SQLITE_OK) {                     \
+		_LOGE("bind error(index %d): %s", i, sqlite3_errmsg(db));      \
+		sqlite3_finalize(stmt);                                        \
+		return -1;                                                     \
+	}                                                                      \
+} while (0)
+
 int pkginfo_internal_filter_get_list(sqlite3 *db, pkgmgrinfo_pkginfo_filter_h filter, uid_t uid, const char *locale, GHashTable *list);
 int appinfo_internal_filter_get_list(sqlite3 *db, pkgmgrinfo_appinfo_filter_h filter, uid_t db_uid, uid_t uid, const char *locale, GHashTable *list);
 int certinfo_internal_get(sqlite3 *db, const char *pkgid, uid_t uid, pkgmgrinfo_certinfo_h certinfo);
@@ -51,6 +103,8 @@ void _save_column_str(sqlite3_stmt *stmt, int idx, char **str);
 int pkgmgr_parser_insert_pkg_info(sqlite3 *db, manifest_x *mfx, uid_t uid);
 int pkgmgr_parser_update_pkg_info(sqlite3 *db, manifest_x *mfx, uid_t uid);
 int pkgmgr_parser_delete_pkg_info(sqlite3 *db, const char *package, uid_t uid);
+
+int pkgmgr_parser_internal_initialize_db(sqlite3 *db, uid_t uid);
 
 /** @} */
 #ifdef __cplusplus

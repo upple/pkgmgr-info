@@ -29,7 +29,8 @@ enum class DBType {
 enum class DBOperationType {
   OPERATION_TYPE_NONE,
   OPERATION_TYPE_READ,
-  OPERATION_TYPE_WRITE
+  OPERATION_TYPE_WRITE,
+  OPERATION_TYPE_CREATE
 };
 
 }  // namespace pkgmgr_common

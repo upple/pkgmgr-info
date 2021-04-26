@@ -35,6 +35,7 @@ enum ReqType {
   GET_PKG_DEP_INFO,
   QUERY,
   COMMAND,
+  CREATE_DB,
   MAX
 };
 

@@ -20,6 +20,7 @@
 
 #include "common/parcel/parcelable_factory.hh"
 #include "command_request_handler.hh"
+#include "create_db_request_handler.hh"
 #include "get_appinfo_request_handler.hh"
 #include "get_cert_request_handler.hh"
 #include "get_depinfo_request_handler.hh"
@@ -67,6 +68,9 @@ extern "C" EXPORT_API void* _request_handler_direct_access(int req_type,
       break;
     case pkgmgr_common::ReqType::COMMAND:
       handler.reset(new pkgmgr_server::request_handler::CommandRequestHandler());
+      break;
+    case pkgmgr_common::ReqType::CREATE_DB:
+      handler.reset(new pkgmgr_server::request_handler::CreateDBRequestHandler());
       break;
     default:
       handler.reset(nullptr);

@@ -28,6 +28,7 @@ const char* ReqTypeToString(ReqType type) {
       "GET_PKG_DEP_INFO",
       "QUERY",
       "COMMAND",
+      "CREATE_DB",
       "ERROR_REQ_TYPE"
   };
   if (type <= ReqType::REQ_TYPE_NONE

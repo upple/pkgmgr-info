@@ -33,6 +33,7 @@
 #include "common/parcel/appinfo_parcelable.hh"
 #include "common/parcel/certinfo_parcelable.hh"
 #include "common/parcel/command_parcelable.hh"
+#include "common/parcel/create_db_parcelable.hh"
 #include "common/parcel/depinfo_parcelable.hh"
 #include "common/parcel/filter_parcelable.hh"
 #include "common/parcel/parcelable_factory.hh"
@@ -1144,4 +1145,42 @@ extern "C" EXPORT_API int _parser_clear_cache_memory_db(uid_t uid) {
   }
 
   return PMINFO_R_OK;
+}
+
+static int __create_and_initialize_db(uid_t uid) {
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(
+      new pcp::CreateDBParcelable(uid));
+
+  pkgmgr_client::PkgInfoClient client(parcelable, _getuid(),
+                                      pkgmgr_common::ReqType::CREATE_DB);
+
+  if (!client.SendRequest())
+    return -1;
+
+  auto ptr = client.GetResultParcel();
+  if (ptr == nullptr)   {
+    LOG(ERROR) << "Fail to get return parcelable";
+    return -1;
+  }
+
+  if (ptr->GetRequestResult() != PMINFO_R_OK) {
+    LOG(ERROR) << "Request fail";
+    return -1;
+  }
+
+  if (ptr->GetType() != pcp::ParcelableType::Result) {
+    LOG(ERROR) << "Invalid parcelable type";
+    return -1;
+  }
+
+  return 0;
+}
+
+extern "C" EXPORT_API int _parser_create_and_initialize_db(uid_t uid) {
+  if (__create_and_initialize_db(uid) < 0) {
+    LOG(ERROR) << "Fail to initialize db";
+    return -1;
+  }
+
+  return 0;
 }

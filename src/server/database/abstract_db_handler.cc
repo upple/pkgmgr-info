@@ -211,6 +211,28 @@ int __open_write_db(uid_t uid, const char* path,
   return ret;
 }
 
+int __open_create_db(uid_t uid, const char* path,
+    sqlite3** db, int flags) {
+  int ret;
+
+  ret = sqlite3_open_v2(path, db, flags, NULL);
+  if (ret != SQLITE_OK) {
+    sqlite3_close_v2(*db);
+    return ret;
+  }
+
+  ret = sqlite3_busy_handler(*db, __writedb_busy_handler,
+      reinterpret_cast<void*>(const_cast<char*>(path)));
+  if (ret != SQLITE_OK) {
+    _LOGE("failed to register busy handler: %s",
+        sqlite3_errmsg(*db));
+    sqlite3_close_v2(*db);
+    return ret;
+  }
+
+  return ret;
+}
+
 uid_t ConvertUID(uid_t uid) {
   if (uid < REGULAR_USER)
     return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
@@ -232,7 +254,7 @@ AbstractDBHandler::AbstractDBHandler(uid_t uid, int pid) {
 
 AbstractDBHandler::~AbstractDBHandler() {
   for (auto db_handle : db_handle_list_)
-    sqlite3_close(db_handle.first);
+    sqlite3_close_v2(db_handle.first);
 }
 
 std::vector<std::pair<std::string, uid_t>> AbstractDBHandler::GetDBPath() {
@@ -260,10 +282,20 @@ bool AbstractDBHandler::Connect() {
     if (op_type_ == pkgmgr_common::DBOperationType::OPERATION_TYPE_READ) {
       ret = __open_read_db(dbpath.first.c_str(), &db, SQLITE_OPEN_READONLY |
           SQLITE_OPEN_URI);
-    } else {
+    } else if (op_type_ == pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE) {
       if (ConvertUID(dbpath.second) != ConvertUID(uid_))
         continue;
       ret = __open_write_db(uid_, dbpath.first.c_str(), &db,
+          SQLITE_OPEN_READWRITE);
+    } else {
+      if (ConvertUID(dbpath.second) != ConvertUID(uid_))
+        continue;
+
+      if (access(dbpath.first.c_str(), F_OK) != -1) {
+        _LOGE("Database for user %d is already exists", uid_);
+        return false;
+      }
+      ret = __open_create_db(uid_, dbpath.first.c_str(), &db,
           SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
     }
 
@@ -274,6 +306,13 @@ bool AbstractDBHandler::Connect() {
   }
 
   return true;
+}
+
+void AbstractDBHandler::ClearDBHandle() {
+  for (auto db_handle : db_handle_list_)
+    sqlite3_close_v2(db_handle.first);
+
+  db_handle_list_.clear();
 }
 
 std::vector<std::pair<sqlite3*, uid_t>> AbstractDBHandler::GetConnection() {
@@ -287,6 +326,8 @@ void AbstractDBHandler::SetOpType(pkgmgr_common::DBOperationType type) {
 std::string AbstractDBHandler::GetLocale() { return locale_; }
 
 int AbstractDBHandler::GetPID() { return pid_; }
+
+uid_t AbstractDBHandler::GetUID() { return uid_; }
 
 void AbstractDBHandler::SetLocale(const std::string& locale) {
   locale_ = locale;

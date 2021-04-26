@@ -23,6 +23,7 @@
 #include "certinfo_parcelable.hh"
 #include "depinfo_parcelable.hh"
 #include "filter_parcelable.hh"
+#include "create_db_parcelable.hh"
 #include "pkginfo_parcelable.hh"
 #include "query_parcelable.hh"
 #include "result_parcelable.hh"
@@ -80,6 +81,10 @@ std::unique_ptr<AbstractParcelable> ParcelableFactory::CreateParcel(
       break;
     case ParcelableType::Command:
       res = std::make_unique<CommandParcelable>();
+      parcel.ReadParcelable(res.get());
+      break;
+    case ParcelableType::CreateDB:
+      res = std::make_unique<CreateDBParcelable>();
       parcel.ReadParcelable(res.get());
       break;
     case ParcelableType::Unknown:
