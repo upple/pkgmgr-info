@@ -762,7 +762,7 @@ bool IsEqualDepInfo(const std::vector<dependency_x *>& depA,
     const std::vector<dependency_x *>& depB) {
   INT_EQ(depA.size(), depB.size());
 
-  for (int i = 0; i < depA.size(); ++i) {
+  for (int i = 0; i < static_cast<int>(depA.size()); ++i) {
     dependency_x *A = depA[0];
     dependency_x *B = depB[0];
     STR_EQ(A->depends_on, B->depends_on);

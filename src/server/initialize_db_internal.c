@@ -219,7 +219,6 @@ static int __initialize_db(sqlite3 *db, const char *dbpath, uid_t uid)
 API int pkgmgr_parser_internal_initialize_db(sqlite3 *db, uid_t uid)
 {
 	const char *dbpath;
-	const char **queries;
 
 	dbpath = sqlite3_db_filename(db, "main");
 	if (dbpath == NULL) {
