@@ -24,6 +24,8 @@ BuildRequires: pkgconfig(minizip)
 BuildRequires: pkgconfig(libsystemd)
 BuildRequires: pkgconfig(gmock)
 BuildRequires: pkgconfig(parcel)
+BuildRequires: pkgconfig(cynara-client-async)
+BuildRequires: pkgconfig(cynara-session)
 
 %if 0%{?gcov:1}
 BuildRequires:  lcov

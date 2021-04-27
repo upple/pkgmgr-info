@@ -42,14 +42,18 @@ class EXPORT_API AbstractSocket {
   int GetFd();
   std::string GetPath();
   pid_t GetPID();
+  uid_t GetUID();
 
  protected:
   void SetOption();
   int Create();
+  void GetFdInfo();
 
  protected:
   std::string path_;
   int fd_;
+  pid_t pid_;
+  uid_t uid_;
   struct sockaddr_un addr_;
 };
 

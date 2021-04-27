@@ -37,11 +37,11 @@ class EXPORT_API Runner {
  public:
   Runner(unsigned int thread_num);
   ~Runner();
+  bool QueueRequest(std::shared_ptr<PkgRequest> req);
 
  private:
   static int OnReceiveRequest(int fd, GIOCondition cond, void* user_data);
   static void OnLanguageChange(keynode_t* key, void* user_data);
-  bool QueueRequest(int client_fd);
 
  private:
   int sid_;

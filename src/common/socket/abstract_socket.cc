@@ -28,9 +28,9 @@ namespace pkgmgr_common {
 namespace socket {
 
 AbstractSocket::AbstractSocket(std::string path)
-    : path_(std::move(path)), fd_(-1), addr_{} {}
+    : path_(std::move(path)), fd_(-1), pid_(-1), uid_(-1), addr_{} {}
 
-AbstractSocket::AbstractSocket(int fd) : fd_(fd), addr_{} {}
+AbstractSocket::AbstractSocket(int fd) : fd_(fd), pid_(-1), uid_(-1), addr_{} {}
 
 AbstractSocket::~AbstractSocket() {
   Disconnect();
@@ -91,19 +91,9 @@ int AbstractSocket::GetFd() { return fd_; }
 
 std::string AbstractSocket::GetPath() { return path_; }
 
-pid_t AbstractSocket::GetPID() {
-  int r;
-  struct ucred cred = {};
-  socklen_t len = sizeof(cred);
+pid_t AbstractSocket::GetPID() { return pid_; }
 
-  r = getsockopt(fd_, SOL_SOCKET, SO_PEERCRED, &cred, &len);
-  if (r < 0) {
-    LOGE("getsockopt has failed, errno[%d]", errno);
-    return -1;
-  }
-
-  return cred.pid;
-}
+uid_t AbstractSocket::GetUID() { return uid_; }
 
 void AbstractSocket::SetOption() {
   int size = 2048;
@@ -128,9 +118,24 @@ int AbstractSocket::Create() {
   addr_.sun_family = AF_UNIX;
   snprintf(addr_.sun_path, sizeof(addr_.sun_path), "%s", path_.c_str());
   SetOption();
+  GetFdInfo();
   return 0;
 }
 
+void AbstractSocket::GetFdInfo() {
+  int r;
+  struct ucred cred = {};
+  socklen_t len = sizeof(cred);
+
+  r = getsockopt(fd_, SOL_SOCKET, SO_PEERCRED, &cred, &len);
+  if (r < 0) {
+    LOGE("getsockopt has failed, errno[%d]", errno);
+    return;
+  }
+
+  pid_ = cred.pid;
+  uid_ = cred.uid;
+}
 void AbstractSocket::Disconnect() {
   if (fd_ > 0)
     close(fd_);

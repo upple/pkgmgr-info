@@ -101,10 +101,6 @@ void WorkerThread::Run() {
       req = PopQueue();
     }
 
-    if (req->ReceiveData() == false) {
-      LOGE("Failed to ReceiveData");
-      continue;
-    }
     pkgmgr_common::ReqType type = req->GetRequestType();
     LOGW("Request type(%s), pid(%d)",
         pkgmgr_common::ReqTypeToString(type), req->GetSenderPID());
