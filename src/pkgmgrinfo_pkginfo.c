@@ -200,7 +200,7 @@ static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
 		return ret;
 	}
 
-	if (!g_hash_table_size(list)) {
+	if (!g_hash_table_size(list) || !g_hash_table_lookup(list, pkgid)) {
 		_LOGD("pkginfo for [%s] is not existed for user [%d]",
 				pkgid, uid);
 		g_hash_table_destroy(list);
