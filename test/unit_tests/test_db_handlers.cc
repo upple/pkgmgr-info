@@ -25,6 +25,7 @@
 #include "parcel_utils.hh"
 #include "pkg_get_db_handler.hh"
 #include "pkg_set_db_handler.hh"
+#include "mock/file_mock.h"
 
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_basic.h"
@@ -38,7 +39,6 @@ class CreateDBHandlerMock : public pkgmgr_server::database::CreateDBHandler {
 
   MOCK_METHOD0(Connect, bool());
   MOCK_METHOD0(GetConnection, std::vector<std::pair<sqlite3*, uid_t>>());
-  MOCK_METHOD1(SetDBVersion, int(sqlite3 *conn));
 };
 
 class PkgSetDBHandlerMock : public pkgmgr_server::database::PkgSetDBHandler {
@@ -72,9 +72,9 @@ class DBHandlerTest : public ::testing::Test {
         .Times(2).WillRepeatedly(testing::Return(true));
     EXPECT_CALL(create_db_handler, GetConnection())
         .Times(2).WillRepeatedly(testing::Return(GetDBHandles()));
-    EXPECT_CALL(create_db_handler, SetDBVersion(testing::_))
-        .Times(2).WillRepeatedly(testing::Return(0));
+    fopen_mock_setup(true);
     ASSERT_EQ(create_db_handler.Execute(), 0);
+    fopen_mock_setup(false);
   }
 
   virtual void TearDown() {
