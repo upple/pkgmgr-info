@@ -14,9 +14,6 @@
  * limitations under the License.
  */
 
-#include <cynara-client-async.h>
-#include <cynara-creds-socket.h>
-#include <cynara-session.h>
 #include <fcntl.h>
 #include <glib-unix.h>
 #include <stdlib.h>
@@ -27,6 +24,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "cynara_checker.hh"
 #include "pkg_request.hh"
 #include "runner.hh"
 #include "pkgmgrinfo_debug.h"
@@ -40,14 +38,9 @@
 namespace pkgmgr_server {
 namespace {
 
-cynara_async* cynara = nullptr;
-guint cynara_sid;
 static const std::string SOCK_PATH = "/run/pkgmgr-info-server";
 const char PRIVILEGE_PACKAGE_MANAGER_ADMIN[] = "http://tizen.org/privilege/packagemanager.admin";
-std::unordered_map<std::string, std::shared_ptr<PkgRequest>> req_map;
-std::unordered_map<cynara_check_id, std::shared_ptr<PkgRequest>> cynara_id_map;
 
-/* cynara methods */
 std::vector<std::string> GetPrivileges(pkgmgr_common::ReqType type) {
   std::vector<std::string> ret;
   if (type == pkgmgr_common::SET_CERT_INFO) {
@@ -59,113 +52,13 @@ std::vector<std::string> GetPrivileges(pkgmgr_common::ReqType type) {
   return ret;
 }
 
-void ReplyCb(cynara_check_id id, cynara_async_call_cause cause,
-    int resp, void* data) {
-  auto runner = static_cast<Runner*>(data);
-  switch (cause) {
-  case CYNARA_CALL_CAUSE_ANSWER:
-    if (resp == CYNARA_API_ACCESS_ALLOWED) {
-      auto it = cynara_id_map.find(id);
-      if (it == cynara_id_map.end()) {
-        LOGE("Invalid request");
-        break;
-      }
-      LOGD("Allowed request");
-      runner->QueueRequest(it->second);
-      cynara_id_map.erase(it);
-    }
-    break;
-  case CYNARA_CALL_CAUSE_CANCEL:
-  case CYNARA_CALL_CAUSE_FINISH:
-  case CYNARA_CALL_CAUSE_SERVICE_NOT_AVAILABLE:
-  default:
-    LOGE("Cynara: resp: not answer");
-    break;
-  }
-}
-
-gboolean ProcessCb(gint fd, GIOCondition cond, gpointer data) {
-  if (cond & (G_IO_ERR | G_IO_HUP | G_IO_NVAL)) {
-    cynara_sid = 0;
-    return G_SOURCE_REMOVE;
-  }
-
-  int ret = cynara_async_process(cynara);
-  if (ret != CYNARA_API_SUCCESS)
-    LOGE("process error %d", ret);
-
-  return G_SOURCE_CONTINUE;
-}
-
-void StatusCb(int old_fd, int new_fd, cynara_async_status status, void* data) {
-  if (old_fd != -1) {
-    if (cynara_sid) {
-      g_source_remove(cynara_sid);
-      cynara_sid = 0;
-    }
-  }
-  if (new_fd != -1) {
-    auto cond = G_IO_IN | G_IO_ERR | G_IO_HUP | G_IO_NVAL;
-    if (status == CYNARA_STATUS_FOR_RW)
-      cond |= G_IO_OUT;
-
-    cynara_sid = g_unix_fd_add(new_fd, static_cast<GIOCondition>(cond),
-        ProcessCb, data);
-  }
-}
-
-void CheckPrivilege(Runner* runner,
-    const std::shared_ptr<PkgRequest>& req,
-    const std::vector<std::string>& privileges) {
-  if (privileges.empty() || req->GetSenderUID() < REGULAR_USER) {
-    LOGD("Allowed request");
-    runner->QueueRequest(req);
-    return;
-  }
-
-  int ret;
-  if (cynara == nullptr) {
-    ret = cynara_async_initialize(&cynara, NULL, StatusCb, nullptr);
-    if (ret != CYNARA_API_SUCCESS) {
-      LOGE("Failed to initialize cynara");
-      return;
-    }
-  }
-  char* smack_label;
-  ret = cynara_creds_socket_get_client(req->GetFd(), CLIENT_METHOD_SMACK,
-      &smack_label);
-  if (ret != CYNARA_API_SUCCESS) {
-    LOGE("Failed to get smack label");
-    return;
-  }
-  std::unique_ptr<char, decltype(std::free)*> lblPtr(smack_label, std::free);
-  char* session = cynara_session_from_pid(req->GetSenderPID());
-  if (session == nullptr) {
-    LOGE("Failed to get client session (pid:%d)", req->GetSenderPID());
-    return;
-  }
-  std::unique_ptr<char, decltype(std::free)*> sessPtr(session, std::free);
-  cynara_check_id id;
-  bool check = false;
-  for (auto& priv : privileges) {
-    ret = cynara_async_create_request(cynara, smack_label, session,
-        std::to_string(req->GetSenderUID()).c_str(), priv.c_str(),
-        &id, ReplyCb, runner);
-    if (check == false) {
-      cynara_id_map[id] = req;
-      check = true;
-    }
-  }
-}
-
 }  // namespace
 
 Runner::Runner(unsigned int thread_num) {
   /* thread_num_ <= hardware_concurrency */
   thread_num_ = std::min(thread_num, std::thread::hardware_concurrency());
-
+  CynaraChecker::GetInst().Init();
   server_ = std::make_unique<pkgmgr_common::socket::ServerSocket>(SOCK_PATH);
-  cynara_async_initialize(&cynara, nullptr, StatusCb, nullptr);
   thread_pool_ = std::make_unique<WorkerThread>(thread_num_);
   auto condition = static_cast<GIOCondition>(
       G_IO_IN | G_IO_ERR | G_IO_HUP | G_IO_NVAL);
@@ -182,16 +75,8 @@ Runner::Runner(unsigned int thread_num) {
 
 Runner::~Runner() {
   g_source_remove(sid_);
-  if (cynara_sid) {
-    g_source_remove(cynara_sid);
-    cynara_sid = 0;
-  }
-
-  if (cynara != nullptr) {
-    cynara_async_finish(cynara);
-    cynara = nullptr;
-  }
   vconf_ignore_key_changed(VCONFKEY_LANGSET, OnLanguageChange);
+  CynaraChecker::GetInst().Fini();
 }
 
 int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
@@ -212,7 +97,7 @@ int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
   if (req->ReceiveData()) {
     pkgmgr_common::ReqType type = req->GetRequestType();
     std::vector<std::string>&& privileges = GetPrivileges(type);
-    CheckPrivilege(runner, req, privileges);
+    CynaraChecker::GetInst().CheckPrivilege(runner, req, privileges);
   }
 
   return G_SOURCE_CONTINUE;

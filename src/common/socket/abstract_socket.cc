@@ -28,9 +28,9 @@ namespace pkgmgr_common {
 namespace socket {
 
 AbstractSocket::AbstractSocket(std::string path)
-    : path_(std::move(path)), fd_(-1), pid_(-1), uid_(-1), addr_{} {}
+    : path_(std::move(path)), fd_(-1), addr_{} {}
 
-AbstractSocket::AbstractSocket(int fd) : fd_(fd), pid_(-1), uid_(-1), addr_{} {}
+AbstractSocket::AbstractSocket(int fd) : fd_(fd), addr_{} {}
 
 AbstractSocket::~AbstractSocket() {
   Disconnect();
@@ -136,6 +136,7 @@ void AbstractSocket::GetFdInfo() {
   pid_ = cred.pid;
   uid_ = cred.uid;
 }
+
 void AbstractSocket::Disconnect() {
   if (fd_ > 0)
     close(fd_);

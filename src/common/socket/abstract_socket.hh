@@ -52,8 +52,8 @@ class EXPORT_API AbstractSocket {
  protected:
   std::string path_;
   int fd_;
-  pid_t pid_;
-  uid_t uid_;
+  pid_t pid_ = -1;
+  uid_t uid_ = -1;
   struct sockaddr_un addr_;
 };
 

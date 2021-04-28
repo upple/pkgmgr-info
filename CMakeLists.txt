@@ -18,6 +18,7 @@ INCLUDE_DIRECTORIES(
   ${CMAKE_SOURCE_DIR}/src/common/socket
   ${CMAKE_SOURCE_DIR}/src/common/parcel
   ${CMAKE_SOURCE_DIR}/src/server
+  ${CMAKE_SOURCE_DIR}/src/server/cynara_checker
   ${CMAKE_SOURCE_DIR}/src/server/database
   ${CMAKE_SOURCE_DIR}/src/server/request_handler
 )
@@ -25,41 +26,43 @@ INCLUDE_DIRECTORIES(
 ### Required packages
 INCLUDE(FindPkgConfig)
 pkg_check_modules(pkgs REQUIRED
-	glib-2.0
-	gio-2.0
-	gio-unix-2.0
-	dlog
-	vconf
-	sqlite3
-	libxml-2.0
-	libtzplatform-config
-	libsmack
-	bundle
-	cynara-client
-	cynara-session
-	cynara-creds-socket
+  glib-2.0
+  gio-2.0
+  gio-unix-2.0
+  dlog
+  vconf
+  libtzplatform-config
+  libsmack
+  bundle
+  capi-system-info
+  minizip
+  libsystemd
+  parcel
+  cynara-client-async
+  cynara-session
+  cynara-creds-socket
 )
 FOREACH(flag ${pkgs_CFLAGS})
 	SET(EXTRA_CFLAGS "${EXTRA_CFLAGS} ${flag}")
 ENDFOREACH(flag)
 
 pkg_check_modules(libpkgs REQUIRED
-	glib-2.0
-	gio-2.0
-	gio-unix-2.0
-	dlog
-	vconf
-	sqlite3
-	libtzplatform-config
-	libsmack
-	bundle
-	capi-system-info
-	minizip
-	libsystemd
-	parcel
-	cynara-client-async
-	cynara-session
-	cynara-creds-socket
+  glib-2.0
+  gio-2.0
+  gio-unix-2.0
+  dlog
+  vconf
+  sqlite3
+  libtzplatform-config
+  libsmack
+  bundle
+  capi-system-info
+  minizip
+  libsystemd
+  parcel
+  cynara-client-async
+  cynara-session
+  cynara-creds-socket
 )
 
 FOREACH(flag ${libpkgs_CFLAGS})
