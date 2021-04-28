@@ -60,4 +60,3 @@ class EXPORT_API CynaraChecker {
 }  // namespace pkgmgr_server
 
 #endif  // CYNARA_CHECKER_HH_
-

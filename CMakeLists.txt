@@ -25,7 +25,8 @@ INCLUDE_DIRECTORIES(
 
 ### Required packages
 INCLUDE(FindPkgConfig)
-pkg_check_modules(pkgs REQUIRED
+
+pkg_check_modules(libpkgs REQUIRED
   glib-2.0
   gio-2.0
   gio-unix-2.0
@@ -42,11 +43,12 @@ pkg_check_modules(pkgs REQUIRED
   cynara-session
   cynara-creds-socket
 )
-FOREACH(flag ${pkgs_CFLAGS})
+
+FOREACH(flag ${libpkgs_CFLAGS})
 	SET(EXTRA_CFLAGS "${EXTRA_CFLAGS} ${flag}")
 ENDFOREACH(flag)
 
-pkg_check_modules(libpkgs REQUIRED
+pkg_check_modules(libpkgs_server REQUIRED
   glib-2.0
   gio-2.0
   gio-unix-2.0
@@ -65,7 +67,7 @@ pkg_check_modules(libpkgs REQUIRED
   cynara-creds-socket
 )
 
-FOREACH(flag ${libpkgs_CFLAGS})
+FOREACH(flag ${libpkgs_server_CFLAGS})
 	SET(EXTRA_CFLAGS "${EXTRA_CFLAGS} ${flag}")
 ENDFOREACH(flag)
 
