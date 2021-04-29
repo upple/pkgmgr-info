@@ -25,7 +25,6 @@ namespace socket {
 class EXPORT_API DataSocket: public AbstractSocket {
  public:
   DataSocket(int fd);
-  ~DataSocket();
 };
 
 }  // namespace socket

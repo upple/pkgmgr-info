@@ -15,6 +15,7 @@
  */
 
 #include <glib-unix.h>
+#include <stdlib.h>
 #include <vconf.h>
 
 #include <algorithm>
@@ -34,13 +35,15 @@ namespace pkgmgr_server {
 
 static const std::string SOCK_PATH = "/run/pkgmgr-info-server";
 
-Runner::Runner(unsigned int thread_num) : sid_(-1) {
+Runner::Runner(unsigned int thread_num) {
   /* thread_num_ <= hardware_concurrency */
   thread_num_ = std::min(thread_num, std::thread::hardware_concurrency());
 
   server_ = std::make_unique<pkgmgr_common::socket::ServerSocket>(SOCK_PATH);
   thread_pool_ = std::make_unique<WorkerThread>(thread_num_);
-  sid_ = g_unix_fd_add(server_->GetFd(), G_IO_IN, OnReceiveRequest, this);
+  auto condition = static_cast<GIOCondition>(
+      G_IO_IN | G_IO_ERR | G_IO_HUP | G_IO_NVAL);
+  sid_ = g_unix_fd_add(server_->GetFd(), condition, OnReceiveRequest, this);
   vconf_notify_key_changed(VCONFKEY_LANGSET, OnLanguageChange, this);
   std::unique_ptr<char, decltype(std::free)*> locale(
       _get_system_locale(), std::free);
@@ -56,31 +59,20 @@ Runner::~Runner() {
   vconf_ignore_key_changed(VCONFKEY_LANGSET, OnLanguageChange);
 }
 
-int Runner::FdErrorHandler(int fd, GIOCondition cond, void* user_data) {
-  auto runner = static_cast<Runner*>(user_data);
-  if (static_cast<int>(cond) & (G_IO_ERR | G_IO_HUP)) {
-    auto it = runner->sid_map_.find(fd);
-    if (it != runner->sid_map_.end()) {
-      g_source_remove(it->second);
-      runner->sid_map_.erase(it);
-    }
-    close(fd);
+int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
+  if (static_cast<int>(cond) & (G_IO_ERR | G_IO_HUP | G_IO_NVAL)) {
+    LOGE("Invalid condition fd(%d) condition(%d)", fd, static_cast<int>(cond));
+    abort();
+    return G_SOURCE_REMOVE;
   }
 
-  return G_SOURCE_CONTINUE;
-}
-
-int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
   auto runner = static_cast<Runner*>(user_data);
   int client_fd = runner->server_->Accept();
   if (client_fd < 0) {
-    LOGE("Failed to Accept. (%d)", client_fd);
+    LOGE("Failed to Accept. errno(%d)", errno);
     return G_SOURCE_CONTINUE;
   }
 
-  auto condition = static_cast<GIOCondition>(G_IO_ERR | G_IO_HUP);
-  int sid = g_unix_fd_add(client_fd, condition, FdErrorHandler, runner);
-  runner->sid_map_[client_fd] = sid;
   runner->QueueRequest(client_fd);
   return G_SOURCE_CONTINUE;
 }

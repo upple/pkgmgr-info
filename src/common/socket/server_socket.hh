@@ -27,8 +27,6 @@ namespace socket {
 class EXPORT_API ServerSocket: public AbstractSocket {
  public:
   ServerSocket(std::string path);
-  ~ServerSocket();
-
   int Accept();
 
  private:

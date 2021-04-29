@@ -25,7 +25,6 @@ namespace socket {
 class EXPORT_API ClientSocket: public AbstractSocket {
  public:
   ClientSocket(std::string path);
-  ~ClientSocket();
   bool Connect();
 
  private:
