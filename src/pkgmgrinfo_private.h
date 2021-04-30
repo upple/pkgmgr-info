@@ -28,7 +28,6 @@
 #include <unistd.h>
 #include <sys/types.h>
 
-#include <sqlite3.h>
 #include <glib.h>
 #include <tzplatform_config.h>
 
@@ -237,11 +236,6 @@ typedef struct _pkgmgr_certinfo_x {
 	int cert_id[MAX_CERT_TYPE];		/*certificate ID in index table*/
 } pkgmgr_certinfo_x;
 
-typedef struct _db_handle {
-	sqlite3 *dbHandle;
-	int ref;
-} db_handle;
-
 /* TODO: refine below structures */
 #define PKG_TYPE_STRING_LEN_MAX	128
 #define PKG_NAME_STRING_LEN_MAX	128
@@ -320,9 +314,6 @@ pkgmgrinfo_appinfo_filter_prop_bool _pminfo_appinfo_convert_to_prop_bool(const c
 
 pkgmgrinfo_pkginfo_filter_prop_range _pminfo_pkginfo_convert_to_prop_range(const char *property);
 
-int _check_create_cert_db(void);
-void _save_column_int(sqlite3_stmt *stmt, int idx, int *i);
-void _save_column_str(sqlite3_stmt *stmt, int idx, char **str);
 char *_get_system_locale(void);
 int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **param);
 int __get_metadata_filter_condition(gpointer data, char **condition, GList **param);

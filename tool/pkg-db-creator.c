@@ -124,19 +124,11 @@ int main(int argc, char *argv[])
 	if (ret != 0)
 		LOGE("failed to remove database for uid[%d]", uid);
 
-	ret = pkgmgr_parser_initialize_parser_db((uid_t)uid);
+	ret = pkgmgr_parser_create_and_initialize_db((uid_t)uid);
 	if (ret != 0) {
-		LOGE("failed to create parser db for uid [%d], err[%d]", uid, ret);
+		LOGE("failed to create db for uid [%d], err[%d]", uid, ret);
 		return -1;
 
-	}
-
-	if (uid == GLOBAL_USER || uid == OWNER_ROOT) {
-		ret = pkgmgr_parser_initialize_cert_db();
-		if (ret != 0) {
-			LOGE("failed to create cert db for uid [%d], err[%d]", uid, ret);
-			return -1;
-		}
 	}
 
 	return 0;

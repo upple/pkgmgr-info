@@ -95,6 +95,8 @@ int _pkginfo_delete_certinfo(const char *pkgid);
 
 int _parser_clear_cache_memory_db(uid_t uid);
 
+int _parser_create_and_initialize_db(uid_t uid);
+
 #ifdef __cplusplus
 }
 #endif

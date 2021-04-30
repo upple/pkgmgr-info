@@ -5,13 +5,11 @@
 #include <unistd.h>
 #include <sys/types.h>
 
-#include <sqlite3.h>
 #include <glib.h>
 
 #include "manager/pkginfo_manager.h"
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_debug.h"
-#include "pkgmgrinfo_internal.h"
 #include "pkgmgrinfo_private.h"
 #include "pkgmgr_parser.h"
 
