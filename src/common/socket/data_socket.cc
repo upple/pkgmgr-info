@@ -19,9 +19,7 @@
 namespace pkgmgr_common {
 namespace socket {
 
-DataSocket::DataSocket(int fd) : AbstractSocket(fd) {
-  GetFdInfo();
-}
+DataSocket::DataSocket(int fd) : AbstractSocket(fd) {}
 
 }  // namespace socket
 }  // namespace pkgmgr_common

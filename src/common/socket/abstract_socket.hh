@@ -47,6 +47,8 @@ class EXPORT_API AbstractSocket {
  protected:
   void SetOption();
   int Create();
+
+ private:
   void GetFdInfo();
 
  protected:

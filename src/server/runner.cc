@@ -43,11 +43,10 @@ const char PRIVILEGE_PACKAGE_MANAGER_ADMIN[] = "http://tizen.org/privilege/packa
 
 std::vector<std::string> GetPrivileges(pkgmgr_common::ReqType type) {
   std::vector<std::string> ret;
-  if (type == pkgmgr_common::SET_CERT_INFO) {
+  if (type == pkgmgr_common::SET_CERT_INFO)
     ret.emplace_back(PRIVILEGE_PACKAGE_MANAGER_ADMIN);
-  } else if (type == pkgmgr_common::SET_PKG_INFO) {
+  else if (type == pkgmgr_common::SET_PKG_INFO)
     ret.emplace_back(PRIVILEGE_PACKAGE_MANAGER_ADMIN);
-  }
 
   return ret;
 }
