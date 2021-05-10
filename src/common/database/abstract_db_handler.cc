@@ -232,7 +232,7 @@ AbstractDBHandler::AbstractDBHandler(uid_t uid, int pid) {
 
 AbstractDBHandler::~AbstractDBHandler() {
   for (auto db_handle : db_handle_list_)
-    sqlite3_close(db_handle.first);
+    sqlite3_close_v2(db_handle.first);
 }
 
 std::vector<std::pair<std::string, uid_t>> AbstractDBHandler::GetDBPath() {

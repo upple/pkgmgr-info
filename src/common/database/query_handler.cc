@@ -182,7 +182,7 @@ class QueryMaker {
 
 QueryMaker __query_maker;
 
-void __free_argument(gpointer data, gpointer user_data) {
+void __free_argument(gpointer data) {
   query_args* args = (query_args*)data;
   g_list_free(args->argument);
   free(args);
@@ -190,7 +190,7 @@ void __free_argument(gpointer data, gpointer user_data) {
 
 void __free_query_list(GList* queries, GList* args_list) {
   g_list_free(queries);
-  g_list_foreach(args_list, __free_argument, NULL);
+  g_list_free_full(args_list, __free_argument);
 }
 
 }  // namespace
@@ -273,6 +273,8 @@ int QueryHandler::Execute() {
         }
         result_.emplace_back(std::move(vt));
       }
+
+      g_list_free_full(list, free);
     }
     __free_query_list(queries, args_list);
 
