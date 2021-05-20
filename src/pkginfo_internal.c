@@ -834,7 +834,6 @@ static int __execute_query(sqlite3 *db, const char *query, GList *param)
 API int execute_write_queries(sqlite3 *db, GList *queries, GList *params_list)
 {
 	int i;
-	int j;
 	query_args *tmp_ptr = NULL;
 
 	if (db == NULL || queries == NULL) {
