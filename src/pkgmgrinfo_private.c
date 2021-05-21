@@ -240,6 +240,16 @@ API pkgmgrinfo_appinfo_filter_prop_bool _pminfo_appinfo_convert_to_prop_bool(con
 	return prop;
 }
 
+void _pkgmgrinfo_node_destroy(pkgmgrinfo_node_x *node)
+{
+	if (node == NULL)
+		return;
+
+	free(node->value);
+	free(node->key);
+	free(node);
+}
+
 API int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **params)
 {
 	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x *)data;

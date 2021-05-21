@@ -71,22 +71,6 @@ static gint __pkg_disable_chk_func(gconstpointer data1, gconstpointer data2)
 		return 1;
 }
 
-static void __destroy_each_node(gpointer data, gpointer user_data)
-{
-	ret_if(data == NULL);
-	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x *)data;
-	if (node->value) {
-		free(node->value);
-		node->value = NULL;
-	}
-	if (node->key) {
-		free(node->key);
-		node->key = NULL;
-	}
-	free(node);
-	node = NULL;
-}
-
 static void __destroy_metadata_node(gpointer data)
 {
 	pkgmgrinfo_metadata_node_x *node = (pkgmgrinfo_metadata_node_x *)data;
@@ -1142,12 +1126,13 @@ API int pkgmgrinfo_pkginfo_filter_destroy(pkgmgrinfo_pkginfo_filter_h handle)
 
 	retvm_if(handle == NULL, PMINFO_R_EINVAL, "Filter handle input parameter is NULL\n");
 
-	if (filter->list) {
-		g_slist_foreach(filter->list, __destroy_each_node, NULL);
-		g_slist_free(filter->list);
-	}
+	if (filter->list)
+		g_slist_free_full(filter->list,
+				(GDestroyNotify)_pkgmgrinfo_node_destroy);
 
-	g_slist_free_full(filter->list_metadata, __destroy_metadata_node);
+	if (filter->list_metadata)
+		g_slist_free_full(filter->list_metadata,
+				__destroy_metadata_node);
 
 	free(filter);
 
@@ -1190,8 +1175,10 @@ API int pkgmgrinfo_pkginfo_filter_add_int(pkgmgrinfo_pkginfo_filter_h handle,
 	/*If API is called multiple times for same property, we should override the previous values.
 	Last value set will be used for filtering.*/
 	link = g_slist_find_custom(filter->list, (gconstpointer)node, __compare_func);
-	if (link)
+	if (link) {
+		_pkgmgrinfo_node_destroy(link->data);
 		filter->list = g_slist_delete_link(filter->list, link);
+	}
 	filter->list = g_slist_append(filter->list, (gpointer)node);
 	return PMINFO_R_OK;
 
@@ -1234,8 +1221,10 @@ API int pkgmgrinfo_pkginfo_filter_add_bool(pkgmgrinfo_pkginfo_filter_h handle,
 	/*If API is called multiple times for same property, we should override the previous values.
 	Last value set will be used for filtering.*/
 	link = g_slist_find_custom(filter->list, (gconstpointer)node, __compare_func);
-	if (link)
+	if (link) {
+		_pkgmgrinfo_node_destroy(link->data);
 		filter->list = g_slist_delete_link(filter->list, link);
+	}
 	filter->list = g_slist_append(filter->list, (gpointer)node);
 	return PMINFO_R_OK;
 
@@ -1287,8 +1276,10 @@ API int pkgmgrinfo_pkginfo_filter_add_string(pkgmgrinfo_pkginfo_filter_h handle,
 	/*If API is called multiple times for same property, we should override the previous values.
 	Last value set will be used for filtering.*/
 	link = g_slist_find_custom(filter->list, (gconstpointer)node, __compare_func);
-	if (link)
+	if (link) {
+		_pkgmgrinfo_node_destroy(link->data);
 		filter->list = g_slist_delete_link(filter->list, link);
+	}
 	filter->list = g_slist_append(filter->list, (gpointer)node);
 	return PMINFO_R_OK;
 

@@ -2306,8 +2306,10 @@ API int pkgmgrinfo_appinfo_filter_add_int(pkgmgrinfo_appinfo_filter_h handle,
 	 */
 	link = g_slist_find_custom(filter->list,
 			(gconstpointer)node, __compare_func);
-	if (link)
+	if (link) {
+		_pkgmgrinfo_node_destroy(link->data);
 		filter->list = g_slist_delete_link(filter->list, link);
+	}
 	filter->list = g_slist_append(filter->list, (gpointer)node);
 	return PMINFO_R_OK;
 
@@ -2356,8 +2358,10 @@ API int pkgmgrinfo_appinfo_filter_add_bool(pkgmgrinfo_appinfo_filter_h handle,
 	 */
 	link = g_slist_find_custom(filter->list,
 			(gconstpointer)node, __compare_func);
-	if (link)
+	if (link) {
+		_pkgmgrinfo_node_destroy(link->data);
 		filter->list = g_slist_delete_link(filter->list, link);
+	}
 	filter->list = g_slist_append(filter->list, (gpointer)node);
 	return PMINFO_R_OK;
 
@@ -2399,8 +2403,10 @@ API int pkgmgrinfo_appinfo_filter_add_string(pkgmgrinfo_appinfo_filter_h handle,
 		node->value = strdup(value);
 		link = g_slist_find_custom(filter->list,
 				(gconstpointer)node, __compare_func);
-		if (link)
+		if (link) {
+			_pkgmgrinfo_node_destroy(link->data);
 			filter->list = g_slist_delete_link(filter->list, link);
+		}
 		filter->list = g_slist_append(filter->list, (gpointer)node);
 		break;
 	case E_PMINFO_APPINFO_PROP_APP_CATEGORY:
@@ -2417,6 +2423,7 @@ API int pkgmgrinfo_appinfo_filter_add_string(pkgmgrinfo_appinfo_filter_h handle,
 			ptr = (pkgmgrinfo_node_x *)link->data;
 			strncpy(prev, ptr->value, PKG_STRING_LEN_MAX - 1);
 			_LOGI("Previous value is %s\n", prev);
+			_pkgmgrinfo_node_destroy(ptr);
 			filter->list = g_slist_delete_link(filter->list, link);
 			ret = snprintf(temp, PKG_STRING_LEN_MAX - 1,
 					"%s,%s", prev, value);
@@ -2446,8 +2453,10 @@ API int pkgmgrinfo_appinfo_filter_add_string(pkgmgrinfo_appinfo_filter_h handle,
 		node->value = strndup(value, PKG_STRING_LEN_MAX - 1);
 		link = g_slist_find_custom(filter->list,
 				(gconstpointer)node, __compare_func);
-		if (link)
+		if (link) {
+			_pkgmgrinfo_node_destroy(link->data);
 			filter->list = g_slist_delete_link(filter->list, link);
+		}
 		filter->list = g_slist_append(filter->list, (gpointer)node);
 		break;
 	}
