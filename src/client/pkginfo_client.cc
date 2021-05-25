@@ -24,6 +24,7 @@
 namespace pkgmgr_client {
 
 constexpr const char SOCK_PATH[] = "/run/pkgmgr-info-server";
+constexpr const char SERVER_READY[] = "/run/.pkginfo_server_ready";
 
 PkgInfoClient::PkgInfoClient(
     std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel,
@@ -40,6 +41,12 @@ bool PkgInfoClient::SendRequest() {
   if (socket_ == nullptr) {
     LOGE("Socket is not ready");
     return false;
+  }
+
+  if (access(SERVER_READY, F_OK) != 0) {
+    LOGW("Server is not ready, try to direct access");
+    is_offline_ = true;
+    return RequestHandlerDirectAccess();
   }
   if (!socket_->Connect()) {
     LOGE("Failed to connect client socket, try to direct access");
