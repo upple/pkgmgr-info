@@ -17,9 +17,9 @@
 #include "query_request_handler.hh"
 #include "set_cert_request_handler.hh"
 #include "set_pkginfo_request_handler.hh"
+#include "system_locale.hh"
 
 #include "pkgmgrinfo_debug.h"
-
 
 namespace pkgmgr_client {
 
@@ -155,12 +155,9 @@ bool PkgInfoClient::RequestHandlerDirectAccess() {
   tizen_base::Parcel p;
   p.WriteParcelable(*parcel_.get());
   std::vector<uint8_t> raw = p.GetRaw();
-  std::unique_ptr<char, decltype(std::free)*> locale(
-      _get_system_locale(), std::free);
-  if (locale.get() == nullptr)
-    return false;
 
-  handler->HandleRequest(&raw[0], raw.size(), locale.get());
+  handler->HandleRequest(&raw[0], raw.size(),
+      pkgmgr_common::SystemLocale::GetInst().Get());
   auto result = handler->ExtractResult();
   if (result.size() == 0)
     return true;
