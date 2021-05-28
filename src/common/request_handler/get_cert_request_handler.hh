@@ -19,7 +19,8 @@ namespace request_handler {
 
 class EXPORT_API GetCertRequestHandler : public AbstractRequestHandler {
  public:
-  bool HandleRequest(unsigned char* data, int size, std::string locale) override;
+  bool HandleRequest(unsigned char* data, int size,
+      const std::string& locale) override;
 
   std::vector<uint8_t> ExtractResult() override;
 

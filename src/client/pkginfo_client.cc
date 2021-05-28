@@ -18,7 +18,7 @@
 #include "set_cert_request_handler.hh"
 #include "set_pkginfo_request_handler.hh"
 #include "system_locale.hh"
-
+#include "ready_checker.hh"
 #include "pkgmgrinfo_debug.h"
 
 namespace pkgmgr_client {
@@ -38,12 +38,13 @@ PkgInfoClient::PkgInfoClient(
 }
 
 bool PkgInfoClient::SendRequest() {
+  static pkgmgr_common::ReadyChecker check_server(SERVER_READY);
   if (socket_ == nullptr) {
     LOGE("Socket is not ready");
     return false;
   }
 
-  if (access(SERVER_READY, F_OK) != 0) {
+  if (!check_server.IsReady()) {
     LOGW("Server is not ready, try to direct access");
     is_offline_ = true;
     return RequestHandlerDirectAccess();
