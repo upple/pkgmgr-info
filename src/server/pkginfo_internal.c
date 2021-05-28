@@ -2036,7 +2036,7 @@ static int __insert_application_info(sqlite3 *db, manifest_x *mfx)
 
 		idx = 1;
 		__BIND_TEXT(db, stmt, idx++, app->appid);
-		__BIND_TEXT(db, stmt, idx++, app->component_type);
+		__BIND_TEXT(db, stmt, idx++, app->component);
 		__BIND_TEXT(db, stmt, idx++, app->exec);
 		__BIND_TEXT(db, stmt, idx++, __get_bool(app->nodisplay, false));
 		__BIND_TEXT(db, stmt, idx++, app->type);

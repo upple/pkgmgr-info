@@ -20,12 +20,15 @@
 
 #include <cstdio>
 
+#include "appinfo_db_handler.hh"
 #include "create_db_handler.hh"
 #include "db_type.hh"
 #include "parcel_utils.hh"
 #include "pkg_get_db_handler.hh"
 #include "pkg_set_db_handler.hh"
 #include "mock/file_mock.h"
+#include "mock/test_fixture.h"
+#include "mock/system_info_mock.h"
 
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_basic.h"
@@ -57,8 +60,21 @@ class PkgGetDBHandlerMock : public pkgmgr_server::database::PkgGetDBHandler {
   MOCK_METHOD0(GetConnection, std::vector<std::pair<sqlite3*, uid_t>>());
 };
 
-class DBHandlerTest : public ::testing::Test {
+class Mocks : public :: testing::NiceMock<SystemInfoMock> {};
+
+class AppInfoDBHandlerMock : public pkgmgr_server::database::AppInfoDBHandler {
  public:
+  AppInfoDBHandlerMock(uid_t uid, int pid) : pkgmgr_server::database::AppInfoDBHandler(uid, pid) {}
+
+  MOCK_METHOD0(Connect, bool());
+  MOCK_METHOD0(GetConnection, std::vector<std::pair<sqlite3*, uid_t>>());
+};
+
+class DBHandlerTest : public TestFixture {
+ public:
+  DBHandlerTest() : TestFixture(std::make_unique<Mocks>()) {}
+  virtual ~DBHandlerTest() {}
+
   virtual void SetUp() {
     sqlite3 *db;
     ASSERT_EQ(sqlite3_open_v2(TEST_PARSER_DB, &db,
@@ -72,6 +88,10 @@ class DBHandlerTest : public ::testing::Test {
         .Times(2).WillRepeatedly(testing::Return(true));
     EXPECT_CALL(create_db_handler, GetConnection())
         .Times(2).WillRepeatedly(testing::Return(GetDBHandles()));
+    EXPECT_CALL(GetMock<SystemInfoMock>(),
+      system_info_get_platform_int(testing::_, testing::_))
+          .WillRepeatedly(testing::DoAll(
+                  testing::SetArgPointee<1>(120), testing::Return(0)));
     fopen_mock_setup(true);
     ASSERT_EQ(create_db_handler.Execute(), 0);
     fopen_mock_setup(false);
@@ -82,6 +102,9 @@ class DBHandlerTest : public ::testing::Test {
       sqlite3_close_v2(handle.first);
 
     ASSERT_EQ(remove(TEST_PARSER_DB), 0);
+    std::string journal_path(TEST_PARSER_DB);
+    journal_path += "-journal";
+    ASSERT_EQ(remove(journal_path.c_str()), 0);
   }
 
   const std::vector<std::pair<sqlite3*, uid_t>>& GetDBHandles() {
@@ -136,9 +159,63 @@ TEST_F(DBHandlerTest, PkgGetDBHandlerTest) {
 
   PkgGetDBHandlerMock pkg_get_db_handler(0, 0);
   pkg_get_db_handler.SetFilter(filter_ptr.get());
+  pkg_get_db_handler.SetLocale("test_lang");
 
   EXPECT_CALL(pkg_get_db_handler, Connect()).WillOnce(testing::Return(true));
   EXPECT_CALL(pkg_get_db_handler, GetConnection())
       .WillOnce(testing::Return(GetDBHandles()));
   ASSERT_EQ(pkg_get_db_handler.Execute(), 0);
+
+  auto lpkginfo_list = pkg_get_db_handler.GetPkgHandle();
+  ASSERT_EQ(lpkginfo_list.size(), 1);
+
+  auto test_pkginfo = GetTestPackage(pkgid);
+  std::vector<package_x*> rpkginfo_list;
+  rpkginfo_list.emplace_back(test_pkginfo);
+
+  ASSERT_EQ(IsEqualPackagesInfo(lpkginfo_list, rpkginfo_list), true);
+}
+
+TEST_F(DBHandlerTest, AppInfoDBHandlerTest) {
+  PkgSetDBHandlerMock pkg_set_db_handler(0, 0);
+  pkg_set_db_handler.SetWriteType(pkgmgr_common::PkgWriteType::Insert);
+  std::unique_ptr<package_x, decltype(pkgmgrinfo_basic_free_package)*> ptr(
+      GetTestPackage("test_package"), pkgmgrinfo_basic_free_package);
+  pkg_set_db_handler.SetPkgInfo(ptr.get());
+
+  EXPECT_CALL(pkg_set_db_handler, Connect()).WillOnce(testing::Return(true));
+  EXPECT_CALL(pkg_set_db_handler, GetConnection())
+      .WillOnce(testing::Return(GetDBHandles()));
+  ASSERT_EQ(pkg_set_db_handler.Execute(), 0);
+
+  pkgmgrinfo_appinfo_filter_h filter;
+  std::string appid = "test_app1";
+
+  ASSERT_EQ(pkgmgrinfo_appinfo_filter_create(&filter), PMINFO_R_OK);
+  std::unique_ptr<pkgmgrinfo_filter_x, decltype(
+      pkgmgrinfo_appinfo_filter_destroy)*> filter_ptr(
+          reinterpret_cast<pkgmgrinfo_filter_x *>(filter),
+              pkgmgrinfo_appinfo_filter_destroy);
+  ASSERT_EQ(pkgmgrinfo_appinfo_filter_add_string(filter,
+      PMINFO_APPINFO_PROP_APP_ID, appid.c_str()), PMINFO_R_OK);
+  ASSERT_EQ(pkgmgrinfo_appinfo_filter_add_bool(filter,
+      PMINFO_APPINFO_PROP_APP_DISABLE, false), PMINFO_R_OK);
+
+  AppInfoDBHandlerMock appinfo_db_handler(0, 0);
+  appinfo_db_handler.SetFilter(filter_ptr.get());
+
+  EXPECT_CALL(appinfo_db_handler, Connect()).WillOnce(testing::Return(true));
+  EXPECT_CALL(appinfo_db_handler, GetConnection())
+      .WillOnce(testing::Return(GetDBHandles()));
+  appinfo_db_handler.SetLocale("test_lang");
+  ASSERT_EQ(appinfo_db_handler.Execute(), 0);
+
+  auto lappinfo_list = appinfo_db_handler.GetAppHandle();
+  ASSERT_EQ(lappinfo_list.size(), 1);
+
+  auto test_appinfo = GetTestApplication(appid);
+  std::vector<application_x*> rappinfo_list;
+  rappinfo_list.emplace_back(test_appinfo);
+
+  ASSERT_EQ(IsEqualApplicationsInfo(lappinfo_list, rappinfo_list), true);
 }

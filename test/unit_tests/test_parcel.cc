@@ -114,7 +114,7 @@ TEST_F(ParcelTest, AppInfoParcelable) {
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
 
-  EXPECT_TRUE(IsEqualApplications(origin_parcelable.GetAppInfo(),
+  EXPECT_TRUE(IsEqualApplicationsStructure(origin_parcelable.GetAppInfo(),
                                   new_parcelable.GetAppInfo()));
 }
 
@@ -129,7 +129,7 @@ TEST_F(ParcelTest, PkgInfoParcelable) {
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
 
-  EXPECT_TRUE(IsEqualPackages(origin_parcelable.GetPkgInfo(),
+  EXPECT_TRUE(IsEqualPackagesStructure(origin_parcelable.GetPkgInfo(),
                               new_parcelable.GetPkgInfo()));
 }
 

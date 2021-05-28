@@ -21,12 +21,18 @@
 
 application_x *GetTestApplication(std::string appid);
 
-bool IsEqualApplications(const std::vector<application_x *>& applicationsA,
+bool IsEqualApplicationsStructure(const std::vector<application_x *>& applicationsA,
+    const std::vector<application_x *>& applicationsB);
+
+bool IsEqualApplicationsInfo(const std::vector<application_x *>& applicationsA,
     const std::vector<application_x *>& applicationsB);
 
 package_x *GetTestPackage(std::string pkgid);
 
-bool IsEqualPackages(const std::vector<package_x *>&packagesA,
+bool IsEqualPackagesStructure(const std::vector<package_x *>&packagesA,
+    const std::vector<package_x *>&packagesB);
+
+bool IsEqualPackagesInfo(const std::vector<package_x *>&packagesA,
     const std::vector<package_x *>&packagesB);
 
 pkgmgrinfo_filter_x *GetTestFilter();
