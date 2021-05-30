@@ -44,19 +44,14 @@ Runner::Runner(unsigned int thread_num) {
   auto condition = static_cast<GIOCondition>(
       G_IO_IN | G_IO_ERR | G_IO_HUP | G_IO_NVAL);
   sid_ = g_unix_fd_add(server_->GetFd(), condition, OnReceiveRequest, this);
-  vconf_notify_key_changed(VCONFKEY_LANGSET, OnLanguageChange, this);
-  std::unique_ptr<char, decltype(std::free)*> locale(
-      _get_system_locale(), std::free);
-  if (locale.get() == nullptr)
-    return;
-
-  thread_pool_->SetLocale(locale.get());
+  pkgmgr_common::SystemLocale::GetInst().RegisterEvent(this);
+  thread_pool_->SetLocale(pkgmgr_common::SystemLocale::GetInst().Get());
   LOGI("Start Runner");
 }
 
 Runner::~Runner() {
   g_source_remove(sid_);
-  vconf_ignore_key_changed(VCONFKEY_LANGSET, OnLanguageChange);
+  pkgmgr_common::SystemLocale::GetInst().UnRegisterEvent();
 }
 
 int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
@@ -77,14 +72,8 @@ int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
   return G_SOURCE_CONTINUE;
 }
 
-void Runner::OnLanguageChange(keynode_t* key, void* user_data) {
-  auto runner = static_cast<Runner*>(user_data);
-  std::unique_ptr<char, decltype(std::free)*> locale(
-      _get_system_locale(), std::free);
-  if (locale.get() == nullptr)
-    return;
-
-  runner->thread_pool_->SetLocale(locale.get());
+void Runner::OnChanged(const std::string& locale) {
+  thread_pool_->SetLocale(locale);
 }
 
 bool Runner::QueueRequest(int client_fd) {

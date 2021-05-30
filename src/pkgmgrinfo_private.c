@@ -494,39 +494,6 @@ API int _add_label_info_into_list(const char *locale, char *value, GList **label
 	return PMINFO_R_OK;
 }
 
-API char *_get_system_locale(void)
-{
-	char *lang;
-	char *locale;
-
-	lang = vconf_get_str(VCONFKEY_LANGSET);
-	if (lang == NULL) {
-		locale = strdup(DEFAULT_LOCALE);
-		if (locale == NULL) {
-			LOGE("out of memory");
-			return NULL;
-		}
-		return locale;
-	}
-
-	locale = malloc(sizeof(char) * 6);
-	if (locale == NULL) {
-		LOGE("out of memory");
-		free(lang);
-		return NULL;
-	}
-
-	strncpy(locale, lang, 2);
-	locale[2] = '-';
-	locale[3] = tolower(lang[3]);
-	locale[4] = tolower(lang[4]);
-	locale[5] = '\0';
-
-	free(lang);
-
-	return locale;
-}
-
 API int __pkginfo_check_installed_storage(package_x *pkginfo)
 {
 	char buf[MAX_QUERY_LEN] = {'\0'};
