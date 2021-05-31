@@ -60,7 +60,7 @@ class PkgGetDBHandlerMock : public pkgmgr_server::database::PkgGetDBHandler {
   MOCK_METHOD0(GetConnection, std::vector<std::pair<sqlite3*, uid_t>>());
 };
 
-class Mocks : public :: testing::NiceMock<SystemInfoMock> {};
+class Mocks : public ::testing::NiceMock<SystemInfoMock> {};
 
 class AppInfoDBHandlerMock : public pkgmgr_server::database::AppInfoDBHandler {
  public:

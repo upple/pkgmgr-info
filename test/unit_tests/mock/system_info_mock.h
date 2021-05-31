@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef TEST_UNIT_TESTS_MOCK_GIO_MOCK_H_
-#define TEST_UNIT_TESTS_MOCK_GIO_MOCK_H_
+#ifndef TEST_UNIT_TESTS_MOCK_SYSTEM_INFO_MOCK_H_
+#define TEST_UNIT_TESTS_MOCK_SYSTEM_INFO_MOCK_H_
 
 #include <system_info.h>
 #include <gmock/gmock.h>
@@ -30,4 +30,4 @@ class SystemInfoMock : public virtual ModuleMock {
       int(const char*, int*));
 };
 
-#endif  // TEST_UNIT_TESTS_MOCK_GIO_MOCK_H_
+#endif  // TEST_UNIT_TESTS_MOCK_SYSTEM_INFO_MOCK_H_
