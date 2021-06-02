@@ -47,7 +47,7 @@ int DepInfoGetDBHandler::Execute() {
     _LOGE("Failed to connect database");
     return PMINFO_R_ERROR;
   }
-  GList *list = nullptr;
+  GList* list = nullptr;
   std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
   int ret = PMINFO_R_OK;
   for (auto& conn : conn_list) {
@@ -57,7 +57,7 @@ int DepInfoGetDBHandler::Execute() {
       break;
   }
 
-  for (GList *tmp = list; tmp; tmp = tmp->next)
+  for (GList* tmp = list; tmp; tmp = tmp->next)
     dependency_list_.emplace_back(reinterpret_cast<dependency_x *>(tmp->data));
 
   g_list_free(list);

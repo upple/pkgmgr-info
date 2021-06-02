@@ -115,7 +115,19 @@ static void __finish(void) {
     delete runner;
 }
 
-static void __pkgmgr_init() { runner = new pkgmgr_server::Runner(5); }
+static void __pkgmgr_init() {
+  runner = new pkgmgr_server::Runner(5);
+
+  g_idle_add([](gpointer data) -> gboolean {
+    int fd = creat("/run/.pkginfo_server_ready",
+        S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
+    if (fd != -1)
+      close(fd);
+
+    sd_notify(0, "READY=1");
+    return G_SOURCE_REMOVE;
+  }, nullptr);
+}
 
 int main() {
   main_loop = g_main_loop_new(NULL, FALSE);
@@ -126,7 +138,6 @@ int main() {
   g_type_init();
 #endif
 
-  sd_notify(0, "READY=1");
   __pkgmgr_init();
 
   if (__init_signal_handler() < 0)

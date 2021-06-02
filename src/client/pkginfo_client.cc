@@ -12,7 +12,8 @@
 #include <string>
 
 #include "parcelable_factory.hh"
-
+#include "system_locale.hh"
+#include "ready_checker.hh"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
 
@@ -22,6 +23,7 @@
 namespace pkgmgr_client {
 
 constexpr const char SOCK_PATH[] = "/run/pkgmgr-info-server";
+constexpr const char SERVER_READY[] = "/run/.pkginfo_server_ready";
 
 PkgInfoClient::PkgInfoClient(
     std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel,
@@ -35,6 +37,7 @@ PkgInfoClient::PkgInfoClient(
 }
 
 bool PkgInfoClient::SendRequest() {
+  static pkgmgr_common::ReadyChecker check_server(SERVER_READY);
   if (socket_ == nullptr) {
     LOGE("Socket is not ready");
     return false;
@@ -46,6 +49,11 @@ bool PkgInfoClient::SendRequest() {
     return RequestHandlerDirectAccess();
   }
 
+  if (!check_server.IsReady()) {
+    LOGW("Server is not ready, try to direct access");
+    is_offline_ = true;
+    return RequestHandlerDirectAccess();
+  }
   if (!socket_->Connect()) {
     LOGE("Failed to connect client socket, try to direct access");
     is_offline_ = true;
@@ -113,10 +121,6 @@ bool PkgInfoClient::RequestHandlerDirectAccess() {
   tizen_base::Parcel p;
   p.WriteParcelable(*parcel_.get());
   std::vector<uint8_t> raw = p.GetRaw();
-  std::unique_ptr<char, decltype(std::free)*> locale(
-      _get_system_locale(), std::free);
-  if (locale.get() == nullptr)
-    return false;
 
   static void* handle = nullptr;
   static void* (*dl_func)(int, unsigned char*, int, const char *);
@@ -139,7 +143,8 @@ bool PkgInfoClient::RequestHandlerDirectAccess() {
 
   result_parcel_.reset(
       reinterpret_cast<pkgmgr_common::parcel::AbstractParcelable *>(
-          dl_func(req_type_, &raw[0], raw.size(), locale.get())));
+          dl_func(req_type_, &raw[0], raw.size(),
+          pkgmgr_common::SystemLocale::GetInst().Get().c_str())));
 
   return true;
 }

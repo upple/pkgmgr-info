@@ -253,7 +253,7 @@ AbstractDBHandler::AbstractDBHandler(uid_t uid, int pid) {
 }
 
 AbstractDBHandler::~AbstractDBHandler() {
-  for (auto db_handle : db_handle_list_)
+  for (auto& db_handle : db_handle_list_)
     sqlite3_close_v2(db_handle.first);
 }
 
@@ -278,7 +278,7 @@ bool AbstractDBHandler::Connect() {
   auto dbpath_list = GetDBPath();
   int ret = 0;
   sqlite3* db;
-  for (auto dbpath : dbpath_list) {
+  for (auto& dbpath : dbpath_list) {
     if (op_type_ == pkgmgr_common::DBOperationType::OPERATION_TYPE_READ) {
       ret = __open_read_db(dbpath.first.c_str(), &db, SQLITE_OPEN_READONLY |
           SQLITE_OPEN_URI);
@@ -323,14 +323,14 @@ void AbstractDBHandler::SetOpType(pkgmgr_common::DBOperationType type) {
   op_type_ = type;
 }
 
-std::string AbstractDBHandler::GetLocale() { return locale_; }
+const std::string& AbstractDBHandler::GetLocale() { return locale_; }
 
 int AbstractDBHandler::GetPID() { return pid_; }
 
 uid_t AbstractDBHandler::GetUID() { return uid_; }
 
-void AbstractDBHandler::SetLocale(const std::string& locale) {
-  locale_ = locale;
+void AbstractDBHandler::SetLocale(std::string locale) {
+  locale_ = std::move(locale);
 }
 
 void AbstractDBHandler::SetDBType(pkgmgr_common::DBType type) { db_type_ = type; }

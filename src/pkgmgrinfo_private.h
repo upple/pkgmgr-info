@@ -314,7 +314,9 @@ pkgmgrinfo_appinfo_filter_prop_bool _pminfo_appinfo_convert_to_prop_bool(const c
 
 pkgmgrinfo_pkginfo_filter_prop_range _pminfo_pkginfo_convert_to_prop_range(const char *property);
 
-char *_get_system_locale(void);
+void _pkgmgrinfo_node_destroy(pkgmgrinfo_node_x *node);
+
+int _check_create_cert_db(void);
 int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **param);
 int __get_metadata_filter_condition(gpointer data, char **condition, GList **param);
 int _add_icon_info_into_list(const char *locale, char *value, GList **icon);

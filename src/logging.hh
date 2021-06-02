@@ -115,7 +115,7 @@ class LogCore {
   }
 
   void Log(LogLevel level, const std::string& tag, const std::string& log) {
-    for (auto backend : backend_list_)
+    for (auto& backend : backend_list_)
       backend->WriteLog(level, tag, log);
   }
 

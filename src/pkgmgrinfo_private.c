@@ -239,6 +239,16 @@ API pkgmgrinfo_appinfo_filter_prop_bool _pminfo_appinfo_convert_to_prop_bool(con
 	return prop;
 }
 
+void _pkgmgrinfo_node_destroy(pkgmgrinfo_node_x *node)
+{
+	if (node == NULL)
+		return;
+
+	free(node->value);
+	free(node->key);
+	free(node);
+}
+
 API int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **params)
 {
 	pkgmgrinfo_node_x *node = (pkgmgrinfo_node_x *)data;
@@ -481,39 +491,6 @@ API int _add_label_info_into_list(const char *locale, char *value, GList **label
 	*label = g_list_prepend(*label, info);
 
 	return PMINFO_R_OK;
-}
-
-API char *_get_system_locale(void)
-{
-	char *lang;
-	char *locale;
-
-	lang = vconf_get_str(VCONFKEY_LANGSET);
-	if (lang == NULL) {
-		locale = strdup(DEFAULT_LOCALE);
-		if (locale == NULL) {
-			LOGE("out of memory");
-			return NULL;
-		}
-		return locale;
-	}
-
-	locale = malloc(sizeof(char) * 6);
-	if (locale == NULL) {
-		LOGE("out of memory");
-		free(lang);
-		return NULL;
-	}
-
-	strncpy(locale, lang, 2);
-	locale[2] = '-';
-	locale[3] = tolower(lang[3]);
-	locale[4] = tolower(lang[4]);
-	locale[5] = '\0';
-
-	free(lang);
-
-	return locale;
 }
 
 API int __pkginfo_check_installed_storage(package_x *pkginfo)

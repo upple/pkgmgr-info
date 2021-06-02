@@ -22,6 +22,7 @@
 #include <parcel.hh>
 
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -94,7 +95,7 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
     LOG(DEBUG) << "No packages meets given condition for user " << uid;
     return PMINFO_R_ENOENT;
   }
-  for (auto &pkginfo : result_list)
+  for (auto pkginfo : result_list)
     g_hash_table_insert(packages, (gpointer)pkginfo->package,
                         (gpointer)pkginfo);
 
@@ -131,7 +132,7 @@ extern "C" EXPORT_API int _pkginfo_get_depends_on(uid_t uid,
       std::static_pointer_cast<pcp::DepInfoParcelable>(ptr));
 
   auto dependency_list = return_parcel->ExtractDependencyInfo();
-  for (auto &dependency : dependency_list)
+  for (auto dependency : dependency_list)
     *dependencies = g_list_prepend(*dependencies, dependency);
   return PMINFO_R_OK;
 }
@@ -212,10 +213,10 @@ extern "C" EXPORT_API char* _appinfo_get_localed_label(
   // result_list is vector of string vector
   char* label = nullptr;
   auto result_list = return_parcel->GetResult();
-  for (auto result : result_list) {
+  for (auto& result : result_list) {
     // result is string vector
     // it only has one string or not.
-    if (result.front().empty() || result.front().length() == 0)
+    if (result.front().empty())
       return nullptr;
     label = strdup(result.front().c_str());
     if (label == nullptr) {
@@ -264,11 +265,8 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_info(
   auto result_list = return_parcel->GetResult();
   if (result_list.size() == 0)
     return PMINFO_R_ENOENT;
-  for (auto result : result_list) {
-    if (result.size() != 2)
-      return PMINFO_R_ERROR;
-    if (result.front().empty() || result.front().size() == 0 ||
-        result.back().empty() || result.back().size() == 0)
+  for (auto& result : result_list) {
+    if (result.size() != 2 || result.front().empty() || result.back().empty())
       return PMINFO_R_ERROR;
     *appid = strdup(result.front().c_str());
     *access = strdup(result.back().c_str());
@@ -317,10 +315,8 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_appid(
   auto result_list = return_parcel->GetResult();
   if (result_list.size() == 0)
     return PMINFO_R_ENOENT;
-  for (auto result : result_list) {
-    if (result.size() != 1)
-      return PMINFO_R_ERROR;
-    if (result.front().empty() || result.front().size() == 0)
+  for (auto& result : result_list) {
+    if (result.size() != 1 || result.front().empty())
       return PMINFO_R_ERROR;
     *appid = strdup(result.front().c_str());
     if (*appid == nullptr) {
@@ -370,11 +366,8 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
   auto result_list = return_parcel->GetResult();
   if (result_list.size() == 0)
     return PMINFO_R_ENOENT;
-  for (auto result : result_list) {
-    if (result.size() != 2)
-      return PMINFO_R_ERROR;
-    if (result.front().empty() || result.front().size() == 0 ||
-        result.back().empty() || result.back().size() == 0)
+  for (auto& result : result_list) {
+    if (result.size() != 2 || result.front().empty() || result.back().empty())
       return PMINFO_R_ERROR;
     *appid = strdup(result.front().c_str());
     *trusted = strdup(result.back().c_str());
@@ -425,10 +418,8 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_privileges(
   if (result_list.size() == 0)
     return PMINFO_R_ENOENT;
 
-  for (auto result : result_list) {
-    if (result.size() != 1)
-      return PMINFO_R_ERROR;
-    if (result.front().empty() || result.front().size() == 0)
+  for (auto& result : result_list) {
+    if (result.size() != 1 || result.front().empty())
       return PMINFO_R_ERROR;
     char* privilege = strdup(result.front().c_str());
     if (privilege == nullptr) {
@@ -478,14 +469,10 @@ extern "C" EXPORT_API int _appinfo_get_appcontrol_privileges(
   if (result_list.size() == 0)
     return PMINFO_R_ENOENT;
 
-  for (auto result : result_list) {
-    if (result.size() != 2)
+  for (auto& result : result_list) {
+    if (result.size() != 2 || result.front().empty() || result.back().empty())
       return PMINFO_R_ERROR;
-    if (result.front().empty() || result.front().size() == 0 ||
-        result.back().empty() || result.back().size() == 0)
-      return PMINFO_R_ERROR;
-    std::string app_control = result.front();
-    std::stringstream ss(app_control);
+    std::stringstream ss(result.front());
     std::string token;
     while (std::getline(ss, token, '|')) {
       if (token.compare(std::string(operation))) {
@@ -549,7 +536,7 @@ extern "C" EXPORT_API int _plugininfo_get_appids(
   if (result_list.size() == 0)
     return PMINFO_R_ENOENT;
 
-  for (auto result : result_list) {
+  for (auto& result : result_list) {
     if (result.size() != 1) {
       LOG(ERROR) << "Invalid result";
       g_list_free_full(*list, free);
@@ -641,7 +628,7 @@ extern "C" EXPORT_API int _get_pkg_updateinfo(const char* pkgid,
   if (result_list.size() == 0)
     return PMINFO_R_ENOENT;
 
-  for (auto result : result_list) {
+  for (auto& result : result_list) {
     if (result.size() != 3) {
       LOG(ERROR) << "Invalid result";
       g_slist_free_full(*update_info_list, __free_update_info);
@@ -761,18 +748,18 @@ extern "C" EXPORT_API int _certinfo_compare_pkg_certinfo(const char* l_pkgid,
   result_map.insert(make_pair(std::string(l_pkgid), "-1"));
   result_map.insert(make_pair(std::string(r_pkgid), "-1"));
 
-  for (auto &certinfo : certinfo_list)
+  for (auto& certinfo : certinfo_list)
     result_map[certinfo.front()] = certinfo.back();
 
-  if (result_map.find(std::string(l_pkgid))->second == "-1" &&
-      result_map.find(std::string(r_pkgid))->second == "-1")
+  auto l_iter = result_map.find(l_pkgid);
+  auto r_iter = result_map.find(r_pkgid);
+  if (l_iter->second == "-1" && r_iter->second == "-1")
     *result = PMINFO_CERT_COMPARE_BOTH_NO_CERT;
-  else if (result_map.find(std::string(l_pkgid))->second == "-1")
+  else if (l_iter->second == "-1")
     *result = PMINFO_CERT_COMPARE_LHS_NO_CERT;
-  else if (result_map.find(std::string(r_pkgid))->second == "-1")
+  else if (r_iter->second == "-1")
     *result = PMINFO_CERT_COMPARE_RHS_NO_CERT;
-  else if (result_map.find(std::string(l_pkgid))->second ==
-      result_map.find(std::string(r_pkgid))->second)
+  else if (l_iter->second == r_iter->second)
     *result = PMINFO_CERT_COMPARE_MATCH;
   else
     *result = PMINFO_CERT_COMPARE_MISMATCH;
@@ -814,21 +801,24 @@ extern "C" EXPORT_API int _certinfo_compare_app_certinfo(uid_t uid,
 
   auto pkgid_list = return_parcel->GetResult();
   std::map<std::string, std::string> result_map;
-  for (auto &pkgid : pkgid_list)
+  for (auto& pkgid : pkgid_list)
     result_map.insert(make_pair(pkgid.front(), pkgid.back()));
 
-  if (result_map.find(std::string(l_appid)) == result_map.end()) {
+  auto l_iter = result_map.find(l_appid);
+  if (l_iter == result_map.end()) {
     LOG(ERROR) << "Cannot find pkgid of app " << l_appid
         << " for uid " << uid;
     return PMINFO_R_ENOENT;
-  } else if (result_map.find(std::string(r_appid)) == result_map.end()) {
+  }
+  auto r_iter = result_map.find(r_appid);
+  if (r_iter == result_map.end()) {
     LOG(ERROR) << "Cannot find pkgid of app " << r_appid
         << " for uid " << uid;
     return PMINFO_R_ENOENT;
   }
 
-  const char* l_pkgid = result_map.find(std::string(l_appid))->second.c_str();
-  const char* r_pkgid = result_map.find(std::string(r_appid))->second.c_str();
+  const char* l_pkgid = l_iter->second.c_str();
+  const char* r_pkgid = r_iter->second.c_str();
 
   return _certinfo_compare_pkg_certinfo(l_pkgid, r_pkgid, result);
 }
@@ -1129,17 +1119,17 @@ extern "C" EXPORT_API int _parser_clear_cache_memory_db(uid_t uid) {
     return PMINFO_R_ERROR;
 
   auto ptr = client.GetResultParcel();
-  if (ptr == nullptr)   {
+  if (ptr == nullptr) {
     LOG(ERROR) << "Fail to get return parcelable";
     return PMINFO_R_ERROR;
   }
 
-  if (ptr->GetRequestResult() != PMINFO_R_OK)   {
+  if (ptr->GetRequestResult() != PMINFO_R_OK) {
     LOG(ERROR) << "Request fail";
     return PMINFO_R_ERROR;
   }
 
-  if (ptr->GetType() != pcp::ParcelableType::Result)   {
+  if (ptr->GetType() != pcp::ParcelableType::Result) {
     LOG(ERROR) << "Invalid parcelable type";
     return PMINFO_R_ERROR;
   }

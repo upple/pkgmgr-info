@@ -26,6 +26,7 @@
 
 #include "server_socket.hh"
 #include "worker_thread.hh"
+#include "system_locale.hh"
 
 namespace pkgmgr_server {
 
@@ -33,15 +34,18 @@ namespace pkgmgr_server {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-class EXPORT_API Runner {
+class EXPORT_API Runner
+    : public pkgmgr_common::SystemLocale::IEvent {
  public:
   Runner(unsigned int thread_num);
   ~Runner();
   bool QueueRequest(std::shared_ptr<PkgRequest> req);
 
+  void OnChanged(const std::string& locale) override;
+
  private:
   static int OnReceiveRequest(int fd, GIOCondition cond, void* user_data);
-  static void OnLanguageChange(keynode_t* key, void* user_data);
+  bool QueueRequest(int client_fd);
 
  private:
   int sid_;

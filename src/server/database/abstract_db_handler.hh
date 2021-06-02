@@ -24,8 +24,8 @@
 #include <sys/types.h>
 #include <sqlite3.h>
 
-#include "query_parcelable.hh"
 #include "db_type.hh"
+#include "query_parcelable.hh"
 
 namespace pkgmgr_server {
 namespace database {
@@ -39,7 +39,7 @@ class EXPORT_API AbstractDBHandler {
   AbstractDBHandler(uid_t uid, pid_t pid);
   virtual ~AbstractDBHandler();
   virtual int Execute() = 0;
-  void SetLocale(const std::string& locale);
+  void SetLocale(std::string locale);
   void SetDBType(pkgmgr_common::DBType type);
   void SetOpType(pkgmgr_common::DBOperationType type);
   pkgmgr_common::DBOperationType GetOpType();
@@ -50,7 +50,7 @@ class EXPORT_API AbstractDBHandler {
   uid_t GetUID();
   virtual std::vector<std::pair<sqlite3*, uid_t>> GetConnection();
   void ClearDBHandle();
-  std::string GetLocale();
+  const std::string& GetLocale();
   static std::shared_timed_mutex lock_;
  private:
   std::vector<std::pair<std::string, uid_t>> GetDBPath();
