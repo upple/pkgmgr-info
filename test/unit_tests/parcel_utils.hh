@@ -49,3 +49,5 @@ dependency_x *GetTestDepInfo(std::string pkgid);
 
 bool IsEqualDepInfo(const std::vector<dependency_x *>& depA,
     const std::vector<dependency_x *>& depB);
+
+pkgmgr_certinfo_x *GetTestCertificate();
