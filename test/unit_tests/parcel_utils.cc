@@ -793,11 +793,19 @@ pkgmgr_certinfo_x* GetTestCertInfo() {
   return cert_info;
 }
 
-bool IsEqualCertInfo(const pkgmgr_certinfo_x* certA,
+bool IsEqualCertInfoStructure(const pkgmgr_certinfo_x* certA,
     const pkgmgr_certinfo_x* certB) {
-  INT_EQ(certA->for_all_users, certB->for_all_users);
+  if (!IsEqualCertInfo(certA, certB))
+    return false;
+
   STR_EQ(certA->pkgid, certB->pkgid);
   STR_EQ(certA->cert_value, certB->cert_value);
+  INT_EQ(certA->for_all_users, certB->for_all_users);
+  return true;
+}
+
+bool IsEqualCertInfo(const pkgmgr_certinfo_x* certA,
+    const pkgmgr_certinfo_x* certB) {
   for (int i = 0; i < MAX_CERT_TYPE; ++i)
     STR_EQ(certA->cert_info[i], certB->cert_info[i]);
   for (int i = 0; i < MAX_CERT_TYPE; ++i)
@@ -835,7 +843,7 @@ bool IsEqualDepInfo(const std::vector<dependency_x*>& depA,
   return true;
 }
 
-pkgmgr_certinfo_x *GetTestCertificate() {
+pkgmgr_certinfo_x* GetTestCertificate() {
   pkgmgr_certinfo_x* cert_info = reinterpret_cast<pkgmgr_certinfo_x*>(
       calloc(1, sizeof(pkgmgr_certinfo_x)));
 

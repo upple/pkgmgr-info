@@ -158,7 +158,7 @@ TEST_F(ParcelTest, CertInfoParcelable) {
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
 
-  EXPECT_TRUE(IsEqualCertInfo(origin_parcelable.GetCertInfo(),
+  EXPECT_TRUE(IsEqualCertInfoStructure(origin_parcelable.GetCertInfo(),
                               new_parcelable.GetCertInfo()));
   EXPECT_EQ(origin_parcelable.GetPkgId(), new_parcelable.GetPkgId());
 }
