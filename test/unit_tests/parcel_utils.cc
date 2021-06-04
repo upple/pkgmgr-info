@@ -129,8 +129,22 @@ application_x* GetTestApplication(std::string appid) {
   application->datacontrol =
       g_list_append(application->datacontrol, datacontrol);
 
-  application->background_category = g_list_append(
+  application->background_category = g_list_prepend(
       application->background_category, strdup("enable"));
+  application->background_category = g_list_prepend(
+      application->background_category, strdup("media"));
+  application->background_category = g_list_prepend(
+      application->background_category, strdup("download"));
+  application->background_category = g_list_prepend(
+      application->background_category, strdup("background-network"));
+  application->background_category = g_list_prepend(
+      application->background_category, strdup("location"));
+  application->background_category = g_list_prepend(
+      application->background_category, strdup("sensor"));
+  application->background_category = g_list_prepend(
+      application->background_category, strdup("iot-communication"));
+  application->background_category = g_list_prepend(
+      application->background_category, strdup("system"));
 
   appcontrol_x* appcontrol =
       reinterpret_cast<appcontrol_x*>(calloc(1, sizeof(appcontrol_x)));
