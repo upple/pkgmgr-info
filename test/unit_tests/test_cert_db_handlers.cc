@@ -32,9 +32,9 @@
 
 #define TEST_CERT_DB "test.pkgmgr_cert.db"
 
-class CreateDBHandlerMock : public pkgmgr_server::database::CreateDBHandler {
+class CreateCertDBHandlerMock : public pkgmgr_server::database::CreateDBHandler {
  public:
-  CreateDBHandlerMock(uid_t uid, int pid)
+  CreateCertDBHandlerMock(uid_t uid, int pid)
       : pkgmgr_server::database::CreateDBHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
@@ -68,7 +68,7 @@ class CertDBHandlerTest : public ::testing::Test {
 
     SetDBHandles(
         std::vector<std::pair<sqlite3*, uid_t>> { std::make_pair(db, 0) });
-    CreateDBHandlerMock create_db_handler(0, 0);
+    CreateCertDBHandlerMock create_db_handler(0, 0);
 
     EXPECT_CALL(create_db_handler, Connect())
         .Times(2).WillRepeatedly(testing::Return(true));
