@@ -32,28 +32,28 @@
 
 #define TEST_CERT_DB "test.pkgmgr_cert.db"
 
-class CreateCertDBHandlerMock : public pkgmgr_server::database::CreateDBHandler {
+namespace psd = pkgmgr_server::database;
+
+class CreateCertDBHandlerMock : public psd::CreateDBHandler {
  public:
   CreateCertDBHandlerMock(uid_t uid, int pid)
-      : pkgmgr_server::database::CreateDBHandler(uid, pid) {}
+      : psd::CreateDBHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
   MOCK_METHOD0(GetConnection, std::vector<std::pair<sqlite3*, uid_t>>());
 };
 
-class CertSetDBHandlerMock : public pkgmgr_server::database::CertSetDBHandler {
+class CertSetDBHandlerMock : public psd::CertSetDBHandler {
  public:
-  CertSetDBHandlerMock(uid_t uid, int pid)
-      : pkgmgr_server::database::CertSetDBHandler(uid, pid) {}
+  CertSetDBHandlerMock(uid_t uid, int pid) : psd::CertSetDBHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
   MOCK_METHOD0(GetConnection, std::vector<std::pair<sqlite3*, uid_t>>());
 };
 
-class CertGetDBHandlerMock : public pkgmgr_server::database::CertGetDBHandler {
+class CertGetDBHandlerMock : public psd::CertGetDBHandler {
  public:
-  CertGetDBHandlerMock(uid_t uid, int pid)
-      : pkgmgr_server::database::CertGetDBHandler(uid, pid) {}
+  CertGetDBHandlerMock(uid_t uid, int pid) : psd::CertGetDBHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
   MOCK_METHOD0(GetConnection, std::vector<std::pair<sqlite3*, uid_t>>());

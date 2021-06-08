@@ -375,7 +375,8 @@ bool IsEqualApplication(application_x* applicationA,
   return true;
 }
 
-bool IsEqualApplicationsStructure(const std::vector<application_x*>& applicationsA,
+bool IsEqualApplicationsStructure(
+    const std::vector<application_x*>& applicationsA,
     const std::vector<application_x*>& applicationsB) {
 
   for (unsigned int i = 0; i < applicationsA.size(); ++i) {
@@ -493,7 +494,7 @@ package_x* GetTestPackage(std::string pkgid) {
       g_list_append(package->provides_appdefined_privileges,
           provides_appdefined_privileges);
 
-  package->dependencies = g_list_append(package->dependencies, 
+  package->dependencies = g_list_append(package->dependencies,
       GetTestDepInfo(pkgid));
 
   plugin_x* plugin = reinterpret_cast<plugin_x*>(calloc(1, sizeof(plugin_x)));

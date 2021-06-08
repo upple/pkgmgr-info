@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef __MOCK_FILE_MOCK_H__
-#define __MOCK_FILE_MOCK_H__
+#ifndef TEST_UNIT_TESTS_MOCK_FILE_MOCK_H_
+#define TEST_UNIT_TESTS_MOCK_FILE_MOCK_H_
 
 #include <stdbool.h>
 
@@ -29,4 +29,4 @@ void fopen_mock_setup(bool flag);
 }
 #endif
 
-#endif /* __MOCK_FILE_MOCK_H__ */
+#endif /* TEST_UNIT_TESTS_MOCK_FILE_MOCK_H_ */
