@@ -45,7 +45,7 @@ ServerSocket::ServerSocket(std::string path) : AbstractSocket(std::move(path)) {
     }
 
     addr_.sun_family = AF_UNIX;
-    strncpy(addr_.sun_path, path_.c_str(), sizeof(addr_.sun_path));
+    snprintf(addr_.sun_path, sizeof(addr_.sun_path), "%s", path_.c_str());
     if (access(path_.c_str(), F_OK) == 0) {
       LOGW("socket(%s) is already used", path_.c_str());
       unlink(path_.c_str());

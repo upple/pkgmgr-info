@@ -2011,6 +2011,7 @@ DEPRECATED API int pkgmgr_parser_parse_manifest_for_upgrade(const char *manifest
 	if (ret != PMINFO_R_OK) {
 		_LOGD("Cert Info  DB Delete Failed\n");
 		pkgmgr_parser_free_manifest_xml(mfx);
+		pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
 		return PMINFO_R_ERROR;
 	}
 
@@ -2018,6 +2019,7 @@ DEPRECATED API int pkgmgr_parser_parse_manifest_for_upgrade(const char *manifest
 	if (ret != PMINFO_R_OK) {
 		_LOGD("DB Insert failed\n");
 		pkgmgr_parser_free_manifest_xml(mfx);
+		pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
 		return PMINFO_R_ERROR;
 	}
 
@@ -2091,6 +2093,7 @@ DEPRECATED API int pkgmgr_parser_parse_usr_manifest_for_upgrade(const char *mani
 	if (ret != PMINFO_R_OK) {
 		_LOGD("Cert Info  DB Delete Failed\n");
 		pkgmgr_parser_free_manifest_xml(mfx);
+		pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
 		return PMINFO_R_ERROR;
 	}
 
@@ -2098,6 +2101,7 @@ DEPRECATED API int pkgmgr_parser_parse_usr_manifest_for_upgrade(const char *mani
 	if (ret != PMINFO_R_OK) {
 		_LOGD("DB Insert failed\n");
 		pkgmgr_parser_free_manifest_xml(mfx);
+		pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
 		return PMINFO_R_ERROR;
 	}
 
