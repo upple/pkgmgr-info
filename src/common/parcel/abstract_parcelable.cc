@@ -28,7 +28,7 @@ bool AbstractParcelable::ReadInt(tizen_base::Parcel* parcel, int *val) {
 }
 
 bool AbstractParcelable::ReadString(tizen_base::Parcel* parcel, char **val) {
-  bool is_null = false;
+  bool is_null;
   if (parcel->ReadBool(&is_null) != TIZEN_ERROR_NONE)
     return false;
 
@@ -38,6 +38,18 @@ bool AbstractParcelable::ReadString(tizen_base::Parcel* parcel, char **val) {
   }
 
   return parcel->ReadCString(val);
+}
+
+std::optional<std::string> AbstractParcelable::ReadString(
+    tizen_base::Parcel* parcel) {
+  bool is_null;
+  if (parcel->ReadBool(&is_null) != TIZEN_ERROR_NONE)
+    return std::nullopt;
+
+  if (is_null)
+    return std::nullopt;
+
+  return parcel->ReadString();
 }
 
 void AbstractParcelable::WriteInt(tizen_base::Parcel* parcel, int i) const {
@@ -52,6 +64,16 @@ void AbstractParcelable::WriteString(tizen_base::Parcel* parcel,
   }
   parcel->WriteBool(false);
   parcel->WriteCString(str);
+}
+
+void AbstractParcelable::WriteString(tizen_base::Parcel* parcel,
+    const std::optional<std::string>& str) const {
+  if (!str) {
+    parcel->WriteBool(true);
+    return;
+  }
+  parcel->WriteBool(false);
+  parcel->WriteString(*str);
 }
 
 void AbstractParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {

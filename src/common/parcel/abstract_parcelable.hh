@@ -1,10 +1,11 @@
 #ifndef ABSTRACT_PARCELABLE_HH_
 #define ABSTRACT_PARCELABLE_HH_
 
-#include<memory>
-#include<vector>
+#include <memory>
+#include <optional>
+#include <vector>
 
-#include<parcel.hh>
+#include <parcel.hh>
 
 #include "request_type.hh"
 
@@ -43,8 +44,11 @@ class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
 
  protected:
   bool ReadString(tizen_base::Parcel* parcel, char **val);
+  std::optional<std::string> ReadString(tizen_base::Parcel* parcel);
   bool ReadInt(tizen_base::Parcel* parcel, int *val);
   void WriteString(tizen_base::Parcel* parcel, const char* str) const;
+  void WriteString(tizen_base::Parcel* parcel,
+      const std::optional<std::string>& str) const;
   void WriteInt(tizen_base::Parcel* parcel, int i) const;
 
  private:

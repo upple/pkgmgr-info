@@ -4,6 +4,7 @@
 #include "abstract_parcelable.hh"
 #include "abstract_db_handler.hh"
 
+#include <optional>
 #include <vector>
 
 #include "pkgmgrinfo_private.h"
@@ -17,18 +18,21 @@ namespace parcel {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-using QueryArgs = std::pair<int, std::vector<std::string>>;
+using StrArgs = std::vector<std::optional<std::string>>;
+using QueryArgs = std::pair<int, StrArgs>;
 
 class EXPORT_API QueryParcelable : public AbstractParcelable {
  public:
   QueryParcelable();
-  QueryParcelable(uid_t uid, QueryArgs query_args,
+  QueryParcelable(uid_t uid,
+      const std::pair<int, std::vector<const char*>>& query_args,
       AbstractDBHandler::DBType db_type,
       AbstractDBHandler::OperationType op_type);
-  QueryParcelable(uid_t uid, std::vector<QueryArgs> query_args,
+  QueryParcelable(uid_t uid,
+      const std::vector<std::pair<int, std::vector<const char*>>>& query_args,
       AbstractDBHandler::DBType db_type,
       AbstractDBHandler::OperationType op_type);
-  const std::vector<QueryArgs>& GetQueryArgs();
+  std::vector<QueryArgs> ExtractQueryArgs();
   AbstractDBHandler::DBType GetDBType();
   AbstractDBHandler::OperationType GetOpType();
 
@@ -36,6 +40,9 @@ class EXPORT_API QueryParcelable : public AbstractParcelable {
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
 
  private:
+  QueryArgs CreateQueryArgs(
+      const std::pair<int, std::vector<const char*>>& args);
+
   std::vector<QueryArgs> query_args_;
   AbstractDBHandler::DBType db_type_;
   AbstractDBHandler::OperationType op_type_;

@@ -204,7 +204,7 @@ QueryHandler::QueryHandler(uid_t uid, int pid)
 QueryHandler::~QueryHandler() {}
 
 void QueryHandler::SetQueryArgs(
-    std::vector<std::pair<int, std::vector<std::string>>> query_args) {
+    std::vector<parcel::QueryArgs> query_args) {
   query_args_ = std::move(query_args);
 }
 
@@ -241,8 +241,10 @@ int QueryHandler::Execute() {
       return PMINFO_R_ERROR;
     }
     arg->len = i.second.size();
-    for (auto& argument : i.second)
-      arg->argument = g_list_append(arg->argument, (gpointer)argument.c_str());
+    for (auto& argument : i.second) {
+      arg->argument = g_list_append(arg->argument,
+          gpointer(argument ? (*argument).c_str() : nullptr));
+    }
 
     args_list = g_list_append(args_list, arg);
   }

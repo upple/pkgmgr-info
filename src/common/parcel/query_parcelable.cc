@@ -31,19 +31,35 @@ QueryParcelable::QueryParcelable()
     op_type_(AbstractDBHandler::OperationType::OPERATION_TYPE_NONE) {}
 
 QueryParcelable::QueryParcelable(uid_t uid,
-    QueryArgs query_args,
+    const std::pair<int, std::vector<const char*>>& query_args,
     AbstractDBHandler::DBType db_type,
     AbstractDBHandler::OperationType op_type)
     : AbstractParcelable(0, ParcelableType::Query),
-    query_args_(std::vector<QueryArgs>{query_args}),
-    db_type_(db_type), op_type_(op_type) {}
+    db_type_(db_type), op_type_(op_type) {
+  query_args_.emplace_back(CreateQueryArgs(query_args));
+}
 
 QueryParcelable::QueryParcelable(uid_t uid,
-    std::vector<QueryArgs> query_args,
+    const std::vector<std::pair<int, std::vector<const char*>>>& query_args,
     AbstractDBHandler::DBType db_type,
     AbstractDBHandler::OperationType op_type)
     : AbstractParcelable(uid, ParcelableType::Query),
-    query_args_(std::move(query_args)), db_type_(db_type), op_type_(op_type) {}
+    db_type_(db_type), op_type_(op_type) {
+  for (const auto& arg : query_args)
+    query_args_.emplace_back(CreateQueryArgs(arg));
+}
+
+QueryArgs QueryParcelable::CreateQueryArgs(
+    const std::pair<int, std::vector<const char*>>& args) {
+  StrArgs vt;
+  for (const char* param : args.second) {
+      if (param)
+        vt.emplace_back(param);
+      else
+        vt.emplace_back(std::nullopt);
+  }
+  return std::make_pair(args.first, std::move(vt));
+}
 
 void QueryParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
@@ -52,7 +68,7 @@ void QueryParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
     WriteInt(parcel, query_info.first);
     WriteInt(parcel, query_info.second.size());
     for (const auto& args : query_info.second)
-      parcel->WriteString(args);
+      WriteString(parcel, args);
   }
   WriteInt(parcel, db_type_);
   WriteInt(parcel, op_type_);
@@ -66,14 +82,14 @@ void QueryParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   AbstractParcelable::ReadFromParcel(parcel);
   ReadInt(parcel, &query_size);
   for (int i = 0; i < query_size; ++i) {
-    std::vector<std::string> args;
+    StrArgs args;
     int index = -1;
     int arg_cnt = 0;
     ReadInt(parcel, &index);
     ReadInt(parcel, &arg_cnt);
 
     for (int j = 0; j < arg_cnt; ++j)
-      args.push_back(parcel->ReadString());
+      args.emplace_back(ReadString(parcel));
 
     query_args_.push_back(QueryArgs(index, std::move(args)));
   }
@@ -83,8 +99,8 @@ void QueryParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   op_type_ = static_cast<AbstractDBHandler::OperationType>(op_type);
 }
 
-const std::vector<QueryArgs>& QueryParcelable::GetQueryArgs() {
-  return query_args_;
+std::vector<QueryArgs> QueryParcelable::ExtractQueryArgs() {
+  return std::move(query_args_);
 }
 
 AbstractDBHandler::DBType QueryParcelable::GetDBType() {

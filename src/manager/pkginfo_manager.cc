@@ -600,13 +600,13 @@ extern "C" EXPORT_API int _get_pkg_updateinfo(const char* pkgid,
     GSList** update_info_list, uid_t uid) {
   int ret;
 
-  std::pair<int, std::vector<std::string>> info;
+  std::pair<int, std::vector<const char*>> info;
 
   if (pkgid == nullptr) {
-    info = std::pair<int, std::vector<std::string>>(
+    info = std::pair<int, std::vector<const char*>>(
               QUERY_INDEX_GET_PKG_UPDATEINFO_1, {});
   } else {
-    info = std::pair<int, std::vector<std::string>>(
+    info = std::pair<int, std::vector<const char*>>(
               QUERY_INDEX_GET_PKG_UPDATEINFO_2, { pkgid });
   }
 
@@ -847,14 +847,10 @@ extern "C" EXPORT_API int _certinfo_compare_app_certinfo(uid_t uid,
 
 extern "C" EXPORT_API int _parser_execute_write_query(
     int query_index, const char** query_args, unsigned int arg_cnt, uid_t uid) {
-  std::vector<std::string> args;
+  std::vector<const char*> args;
 
-  for (unsigned int i = 0; i < arg_cnt; i++) {
-    if (query_args[i])
-      args.push_back(query_args[i]);
-    else
-      args.push_back("");
-  }
+  for (unsigned int i = 0; i < arg_cnt; i++)
+    args.push_back(query_args[i]);
 
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
       new pcp::QueryParcelable(uid, { query_index, std::move(args) },
@@ -887,16 +883,12 @@ extern "C" EXPORT_API int _parser_execute_write_query(
 extern "C" EXPORT_API int _parser_execute_write_queries(
     int query_index, const char*** query_args, unsigned int arg_cnt,
     unsigned int query_cnt, uid_t uid) {
-  std::vector<std::pair<int, std::vector<std::string>>> queries;
+  std::vector<std::pair<int, std::vector<const char*>>> queries;
 
   for (unsigned int i = 0; i < query_cnt; i++) {
-    std::vector<std::string> args;
-    for (unsigned int j = 0; j < arg_cnt; j++) {
-      if (query_args[i][j])
-        args.push_back(query_args[i][j]);
-      else
-        args.push_back("");
-    }
+    std::vector<const char*> args;
+    for (unsigned int j = 0; j < arg_cnt; j++)
+      args.push_back(query_args[i][j]);
     queries.push_back({ query_index, std::move(args) });
   }
 

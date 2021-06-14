@@ -25,6 +25,7 @@
 #include "abstract_db_handler.hh"
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
+#include "query_parcelable.hh"
 
 namespace pkgmgr_common {
 namespace database {
@@ -37,7 +38,7 @@ class EXPORT_API QueryHandler : public AbstractDBHandler{
  public:
   QueryHandler(uid_t uid, int pid);
   ~QueryHandler();
-  void SetQueryArgs(std::vector<std::pair<int, std::vector<std::string>>> query_args);
+  void SetQueryArgs(std::vector<parcel::QueryArgs> query_args);
   bool BindString(std::string value);
   bool BindInt(int value);
   std::string GetString();
@@ -49,7 +50,7 @@ class EXPORT_API QueryHandler : public AbstractDBHandler{
  private:
   uid_t uid_;
   std::vector<std::string> query_;
-  std::vector<std::pair<int, std::vector<std::string>>> query_args_;
+  std::vector<parcel::QueryArgs> query_args_;
   std::vector<std::vector<std::string>> result_;
 };
 
