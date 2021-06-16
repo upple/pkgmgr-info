@@ -13,22 +13,24 @@ namespace parcel {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
+using StrArgs = std::vector<std::optional<std::string>>;
+
 class EXPORT_API ResultParcelable : public AbstractParcelable {
  public:
   ResultParcelable();
-  ResultParcelable(int ret, std::vector<std::vector<std::string>>&& results);
+  ResultParcelable(int ret, std::vector<StrArgs> results);
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
 
-  const std::vector<std::vector<std::string>>& GetResult();
-  unsigned int GetRaw();
+  const std::vector<StrArgs>& GetResult();
+  unsigned int GetRow();
   unsigned int GetCol();
 
  private:
   unsigned int row_;
   unsigned int col_;
-  std::vector<std::vector<std::string>> results_;
+  std::vector<StrArgs> results_;
 };
 
 }  // namespace parcel

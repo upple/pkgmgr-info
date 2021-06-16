@@ -25,10 +25,9 @@ namespace parcel {
 ResultParcelable::ResultParcelable()
     : AbstractParcelable(0, ParcelableType::Result), row_(0), col_(0) {}
 
-ResultParcelable::ResultParcelable(int ret,
-    std::vector<std::vector<std::string>>&& results)
-        : AbstractParcelable(0, ParcelableType::Result, ret),
-            results_(std::move(results)) {
+ResultParcelable::ResultParcelable(int ret, std::vector<StrArgs> results)
+    : AbstractParcelable(0, ParcelableType::Result, ret),
+        results_(std::move(results)) {
   row_ = results_.size();
   if (row_ == 0) {
     col_ = 0;
@@ -53,7 +52,7 @@ void ResultParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
 
   for (const auto& cols : results_) {
     for (const auto& str : cols)
-      parcel->WriteString(str);
+      WriteString(parcel, str);
   }
 }
 
@@ -63,19 +62,19 @@ void ResultParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   parcel->ReadUInt32(&col_);
 
   for (unsigned int i = 0; i < row_; ++i) {
-    std::vector<std::string> vt;
+    StrArgs vt;
     for (unsigned int j = 0; j < col_; ++j)
-      vt.emplace_back(parcel->ReadString());
+      vt.emplace_back(ReadString(parcel));
 
     results_.emplace_back(std::move(vt));
   }
 }
 
-const std::vector<std::vector<std::string>>& ResultParcelable::GetResult() {
+const std::vector<StrArgs>& ResultParcelable::GetResult() {
   return results_;
 }
 
-unsigned int ResultParcelable::GetRaw() {
+unsigned int ResultParcelable::GetRow() {
   return row_;
 }
 

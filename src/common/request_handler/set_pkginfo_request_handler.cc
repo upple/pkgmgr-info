@@ -29,7 +29,7 @@ bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
       abstract_parcel->GetType() != pcp::ParcelableType::PkgInfo) {
     _LOGE("Invalid parcel or type");
     result_ = std::make_shared<pcp::ResultParcelable>(
-        PM_PARSER_R_ERROR, std::vector<std::vector<std::string>>{});
+        PM_PARSER_R_ERROR, std::vector<pcp::StrArgs>{});
     return false;
   }
 
@@ -37,7 +37,7 @@ bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
   if (parcel == nullptr) {
     _LOGE("Parcel is empty");
     result_ = std::make_shared<pcp::ResultParcelable>(
-        PM_PARSER_R_ERROR, std::vector<std::vector<std::string>>{});
+        PM_PARSER_R_ERROR, std::vector<pcp::StrArgs>{});
     return false;
   }
 
@@ -57,7 +57,7 @@ bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
   }
 
   result_ = std::make_shared<pcp::ResultParcelable>(
-      ret, std::vector<std::vector<std::string>>{});
+      ret, std::vector<pcp::StrArgs>{});
 
   return true;
 }

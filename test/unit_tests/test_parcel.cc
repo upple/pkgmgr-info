@@ -167,13 +167,31 @@ TEST_F(ParcelTest, CertInfoParcelable) {
 
 TEST_F(ParcelTest, ResultParcelable) {
   tizen_base::Parcel parcel;
-  std::vector<std::vector<std::string>> vt{{"a1", "a2"}, {"b1", "b2"}};
+  std::vector<std::vector<const char*>> raw_result{
+    {"a1", "a2"},
+    {"b1", "b2"},
+    {"c1", nullptr}
+  };
+  EXPECT_NE(raw_result.size(), 0);
+
+  std::vector<pp::StrArgs> vt(raw_result.size());
+  for (unsigned int i = 0; i < raw_result.size(); i++) {
+    vt[i].resize(raw_result[i].size());
+    for (unsigned int j = 0; j < raw_result[i].size(); j++) {
+      if (raw_result[i][j])
+        vt[i][j] = raw_result[i][j];
+      else
+        vt[i][j] = std::nullopt;
+    }
+  }
 
   pp::ResultParcelable origin_parcelable(0, std::move(vt));
   pp::ResultParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
 
+  EXPECT_EQ(origin_parcelable.GetRow(), new_parcelable.GetRow());
+  EXPECT_EQ(origin_parcelable.GetCol(), new_parcelable.GetCol());
   EXPECT_EQ(origin_parcelable.GetResult(), new_parcelable.GetResult());
 }
 

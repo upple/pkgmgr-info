@@ -45,13 +45,13 @@ class EXPORT_API QueryHandler : public AbstractDBHandler{
   int GetInt();
   int GetRecordCount();
   int Execute() override;
-  std::vector<std::vector<std::string>> GetResult();
+  std::vector<parcel::StrArgs> GetResult();
 
  private:
   uid_t uid_;
   std::vector<std::string> query_;
   std::vector<parcel::QueryArgs> query_args_;
-  std::vector<std::vector<std::string>> result_;
+  std::vector<parcel::StrArgs> result_;
 };
 
 }  // namespace database

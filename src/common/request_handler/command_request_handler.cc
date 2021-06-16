@@ -27,7 +27,7 @@ bool CommandRequestHandler::HandleRequest(unsigned char* data, int size,
       abstract_parcel->GetType() != pcp::ParcelableType::Command) {
     _LOGE("Invalid parcel or type");
     result_ = std::make_shared<pcp::ResultParcelable>(
-        PMINFO_R_ERROR, std::vector<std::vector<std::string>>{});
+        PMINFO_R_ERROR, std::vector<pcp::StrArgs>{});
     return false;
   }
 
@@ -35,7 +35,7 @@ bool CommandRequestHandler::HandleRequest(unsigned char* data, int size,
   if (parcel == nullptr) {
     _LOGE("Parcel is empty");
     result_ = std::make_shared<pcp::ResultParcelable>(
-        PMINFO_R_ERROR, std::vector<std::vector<std::string>>{});
+        PMINFO_R_ERROR, std::vector<pcp::StrArgs>{});
     return false;
   }
 
@@ -43,7 +43,7 @@ bool CommandRequestHandler::HandleRequest(unsigned char* data, int size,
     pkgmgr_common::DBHandleProvider::GetInst(
         parcel->GetUid()).SetMemoryMode(GetPID(), false);
     result_ = std::make_shared<pcp::ResultParcelable>(
-        PMINFO_R_OK, std::vector<std::vector<std::string>>{});
+        PMINFO_R_OK, std::vector<pcp::StrArgs>{});
     return true;
   }
 
