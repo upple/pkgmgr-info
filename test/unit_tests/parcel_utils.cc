@@ -336,7 +336,8 @@ bool IsEqualApplication(application_x* applicationA,
 
   INT_EQ(g_list_length(applicationA->background_category),
       g_list_length(applicationB->background_category));
-  for (GList* a = applicationA->background_category, *b = applicationB->background_category;
+  for (GList* a = applicationA->background_category,
+      *b = applicationB->background_category;
       a && b; a = a->next, b = b->next) {
     char* background_category_a = reinterpret_cast<char*>(a->data);
     char* background_category_b = reinterpret_cast<char*>(b->data);
@@ -358,7 +359,8 @@ bool IsEqualApplication(application_x* applicationA,
 
   INT_EQ(g_list_length(applicationA->splashscreens),
       g_list_length(applicationB->splashscreens));
-  for (GList* a = applicationA->splashscreens, *b = applicationB->splashscreens;
+  for (GList* a = applicationA->splashscreens,
+      *b = applicationB->splashscreens;
       a && b; a = a->next, b = b->next) {
     splashscreen_x* splashscreen_a =
         reinterpret_cast<splashscreen_x*>(a->data);
@@ -558,7 +560,8 @@ bool IsEqualPackageExtraInfo(package_x* packageA, package_x* packageB) {
 
   INT_EQ(g_list_length(packageA->provides_appdefined_privileges),
       g_list_length(packageB->provides_appdefined_privileges));
-  for (GList* a = packageA->provides_appdefined_privileges, *b = packageB->provides_appdefined_privileges;
+  for (GList* a = packageA->provides_appdefined_privileges,
+      *b = packageB->provides_appdefined_privileges;
       a && b; a = a->next, b = b->next) {
     appdefined_privilege_x* privilege_a =
         reinterpret_cast<appdefined_privilege_x* >(a->data);
@@ -664,7 +667,8 @@ bool IsEqualPackage(package_x* packageA, package_x* packageB) {
 
   INT_EQ(g_list_length(packageA->appdefined_privileges),
       g_list_length(packageB->appdefined_privileges));
-  for (GList* a = packageA->appdefined_privileges, *b = packageB->appdefined_privileges;
+  for (GList* a = packageA->appdefined_privileges,
+      *b = packageB->appdefined_privileges;
       a && b; a = a->next, b = b->next) {
     appdefined_privilege_x* privilege_a =
         reinterpret_cast<appdefined_privilege_x*>(a->data);
