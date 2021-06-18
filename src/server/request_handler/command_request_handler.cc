@@ -41,7 +41,7 @@ bool CommandRequestHandler::HandleRequest(unsigned char* data, int size,
 
   if (parcel->GetCmd() == CommandType::RemoveCache) {
     database::DBHandleProvider::GetInst(
-        parcel->GetUid()).SetMemoryMode(GetPID(), false);
+        parcel->GetUid()).UnsetMemoryMode(GetPID());
     result_ = std::make_shared<pcp::ResultParcelable>(
         PMINFO_R_OK, std::vector<std::vector<std::string>>{});
     return true;

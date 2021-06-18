@@ -170,7 +170,7 @@ gboolean WorkerThread::TrimMemory(void* data) {
 
   if (database::DBHandleProvider::IsCrashedWriteRequest())
     database::DBHandleProvider::
-        GetInst(getuid()).SetMemoryMode(getpid(), false);
+        GetInst(getuid()).UnsetMemoryMode(getpid());
 
   return false;
 }
