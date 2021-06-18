@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+#include "db_handle_provider.hh"
+
 #include <fcntl.h>
 #include <sys/types.h>
 
@@ -23,10 +25,8 @@
 #include <string>
 #include <vector>
 
-#include "db_handle_provider.hh"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgr-info.h"
-
 
 #ifdef LOG_TAG
 #undef LOG_TAG

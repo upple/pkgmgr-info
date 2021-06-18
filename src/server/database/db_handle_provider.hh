@@ -42,7 +42,8 @@ class EXPORT_API DBHandleProvider {
   ~DBHandleProvider() = default;
   static DBHandleProvider& GetInst(uid_t uid);
   static bool IsCrashedWriteRequest();
-  std::vector<std::pair<std::string, uid_t>> GetParserDBPath(int pid, bool write);
+  std::vector<std::pair<std::string, uid_t>> GetParserDBPath(
+      int pid, bool write);
   std::string GetCertDBPath(int pid, bool write);
   void SetMemoryMode(pid_t pid, bool flag);
 
@@ -52,7 +53,8 @@ class EXPORT_API DBHandleProvider {
       const std::string& memorydb_path);
 
  private:
-  static std::unordered_map<uid_t, std::unique_ptr<DBHandleProvider>> provider_;
+  static std::unordered_map<uid_t,
+      std::unique_ptr<DBHandleProvider>> provider_;
   static bool is_memory_global_;
   static std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*>
       global_parser_memory_db_handle_;
@@ -67,7 +69,8 @@ class EXPORT_API DBHandleProvider {
 
   uid_t uid_;
   bool is_memory_;
-  std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*> parser_memory_db_handle_;
+  std::unique_ptr<sqlite3,
+      decltype(sqlite3_close_v2)*> parser_memory_db_handle_;
   std::string parser_memory_db_path_;
   std::string parser_file_db_path_;
 };

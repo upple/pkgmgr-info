@@ -43,7 +43,7 @@ class EXPORT_API CertGetDBHandler : public AbstractDBHandler{
  private:
   uid_t uid_;
   std::string pkgid_;
-  pkgmgr_certinfo_x* handle_ = nullptr;
+  pkgmgr_certinfo_x* handle_;
 };
 
 }  // namespace database

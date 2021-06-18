@@ -20,8 +20,8 @@
 #include <shared_mutex>
 
 #include "pkgmgrinfo_basic.h"
-#include "pkgmgrinfo_internal.h"
 #include "pkgmgrinfo_debug.h"
+#include "pkgmgrinfo_internal.h"
 
 namespace {
 
@@ -30,6 +30,7 @@ gboolean _move_func(gpointer key, gpointer value, gpointer user_data) {
   std::vector<application_x*>* app_list =
       static_cast<std::vector<application_x*>*>(user_data);
   app_list->emplace_back(appinfo);
+
   return true;
 }
 
@@ -43,7 +44,7 @@ namespace pkgmgr_server {
 namespace database {
 
 AppInfoDBHandler::AppInfoDBHandler(uid_t uid, int pid)
-    : AbstractDBHandler(uid, pid), uid_(uid) {}
+    : AbstractDBHandler(uid, pid), filter_(nullptr), uid_(uid) {}
 
 AppInfoDBHandler::~AppInfoDBHandler() {}
 
@@ -59,6 +60,7 @@ int AppInfoDBHandler::Execute() {
   std::shared_lock<std::shared_timed_mutex> s(lock_);
   SetOpType(pkgmgr_common::DBOperationType::OPERATION_TYPE_READ);
   SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB);
+
   if (!Connect())
     return PMINFO_R_ERROR;
 

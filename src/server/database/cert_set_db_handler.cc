@@ -26,7 +26,7 @@ namespace pkgmgr_server {
 namespace database {
 
 CertSetDBHandler::CertSetDBHandler(uid_t uid, int pid)
-    : AbstractDBHandler(uid, pid), uid_(uid) {}
+    : AbstractDBHandler(uid, pid), uid_(uid), handle_(nullptr) {}
 
 CertSetDBHandler::~CertSetDBHandler() {}
 
@@ -36,16 +36,17 @@ void CertSetDBHandler::SetCertHandle(pkgmgr_certinfo_x* cert_info) {
 
 int CertSetDBHandler::Execute() {
   std::unique_lock<std::shared_timed_mutex> u(lock_);
+
   SetOpType(pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE);
   SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_CERTDB);
+
   if (!Connect())
     return PMINFO_R_ERROR;
 
   DBHandleProvider::GetInst(uid_).SetMemoryMode(GetPID(), true);
-  sqlite3 *conn = GetConnection().front().first;
-  int ret = certinfo_internal_set(conn, handle_->pkgid, handle_, uid_);
+  sqlite3* conn = GetConnection().front().first;
 
-  return ret;
+  return certinfo_internal_set(conn, handle_->pkgid, handle_, uid_);
 }
 
 }  // namespace database

@@ -41,7 +41,7 @@ class EXPORT_API CertSetDBHandler : public AbstractDBHandler{
 
  private:
   uid_t uid_;
-  pkgmgr_certinfo_x* handle_ = nullptr;
+  pkgmgr_certinfo_x* handle_;
 };
 
 }  // namespace database
