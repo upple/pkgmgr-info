@@ -36,7 +36,10 @@ namespace database {
 
 class EXPORT_API AbstractDBHandler {
  public:
-  AbstractDBHandler(uid_t uid, pid_t pid) : uid_(uid), pid_(pid) {};
+  AbstractDBHandler(uid_t uid, pid_t pid)
+      : db_type_(pkgmgr_common::DBType::DB_TYPE_NONE),
+        op_type_(pkgmgr_common::DBOperationType::OPERATION_TYPE_NONE),
+        uid_(uid), pid_(pid) {};
   virtual ~AbstractDBHandler();
   virtual int Execute() = 0;
   void SetLocale(std::string locale);
@@ -51,12 +54,14 @@ class EXPORT_API AbstractDBHandler {
   virtual std::vector<std::pair<sqlite3*, uid_t>> GetConnection();
   void ClearDBHandle();
   const std::string& GetLocale();
+
   static std::shared_timed_mutex lock_;
+
  private:
   std::vector<std::pair<std::string, uid_t>> GetDBPath();
-  pkgmgr_common::DBType db_type_ = pkgmgr_common::DBType::DB_TYPE_NONE;
-  pkgmgr_common::DBOperationType op_type_ =
-      pkgmgr_common::DBOperationType::OPERATION_TYPE_NONE;
+
+  pkgmgr_common::DBType db_type_;
+  pkgmgr_common::DBOperationType op_type_;
   uid_t uid_;
   pid_t pid_;
   std::string locale_;
