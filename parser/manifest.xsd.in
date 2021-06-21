@@ -425,9 +425,12 @@
     </xs:complexType>
   </xs:element>
   <xs:element name="res-control">
-    <xs:attribute name="resource-type" type="xs:string"/>
-    <xs:attribute name="min-res-version" type="xs:string"/>
-    <xs:attribute name="max-res-version" type="xs:string"/>
-    <xs:attribute name="auto-close" type="xs:string"/>
+    <xs:complexType>
+      <xs:attribute name="resource-type" use="required" type="xs:string"/>
+      <xs:attribute name="min-res-version" type="xs:string"/>
+      <xs:attribute name="max-res-version" type="xs:string"/>
+      <xs:attribute name="auto-close" type="xs:string"/>
+      <xs:anyAttribute namespace="##any" processContents="lax"/>
+    </xs:complexType>
   </xs:element>
 </xs:schema>
