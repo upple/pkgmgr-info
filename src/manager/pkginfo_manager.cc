@@ -219,13 +219,13 @@ extern "C" EXPORT_API char* _appinfo_get_localed_label(
     // result is string vector
     // it only has one string or not.
     if (!result.front() || (*result.front()).empty())
-      return nullptr;
+      continue;
     label = strdup((*result.front()).c_str());
     if (label == nullptr) {
       LOG(ERROR) << "Out of memory";
       return nullptr;
     }
-    return label;
+    break;
   }
 
   return label;
@@ -267,10 +267,11 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_info(
   auto& result_list = return_parcel->GetResult();
   if (result_list.size() == 0)
     return PMINFO_R_ENOENT;
-  for (auto& result : result_list) {
+  for (auto it = result_list.rbegin(); it != result_list.rend(); it++) {
+    const auto& result = *it;
     if (result.size() != 2 || !result.front() || !result.back() ||
         (*result.front()).empty() || (*result.back()).empty())
-      return PMINFO_R_ERROR;
+      continue;
 
     char* tmp_appid = strdup((*result.front()).c_str());
     if (tmp_appid == nullptr) {
@@ -285,10 +286,11 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_info(
     }
     *appid = tmp_appid;
     *access = tmp_access;
-    break;
+
+    return PMINFO_R_OK;
   }
 
-  return PMINFO_R_OK;
+  return PMINFO_R_ENOENT;
 }
 
 extern "C" EXPORT_API int _appinfo_get_datacontrol_appid(
@@ -327,17 +329,19 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_appid(
   auto& result_list = return_parcel->GetResult();
   if (result_list.size() == 0)
     return PMINFO_R_ENOENT;
-  for (auto& result : result_list) {
+  for (auto it = result_list.rbegin(); it != result_list.rend(); it++) {
+    const auto& result = *it;
     if (result.size() != 1 || !result.front() || (*result.front()).empty())
-      return PMINFO_R_ERROR;
+      continue;
     *appid = strdup((*result.front()).c_str());
     if (*appid == nullptr) {
       LOG(ERROR) << "Out of memory";
       return PMINFO_R_ERROR;
     }
+    return PMINFO_R_OK;
   }
 
-  return PMINFO_R_OK;
+  return PMINFO_R_ENOENT;
 }
 
 extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
@@ -378,10 +382,11 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
   auto& result_list = return_parcel->GetResult();
   if (result_list.size() == 0)
     return PMINFO_R_ENOENT;
-  for (auto& result : result_list) {
+  for (auto it = result_list.rbegin(); it != result_list.rend(); it++) {
+    const auto& result = *it;
     if (result.size() != 2 || !result.front() || !result.back() ||
         (*result.front()).empty() || (*result.back()).empty())
-      return PMINFO_R_ERROR;
+      continue;
 
     char* tmp_appid = strdup((*result.front()).c_str());
     if (tmp_appid == nullptr) {
@@ -396,10 +401,10 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
     }
     *appid = tmp_appid;
     *trusted = tmp_trusted;
-    break;
+    return PMINFO_R_OK;
   }
 
-  return PMINFO_R_OK;
+  return PMINFO_R_ENOENT;
 }
 
 extern "C" EXPORT_API int _appinfo_get_datacontrol_privileges(
@@ -675,7 +680,7 @@ extern "C" EXPORT_API int _get_pkg_updateinfo(const char* pkgid,
       return PMINFO_R_ERROR;
     }
     update_info->type = static_cast<int>(convert_type);
-    tmp_list = g_slist_prepend(tmp_list, update_info);
+    tmp_list = g_slist_append(tmp_list, update_info);
   }
 
   *update_info_list = tmp_list;
