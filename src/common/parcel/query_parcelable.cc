@@ -34,7 +34,7 @@ QueryParcelable::QueryParcelable(uid_t uid,
     const std::pair<int, std::vector<const char*>>& query_args,
     AbstractDBHandler::DBType db_type,
     AbstractDBHandler::OperationType op_type)
-    : AbstractParcelable(0, ParcelableType::Query),
+    : AbstractParcelable(uid, ParcelableType::Query),
     db_type_(db_type), op_type_(op_type) {
   query_args_.emplace_back(CreateQueryArgs(query_args));
 }
