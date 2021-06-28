@@ -24,6 +24,9 @@ BuildRequires: pkgconfig(minizip)
 BuildRequires: pkgconfig(libsystemd)
 BuildRequires: pkgconfig(gmock)
 BuildRequires: pkgconfig(parcel)
+BuildRequires: pkgconfig(cynara-client-async)
+BuildRequires: pkgconfig(cynara-session)
+BuildRequires: pkgconfig(cynara-creds-socket)
 
 %if 0%{?gcov:1}
 BuildRequires:  lcov
@@ -133,6 +136,7 @@ install -m 0644 gcov-obj/* %{buildroot}%{_datadir}/gcov/obj
 %license LICENSE
 %defattr(-,root,root,-)
 %{_libdir}/libpkgmgr-info.so.*
+%{_libdir}/libpkgmgr-info-server.so.*
 %{_bindir}/pkg-db-recovery
 %{_bindir}/pkg-db-creator
 %{_bindir}/pkginfo-server
@@ -150,6 +154,7 @@ install -m 0644 gcov-obj/* %{buildroot}%{_datadir}/gcov/obj
 %{_includedir}/*.h
 %{_libdir}/pkgconfig/pkgmgr-info.pc
 %{_libdir}/libpkgmgr-info.so
+%{_libdir}/libpkgmgr-info-server.so
 %{_includedir}/pkgmgr-client/*.hh
 %{_includedir}/pkgmgr-common/*.hh
 

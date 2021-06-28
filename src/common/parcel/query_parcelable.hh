@@ -2,14 +2,13 @@
 #define QUERY_PARCELABLE_HH_
 
 #include "abstract_parcelable.hh"
-#include "abstract_db_handler.hh"
 
 #include <optional>
 #include <vector>
 
 #include "pkgmgrinfo_private.h"
 
-using namespace pkgmgr_common::database;
+#include "db_type.hh"
 
 namespace pkgmgr_common {
 namespace parcel {
@@ -26,15 +25,13 @@ class EXPORT_API QueryParcelable : public AbstractParcelable {
   QueryParcelable();
   QueryParcelable(uid_t uid,
       const std::pair<int, std::vector<const char*>>& query_args,
-      AbstractDBHandler::DBType db_type,
-      AbstractDBHandler::OperationType op_type);
+      DBType db_type, DBOperationType op_type);
   QueryParcelable(uid_t uid,
       const std::vector<std::pair<int, std::vector<const char*>>>& query_args,
-      AbstractDBHandler::DBType db_type,
-      AbstractDBHandler::OperationType op_type);
+      DBType db_type, DBOperationType op_type);
   std::vector<QueryArgs> ExtractQueryArgs();
-  AbstractDBHandler::DBType GetDBType();
-  AbstractDBHandler::OperationType GetOpType();
+  DBType GetDBType();
+  DBOperationType GetOpType();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
@@ -44,8 +41,8 @@ class EXPORT_API QueryParcelable : public AbstractParcelable {
       const std::pair<int, std::vector<const char*>>& args);
 
   std::vector<QueryArgs> query_args_;
-  AbstractDBHandler::DBType db_type_;
-  AbstractDBHandler::OperationType op_type_;
+  DBType db_type_;
+  DBOperationType op_type_;
 };
 
 }  // namespace parcel

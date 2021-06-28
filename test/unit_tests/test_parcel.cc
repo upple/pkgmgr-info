@@ -22,7 +22,6 @@
 #include <iostream>
 #include <tuple>
 
-#include "common/database/abstract_db_handler.hh"
 #include "common/parcel/abstract_parcelable.hh"
 #include "common/parcel/appinfo_parcelable.hh"
 #include "common/parcel/certinfo_parcelable.hh"
@@ -39,7 +38,6 @@
 #include "parcel_utils.hh"
 
 namespace pp = pkgmgr_common::parcel;
-namespace pcb = pkgmgr_common::database;
 
 class AbstractParcelableTest : public pp::AbstractParcelable {
  public:
@@ -116,7 +114,7 @@ TEST_F(ParcelTest, AppInfoParcelable) {
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
 
-  EXPECT_TRUE(IsEqualApplications(origin_parcelable.GetAppInfo(),
+  EXPECT_TRUE(IsEqualApplicationsStructure(origin_parcelable.GetAppInfo(),
                                   new_parcelable.GetAppInfo()));
 }
 
@@ -131,7 +129,7 @@ TEST_F(ParcelTest, PkgInfoParcelable) {
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
 
-  EXPECT_TRUE(IsEqualPackages(origin_parcelable.GetPkgInfo(),
+  EXPECT_TRUE(IsEqualPackagesStructure(origin_parcelable.GetPkgInfo(),
                               new_parcelable.GetPkgInfo()));
 }
 
@@ -160,7 +158,7 @@ TEST_F(ParcelTest, CertInfoParcelable) {
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
 
-  EXPECT_TRUE(IsEqualCertInfo(origin_parcelable.GetCertInfo(),
+  EXPECT_TRUE(IsEqualCertInfoStructure(origin_parcelable.GetCertInfo(),
                               new_parcelable.GetCertInfo()));
   EXPECT_EQ(origin_parcelable.GetPkgId(), new_parcelable.GetPkgId());
 }
@@ -204,8 +202,8 @@ TEST_F(ParcelTest, QueryParcelable) {
   };
 
   pp::QueryParcelable origin_parcelable(0, std::move(query_args),
-      pcb::AbstractDBHandler::DBType::DB_TYPE_FILE_PKGDB,
-      pcb::AbstractDBHandler::OperationType::OPERATION_TYPE_READ);
+      pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_READ);
   pp::QueryParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
@@ -241,7 +239,8 @@ TEST_F(ParcelTest, DepInfoParcelable) {
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
 
-  EXPECT_TRUE(IsEqualDepInfo(origin_parcelable.GetDependencyInfo(), new_parcelable.GetDependencyInfo()));
+  EXPECT_TRUE(IsEqualDepInfo(origin_parcelable.GetDependencyInfo(),
+      new_parcelable.GetDependencyInfo()));
 }
 
 TEST_F(ParcelTest, ParcelableFactory) {

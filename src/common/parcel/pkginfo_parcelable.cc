@@ -502,11 +502,11 @@ package_x *PkgInfoParcelable::ReadPackage(tizen_base::Parcel* parcel) {
 
 PkgInfoParcelable::PkgInfoParcelable()
     : AbstractParcelable(0, ParcelableType::PkgInfo),
-    write_type_(WriteType::None), auto_release_(true) {}
+    write_type_(PkgWriteType::None), auto_release_(true) {}
 
 PkgInfoParcelable::PkgInfoParcelable(
     uid_t uid, std::vector<package_x *>&& pkg_list,
-    WriteType write_type, bool auto_release)
+    PkgWriteType write_type, bool auto_release)
     : AbstractParcelable(uid, ParcelableType::PkgInfo),
     pkg_list_(std::move(pkg_list)), write_type_(write_type),
     auto_release_(auto_release) {}
@@ -514,7 +514,7 @@ PkgInfoParcelable::PkgInfoParcelable(
 PkgInfoParcelable::PkgInfoParcelable(
     int ret, std::vector<package_x *>&& pkg_list, bool auto_release)
     : AbstractParcelable(0, ParcelableType::PkgInfo, ret),
-    pkg_list_(std::move(pkg_list)), write_type_(WriteType::None),
+    pkg_list_(std::move(pkg_list)), write_type_(PkgWriteType::None),
     auto_release_(auto_release) {}
 
 PkgInfoParcelable::~PkgInfoParcelable() {
@@ -534,13 +534,13 @@ std::vector<package_x *> PkgInfoParcelable::ExtractPkgInfo() {
   return std::move(pkg_list_);
 }
 
-WriteType PkgInfoParcelable::GetWriteType() {
+PkgWriteType PkgInfoParcelable::GetWriteType() {
   return write_type_;
 }
 
 void PkgInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
-  WriteInt(parcel, write_type_);
+  WriteInt(parcel, static_cast<int>(write_type_));
 
   WriteInt(parcel, pkg_list_.size());
 
@@ -556,7 +556,7 @@ void PkgInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   AbstractParcelable::ReadFromParcel(parcel);
 
   ReadInt(parcel, &write_type);
-  write_type_ = static_cast<WriteType>(write_type);
+  write_type_ = static_cast<PkgWriteType>(write_type);
 
   ReadInt(parcel, &len);
 

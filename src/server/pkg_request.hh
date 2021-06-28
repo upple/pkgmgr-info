@@ -36,7 +36,9 @@ class EXPORT_API PkgRequest {
   ~PkgRequest();
   unsigned char* GetData();
   int GetSize();
+  int GetFd();
   pid_t GetSenderPID();
+  uid_t GetSenderUID();
   pkgmgr_common::ReqType GetRequestType();
   bool ReceiveData();
   bool SendData(unsigned char* data, int size);

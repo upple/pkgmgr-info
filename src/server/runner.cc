@@ -14,13 +14,17 @@
  * limitations under the License.
  */
 
+#include <fcntl.h>
 #include <glib-unix.h>
 #include <stdlib.h>
 #include <vconf.h>
 
 #include <algorithm>
 #include <string>
+#include <unordered_map>
+#include <vector>
 
+#include "cynara_checker.hh"
 #include "pkg_request.hh"
 #include "runner.hh"
 #include "pkgmgrinfo_debug.h"
@@ -32,13 +36,27 @@
 #define LOG_TAG "PKGMGR_INFO"
 
 namespace pkgmgr_server {
+namespace {
 
 static const std::string SOCK_PATH = "/run/pkgmgr-info-server";
+const char PRIVILEGE_PACKAGE_MANAGER_ADMIN[] = "http://tizen.org/privilege/packagemanager.admin";
+
+std::vector<std::string> GetPrivileges(pkgmgr_common::ReqType type) {
+  std::vector<std::string> ret;
+  if (type == pkgmgr_common::SET_CERT_INFO)
+    ret.emplace_back(PRIVILEGE_PACKAGE_MANAGER_ADMIN);
+  else if (type == pkgmgr_common::SET_PKG_INFO)
+    ret.emplace_back(PRIVILEGE_PACKAGE_MANAGER_ADMIN);
+
+  return ret;
+}
+
+}  // namespace
 
 Runner::Runner(unsigned int thread_num) {
   /* thread_num_ <= hardware_concurrency */
   thread_num_ = std::min(thread_num, std::thread::hardware_concurrency());
-
+  CynaraChecker::GetInst().Init();
   server_ = std::make_unique<pkgmgr_common::socket::ServerSocket>(SOCK_PATH);
   thread_pool_ = std::make_unique<WorkerThread>(thread_num_);
   auto condition = static_cast<GIOCondition>(
@@ -51,6 +69,7 @@ Runner::Runner(unsigned int thread_num) {
 
 Runner::~Runner() {
   g_source_remove(sid_);
+  CynaraChecker::GetInst().Fini();
   pkgmgr_common::SystemLocale::GetInst().UnRegisterEvent();
 }
 
@@ -68,7 +87,13 @@ int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
     return G_SOURCE_CONTINUE;
   }
 
-  runner->QueueRequest(client_fd);
+  auto req = std::make_shared<PkgRequest>(client_fd);
+  if (req->ReceiveData()) {
+    pkgmgr_common::ReqType type = req->GetRequestType();
+    std::vector<std::string>&& privileges = GetPrivileges(type);
+    CynaraChecker::GetInst().CheckPrivilege(runner, req, privileges);
+  }
+
   return G_SOURCE_CONTINUE;
 }
 
@@ -76,9 +101,8 @@ void Runner::OnChanged(const std::string& locale) {
   thread_pool_->SetLocale(locale);
 }
 
-bool Runner::QueueRequest(int client_fd) {
-  auto req = std::make_shared<PkgRequest>(client_fd);
-  thread_pool_->PushQueue(req);
+bool Runner::QueueRequest(std::shared_ptr<PkgRequest> req) {
+  thread_pool_->PushQueue(std::move(req));
   return true;
 }
 

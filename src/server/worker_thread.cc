@@ -25,6 +25,7 @@
 #include "get_cert_request_handler.hh"
 #include "get_pkginfo_request_handler.hh"
 #include "get_depinfo_request_handler.hh"
+#include "create_db_request_handler.hh"
 #include "query_request_handler.hh"
 #include "set_cert_request_handler.hh"
 #include "set_pkginfo_request_handler.hh"
@@ -86,6 +87,8 @@ void WorkerThread::Run() {
       new request_handler::QueryRequestHandler());
   handler[pkgmgr_common::ReqType::COMMAND].reset(
       new request_handler::CommandRequestHandler());
+  handler[pkgmgr_common::ReqType::CREATE_DB].reset(
+      new request_handler::CreateDBRequestHandler());
 
   LOGD("Initialize request handlers");
   while (true) {
@@ -98,10 +101,6 @@ void WorkerThread::Run() {
       req = PopQueue();
     }
 
-    if (req->ReceiveData() == false) {
-      LOGE("Failed to ReceiveData");
-      continue;
-    }
     pkgmgr_common::ReqType type = req->GetRequestType();
     LOGW("Request type(%s), pid(%d)",
         pkgmgr_common::ReqTypeToString(type), req->GetSenderPID());
@@ -169,9 +168,9 @@ gboolean WorkerThread::TrimMemory(void* data) {
   malloc_trim(0);
   *timer = 0;
 
-  if (pkgmgr_common::DBHandleProvider::IsCrashedWriteRequest())
-    pkgmgr_common::DBHandleProvider::
-        GetInst(getuid()).SetMemoryMode(getpid(), false);
+  if (database::DBHandleProvider::IsCrashedWriteRequest())
+    database::DBHandleProvider::
+        GetInst(getuid()).UnsetMemoryMode(getpid());
 
   return false;
 }

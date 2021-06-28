@@ -27,7 +27,7 @@
 #include <dlog.h>
 
 #include "runner.hh"
-#include "../pkgmgrinfo_debug.h"
+#include "pkgmgrinfo_debug.h"
 
 #ifdef LOG_TAG
 #undef LOG_TAG

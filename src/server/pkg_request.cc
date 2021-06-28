@@ -40,8 +40,16 @@ int PkgRequest::GetSize() {
   return data_size_;
 }
 
+int PkgRequest::GetFd() {
+  return socket_->GetFd();
+}
+
 pid_t PkgRequest::GetSenderPID() {
   return socket_->GetPID();
+}
+
+uid_t PkgRequest::GetSenderUID() {
+  return socket_->GetUID();
 }
 
 pkgmgr_common::ReqType PkgRequest::GetRequestType() {

@@ -15,33 +15,70 @@ INCLUDE_DIRECTORIES(
   ${CMAKE_SOURCE_DIR}/parser/include
   ${CMAKE_SOURCE_DIR}/src
   ${CMAKE_SOURCE_DIR}/src/common
-  ${CMAKE_SOURCE_DIR}/src/common/database
   ${CMAKE_SOURCE_DIR}/src/common/socket
   ${CMAKE_SOURCE_DIR}/src/common/parcel
-  ${CMAKE_SOURCE_DIR}/src/common/request_handler
+  ${CMAKE_SOURCE_DIR}/src/server
+  ${CMAKE_SOURCE_DIR}/src/server/cynara_checker
+  ${CMAKE_SOURCE_DIR}/src/server/database
+  ${CMAKE_SOURCE_DIR}/src/server/request_handler
 )
 
 ### Required packages
 INCLUDE(FindPkgConfig)
-pkg_check_modules(pkgs REQUIRED glib-2.0 gio-2.0 gio-unix-2.0 dlog vconf sqlite3 libxml-2.0 libtzplatform-config libsmack bundle)
 
-FOREACH(flag ${pkgs_CFLAGS})
-	SET(EXTRA_CFLAGS "${EXTRA_CFLAGS} ${flag}")
-ENDFOREACH(flag)
-
-
-pkg_check_modules(libpkgs REQUIRED glib-2.0 gio-2.0 gio-unix-2.0 dlog vconf sqlite3 libtzplatform-config libsmack bundle capi-system-info minizip libsystemd parcel)
+pkg_check_modules(libpkgs REQUIRED
+  glib-2.0
+  gio-2.0
+  gio-unix-2.0
+  dlog
+  vconf
+  libtzplatform-config
+  libsmack
+  bundle
+  capi-system-info
+  minizip
+  libsystemd
+  parcel
+  cynara-client-async
+  cynara-session
+  cynara-creds-socket
+)
 
 FOREACH(flag ${libpkgs_CFLAGS})
 	SET(EXTRA_CFLAGS "${EXTRA_CFLAGS} ${flag}")
 ENDFOREACH(flag)
 
-SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${EXTRA_CFLAGS}")
+pkg_check_modules(libpkgs_server REQUIRED
+  glib-2.0
+  gio-2.0
+  gio-unix-2.0
+  dlog
+  vconf
+  sqlite3
+  libtzplatform-config
+  libsmack
+  bundle
+  capi-system-info
+  minizip
+  libsystemd
+  parcel
+  cynara-client-async
+  cynara-session
+  cynara-creds-socket
+)
+
+FOREACH(flag ${libpkgs_server_CFLAGS})
+	SET(EXTRA_CFLAGS "${EXTRA_CFLAGS} ${flag}")
+ENDFOREACH(flag)
 
 ## Additional flag
 SET(EXTRA_CFLAGS "${EXTRA_CFLAGS} -fvisibility=hidden")
 SET(EXTRA_CFLAGS "${EXTRA_CFLAGS} -g -Wall")
 SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${EXTRA_CFLAGS}")
+
+# Linker flags
+SET(EXTRA_LINKER_FLAGS "-Wl,--as-needed")
+SET(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${EXTRA_LINKER_FLAGS}")
 
 ENABLE_TESTING()
 SET(TARGET_PKGMGR_INFO_UNIT_TEST "pkgmgr-info-unit-test")

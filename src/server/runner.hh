@@ -39,6 +39,7 @@ class EXPORT_API Runner
  public:
   Runner(unsigned int thread_num);
   ~Runner();
+  bool QueueRequest(std::shared_ptr<PkgRequest> req);
 
   void OnChanged(const std::string& locale) override;
 
