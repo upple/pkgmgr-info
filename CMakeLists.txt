@@ -9,6 +9,8 @@ SET(EXEC_PREFIX "\${prefix}")
 SET(INCLUDEDIR "\${prefix}/include")
 SET(CMAKE_SKIP_BUILD_RPATH true)
 
+ADD_DEFINITIONS("-DLIB_PATH=\"${LIB_INSTALL_DIR}\"")
+
 ### Local include directories
 INCLUDE_DIRECTORIES(
   ${CMAKE_SOURCE_DIR}/include

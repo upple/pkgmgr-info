@@ -17,7 +17,7 @@
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
 
-#define LIBPKGMGR_INFO "/usr/lib/libpkgmgr-info-server.so.0"
+#define LIBPKGMGR_INFO LIB_PATH "/libpkgmgr-info-server.so.0"
 #define DIRECT_ACCESS_FUNC "_request_handler_direct_access"
 
 namespace pkgmgr_client {
