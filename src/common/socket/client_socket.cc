@@ -27,11 +27,12 @@
 namespace pkgmgr_common {
 namespace socket {
 
-ClientSocket::ClientSocket(std::string path) : AbstractSocket(std::move(path)) {
-}
+ClientSocket::ClientSocket(std::string path)
+    : AbstractSocket(std::move(path)) {}
 
 void ClientSocket::SetTimeout(int timeout_msec) {
-  if (timeout_msec == -1) timeout_msec = 5000;
+  if (timeout_msec == -1)
+    timeout_msec = 5000;
 
   if (timeout_msec < 0) {
     LOGE("Invalid timeout_msec parameter");
@@ -41,6 +42,7 @@ void ClientSocket::SetTimeout(int timeout_msec) {
   struct timeval timeout = {
       .tv_sec = static_cast<time_t>(timeout_msec / 1000),
       .tv_usec = static_cast<suseconds_t>((timeout_msec % 1000) * 1000)};
+
   int ret = setsockopt(fd_, SOL_SOCKET, SO_RCVTIMEO, &timeout,
       sizeof(timeout));
   if (ret < 0)
@@ -48,8 +50,11 @@ void ClientSocket::SetTimeout(int timeout_msec) {
 }
 
 bool ClientSocket::Connect() {
-  if (Create() < 0) return false;
+  if (Create() < 0)
+    return false;
+
   SetTimeout(5000);
+
   int ret = -1;
   int retry_cnt = 3;
   do {
@@ -77,6 +82,7 @@ bool ClientSocket::Connect() {
 
 int ClientSocket::TryConnection() {
   int flags = fcntl(fd_, F_GETFL, 0);
+
   if (fcntl(fd_, F_SETFL, flags | O_NONBLOCK) != 0) {
     LOGE("Failed to set flags(%d) on fd(%d), errno(%d)",
         flags | O_NONBLOCK, fd_, errno);

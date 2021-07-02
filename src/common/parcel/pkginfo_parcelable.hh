@@ -19,11 +19,13 @@ namespace parcel {
 class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
  public:
   PkgInfoParcelable();
-  PkgInfoParcelable(uid_t uid, std::vector<package_x *>&& pkg_list, PkgWriteType write_type, bool auto_release = true);
-  PkgInfoParcelable(int ret, std::vector<package_x *>&& pkg_list, bool auto_release = true);
+  PkgInfoParcelable(uid_t uid, std::vector<package_x*>&& pkg_list,
+      PkgWriteType write_type, bool auto_release = true);
+  PkgInfoParcelable(int ret, std::vector<package_x*>&& pkg_list,
+      bool auto_release = true);
   ~PkgInfoParcelable();
-  const std::vector<package_x *>& GetPkgInfo();
-  std::vector<package_x *> ExtractPkgInfo();
+  const std::vector<package_x*>& GetPkgInfo();
+  std::vector<package_x*> ExtractPkgInfo();
   PkgWriteType GetWriteType();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
@@ -36,15 +38,21 @@ class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
   void WriteDescription(tizen_base::Parcel* parcel, GList* description) const;
   void WriteLicense(tizen_base::Parcel* parcel, GList* license) const;
   void WritePrivileges(tizen_base::Parcel* parcel, GList* privileges) const;
-  void WriteAppdefinedPrivileges(tizen_base::Parcel* parcel, GList* appdefined_privileges) const;
-  void WriteProvidesAppdefinedPrivileges(tizen_base::Parcel* parcel, GList* provides_appdefined_privileges) const;
+  void WriteAppdefinedPrivileges(tizen_base::Parcel* parcel,
+      GList* appdefined_privileges) const;
+  void WriteProvidesAppdefinedPrivileges(tizen_base::Parcel* parcel,
+      GList* provides_appdefined_privileges) const;
   void WriteApplication(tizen_base::Parcel* parcel, GList* application) const;
-  void WriteCompatibility(tizen_base::Parcel* parcel, GList* compatibility) const;
-  void WriteDeviceprofile(tizen_base::Parcel* parcel, GList* deviceprofile) const;
-  void WriteDependencies(tizen_base::Parcel* parcel, GList* dependencies) const;
+  void WriteCompatibility(tizen_base::Parcel* parcel,
+      GList* compatibility) const;
+  void WriteDeviceprofile(tizen_base::Parcel* parcel,
+      GList* deviceprofile) const;
+  void WriteDependencies(tizen_base::Parcel* parcel,
+      GList* dependencies) const;
   void WritePlugin(tizen_base::Parcel* parcel, GList* plugin) const;
-  void WriteResAllowedPackages(tizen_base::Parcel* parcel, GList* plugin) const;
-  void WritePackage(tizen_base::Parcel* parcel, package_x *package) const;
+  void WriteResAllowedPackages(tizen_base::Parcel* parcel,
+      GList* plugin) const;
+  void WritePackage(tizen_base::Parcel* parcel, package_x* package) const;
   void ReadIcon(tizen_base::Parcel* parcel, GList** list);
   void ReadLabel(tizen_base::Parcel* parcel, GList** list);
   void ReadAuthor(tizen_base::Parcel* parcel, GList** list);
@@ -52,16 +60,17 @@ class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
   void ReadLicense(tizen_base::Parcel* parcel, GList** list);
   void ReadPrivileges(tizen_base::Parcel* parcel, GList** list);
   void ReadAppdefinedPrivileges(tizen_base::Parcel* parcel, GList** list);
-  void ReadProvidesAppdefinedPrivileges(tizen_base::Parcel* parcel, GList** list);
+  void ReadProvidesAppdefinedPrivileges(tizen_base::Parcel* parcel,
+      GList** list);
   void ReadApplication(tizen_base::Parcel* parcel, GList** list);
   void ReadCompatibility(tizen_base::Parcel* parcel, GList** list);
   void ReadDeviceprofile(tizen_base::Parcel* parcel, GList** list);
   void ReadDependencies(tizen_base::Parcel* parcel, GList** list);
   void ReadPlugin(tizen_base::Parcel* parcel, GList** list);
   void ReadResAllowedPackages(tizen_base::Parcel* parcel, GList** list);
-  package_x *ReadPackage(tizen_base::Parcel* parcel);
+  package_x* ReadPackage(tizen_base::Parcel* parcel);
 
-  std::vector<package_x *> pkg_list_;
+  std::vector<package_x*> pkg_list_;
   PkgWriteType write_type_;
   bool auto_release_;
 };

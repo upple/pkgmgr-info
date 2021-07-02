@@ -41,15 +41,17 @@ gboolean ReadyChecker::OnReceiveEvent(GIOChannel* channel, GIOCondition cond,
       if (nptr > buf + len)
         break;
 
-      if (event->len) {
-        if (event->mask & IN_CREATE &&
-            ready_checker->ready_file_ == event->name) {
-          _LOGI("server is ready (%s)", ready_checker->ready_file_.c_str());
-          ready_checker->ready_ = true;
-          ready_checker->Dispose();
-          return G_SOURCE_CONTINUE;
-        }
-      }
+      if (!event->len)
+        continue;
+
+      if (!(event->mask & IN_CREATE) ||
+          ready_checker->ready_file_ != event->name)
+        continue;
+
+      _LOGI("server is ready (%s)", ready_checker->ready_file_.c_str());
+      ready_checker->ready_ = true;
+      ready_checker->Dispose();
+      return G_SOURCE_CONTINUE;
     }
   }
 
@@ -62,6 +64,7 @@ ReadyChecker::ReadyChecker(const std::string& ready_path) {
     disposed_ = true;
     return;
   }
+
   auto it = ready_path.find_last_of("/");
   if (it == ready_path.npos) {
     _LOGE("Invalid path %s", ready_path.c_str());
@@ -75,6 +78,7 @@ ReadyChecker::ReadyChecker(const std::string& ready_path) {
     disposed_ = true;
     return;
   }
+
   ready_path_ = ready_path.substr(0, it);
   ready_file_ = ready_path.substr(it + 1);
   wd_ = inotify_add_watch(fd_, ready_path_.c_str(), IN_CREATE);
@@ -90,6 +94,7 @@ ReadyChecker::ReadyChecker(const std::string& ready_path) {
     Dispose();
     return;
   }
+
   tag_ = g_io_add_watch(channel_, G_IO_IN, OnReceiveEvent, this);
   if (tag_ == 0) {
     _LOGE("Failed to add watch");

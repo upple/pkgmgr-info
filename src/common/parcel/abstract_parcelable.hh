@@ -32,7 +32,8 @@ enum ParcelableType {
 class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
  public:
   AbstractParcelable() : uid_(0), type_(ParcelableType::Unknown), ret_(0) {}
-  AbstractParcelable(uid_t uid, ParcelableType type, int ret = 0) : uid_(uid), type_(type), ret_(ret) {}
+  AbstractParcelable(uid_t uid, ParcelableType type, int ret = 0)
+      : uid_(uid), type_(type), ret_(ret) {}
 
   virtual ~AbstractParcelable();
   uid_t GetUid();
@@ -44,9 +45,9 @@ class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
 
  protected:
-  bool ReadString(tizen_base::Parcel* parcel, char **val);
+  bool ReadString(tizen_base::Parcel* parcel, char** val);
   std::optional<std::string> ReadString(tizen_base::Parcel* parcel);
-  bool ReadInt(tizen_base::Parcel* parcel, int *val);
+  bool ReadInt(tizen_base::Parcel* parcel, int* val);
   void WriteString(tizen_base::Parcel* parcel, const char* str) const;
   void WriteString(tizen_base::Parcel* parcel,
       const std::optional<std::string>& str) const;

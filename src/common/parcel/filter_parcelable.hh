@@ -17,7 +17,8 @@ namespace parcel {
 class EXPORT_API FilterParcelable : public AbstractParcelable {
  public:
   FilterParcelable();
-  FilterParcelable(uid_t uid, pkgmgrinfo_filter_x *filter, int flag, bool auto_release = true);
+  FilterParcelable(uid_t uid, pkgmgrinfo_filter_x* filter,
+      int flag, bool auto_release = true);
   ~FilterParcelable();
   const pkgmgrinfo_filter_x* GetFilter();
   int GetFlag();
@@ -26,14 +27,17 @@ class EXPORT_API FilterParcelable : public AbstractParcelable {
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
 
  private:
-  bool WriteFilter(tizen_base::Parcel* parcel, pkgmgrinfo_filter_x *filter) const;
-  bool WritePkgmgrInfoNode(tizen_base::Parcel* parcel, pkgmgrinfo_node_x *node) const;
-  bool WritePkgmgrInfoMetadataNode(tizen_base::Parcel* parcel, pkgmgrinfo_metadata_node_x *node) const;
+  bool WriteFilter(tizen_base::Parcel* parcel,
+      pkgmgrinfo_filter_x* filter) const;
+  bool WritePkgmgrInfoNode(tizen_base::Parcel* parcel,
+      pkgmgrinfo_node_x* node) const;
+  bool WritePkgmgrInfoMetadataNode(tizen_base::Parcel* parcel,
+      pkgmgrinfo_metadata_node_x* node) const;
   void ReadFilter(tizen_base::Parcel* parcel);
-  pkgmgrinfo_node_x *ReadPkgmgrInfoNode(tizen_base::Parcel *parcel);
-  pkgmgrinfo_metadata_node_x *ReadPkgmgrInfoMetadataNode(tizen_base::Parcel* parcel);
+  pkgmgrinfo_node_x* ReadPkgmgrInfoNode(tizen_base::Parcel* parcel);
+  pkgmgrinfo_metadata_node_x* ReadPkgmgrInfoMetadataNode(tizen_base::Parcel* parcel);
 
-  pkgmgrinfo_filter_x *filter_;
+  pkgmgrinfo_filter_x* filter_;
   int flag_;
   bool auto_release_;
 };

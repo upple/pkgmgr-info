@@ -17,11 +17,12 @@ namespace parcel {
 class EXPORT_API DepInfoParcelable : public AbstractParcelable {
  public:
   DepInfoParcelable();
-  DepInfoParcelable(int ret, std::vector<dependency_x *>&& dependency_list, bool auto_release = true);
+  DepInfoParcelable(int ret, std::vector<dependency_x*>&& dependency_list,
+      bool auto_release = true);
   DepInfoParcelable(const std::string& pkgid);
   ~DepInfoParcelable();
-  const std::vector<dependency_x *>& GetDependencyInfo();
-  std::vector<dependency_x *> ExtractDependencyInfo();
+  const std::vector<dependency_x*>& GetDependencyInfo();
+  std::vector<dependency_x*> ExtractDependencyInfo();
   const std::string& GetPkgID();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
@@ -29,11 +30,11 @@ class EXPORT_API DepInfoParcelable : public AbstractParcelable {
 
  private:
   void WriteDependency(tizen_base::Parcel* parcel,
-      dependency_x *dependency) const;
-  dependency_x *ReadDependency(tizen_base::Parcel* parcel);
+      dependency_x* dependency) const;
+  dependency_x* ReadDependency(tizen_base::Parcel* parcel);
 
   std::string pkgid_;
-  std::vector<dependency_x *> dependency_list_;
+  std::vector<dependency_x*> dependency_list_;
   bool auto_release_;
 };
 

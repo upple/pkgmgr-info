@@ -45,18 +45,16 @@ class EXPORT_API AbstractSocket {
   uid_t GetUID();
 
  protected:
-  void SetOption();
-  int Create();
-
- private:
-  void GetFdInfo();
-
- protected:
   std::string path_;
   int fd_;
   pid_t pid_ = -1;
   uid_t uid_ = -1;
   struct sockaddr_un addr_;
+  void SetOption();
+  int Create();
+
+ private:
+  void GetFdInfo();
 };
 
 }  // namespace socket

@@ -71,12 +71,14 @@ const pkgmgr_certinfo_x* CertInfoParcelable::GetCertInfo() {
 
 pkgmgr_certinfo_x* CertInfoParcelable::ExtractCertInfo() {
   pkgmgr_certinfo_x* cert = cert_info_;
-  cert_info_ = nullptr;
 
+  cert_info_ = nullptr;
   return cert;
 }
 
-const std::string& CertInfoParcelable::GetPkgId() { return pkgid_; }
+const std::string& CertInfoParcelable::GetPkgId() {
+  return pkgid_;
+}
 
 void CertInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
@@ -95,12 +97,14 @@ bool CertInfoParcelable::WriteCertInfo(tizen_base::Parcel* parcel) const {
     parcel->WriteBool(true);
     return true;
   }
+
   parcel->WriteBool(false);
   WriteInt(parcel, cert_info_->for_all_users);
   WriteString(parcel, cert_info_->pkgid);
   WriteString(parcel, cert_info_->cert_value);
   for (int i = 0; i < MAX_CERT_TYPE; ++i)
     WriteString(parcel, cert_info_->cert_info[i]);
+
   for (int i = 0; i < MAX_CERT_TYPE; ++i)
     WriteInt(parcel, cert_info_->cert_id[i]);
 
@@ -109,17 +113,20 @@ bool CertInfoParcelable::WriteCertInfo(tizen_base::Parcel* parcel) const {
 
 void CertInfoParcelable::ReadCertInfo(tizen_base::Parcel* parcel) {
   bool is_null = false;
-  if (parcel->ReadBool(&is_null) != TIZEN_ERROR_NONE) return;
 
-  if (is_null) return;
+  if (parcel->ReadBool(&is_null) != TIZEN_ERROR_NONE || is_null)
+    return;
 
   cert_info_ = reinterpret_cast<pkgmgr_certinfo_x*>(
       calloc(1, sizeof(pkgmgr_certinfo_x)));
+
   ReadInt(parcel, &cert_info_->for_all_users);
   ReadString(parcel, &cert_info_->pkgid);
   ReadString(parcel, &cert_info_->cert_value);
+
   for (int i = 0; i < MAX_CERT_TYPE; ++i)
     ReadString(parcel, &cert_info_->cert_info[i]);
+
   for (int i = 0; i < MAX_CERT_TYPE; ++i)
     ReadInt(parcel, &cert_info_->cert_id[i]);
 }

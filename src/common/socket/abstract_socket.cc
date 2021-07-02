@@ -41,6 +41,7 @@ AbstractSocket::~AbstractSocket() {
 int AbstractSocket::SendData(const void* buf, unsigned int size) {
   auto buffer = static_cast<const unsigned char*>(buf);
   unsigned int left = size;
+
   while (left) {
     ssize_t send_byte = send(fd_, buffer, left, MSG_NOSIGNAL);
     if (send_byte < 0) {
@@ -57,7 +58,9 @@ int AbstractSocket::SendData(const void* buf, unsigned int size) {
 
 int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
   bool is_blocking = true;
-  if (fcntl(fd_, F_GETFL, 0) & O_NONBLOCK) is_blocking = false;
+
+  if (fcntl(fd_, F_GETFL, 0) & O_NONBLOCK)
+    is_blocking = false;
 
   auto buffer = static_cast<unsigned char*>(buf);
   unsigned int left = size;
@@ -89,17 +92,26 @@ int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
   return 0;
 }
 
-int AbstractSocket::GetFd() { return fd_; }
+int AbstractSocket::GetFd() {
+  return fd_;
+}
 
-std::string AbstractSocket::GetPath() { return path_; }
+std::string AbstractSocket::GetPath() {
+  return path_;
+}
 
-pid_t AbstractSocket::GetPID() { return pid_; }
+pid_t AbstractSocket::GetPID() {
+  return pid_;
+}
 
-uid_t AbstractSocket::GetUID() { return uid_; }
+uid_t AbstractSocket::GetUID() {
+  return uid_;
+}
 
 void AbstractSocket::SetOption() {
   int size = 2048;
   int ret = setsockopt(fd_, SOL_SOCKET, SO_SNDBUF, &size, sizeof(size));
+
   if (ret < 0) {
     LOGE("setsockopt() is failed. fd(%d), errno(%d)", fd_, errno);
     return;
@@ -110,7 +122,9 @@ void AbstractSocket::SetOption() {
 }
 
 int AbstractSocket::Create() {
-  if (fd_ != -1) return 0;
+  if (fd_ != -1)
+    return 0;
+
   fd_ = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
   if (fd_ < 0) {
     LOGE("socket() is failed. errno(%d)", errno);

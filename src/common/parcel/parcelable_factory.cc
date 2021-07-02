@@ -44,8 +44,8 @@ std::unique_ptr<AbstractParcelable> ParcelableFactory::CreateParcel(
     const unsigned char* data, int size) {
   int tmp;
   std::unique_ptr<AbstractParcelable> res = nullptr;
-  tizen_base::Parcel parcel(data, size);
 
+  tizen_base::Parcel parcel(data, size);
   parcel.ReadInt32(&tmp);
   parcel.ResetReader();
   ParcelableType type = static_cast<ParcelableType>(tmp);

@@ -23,11 +23,11 @@ namespace parcel {
 
 AbstractParcelable::~AbstractParcelable() {}
 
-bool AbstractParcelable::ReadInt(tizen_base::Parcel* parcel, int *val) {
+bool AbstractParcelable::ReadInt(tizen_base::Parcel* parcel, int* val) {
   return parcel->ReadInt32(val);
 }
 
-bool AbstractParcelable::ReadString(tizen_base::Parcel* parcel, char **val) {
+bool AbstractParcelable::ReadString(tizen_base::Parcel* parcel, char** val) {
   bool is_null;
   if (parcel->ReadBool(&is_null) != TIZEN_ERROR_NONE)
     return false;
@@ -43,6 +43,7 @@ bool AbstractParcelable::ReadString(tizen_base::Parcel* parcel, char **val) {
 std::optional<std::string> AbstractParcelable::ReadString(
     tizen_base::Parcel* parcel) {
   bool is_null;
+
   if (parcel->ReadBool(&is_null) != TIZEN_ERROR_NONE)
     return std::nullopt;
 
@@ -62,6 +63,7 @@ void AbstractParcelable::WriteString(tizen_base::Parcel* parcel,
     parcel->WriteBool(true);
     return;
   }
+
   parcel->WriteBool(false);
   parcel->WriteCString(str);
 }
@@ -72,6 +74,7 @@ void AbstractParcelable::WriteString(tizen_base::Parcel* parcel,
     parcel->WriteBool(true);
     return;
   }
+
   parcel->WriteBool(false);
   parcel->WriteString(*str);
 }
@@ -93,13 +96,21 @@ void AbstractParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   ret_ = ret;
 }
 
-uid_t AbstractParcelable::GetUid() { return uid_; }
+uid_t AbstractParcelable::GetUid() {
+  return uid_;
+}
 
-void AbstractParcelable::SetUid(uid_t uid) { uid_ = uid; }
+void AbstractParcelable::SetUid(uid_t uid) {
+  uid_ = uid;
+}
 
-ParcelableType AbstractParcelable::GetType() { return type_; }
+ParcelableType AbstractParcelable::GetType() {
+  return type_;
+}
 
-int AbstractParcelable::GetRequestResult() { return ret_; }
+int AbstractParcelable::GetRequestResult() {
+  return ret_;
+}
 
 }  // namespace parcel
 }  // namespace pkgmgr_common

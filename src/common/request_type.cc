@@ -31,8 +31,7 @@ const char* ReqTypeToString(ReqType type) {
       "CREATE_DB",
       "ERROR_REQ_TYPE"
   };
-  if (type <= ReqType::REQ_TYPE_NONE
-     || type >= ReqType::MAX)
+  if (type <= ReqType::REQ_TYPE_NONE || type >= ReqType::MAX)
     return convertArray[ReqType::MAX];
 
   return convertArray[type];

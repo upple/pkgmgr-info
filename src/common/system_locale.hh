@@ -29,15 +29,14 @@ class EXPORT_API SystemLocale {
   void UnRegisterEvent();
 
  private:
-   SystemLocale();
-  ~SystemLocale();
-  void SetLocale();
-  static void LanChangedCb(keynode_t* node, void* user_data);
-
- private:
   std::string lang_;
   std::string locale_;
   IEvent* listener_ = nullptr;
+
+  SystemLocale();
+  ~SystemLocale();
+  void SetLocale();
+  static void LanChangedCb(keynode_t* node, void* user_data);
 };
 
 }  // namespace pkgmgr_common

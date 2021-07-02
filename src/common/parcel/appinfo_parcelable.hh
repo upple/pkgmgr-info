@@ -17,10 +17,11 @@ namespace parcel {
 class EXPORT_API AppInfoParcelable : public AbstractParcelable {
  public:
   AppInfoParcelable();
-  AppInfoParcelable(int ret, std::vector<application_x *>&& app_list, bool auto_release = true);
+  AppInfoParcelable(int ret, std::vector<application_x*>&& app_list,
+      bool auto_release = true);
   ~AppInfoParcelable();
-  const std::vector<application_x *>& GetAppInfo();
-  std::vector<application_x *> ExtractAppInfo();
+  const std::vector<application_x*>& GetAppInfo();
+  std::vector<application_x*> ExtractAppInfo();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
@@ -32,15 +33,20 @@ class EXPORT_API AppInfoParcelable : public AbstractParcelable {
   void WriteCategory(tizen_base::Parcel* parcel, GList* category) const;
   void WriteMetadata(tizen_base::Parcel* parcel, GList* metadata) const;
   void WritePermission(tizen_base::Parcel* parcel, GList* permission) const;
-  void WriteLaunchConditions(tizen_base::Parcel* parcel, GList* launchconditions) const;
-  void WriteNotification(tizen_base::Parcel* parcel, GList* notification) const;
+  void WriteLaunchConditions(tizen_base::Parcel* parcel,
+      GList* launchconditions) const;
+  void WriteNotification(tizen_base::Parcel* parcel,
+      GList* notification) const;
   void WriteDatashare(tizen_base::Parcel* parcel, GList* datashare) const;
   void WriteDatacontrol(tizen_base::Parcel* parcel, GList* datacontrol) const;
-  void WriteBackgroundCategory(tizen_base::Parcel* parcel, GList* backgroundcategory) const;
+  void WriteBackgroundCategory(tizen_base::Parcel* parcel,
+      GList* backgroundcategory) const;
   void WriteAppcontrol(tizen_base::Parcel* parcel, GList* appcontrol) const;
-  void WriteSplashscreens(tizen_base::Parcel* parcel, GList* splashscreens) const;
+  void WriteSplashscreens(tizen_base::Parcel* parcel,
+      GList* splashscreens) const;
   void WriteResControl(tizen_base::Parcel* parcel, GList* splashscreens) const;
-  bool WriteApplication(tizen_base::Parcel* parcel, application_x *application) const;
+  bool WriteApplication(tizen_base::Parcel* parcel,
+      application_x* application) const;
   void ReadLabel(tizen_base::Parcel* parcel, GList** list);
   void ReadIcon(tizen_base::Parcel* parcel, GList** list);
   void ReadImage(tizen_base::Parcel* parcel, GList** list);
@@ -55,9 +61,9 @@ class EXPORT_API AppInfoParcelable : public AbstractParcelable {
   void ReadAppcontrol(tizen_base::Parcel* parcel, GList** list);
   void ReadSplashscreens(tizen_base::Parcel* parcel, GList** list);
   void ReadResControl(tizen_base::Parcel* parcel, GList** list);
-  application_x *ReadApplication(tizen_base::Parcel* parcel);
+  application_x* ReadApplication(tizen_base::Parcel* parcel);
 
-  std::vector<application_x *> app_list_;
+  std::vector<application_x*> app_list_;
   bool auto_release_;
 };
 

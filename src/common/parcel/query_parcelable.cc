@@ -79,10 +79,12 @@ void QueryParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
 
   AbstractParcelable::ReadFromParcel(parcel);
   ReadInt(parcel, &query_size);
+
   for (int i = 0; i < query_size; ++i) {
     StrArgs args;
     int index = -1;
     int arg_cnt = 0;
+
     ReadInt(parcel, &index);
     ReadInt(parcel, &arg_cnt);
 
@@ -91,8 +93,10 @@ void QueryParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
 
     query_args_.push_back(QueryArgs(index, std::move(args)));
   }
+
   ReadInt(parcel, &db_type);
   db_type_ = static_cast<DBType>(db_type);
+
   ReadInt(parcel, &op_type);
   op_type_ = static_cast<DBOperationType>(op_type);
 }

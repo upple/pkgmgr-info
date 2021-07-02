@@ -69,6 +69,7 @@ void DepInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
 
 void DepInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   int len = 0;
+
   AbstractParcelable::ReadFromParcel(parcel);
   pkgid_ = parcel->ReadString();
   ReadInt(parcel, &len);
@@ -78,14 +79,14 @@ void DepInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
 }
 
 void DepInfoParcelable::WriteDependency(tizen_base::Parcel* parcel,
-    dependency_x *dependency) const {
+    dependency_x* dependency) const {
   WriteString(parcel, dependency->pkgid);
   WriteString(parcel, dependency->depends_on);
   WriteString(parcel, dependency->type);
   WriteString(parcel, dependency->required_version);
 }
 
-dependency_x *DepInfoParcelable::ReadDependency(tizen_base::Parcel* parcel) {
+dependency_x* DepInfoParcelable::ReadDependency(tizen_base::Parcel* parcel) {
   dependency_x* dep =
       reinterpret_cast<dependency_x*>(calloc(1, sizeof(dependency_x)));
   ReadString(parcel, &dep->pkgid);

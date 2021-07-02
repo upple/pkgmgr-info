@@ -58,8 +58,10 @@ void SystemLocale::SetLocale() {
 
 void SystemLocale::LanChangedCb(keynode_t* node, void* user_data) {
   char* val = vconf_keynode_get_str(node);
+
   if (val == nullptr)
     return;
+
   SystemLocale* sl = reinterpret_cast<SystemLocale*>(user_data);
   sl->lang_ = val;
   sl->SetLocale();

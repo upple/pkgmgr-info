@@ -38,11 +38,6 @@ class EXPORT_API ReadyChecker {
   bool IsReady() const;
 
  private:
-  void Dispose();
-  static gboolean OnReceiveEvent(GIOChannel* channel, GIOCondition cond,
-      gpointer user_data);
-
- private:
   std::string ready_path_;
   std::string ready_file_;
   int fd_ = 0;
@@ -51,6 +46,10 @@ class EXPORT_API ReadyChecker {
   int tag_ = 0;
   bool ready_ = false;
   bool disposed_ = false;
+
+  void Dispose();
+  static gboolean OnReceiveEvent(GIOChannel* channel, GIOCondition cond,
+      gpointer user_data);
 };
 
 }  // namespace pkgmgr_common
