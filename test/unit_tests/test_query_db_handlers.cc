@@ -73,7 +73,7 @@ class ParserDBHandlerTest : public TestFixture {
   virtual ~ParserDBHandlerTest() {}
 
   virtual void SetUp() {
-    sqlite3 *db;
+    sqlite3* db;
     ASSERT_EQ(sqlite3_open_v2(TEST_PARSER_DB, &db,
         SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, NULL), SQLITE_OK);
 

@@ -91,7 +91,7 @@ class ParserDBHandlerTest : public TestFixture {
   virtual ~ParserDBHandlerTest() {}
 
   virtual void SetUp() {
-    sqlite3 *db;
+    sqlite3* db;
     ASSERT_EQ(sqlite3_open_v2(TEST_PARSER_DB, &db,
         SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, NULL), SQLITE_OK);
 
@@ -165,7 +165,7 @@ TEST_F(ParserDBHandlerTest, PkgGetDBHandlerTest) {
   ASSERT_EQ(pkgmgrinfo_pkginfo_filter_create(&filter), PMINFO_R_OK);
   std::unique_ptr<pkgmgrinfo_filter_x, decltype(
       pkgmgrinfo_pkginfo_filter_destroy)*> filter_ptr(
-          reinterpret_cast<pkgmgrinfo_filter_x *>(filter),
+          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
               pkgmgrinfo_pkginfo_filter_destroy);
   ASSERT_EQ(pkgmgrinfo_pkginfo_filter_add_string(filter,
       PMINFO_PKGINFO_PROP_PACKAGE_ID, pkgid.c_str()), PMINFO_R_OK);
@@ -209,7 +209,7 @@ TEST_F(ParserDBHandlerTest, AppInfoDBHandlerTest) {
   ASSERT_EQ(pkgmgrinfo_appinfo_filter_create(&filter), PMINFO_R_OK);
   std::unique_ptr<pkgmgrinfo_filter_x, decltype(
       pkgmgrinfo_appinfo_filter_destroy)*> filter_ptr(
-          reinterpret_cast<pkgmgrinfo_filter_x *>(filter),
+          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
               pkgmgrinfo_appinfo_filter_destroy);
   ASSERT_EQ(pkgmgrinfo_appinfo_filter_add_string(filter,
       PMINFO_APPINFO_PROP_APP_ID, appid.c_str()), PMINFO_R_OK);
