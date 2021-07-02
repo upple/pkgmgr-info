@@ -49,7 +49,6 @@ char * __wrap_fgets(char *s, int n, FILE *stream) {
     return __real_fgets(s, n, stream);
 
   char buf[1024] = "30005";
-  printf("wrap_fopen called\n");
   snprintf(s, n, "%s", buf);
 
   return s;
