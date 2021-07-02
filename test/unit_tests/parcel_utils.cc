@@ -538,6 +538,15 @@ package_x* GetTestPackage(std::string pkgid) {
   return package;
 }
 
+package_x* GetUpdatedTestPackage(std::string pkgid) {
+  auto package = GetTestPackage(pkgid);
+
+  free(package->version);
+  package->version = strdup("2.0.0");
+
+  return package;
+}
+
 bool IsEqualPackageExtraInfo(package_x* packageA, package_x* packageB) {
   STR_EQ(packageA->ns, packageB->ns);
   STR_EQ(packageA->backend_installer, packageB->backend_installer);

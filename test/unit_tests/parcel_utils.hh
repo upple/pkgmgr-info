@@ -29,6 +29,8 @@ bool IsEqualApplicationsInfo(const std::vector<application_x*>& applicationsA,
 
 package_x *GetTestPackage(std::string pkgid);
 
+package_x* GetUpdatedTestPackage(std::string pkgid);
+
 bool IsEqualPackagesStructure(const std::vector<package_x*>&packagesA,
     const std::vector<package_x*>&packagesB);
 
