@@ -39,13 +39,18 @@ namespace {
 
 constexpr uid_t REGULAR_USER = 5000;
 
+uid_t globaluser_uid = -1;
+
 uid_t GetGlobalUID() {
-  return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
+  if (globaluser_uid == (uid_t)-1)
+    globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
+
+  return globaluser_uid;
 }
 
 uid_t ConvertUID(uid_t uid) {
   if (uid < REGULAR_USER)
-    return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
+    return GetGlobalUID();
   else
     return uid;
 }

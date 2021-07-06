@@ -137,11 +137,17 @@ int __open_create_db(uid_t uid, const char* path,
   return ret;
 }
 
+static uid_t globaluser_uid = -1;
+
 uid_t ConvertUID(uid_t uid) {
-  if (uid < REGULAR_USER)
-    return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
-  else
+  if (uid < REGULAR_USER) {
+    if (globaluser_uid == (uid_t)-1)
+      globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
+
+    return globaluser_uid;
+  } else {
     return uid;
+  }
 }
 
 }  // namespace
