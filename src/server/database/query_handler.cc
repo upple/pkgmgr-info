@@ -250,7 +250,7 @@ int QueryHandler::Execute() {
   }
 
   std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
-  int ret;
+  int ret = PMINFO_R_ERROR;
   if (GetOpType() == pkgmgr_common::DBOperationType::OPERATION_TYPE_READ) {
     for (auto& conn : conn_list) {
       for (GList* it = args_list; it; it = it->next) {
