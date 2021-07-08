@@ -17,6 +17,7 @@
 #include "db_handle_provider.hh"
 
 #include <fcntl.h>
+#include <glib.h>
 #include <sys/types.h>
 
 #include <tzplatform_config.h>
@@ -27,8 +28,10 @@
 
 #include "utils/logging.hh"
 
-#include "pkgmgrinfo_debug.h"
 #include "pkgmgr-info.h"
+#include "pkgmgrinfo_debug.h"
+#include "pkgmgrinfo_internal.h"
+#include "pkgmgrinfo_private.h"
 
 #ifdef LOG_TAG
 #undef LOG_TAG
@@ -36,8 +39,6 @@
 #define LOG_TAG "PKGMGR_INFO"
 
 namespace {
-
-constexpr uid_t REGULAR_USER = 5000;
 
 uid_t globaluser_uid = -1;
 
@@ -70,8 +71,8 @@ std::unordered_map<uid_t, std::unique_ptr<DBHandleProvider>>
     DBHandleProvider::provider_;
 bool DBHandleProvider::is_memory_global_ = false;
 std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*>
-    DBHandleProvider::global_parser_memory_db_handle_(
-        nullptr, sqlite3_close_v2);
+    DBHandleProvider::global_parser_memory_db_handle_(nullptr,
+                                                      sqlite3_close_v2);
 std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*>
     DBHandleProvider::cert_memory_db_handle_(nullptr, sqlite3_close_v2);
 std::string DBHandleProvider::global_parser_file_db_path_;
@@ -79,8 +80,10 @@ std::string DBHandleProvider::cert_file_db_path_;
 std::unordered_set<pid_t> DBHandleProvider::pid_list_;
 std::recursive_mutex DBHandleProvider::lock_;
 
-DBHandleProvider::DBHandleProvider(uid_t uid) : uid_(uid),
-    is_memory_(false), parser_memory_db_handle_(nullptr, sqlite3_close_v2) {
+DBHandleProvider::DBHandleProvider(uid_t uid)
+    : uid_(uid),
+      is_memory_(false),
+      parser_memory_db_handle_(nullptr, sqlite3_close_v2) {
   char* tmp_path;
 
   if (global_parser_file_db_path_.empty()) {
@@ -98,12 +101,13 @@ DBHandleProvider::DBHandleProvider(uid_t uid) : uid_(uid),
   free(tmp_path);
 
   parser_memory_db_path_ = "file:parserdb" +
-      std::to_string(static_cast<int>(uid_)) + "?mode=memory&cache=shared";
+                           std::to_string(static_cast<int>(uid_)) +
+                           "?mode=memory&cache=shared";
 }
 
 DBHandleProvider& DBHandleProvider::GetInst(uid_t uid) {
-  static std::mutex singleton_lock;
-  std::unique_lock<std::mutex> u(singleton_lock);
+  static std::mutex singleton_lock_;
+  std::unique_lock<std::mutex> u(singleton_lock_);
 
   uid = ConvertUID(uid);
   auto& prov = provider_[uid];
@@ -183,26 +187,26 @@ std::string DBHandleProvider::GetCertDBPath(pid_t pid, bool write) {
 }
 
 sqlite3* DBHandleProvider::GetMemoryDBHandle(const std::string& filedb_path,
-    const std::string& memorydb_path) {
+                                             const std::string& memorydb_path) {
   sqlite3* memorydb = nullptr;
   sqlite3* filedb = nullptr;
   int ret = sqlite3_open_v2(memorydb_path.c_str(), &memorydb,
-      SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nullptr);
+                            SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nullptr);
   if (ret != SQLITE_OK) {
     LOG(ERROR) << "Failed to open memory DB " << ret << ": " << memorydb_path;
     return nullptr;
   }
 
-  ret = sqlite3_open_v2(filedb_path.c_str(), &filedb,
-      SQLITE_OPEN_READONLY, nullptr);
+  ret = sqlite3_open_v2(filedb_path.c_str(), &filedb, SQLITE_OPEN_READONLY,
+                        nullptr);
   if (ret != SQLITE_OK) {
     LOG(ERROR) << "Failed to open file DB " << ret << ": " << filedb_path;
     sqlite3_close_v2(memorydb);
     return nullptr;
   }
 
-  sqlite3_backup* backup = sqlite3_backup_init(memorydb, "main",
-      filedb, "main");
+  sqlite3_backup* backup =
+      sqlite3_backup_init(memorydb, "main", filedb, "main");
   if (backup == nullptr) {
     LOG(ERROR) << "Failed to backup for memory DB";
     sqlite3_close_v2(memorydb);
@@ -221,18 +225,18 @@ void DBHandleProvider::SetMemoryMode(pid_t pid) {
   if (is_memory_global_ && is_memory_)
     return;
 
-  sqlite3* parser_db = GetMemoryDBHandle(parser_file_db_path_,
-      parser_memory_db_path_);
+  sqlite3* parser_db =
+      GetMemoryDBHandle(parser_file_db_path_, parser_memory_db_path_);
   if (parser_db != nullptr)
     parser_memory_db_handle_.reset(parser_db);
 
-  if (is_memory_ == is_memory_global_) {  /* first call */
+  if (is_memory_ == is_memory_global_) {
     sqlite3* global_parser_file_db = GetMemoryDBHandle(
         global_parser_file_db_path_, global_parser_memory_db_path);
     if (global_parser_file_db)
       global_parser_memory_db_handle_.reset(global_parser_file_db);
-    sqlite3* cert_db = GetMemoryDBHandle(cert_file_db_path_,
-        cert_memory_db_path);
+    sqlite3* cert_db =
+        GetMemoryDBHandle(cert_file_db_path_, cert_memory_db_path);
     if (cert_db != nullptr)
       cert_memory_db_handle_.reset(cert_db);
 
@@ -242,6 +246,9 @@ void DBHandleProvider::SetMemoryMode(pid_t pid) {
 
   is_memory_ = true;
   is_memory_global_ = true;
+  old_pkg_map_ = std::move(pkg_map_);
+  old_app_map_ = std::move(app_map_);
+  released_ = true;
   LOG(DEBUG) << "Set Memory mode : Memory";
 }
 
@@ -262,11 +269,183 @@ void DBHandleProvider::UnsetMemoryMode(pid_t pid) {
 
   is_memory_ = false;
   is_memory_global_ = false;
+  old_pkg_map_.clear();
+  old_app_map_.clear();
   LOG(DEBUG) << "Set Memory mode : File";
 }
 
 bool DBHandleProvider::IsMemoryDBActive(pid_t pid, bool write) {
   return (is_memory_ && pid_list_.find(pid) == pid_list_.end() && !write);
+}
+
+void DBHandleProvider::TrimCache() {
+  std::unique_lock<std::recursive_mutex> u(lock_);
+  if (!released_)
+    ReleaseCache();
+}
+
+void DBHandleProvider::ReleaseCache() {
+  app_map_.clear();
+  pkg_map_.clear();
+  released_ = true;
+}
+
+bool DBHandleProvider::NeedUpdate(pid_t pid, bool write,
+    const std::string& locale) {
+  std::unique_lock<std::recursive_mutex> u(lock_);
+  return (!IsMemoryDBActive(pid, write) && (locale_ != locale || released_));
+}
+
+int DBHandleProvider::UpdateCache(sqlite3* db, pid_t pid, uid_t uid, bool write,
+    const std::string& locale) {
+  if (!NeedUpdate(pid, write, locale))
+    return PMINFO_R_OK;
+
+  std::unique_lock<std::recursive_mutex> u(lock_);
+  if (!released_)
+    ReleaseCache();
+
+  locale_ = locale;
+
+  GHashTable* list = g_hash_table_new(g_str_hash, g_str_equal);
+  if (list == nullptr) {
+    LOG(ERROR) << "Out of memory";
+    return PMINFO_R_ERROR;
+  }
+
+  auto tmp_filter = reinterpret_cast<pkgmgrinfo_filter_x*>(
+      calloc(1, sizeof(pkgmgrinfo_filter_x)));
+  if (tmp_filter == nullptr) {
+    LOG(ERROR) << "Out of memory";
+    g_hash_table_destroy(list);
+    return PMINFO_R_ERROR;
+  }
+
+  int ret = pkginfo_internal_filter_get_list(db, tmp_filter, uid_,
+                                             locale_.c_str(), list);
+  if (ret == PMINFO_R_OK) {
+    GHashTableIter iter;
+    gpointer value;
+    g_hash_table_iter_init(&iter, list);
+    while (g_hash_table_iter_next(&iter, nullptr, &value)) {
+      auto* pkg = reinterpret_cast<package_x*>(value);
+      AddPackage(pkg->package, pkg);
+    }
+  }
+
+  g_hash_table_destroy(list);
+  if (ret == PMINFO_R_ERROR) {
+    free(tmp_filter);
+    return ret;
+  }
+
+  list = g_hash_table_new(g_str_hash, g_str_equal);
+  ret = appinfo_internal_filter_get_list(db, tmp_filter, uid_, uid,
+                                         locale_.c_str(), list);
+  free(tmp_filter);
+  if (ret == PMINFO_R_OK) {
+    GHashTableIter iter;
+    gpointer value;
+    g_hash_table_iter_init(&iter, list);
+    while (g_hash_table_iter_next(&iter, nullptr, &value)) {
+      auto* app = reinterpret_cast<application_x*>(value);
+      app->privileges = pkg_map_[app->package].front()->privileges;
+      AddApplication(app->appid, app);
+    }
+  }
+  g_hash_table_destroy(list);
+  released_ = false;
+
+  return ret;
+}
+
+std::vector<std::shared_ptr<package_x>> DBHandleProvider::GetPackages(
+    pid_t pid, bool write, pkgmgrinfo_filter_x* filter,
+    const std::string& package) {
+  auto& pkg_map = (IsMemoryDBActive(pid, write) ? old_pkg_map_ : pkg_map_);
+
+  std::vector<std::shared_ptr<package_x>> ret;
+  for (auto& info : pkg_map[package]) {
+    bool pass = true;
+    for (auto* it = filter->list; it != nullptr; it = g_slist_next(it)) {
+      auto node = reinterpret_cast<pkgmgrinfo_node_x*>(it->data);
+      auto* checker = FilterCheckerProvider::GetInst().
+          GetPkgFilterChecker(node->prop);
+      if (!checker->CheckFilter(node, info.get())) {
+        pass = false;
+        break;
+      }
+    }
+    if (pass)
+      ret.push_back(info);
+  }
+
+  return ret;
+}
+
+void DBHandleProvider::AddPackage(std::string package, package_x* info) {
+  auto ptr = std::shared_ptr<package_x>(info, pkgmgrinfo_basic_free_package);
+  pkg_map_[package].push_back(ptr);
+  pkg_map_[""].push_back(std::move(ptr));
+}
+
+std::vector<std::shared_ptr<application_x>> DBHandleProvider::GetApplications(
+    pid_t pid, bool write, pkgmgrinfo_filter_x* filter,
+    const std::string& app) {
+  auto& app_map = (IsMemoryDBActive(pid, write) ? old_app_map_ : app_map_);
+
+  /* make metadata filter map */
+  std::unordered_map<std::string, std::string> metadata_map;
+  for (auto* it = filter->list_metadata; it != nullptr; it = g_slist_next(it)) {
+    auto node = reinterpret_cast<pkgmgrinfo_metadata_node_x*>(it->data);
+    if (node->key == nullptr)
+      continue;
+
+    metadata_map[node->key] = (node->value ? node->value : "");
+  }
+
+  std::vector<std::shared_ptr<application_x>> ret;
+  for (auto& info : app_map[app]) {
+    bool pass = true;
+    for (auto* it = filter->list; it != nullptr; it = g_slist_next(it)) {
+      auto node = reinterpret_cast<pkgmgrinfo_node_x*>(it->data);
+      auto* checker = FilterCheckerProvider::GetInst().
+          GetAppFilterChecker(node->prop);
+      if (!checker->CheckFilter(node, info.get())) {
+        pass = false;
+        break;
+      }
+    }
+    if (!pass)
+      continue;
+
+    if (!metadata_map.empty()) {
+      pass = false;
+      for (auto* it = info->metadata; it != nullptr; it = g_list_next(it)) {
+        auto* node = reinterpret_cast<metadata_x*>(it->data);
+        if (node->key != nullptr) {
+          auto metadata = metadata_map.find(node->key);
+          if (metadata != metadata_map.end() &&
+              strstr(node->value ? node->value : "",
+                  metadata->second.c_str()) != nullptr) {
+            pass = true;
+            break;
+          }
+        }
+      }
+    }
+
+    if (pass)
+      ret.push_back(info);
+  }
+  return ret;
+}
+
+void DBHandleProvider::AddApplication(std::string app, application_x* info) {
+  auto ptr =
+      std::shared_ptr<application_x>(info, pkgmgrinfo_basic_free_application);
+  app_map_[app].push_back(ptr);
+  app_map_[""].push_back(std::move(ptr));
 }
 
 }  // namespace database

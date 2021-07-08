@@ -74,9 +74,9 @@ void WorkerThread::Run() {
   std::unique_ptr<request_handler::AbstractRequestHandler>
       handler[pkgmgr_common::ReqType::MAX];
   handler[pkgmgr_common::ReqType::GET_PKG_INFO].reset(
-      new request_handler::GetPkginfoRequestHandler());
+      new request_handler::GetPkginfoRequestHandler(true));
   handler[pkgmgr_common::ReqType::GET_APP_INFO].reset(
-      new request_handler::GetAppinfoRequestHandler());
+      new request_handler::GetAppinfoRequestHandler(true));
   handler[pkgmgr_common::ReqType::SET_PKG_INFO].reset(
       new request_handler::SetPkginfoRequestHandler());
   handler[pkgmgr_common::ReqType::SET_CERT_INFO].reset(
@@ -174,6 +174,9 @@ gboolean WorkerThread::TrimMemory(void* data) {
   if (database::DBHandleProvider::IsCrashedWriteRequest())
     database::DBHandleProvider::
         GetInst(getuid()).UnsetMemoryMode(getpid());
+
+  database::DBHandleProvider::
+        GetInst(getuid()).TrimCache();
 
   return false;
 }

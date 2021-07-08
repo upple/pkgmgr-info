@@ -77,8 +77,14 @@ static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 	char *condition = NULL;
 	GSList *list = NULL;
 
-	if (filter == NULL)
+	if (!filter)
 		return PMINFO_R_OK;
+
+	if (g_slist_length(filter->list) == 0) {
+		joined = E_PMINFO_PKGINFO_JOIN_LOCALIZED_INFO |
+			E_PMINFO_PKGINFO_JOIN_PRIVILEGE_INFO |
+			E_PMINFO_PKGINFO_JOIN_RES_INFO;
+	}
 
 	snprintf(buf, sizeof(buf), "%s", " WHERE 1=1 ");
 	for (list = filter->list; list; list = list->next) {
@@ -478,7 +484,7 @@ static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 		"pi.storeclient_id, pi.mainapp_id, pi.package_url, pi.root_path, "
 		"pi.csc_path, pi.package_nodisplay, pi.package_api_version, "
 		"pi.package_support_disable, pi.package_tep_name, "
-		"pi.package_zip_mount_file, pi.package_support_mode";
+		"pi.package_zip_mount_file, pi.package_support_mode, pi.package_disable";
 	static const char query_author[] =
 		", pi.author_name, pi.author_email, pi.author_href";
 	static const char query_label[] =
@@ -609,6 +615,7 @@ static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 			_save_column_str(stmt, idx++, &info->tep_name);
 			_save_column_str(stmt, idx++, &info->zip_mount_file);
 			_save_column_str(stmt, idx++, &info->support_mode);
+			_save_column_str(stmt, idx++, &info->is_disabled);
 		}
 
 		info->for_all_users =

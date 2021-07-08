@@ -130,7 +130,7 @@ bool PkgInfoClient::RequestHandlerDirectAccess() {
   static void* (*dl_func)(int, unsigned char*, int, const char *);
 
   if (handle == nullptr) {
-    handle = dlopen(LIBPKGMGR_INFO, RTLD_LOCAL | RTLD_LAZY);
+    handle = dlopen(LIBPKGMGR_INFO, RTLD_GLOBAL | RTLD_LAZY);
     if (!handle) {
       LOG(ERROR) << "Failed to open library: " << LIBPKGMGR_INFO
           << ", : " << dlerror();

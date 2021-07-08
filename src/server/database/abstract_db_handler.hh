@@ -51,6 +51,7 @@ class EXPORT_API AbstractDBHandler {
   virtual bool Connect();
   int GetPID();
   uid_t GetUID();
+  std::vector<std::pair<std::string, uid_t>> GetDBPath();
   virtual std::vector<std::pair<sqlite3*, uid_t>> GetConnection();
   void ClearDBHandle();
   const std::string& GetLocale();
@@ -58,7 +59,6 @@ class EXPORT_API AbstractDBHandler {
   static std::shared_timed_mutex lock_;
 
  private:
-  std::vector<std::pair<std::string, uid_t>> GetDBPath();
 
   pkgmgr_common::DBType db_type_;
   pkgmgr_common::DBOperationType op_type_;
@@ -72,4 +72,3 @@ class EXPORT_API AbstractDBHandler {
 }  // namespace pkgmgr_server
 
 #endif  // ABSTRACT_DB_HANDLER_HH_
-

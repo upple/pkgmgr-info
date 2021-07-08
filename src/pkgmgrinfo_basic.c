@@ -553,6 +553,8 @@ API void pkgmgrinfo_basic_free_package(package_x *package)
 		free((void *)package->res_type);
 	if (package->res_version)
 		free((void *)package->res_version);
+	if (package->is_disabled)
+		free((void *)package->is_disabled);
 
 	/*Free Icon*/
 	g_list_free_full(package->icon, __ps_free_icon);

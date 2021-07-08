@@ -105,7 +105,7 @@ TEST_F(ParcelTest, AbstractParcelableTest) {
 
 TEST_F(ParcelTest, AppInfoParcelable) {
   tizen_base::Parcel parcel;
-  std::vector<application_x *> origin_applications;
+  std::vector<std::shared_ptr<application_x>> origin_applications;
 
   origin_applications.emplace_back(GetTestApplication("test_appid1"));
   origin_applications.emplace_back(GetTestApplication("test_appid2"));
@@ -120,7 +120,7 @@ TEST_F(ParcelTest, AppInfoParcelable) {
 
 TEST_F(ParcelTest, PkgInfoParcelable) {
   tizen_base::Parcel parcel;
-  std::vector<package_x *> origin_packages;
+  std::vector<std::shared_ptr<package_x>> origin_packages;
 
   origin_packages.emplace_back(GetTestPackage("test_pkgid1"));
   origin_packages.emplace_back(GetTestPackage("test_pkgid2"));

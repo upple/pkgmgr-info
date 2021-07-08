@@ -206,6 +206,7 @@ typedef struct application_x {
 	GList *appcontrol; /*element*/
 	GList *splashscreens; /*element*/
 	GList *res_control; /*element*/
+	GList *privileges; /*element*/
 } application_x;
 
 typedef struct package_x {
@@ -241,6 +242,7 @@ typedef struct package_x {
 	char *locale;	/*no xml part*/
 	char *res_type;	/**< res type, attr*/
 	char *res_version;	/**< res version, attr*/
+	char *is_disabled; /**< Flag that indicates if the package is disabled or not, no xml part*/
 	GList *icon;		/**< package icon, element*/
 	GList *label;		/**< package label, element*/
 	GList *author;		/**< package author, element*/

@@ -391,6 +391,15 @@ static int _get_filtered_query(pkgmgrinfo_filter_x *filter, const char *locale,
 
 	if (!filter)
 		return PMINFO_R_OK;
+
+	if (g_slist_length(filter->list) == 0) {
+		joined = E_PMINFO_APPINFO_JOIN_LOCALIZED_INFO |
+			E_PMINFO_APPINFO_JOIN_CATEGORY |
+			E_PMINFO_APPINFO_JOIN_APP_CONTROL |
+			E_PMINFO_APPINFO_JOIN_METADATA |
+			E_PMINFO_APPINFO_JOIN_PRIVILEGE;
+	}
+
 	strncat(buf, " WHERE 1=1", sizeof(buf) - strlen(buf) - 1);
 
 	for (list = filter->list; list; list = list->next) {

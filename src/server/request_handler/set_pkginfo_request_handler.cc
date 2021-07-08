@@ -49,13 +49,16 @@ bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
   int ret = PM_PARSER_R_ERROR;
 
   for (auto& i : parcel->GetPkgInfo()) {
-    db.SetPkgInfo(i);
+    db.SetPkgInfo(i.get());
     ret = db.Execute();
     if (ret != PM_PARSER_R_OK) {
       LOG(ERROR) << "Failed to set pkginfo";
       break;
     }
   }
+
+  for (auto& i : parcel->GetPkgInfo())
+    pkgmgrinfo_basic_free_package(i.get());
 
   result_ = std::make_shared<pcp::ResultParcelable>(
       ret, std::vector<pcp::StrArgs>{});

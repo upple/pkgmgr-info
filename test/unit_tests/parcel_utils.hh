@@ -13,29 +13,31 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include <string>
 #include <vector>
+#include <memory>
 
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
 
 application_x *GetTestApplication(std::string appid);
 
-bool IsEqualApplicationsStructure(const std::vector<application_x*>& applicationsA,
-    const std::vector<application_x*>& applicationsB);
+bool IsEqualApplicationsStructure(const std::vector<std::shared_ptr<application_x>>& applicationsA,
+    const std::vector<std::shared_ptr<application_x>>& applicationsB);
 
-bool IsEqualApplicationsInfo(const std::vector<application_x*>& applicationsA,
-    const std::vector<application_x*>& applicationsB);
+bool IsEqualApplicationsInfo(const std::vector<std::shared_ptr<application_x>>& applicationsA,
+    const std::vector<std::shared_ptr<application_x>>& applicationsB);
 
 package_x *GetTestPackage(std::string pkgid);
 
 package_x* GetUpdatedTestPackage(std::string pkgid);
 
-bool IsEqualPackagesStructure(const std::vector<package_x*>&packagesA,
-    const std::vector<package_x*>&packagesB);
+bool IsEqualPackagesStructure(const std::vector<std::shared_ptr<package_x>>& packagesA,
+    const std::vector<std::shared_ptr<package_x>>&packagesB);
 
-bool IsEqualPackagesInfo(const std::vector<package_x*>&packagesA,
-    const std::vector<package_x*>&packagesB);
+bool IsEqualPackagesInfo(const std::vector<std::shared_ptr<package_x>>& packagesA,
+    const std::vector<std::shared_ptr<package_x>>& packagesB);
 
 pkgmgrinfo_filter_x *GetTestFilter();
 

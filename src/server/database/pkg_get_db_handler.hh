@@ -36,13 +36,13 @@ class EXPORT_API PkgGetDBHandler : public AbstractDBHandler {
  public:
   PkgGetDBHandler(uid_t uid, int pid);
   ~PkgGetDBHandler();
-  std::vector<package_x*> GetPkgHandle();
+  std::vector<std::shared_ptr<package_x>> GetPkgHandle();
   void SetFilter(pkgmgrinfo_filter_x* filter);
-  int Execute() override;
+  virtual int Execute();
 
- private:
+ protected:
   pkgmgrinfo_filter_x* filter_ = nullptr;
-  std::vector<package_x*> handle_list_;
+  std::vector<std::shared_ptr<package_x>> handle_list_;
   uid_t uid_;
 };
 
@@ -50,4 +50,3 @@ class EXPORT_API PkgGetDBHandler : public AbstractDBHandler {
 }  // namespace pkgmgr_server
 
 #endif  // PKG_GET_DB_HANDLER_HH_
-

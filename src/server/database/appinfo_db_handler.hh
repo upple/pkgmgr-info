@@ -17,9 +17,10 @@
 #ifndef APPINFO_DB_HANDLER_HH_
 #define APPINFO_DB_HANDLER_HH_
 
-#include <vector>
-
 #include <sys/types.h>
+
+#include <memory>
+#include <vector>
 
 #include "abstract_db_handler.hh"
 #include "pkgmgrinfo_basic.h"
@@ -36,13 +37,13 @@ class EXPORT_API AppInfoDBHandler : public AbstractDBHandler{
  public:
   AppInfoDBHandler(uid_t uid, int pid);
   ~AppInfoDBHandler();
-  std::vector<application_x*> GetAppHandle();
+  std::vector<std::shared_ptr<application_x>> GetAppHandle();
   void SetFilter(pkgmgrinfo_filter_x* filter);
-  int Execute() override;
+  virtual int Execute();
 
- private:
+ protected:
   pkgmgrinfo_filter_x* filter_;
-  std::vector<application_x*> handle_list_;
+  std::vector<std::shared_ptr<application_x>> handle_list_;
   uid_t uid_;
 };
 
@@ -50,4 +51,3 @@ class EXPORT_API AppInfoDBHandler : public AbstractDBHandler{
 }  // namespace pkgmgr_server
 
 #endif  // APPINFO_DB_HANDLER_HH_
-

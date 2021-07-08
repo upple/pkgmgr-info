@@ -239,7 +239,7 @@ TEST_F(ParserDBHandlerTest, PkgGetDBHandlerTest) {
   ASSERT_EQ(lpkginfo_list.size(), 1);
 
   auto test_pkginfo = GetTestPackage(pkgid);
-  std::vector<package_x*> rpkginfo_list;
+  std::vector<std::shared_ptr<package_x>> rpkginfo_list;
   rpkginfo_list.emplace_back(test_pkginfo);
 
   ASSERT_EQ(IsEqualPackagesInfo(lpkginfo_list, rpkginfo_list), true);
@@ -283,7 +283,7 @@ TEST_F(ParserDBHandlerTest, AppInfoDBHandlerTest) {
   ASSERT_EQ(lappinfo_list.size(), 1);
 
   auto test_appinfo = GetTestApplication(appid);
-  std::vector<application_x*> rappinfo_list;
+  std::vector<std::shared_ptr<application_x>> rappinfo_list;
   rappinfo_list.emplace_back(test_appinfo);
 
   ASSERT_EQ(IsEqualApplicationsInfo(lappinfo_list, rappinfo_list), true);

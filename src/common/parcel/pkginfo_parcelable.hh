@@ -19,13 +19,14 @@ namespace parcel {
 class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
  public:
   PkgInfoParcelable();
-  PkgInfoParcelable(uid_t uid, std::vector<package_x*>&& pkg_list,
+  PkgInfoParcelable(uid_t uid,
+      std::vector<std::shared_ptr<package_x>>&& pkg_list,
       PkgWriteType write_type, bool auto_release = true);
-  PkgInfoParcelable(int ret, std::vector<package_x*>&& pkg_list,
+  PkgInfoParcelable(int ret, std::vector<std::shared_ptr<package_x>>&& pkg_list,
       bool auto_release = true);
   ~PkgInfoParcelable();
-  const std::vector<package_x*>& GetPkgInfo();
-  std::vector<package_x*> ExtractPkgInfo();
+  const std::vector<std::shared_ptr<package_x>>& GetPkgInfo();
+  std::vector<std::shared_ptr<package_x>> ExtractPkgInfo();
   PkgWriteType GetWriteType();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
@@ -70,7 +71,7 @@ class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
   void ReadResAllowedPackages(tizen_base::Parcel* parcel, GList** list);
   package_x* ReadPackage(tizen_base::Parcel* parcel);
 
-  std::vector<package_x*> pkg_list_;
+  std::vector<std::shared_ptr<package_x>> pkg_list_;
   PkgWriteType write_type_;
   bool auto_release_;
 };

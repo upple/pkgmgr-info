@@ -28,16 +28,13 @@
 namespace {
 
 gboolean _move_func(gpointer key, gpointer value, gpointer user_data) {
-  application_x* appinfo = static_cast<application_x*>(value);
-  std::vector<application_x*>* app_list =
-      static_cast<std::vector<application_x*>*>(user_data);
-  app_list->emplace_back(appinfo);
+  application_x* info = static_cast<application_x*>(value);
+  std::vector<std::shared_ptr<application_x>>* app_list =
+      static_cast<std::vector<std::shared_ptr<application_x>>*>(user_data);
+  app_list->push_back(
+      std::shared_ptr<application_x>(info, pkgmgrinfo_basic_free_application));
 
   return true;
-}
-
-void __free_applications(gpointer data) {
-  pkgmgrinfo_basic_free_application(reinterpret_cast<application_x*>(data));
 }
 
 }  // namespace
@@ -50,7 +47,7 @@ AppInfoDBHandler::AppInfoDBHandler(uid_t uid, int pid)
 
 AppInfoDBHandler::~AppInfoDBHandler() {}
 
-std::vector<application_x*> AppInfoDBHandler::GetAppHandle() {
+std::vector<std::shared_ptr<application_x>> AppInfoDBHandler::GetAppHandle() {
   return std::move(handle_list_);
 }
 
@@ -66,8 +63,8 @@ int AppInfoDBHandler::Execute() {
   if (!Connect())
     return PMINFO_R_ERROR;
 
-  GHashTable* list = g_hash_table_new_full(g_str_hash, g_str_equal,
-      NULL, __free_applications);
+  GHashTable* list =
+      g_hash_table_new_full(g_str_hash, g_str_equal, nullptr, nullptr);
   std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
   int ret = PMINFO_R_OK;
   for (auto& conn : conn_list) {

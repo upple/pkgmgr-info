@@ -19,24 +19,19 @@
 #include <shared_mutex>
 #include <vector>
 
-#include "utils/logging.hh"
-
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
+#include "utils/logging.hh"
 
 namespace {
 
 gboolean _move_func(gpointer key, gpointer value, gpointer user_data) {
-  package_x* appinfo = static_cast<package_x*>(value);
-  std::vector<package_x*>* app_list =
-      static_cast<std::vector<package_x*>*>(user_data);
-  app_list->emplace_back(appinfo);
+  package_x* info = static_cast<package_x*>(value);
+  std::vector<std::shared_ptr<package_x>>* app_list =
+      static_cast<std::vector<std::shared_ptr<package_x>>*>(user_data);
+  app_list->emplace_back(info, pkgmgrinfo_basic_free_package);
 
   return true;
-}
-
-void __free_packages(gpointer data) {
-  pkgmgrinfo_basic_free_package(reinterpret_cast<package_x*>(data));
 }
 
 }  // namespace
@@ -49,7 +44,7 @@ PkgGetDBHandler::PkgGetDBHandler(uid_t uid, int pid)
 
 PkgGetDBHandler::~PkgGetDBHandler() {}
 
-std::vector<package_x*> PkgGetDBHandler::GetPkgHandle() {
+std::vector<std::shared_ptr<package_x>> PkgGetDBHandler::GetPkgHandle() {
   return std::move(handle_list_);
 }
 
@@ -66,13 +61,13 @@ int PkgGetDBHandler::Execute() {
     return PMINFO_R_ERROR;
   }
 
-  GHashTable* list = g_hash_table_new_full(g_str_hash, g_str_equal,
-      NULL, __free_packages);
+  GHashTable* list =
+      g_hash_table_new_full(g_str_hash, g_str_equal, nullptr, nullptr);
   std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
   int ret = PMINFO_R_OK;
   for (auto& conn : conn_list) {
     ret = pkginfo_internal_filter_get_list(conn.first, filter_, conn.second,
-                                            GetLocale().c_str(), list);
+                                           GetLocale().c_str(), list);
     if (ret == PMINFO_R_ERROR) {
       LOG(ERROR) << "Failed to pkginfo_internal_filter_get_list : " << ret;
       break;

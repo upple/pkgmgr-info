@@ -388,23 +388,25 @@ bool IsEqualApplication(application_x* applicationA,
 }
 
 bool IsEqualApplicationsStructure(
-    const std::vector<application_x*>& applicationsA,
-    const std::vector<application_x*>& applicationsB) {
+    const std::vector<std::shared_ptr<application_x>>& applicationsA,
+    const std::vector<std::shared_ptr<application_x>>& applicationsB) {
 
   for (unsigned int i = 0; i < applicationsA.size(); ++i) {
-    if (!IsEqualApplication(applicationsA[i], applicationsB[i]))
+    if (!IsEqualApplication(applicationsA[i].get(), applicationsB[i].get()))
       return false;
-    if (!IsEqualApplicationExtraInfo(applicationsA[i], applicationsB[i]))
+    if (!IsEqualApplicationExtraInfo(applicationsA[i].get(),
+        applicationsB[i].get()))
       return false;
   }
 
   return true;
 }
 
-bool IsEqualApplicationsInfo(const std::vector<application_x*>& applicationsA,
-    const std::vector<application_x*>& applicationsB) {
+bool IsEqualApplicationsInfo(
+    const std::vector<std::shared_ptr<application_x>>& applicationsA,
+    const std::vector<std::shared_ptr<application_x>>& applicationsB) {
   for (unsigned int i = 0; i < applicationsA.size(); ++i) {
-    if (!IsEqualApplication(applicationsA[i], applicationsB[i]))
+    if (!IsEqualApplication(applicationsA[i].get(), applicationsB[i].get()))
       return false;
   }
 
@@ -747,28 +749,30 @@ bool IsEqualPackage(package_x* packageA, package_x* packageB) {
   return true;
 }
 
-bool IsEqualPackagesStructure(const std::vector<package_x*>& packagesA,
-    const std::vector<package_x*>&packagesB) {
+bool IsEqualPackagesStructure(
+    const std::vector<std::shared_ptr<package_x>>& packagesA,
+    const std::vector<std::shared_ptr<package_x>>& packagesB) {
   if (packagesA.size() != packagesB.size())
     return false;
 
   for (unsigned int i = 0; i < packagesA.size(); ++i) {
-    if (!IsEqualPackage(packagesA[i], packagesB[i]))
+    if (!IsEqualPackage(packagesA[i].get(), packagesB[i].get()))
       return false;
-    if (!IsEqualPackageExtraInfo(packagesA[i], packagesB[i]))
+    if (!IsEqualPackageExtraInfo(packagesA[i].get(), packagesB[i].get()))
       return false;
   }
 
   return true;
 }
 
-bool IsEqualPackagesInfo(const std::vector<package_x*>& packagesA,
-    const std::vector<package_x*>&packagesB) {
+bool IsEqualPackagesInfo(
+    const std::vector<std::shared_ptr<package_x>>& packagesA,
+    const std::vector<std::shared_ptr<package_x>>& packagesB) {
   if (packagesA.size() != packagesB.size())
     return false;
 
   for (unsigned int i = 0; i < packagesA.size(); ++i) {
-    if (!IsEqualPackage(packagesA[i], packagesB[i]))
+    if (!IsEqualPackage(packagesA[i].get(), packagesB[i].get()))
       return false;
   }
 

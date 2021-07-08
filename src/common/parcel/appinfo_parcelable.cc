@@ -346,23 +346,20 @@ AppInfoParcelable::AppInfoParcelable()
     : AbstractParcelable(0, ParcelableType::AppInfo), auto_release_(true) {}
 
 AppInfoParcelable::AppInfoParcelable(int ret,
-    std::vector<application_x*>&& app_list, bool auto_release)
+    std::vector<std::shared_ptr<application_x>>&& app_list, bool auto_release)
     : AbstractParcelable(0, ParcelableType::AppInfo, ret),
     app_list_(std::move(app_list)), auto_release_(auto_release) {}
 
 AppInfoParcelable::~AppInfoParcelable() {
-  if (!auto_release_)
-    return;
-
-  for (auto app : app_list_)
-    pkgmgrinfo_basic_free_application(app);
 }
 
-const std::vector<application_x*>& AppInfoParcelable::GetAppInfo() {
+const std::vector<std::shared_ptr<application_x>>&
+    AppInfoParcelable::GetAppInfo() {
   return app_list_;
 }
 
-std::vector<application_x*> AppInfoParcelable::ExtractAppInfo() {
+std::vector<std::shared_ptr<application_x>>
+    AppInfoParcelable::ExtractAppInfo() {
   return std::move(app_list_);
 }
 
@@ -505,8 +502,8 @@ void AppInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
   WriteInt(parcel, app_list_.size());
 
-  for (const auto app : app_list_)
-    WriteApplication(parcel, app);
+  for (auto& app : app_list_)
+    WriteApplication(parcel, app.get());
 }
 
 void AppInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
@@ -516,7 +513,8 @@ void AppInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   ReadInt(parcel, &len);
 
   for (int i = 0; i < len ; ++i)
-    app_list_.emplace_back(ReadApplication(parcel));
+    app_list_.emplace_back(ReadApplication(parcel),
+        [] (application_x*) -> void {});
 }
 
 }  // namespace parcel
