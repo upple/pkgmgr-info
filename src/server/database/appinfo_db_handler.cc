@@ -19,6 +19,8 @@
 #include <vector>
 #include <shared_mutex>
 
+#include "utils/logging.hh"
+
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
@@ -72,7 +74,7 @@ int AppInfoDBHandler::Execute() {
     ret = appinfo_internal_filter_get_list(conn.first, filter_, conn.second,
         uid_, GetLocale().c_str(), list);
     if (ret == PMINFO_R_ERROR) {
-      _LOGD("Failed to appinfo_internal_filter_get_list (%d)", ret);
+      LOG(DEBUG) << "Failed to appinfo_internal_filter_get_list: " << ret;
       break;
     }
   }

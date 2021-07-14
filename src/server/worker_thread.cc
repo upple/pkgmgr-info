@@ -14,23 +14,25 @@
  * limitations under the License.
  */
 
+#include "worker_thread.hh"
+
 #include <sqlite3.h>
 #include <malloc.h>
 
-#include "worker_thread.hh"
+#include "abstract_parcelable.hh"
+#include "command_request_handler.hh"
+#include "create_db_request_handler.hh"
 #include "db_handle_provider.hh"
-
-#include "pkgmgrinfo_debug.h"
 #include "get_appinfo_request_handler.hh"
 #include "get_cert_request_handler.hh"
-#include "get_pkginfo_request_handler.hh"
 #include "get_depinfo_request_handler.hh"
-#include "create_db_request_handler.hh"
+#include "get_pkginfo_request_handler.hh"
 #include "query_request_handler.hh"
 #include "set_cert_request_handler.hh"
 #include "set_pkginfo_request_handler.hh"
-#include "abstract_parcelable.hh"
-#include "command_request_handler.hh"
+#include "utils/logging.hh"
+
+#include "pkgmgrinfo_debug.h"
 
 #ifdef LOG_TAG
 #undef LOG_TAG
@@ -48,7 +50,7 @@ WorkerThread::WorkerThread(unsigned int num) : stop_all_(false) {
   for (unsigned int i = 0; i < num; ++i)
     threads_.emplace_back([this]() -> void { this->Run(); });
 
-  LOGD("%d Worker threads are created", num);
+  LOG(DEBUG) << num << " Worker threads are created";
 }
 
 WorkerThread::~WorkerThread() {
@@ -90,7 +92,7 @@ void WorkerThread::Run() {
   handler[pkgmgr_common::ReqType::CREATE_DB].reset(
       new request_handler::CreateDBRequestHandler());
 
-  LOGD("Initialize request handlers");
+  LOG(DEBUG) << "Initialize request handlers";
   while (true) {
     std::shared_ptr<PkgRequest> req;
     {
@@ -102,12 +104,12 @@ void WorkerThread::Run() {
     }
 
     pkgmgr_common::ReqType type = req->GetRequestType();
-    LOGW("Request type(%s), pid(%d)",
-        pkgmgr_common::ReqTypeToString(type), req->GetSenderPID());
+    LOG(WARNING) << "Request type: " << pkgmgr_common::ReqTypeToString(type)
+        << " pid: " << req->GetSenderPID();
     if (type <= pkgmgr_common::ReqType::REQ_TYPE_NONE
             || type >= pkgmgr_common::ReqType::MAX) {
-      LOGE("Request type is invalid (%d) pid(%d)", static_cast<int>(type),
-          req->GetSenderPID());
+      LOG(ERROR) << "Request type is invalid: " << static_cast<int>(type)
+          << ",  pid:" << req->GetSenderPID();
 
       pkgmgr_common::parcel::AbstractParcelable parcelable(
           0, pkgmgr_common::parcel::ParcelableType::Unknown, PMINFO_R_ERROR);
@@ -122,9 +124,10 @@ void WorkerThread::Run() {
       handler[type]->SetPID(req->GetSenderPID());
       if (!handler[type]->HandleRequest(req->GetData(), req->GetSize(),
                                         locale_.GetObject()))
-        LOGE("Failed to handle request");
+        LOG(ERROR) << "Failed to handle request";
     } catch (const std::exception& err) {
-      LOGE("Exception occurred (%s) pid(%d)", err.what(), req->GetSenderPID());
+      LOG(ERROR) << "Exception occurred: " << err.what()
+          << ", pid: " << req->GetSenderPID();
       pkgmgr_common::parcel::AbstractParcelable parcelable(
           0, pkgmgr_common::parcel::ParcelableType::Unknown, PMINFO_R_ERROR);
       tizen_base::Parcel p;
@@ -133,7 +136,7 @@ void WorkerThread::Run() {
       req->SendData(&raw[0], raw.size());
       continue;
     } catch (...) {
-      LOGE("Exception occurred pid(%d)", req->GetSenderPID());
+      LOG(ERROR) << "Exception occurred pid: " << req->GetSenderPID();
       pkgmgr_common::parcel::AbstractParcelable parcelable(
           0, pkgmgr_common::parcel::ParcelableType::Unknown, PMINFO_R_ERROR);
       tizen_base::Parcel p;
@@ -145,10 +148,10 @@ void WorkerThread::Run() {
 
     std::vector<uint8_t> result_data = handler[type]->ExtractResult();
     if (req->SendData(result_data.data(), result_data.size()) == false) {
-      LOGE("Failed to send response pid(%d)", req->GetSenderPID());
+      LOG(ERROR) << "Failed to send response pid: " << req->GetSenderPID();
       continue;
     }
-    LOGW("Success response pid(%d)", req->GetSenderPID());
+    LOG(WARNING) << "Success response pid: " <<  req->GetSenderPID();
   }
 }
 
@@ -162,7 +165,7 @@ void WorkerThread::SetMemoryTrimTimer() {
 }
 
 gboolean WorkerThread::TrimMemory(void* data) {
-  LOGD("Trim memory");
+  LOG(DEBUG) << "Trim memory";
   guint* timer = static_cast<guint*>(data);
   sqlite3_release_memory(-1);
   malloc_trim(0);
@@ -183,8 +186,8 @@ std::shared_ptr<PkgRequest> WorkerThread::PopQueue() {
 }
 
 void WorkerThread::SetLocale(std::string locale) {
-  LOGD("Change locale (%s) -> (%s)", locale_.GetObject().c_str(),
-      locale.c_str());
+  LOG(DEBUG) << "Change locale : " << locale_.GetObject()
+      << " -> "  << locale;
   locale_.SetObject(std::move(locale));
 }
 

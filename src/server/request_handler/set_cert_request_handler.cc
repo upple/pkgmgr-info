@@ -8,6 +8,7 @@
 
 #include "certinfo_parcelable.hh"
 #include "cert_set_db_handler.hh"
+#include "utils/logging.hh"
 #include "parcelable_factory.hh"
 
 #include "pkgmgrinfo_debug.h"
@@ -25,7 +26,7 @@ bool SetCertRequestHandler::HandleRequest(unsigned char* data, int size,
 
   if (abstract_parcel == nullptr ||
       abstract_parcel->GetType() != pcp::ParcelableType::CertInfo) {
-    _LOGE("Invalid parcel");
+    LOG(ERROR) << "Invalid parcel";
     result_ = std::make_shared<pcp::ResultParcelable>(
         PMINFO_R_ERROR, std::vector<pcp::StrArgs>{});
     return false;
@@ -33,7 +34,7 @@ bool SetCertRequestHandler::HandleRequest(unsigned char* data, int size,
 
   auto* parcel = dynamic_cast<pcp::CertInfoParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
-    _LOGE("Parcel is empty");
+    LOG(ERROR) << "Parcel is empty";
     result_ = std::make_shared<pcp::ResultParcelable>(
         PMINFO_R_ERROR, std::vector<pcp::StrArgs>{});
     return false;

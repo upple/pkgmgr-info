@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+#include "server_socket.hh"
+
 #include <fcntl.h>
 #include <string.h>
 #include <systemd/sd-daemon.h>
@@ -22,8 +24,9 @@
 #include <sys/un.h>
 #include <unistd.h>
 
+#include "utils/logging.hh"
+
 #include "pkgmgrinfo_debug.h"
-#include "server_socket.hh"
 
 namespace pkgmgr_common {
 namespace socket {
@@ -40,30 +43,30 @@ ServerSocket::ServerSocket(std::string path) : AbstractSocket(std::move(path)) {
 
   if (fd_ == -1) {
     if (Create() < 0) {
-      LOGE("Fail to create server socket. errno(%d)", errno);
+      LOG(ERROR) << "Fail to create server socket. errno: " << errno;
       return;
     }
 
     addr_.sun_family = AF_UNIX;
     snprintf(addr_.sun_path, sizeof(addr_.sun_path), "%s", path_.c_str());
     if (access(path_.c_str(), F_OK) == 0) {
-      LOGW("socket(%s) is already used", path_.c_str());
+      LOG(WARNING) << "socket is already used : " << path_;
       unlink(path_.c_str());
     }
 
     if (Bind() < 0) {
-      LOGE("Fail to Bind server socket. errno(%d)", errno);
+      LOG(ERROR) << "Fail to Bind server socket. errno: " <<  errno;
       return;
     }
     if (Listen() < 0) {
-      LOGE("Fail to Listen server socket. errno(%d)", errno);
+      LOG(ERROR) << "Fail to Listen server socket. errno: " <<  errno;
       return;
     }
   }
 
   int flag = fcntl(fd_, F_GETFL, 0);
   fcntl(fd_, F_SETFL, flag | O_NONBLOCK);
-  LOGD("Server socket is created(%s)", path_.c_str());
+  LOG(DEBUG) << "Server socket is created: " << path_;
 }
 
 int ServerSocket::Bind() {

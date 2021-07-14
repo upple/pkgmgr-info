@@ -27,6 +27,8 @@
 #include "cynara_checker.hh"
 #include "pkg_request.hh"
 #include "runner.hh"
+#include "utils/logging.hh"
+
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
 
@@ -75,7 +77,8 @@ Runner::~Runner() {
 
 int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
   if (static_cast<int>(cond) & (G_IO_ERR | G_IO_HUP | G_IO_NVAL)) {
-    LOGE("Invalid condition fd(%d) condition(%d)", fd, static_cast<int>(cond));
+    LOG(ERROR) << "Invalid condition fd:" << fd
+        << ", condition:" << static_cast<int>(cond);
     abort();
     return G_SOURCE_REMOVE;
   }
@@ -83,7 +86,7 @@ int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
   auto runner = static_cast<Runner*>(user_data);
   int client_fd = runner->server_->Accept();
   if (client_fd < 0) {
-    LOGE("Failed to Accept. errno(%d)", errno);
+    LOG(ERROR) << "Failed to Accept. errno:" << errno;
     return G_SOURCE_CONTINUE;
   }
 

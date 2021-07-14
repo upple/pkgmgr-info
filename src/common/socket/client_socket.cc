@@ -22,6 +22,8 @@
 #include <unistd.h>
 
 #include "client_socket.hh"
+#include "utils/logging.hh"
+
 #include "pkgmgrinfo_debug.h"
 
 namespace pkgmgr_common {
@@ -35,7 +37,7 @@ void ClientSocket::SetTimeout(int timeout_msec) {
     timeout_msec = 5000;
 
   if (timeout_msec < 0) {
-    LOGE("Invalid timeout_msec parameter");
+    LOG(ERROR) << "Invalid timeout_msec parameter";
     return;
   }
 
@@ -46,7 +48,8 @@ void ClientSocket::SetTimeout(int timeout_msec) {
   int ret = setsockopt(fd_, SOL_SOCKET, SO_RCVTIMEO, &timeout,
       sizeof(timeout));
   if (ret < 0)
-    LOGE("setsockopt() is failed. fd(%d), errno(%d)", fd_, errno);
+    LOG(ERROR) << "setsockopt() is failed. fd: " << fd_
+        << ", errno: " << errno;
 }
 
 bool ClientSocket::Connect() {
@@ -62,8 +65,8 @@ bool ClientSocket::Connect() {
     if (ret == 0) {
       break;
     } else if (ret < -1) {
-      LOGE("Maybe peer not launched or peer dead. path(%s), fd(%d)",
-           GetPath().c_str(), GetFd());
+      LOG(ERROR) << "Maybe peer not launched or peer dead. path: " << GetPath()
+          << ", fd: " << GetFd();
       if (getuid() == 0) {
         // If requester is root, don't wait
         return false;
@@ -71,8 +74,8 @@ bool ClientSocket::Connect() {
       usleep(100 * 1000);
       --retry_cnt;
     } else if (ret < 0) {
-      LOGE("Failed to connect to socket(%s), fd(%d)", GetPath().c_str(),
-           GetFd());
+      LOG(ERROR) << "Failed to connect to socket: " << GetPath()
+          << ", fd: " << GetFd();
       return false;
     }
   } while (retry_cnt > 0);
@@ -84,16 +87,16 @@ int ClientSocket::TryConnection() {
   int flags = fcntl(fd_, F_GETFL, 0);
 
   if (fcntl(fd_, F_SETFL, flags | O_NONBLOCK) != 0) {
-    LOGE("Failed to set flags(%d) on fd(%d), errno(%d)",
-        flags | O_NONBLOCK, fd_, errno);
+    LOG(ERROR) << "Failed to set flags: " << (flags | O_NONBLOCK) << " on fd: "
+        << fd_ << ", errno: " << errno;
     return -1;
   }
 
   int ret =
       connect(fd_, reinterpret_cast<struct sockaddr*>(&addr_), sizeof(addr_));
   if (fcntl(fd_, F_SETFL, flags) != 0) {
-    LOGE("Failed to set flags(%d) on fd(%d), errno(%d)",
-        flags, fd_, errno);
+    LOG(ERROR) << "Failed to set flags: " << flags << " on fd: " << fd_
+        << ", errno: " <<  errno;
     return -1;
   }
   if (ret < 0) {

@@ -19,6 +19,8 @@
 #include <shared_mutex>
 #include <vector>
 
+#include "utils/logging.hh"
+
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
 #include "pkgmgr_query_index.h"
@@ -219,7 +221,7 @@ std::vector<pkgmgr_common::parcel::StrArgs> QueryHandler::GetResult() {
 int QueryHandler::Execute() {
   std::shared_lock<std::shared_timed_mutex> s(lock_);
   if (!Connect()) {
-    _LOGE("Failed to connect database");
+    LOG(ERROR) << "Failed to connect database";
     return PMINFO_R_ERROR;
   }
 
@@ -228,7 +230,7 @@ int QueryHandler::Execute() {
   for (auto& i : query_args_) {
     const char* query = __query_maker.GetQuery(i.first);
     if (query == nullptr) {
-      _LOGE("Failed to get query");
+      LOG(ERROR) << "Failed to get query";
       __free_query_list(queries, args_list);
       return PMINFO_R_ERROR;
     }
@@ -236,7 +238,7 @@ int QueryHandler::Execute() {
     queries = g_list_append(queries, (gpointer)query);
     query_args* arg = (query_args*)calloc(1, sizeof(query_args));
     if (arg == nullptr) {
-      _LOGE("Out of memory");
+      LOG(ERROR) << "Out of memory";
       __free_query_list(queries, args_list);
       return PMINFO_R_ERROR;
     }
@@ -262,7 +264,7 @@ int QueryHandler::Execute() {
         ret = get_query_result(conn.first, (const char *)queries->data,
             params->argument, &list, &row, &col);
         if (ret == PMINFO_R_ERROR) {
-          _LOGE("Failed to execute query");
+          LOG(ERROR) << "Failed to execute query";
           __free_query_list(queries, args_list);
           return ret;
         }
@@ -290,7 +292,7 @@ int QueryHandler::Execute() {
     for (auto& conn : conn_list) {
       ret = execute_write_queries(conn.first, queries, args_list);
       if (ret != PMINFO_R_OK) {
-        _LOGE("Failed to execute");
+        LOG(ERROR) << "Failed to execute";
         break;
       }
     }

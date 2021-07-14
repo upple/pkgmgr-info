@@ -14,6 +14,8 @@
 #include "parcelable_factory.hh"
 #include "system_locale.hh"
 #include "ready_checker.hh"
+#include "utils/logging.hh"
+
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
 
@@ -39,7 +41,7 @@ PkgInfoClient::PkgInfoClient(
 bool PkgInfoClient::SendRequest() {
   static pkgmgr_common::ReadyChecker check_server(SERVER_READY);
   if (socket_ == nullptr) {
-    LOGE("Socket is not ready");
+    LOG(ERROR) << "Socket is not ready";
     return false;
   }
 
@@ -50,18 +52,18 @@ bool PkgInfoClient::SendRequest() {
   }
 
   if (!check_server.IsReady()) {
-    LOGW("Server is not ready, try to direct access");
+    LOG(WARNING) << "Server is not ready, try to direct access";
     is_offline_ = true;
     return RequestHandlerDirectAccess();
   }
   if (!socket_->Connect()) {
-    LOGE("Failed to connect client socket, try to direct access");
+    LOG(ERROR) << "Failed to connect client socket, try to direct access";
     is_offline_ = true;
     return RequestHandlerDirectAccess();
   }
 
   if (socket_->SendData(&req_type_, sizeof(req_type_)) != 0) {
-    LOGE("fail to send data");
+    LOG(ERROR) << "fail to send data";
     return false;
   }
 
@@ -71,12 +73,12 @@ bool PkgInfoClient::SendRequest() {
   int len = raw.size();
 
   if (socket_->SendData(&len, sizeof(len)) != 0) {
-    LOGE("fail to send data");
+    LOG(ERROR) << "fail to send data";
     return false;
   }
 
   if (socket_->SendData(&raw[0], len) != 0) {
-    LOGE("Fail to send data");
+    LOG(ERROR) << "Fail to send data";
     return false;
   }
 
@@ -89,23 +91,23 @@ PkgInfoClient::GetResultParcel() {
     return result_parcel_;
 
   if (socket_ == nullptr) {
-    LOGE("Socket is not ready");
+    LOG(ERROR) << "Socket is not ready";
     return nullptr;
   }
   int len = 0;
   if (socket_->ReceiveData(&len, sizeof(len)) != 0 || len <= 0) {
-    LOGE("Fail to receive data");
+    LOG(ERROR) << "Fail to receive data";
     return nullptr;
   }
 
   unsigned char* raw = new (std::nothrow) unsigned char[len];
   if (raw == nullptr) {
-    LOGE("Out of memory");
+    LOG(ERROR) << "Out of memory";
     return nullptr;
   }
 
   if (socket_->ReceiveData(raw, len) != 0) {
-    LOGE("Fail to receive data");
+    LOG(ERROR) << "Fail to receive data";
     delete[] raw;
     return nullptr;
   }
@@ -128,13 +130,15 @@ bool PkgInfoClient::RequestHandlerDirectAccess() {
   if (handle == nullptr) {
     handle = dlopen(LIBPKGMGR_INFO, RTLD_LOCAL | RTLD_LAZY);
     if (!handle) {
-      LOGE("Failed to open library: %s (%s)", LIBPKGMGR_INFO, dlerror());
+      LOG(ERROR) << "Failed to open library: " << LIBPKGMGR_INFO
+          << ", : " << dlerror();
       return false;
     }
     dl_func = reinterpret_cast<void* (*)(int, unsigned char*, int, const char *)>(
         dlsym(handle, DIRECT_ACCESS_FUNC));
     if (dl_func == nullptr) {
-      LOGE("cannot find %s symbol in (%s)", DIRECT_ACCESS_FUNC, LIBPKGMGR_INFO);
+      LOG(ERROR) << "cannot find " << DIRECT_ACCESS_FUNC << " symbol in "
+          << LIBPKGMGR_INFO;
       dlclose(handle);
       handle = nullptr;
       return false;

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+#include "cynara_checker.hh"
+
 #include <cynara-creds-socket.h>
 #include <cynara-session.h>
 #include <dlog.h>
@@ -23,7 +25,8 @@
 #include <memory>
 #include <mutex>
 
-#include "cynara_checker.hh"
+#include "utils/logging.hh"
+
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_server {
@@ -54,10 +57,10 @@ void CynaraChecker::ReplyCb(cynara_check_id id, cynara_async_call_cause cause,
     if (resp == CYNARA_API_ACCESS_ALLOWED) {
       auto it = inst.cynara_id_map_.find(id);
       if (it == inst.cynara_id_map_.end()) {
-        LOGE("Invalid request");
+        LOG(ERROR) << "Invalid request";
         break;
       }
-      LOGD("Allowed request");
+      LOG(DEBUG) << "Allowed request";
       runner->QueueRequest(it->second);
       inst.cynara_id_map_.erase(it);
     }
@@ -66,7 +69,7 @@ void CynaraChecker::ReplyCb(cynara_check_id id, cynara_async_call_cause cause,
   case CYNARA_CALL_CAUSE_FINISH:
   case CYNARA_CALL_CAUSE_SERVICE_NOT_AVAILABLE:
   default:
-    LOGE("Cynara: resp: not answer");
+    LOG(ERROR) << "Cynara: resp: not answer";
     break;
   }
 }
@@ -80,7 +83,7 @@ gboolean CynaraChecker::ProcessCb(gint fd, GIOCondition cond, gpointer data) {
 
   int ret = cynara_async_process(inst.cynara_);
   if (ret != CYNARA_API_SUCCESS)
-    LOGE("process error %d", ret);
+    LOG(ERROR) << "process error " << ret;
 
   return G_SOURCE_CONTINUE;
 }
@@ -108,7 +111,7 @@ void CynaraChecker::CheckPrivilege(Runner* runner,
     const std::shared_ptr<PkgRequest>& req,
     const std::vector<std::string>& privileges) {
   if (privileges.empty() || req->GetSenderUID() < REGULAR_USER) {
-    LOGD("Allowed request");
+    LOG(DEBUG) << "Allowed request";
     runner->QueueRequest(req);
     return;
   }
@@ -117,7 +120,7 @@ void CynaraChecker::CheckPrivilege(Runner* runner,
   if (cynara_ == nullptr) {
     ret = cynara_async_initialize(&cynara_, nullptr, StatusCb, nullptr);
     if (ret != CYNARA_API_SUCCESS) {
-      LOGE("Failed to initialize cynara_");
+      LOG(ERROR) << "Failed to initialize cynara_";
       return;
     }
   }
@@ -125,13 +128,14 @@ void CynaraChecker::CheckPrivilege(Runner* runner,
   ret = cynara_creds_socket_get_client(req->GetFd(), CLIENT_METHOD_SMACK,
       &smack_label);
   if (ret != CYNARA_API_SUCCESS) {
-    LOGE("Failed to get smack label");
+    LOG(ERROR) << "Failed to get smack label";
     return;
   }
   std::unique_ptr<char, decltype(std::free)*> lblPtr(smack_label, std::free);
   char* session = cynara_session_from_pid(req->GetSenderPID());
   if (session == nullptr) {
-    LOGE("Failed to get client session (pid:%d)", req->GetSenderPID());
+    LOG(ERROR) << "Failed to get client session for pid:"
+        << req->GetSenderPID();
     return;
   }
   std::unique_ptr<char, decltype(std::free)*> sessPtr(session, std::free);

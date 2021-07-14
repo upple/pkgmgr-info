@@ -9,6 +9,7 @@
 #include "parcelable_factory.hh"
 #include "pkginfo_parcelable.hh"
 #include "pkg_set_db_handler.hh"
+#include "utils/logging.hh"
 
 #include "pkgmgr_parser.h"
 
@@ -27,7 +28,7 @@ bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
 
   if (abstract_parcel == nullptr ||
       abstract_parcel->GetType() != pcp::ParcelableType::PkgInfo) {
-    _LOGE("Invalid parcel or type");
+    LOG(ERROR) << "Invalid parcel or type";
     result_ = std::make_shared<pcp::ResultParcelable>(
         PM_PARSER_R_ERROR, std::vector<pcp::StrArgs>{});
     return false;
@@ -35,7 +36,7 @@ bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
 
   auto* parcel = dynamic_cast<pcp::PkgInfoParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
-    _LOGE("Parcel is empty");
+    LOG(ERROR) << "Parcel is empty";
     result_ = std::make_shared<pcp::ResultParcelable>(
         PM_PARSER_R_ERROR, std::vector<pcp::StrArgs>{});
     return false;
@@ -51,7 +52,7 @@ bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
     db.SetPkgInfo(i);
     ret = db.Execute();
     if (ret != PM_PARSER_R_OK) {
-      _LOGE("Failed to set pkginfo");
+      LOG(ERROR) << "Failed to set pkginfo";
       break;
     }
   }

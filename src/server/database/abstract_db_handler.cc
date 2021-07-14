@@ -27,6 +27,8 @@
 #include <vector>
 
 #include "db_handle_provider.hh"
+#include "utils/logging.hh"
+
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
@@ -58,8 +60,7 @@ int __open_read_db(const char *path, sqlite3 **db) {
 
   ret = sqlite3_busy_handler(*db, __readdb_busy_handler, NULL);
   if (ret != SQLITE_OK) {
-    _LOGE("failed to register busy handler: %s",
-        sqlite3_errmsg(*db));
+    LOG(ERROR) << "failed to register busy handler:" << sqlite3_errmsg(*db);
     sqlite3_close_v2(*db);
     return ret;
   }
@@ -98,16 +99,15 @@ int __open_write_db(uid_t uid, const char* path,
   ret = sqlite3_busy_handler(*db, __writedb_busy_handler,
       reinterpret_cast<void*>(const_cast<char*>(path)));
   if (ret != SQLITE_OK) {
-    _LOGE("failed to register busy handler: %s",
-        sqlite3_errmsg(*db));
+    LOG(ERROR) << "failed to register busy handler:" << sqlite3_errmsg(*db);
     sqlite3_close_v2(*db);
     return ret;
   }
 
   ret = sqlite3_exec(*db, "PRAGMA foreign_keys=ON", NULL, NULL, NULL);
   if (ret != SQLITE_OK) {
-    _LOGE("failed to enable foreign key support: %s",
-        sqlite3_errmsg(*db));
+    LOG(ERROR) << "failed to enable foreign key support:"
+        << sqlite3_errmsg(*db);
     sqlite3_close_v2(*db);
     return ret;
   }
@@ -129,8 +129,7 @@ int __open_create_db(uid_t uid, const char* path,
   ret = sqlite3_busy_handler(*db, __writedb_busy_handler,
       reinterpret_cast<void*>(const_cast<char*>(path)));
   if (ret != SQLITE_OK) {
-    _LOGE("failed to register busy handler: %s",
-        sqlite3_errmsg(*db));
+    LOG(ERROR) << "failed to register busy handler:" << sqlite3_errmsg(*db);
     sqlite3_close_v2(*db);
     return ret;
   }
@@ -173,7 +172,7 @@ std::vector<std::pair<std::string, uid_t>> AbstractDBHandler::GetDBPath() {
 bool AbstractDBHandler::Connect() {
   if (db_type_ == pkgmgr_common::DBType::DB_TYPE_NONE ||
       op_type_ == pkgmgr_common::DBOperationType::OPERATION_TYPE_NONE) {
-    _LOGE("Invalid parameter");
+    LOG(ERROR) << "Invalid parameter";
     return false;
   }
   auto dbpath_list = GetDBPath();
@@ -191,7 +190,7 @@ bool AbstractDBHandler::Connect() {
         continue;
 
       if (access(dbpath.first.c_str(), F_OK) != -1) {
-        _LOGE("Database for user %d is already exists", uid_);
+        LOG(ERROR) << "Database for user " << uid_ << " is already exists";
         return false;
       }
       ret = __open_create_db(uid_, dbpath.first.c_str(), &db);

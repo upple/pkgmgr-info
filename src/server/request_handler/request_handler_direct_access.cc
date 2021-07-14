@@ -28,6 +28,7 @@
 #include "query_request_handler.hh"
 #include "set_cert_request_handler.hh"
 #include "set_pkginfo_request_handler.hh"
+#include "utils/logging.hh"
 
 #ifdef EXPORT_API
 #undef EXPORT_API
@@ -78,17 +79,17 @@ extern "C" EXPORT_API void* _request_handler_direct_access(int req_type,
   }
 
   if (handler == nullptr) {
-    _LOGE("Can't reset handler with type[%d]", req_type);
+    LOG(ERROR) << "Can't reset handler with type : " << req_type;
     return nullptr;
   }
 
   if (!handler->HandleRequest(data, size, locale)) {
-    LOGE("Failed to handle request");
+    LOG(ERROR) << "Failed to handle request";
     return nullptr;
   }
   auto result = handler->ExtractResult();
   if (result.size() == 0) {
-    _LOGE("Fail to extract result");
+    LOG(ERROR) << "Fail to extract result";
     return nullptr;
   }
 

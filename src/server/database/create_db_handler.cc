@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "db_handle_provider.hh"
+#include "utils/logging.hh"
 
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
@@ -46,13 +47,13 @@ int CreateDBHandler::Execute() {
   std::unique_lock<std::shared_timed_mutex> u(lock_);
 
   if (CreateParserDB() < 0) {
-    LOGE("Failed to create parser db for uid [%d]", GetUID());
+    LOG(ERROR) << "Failed to create parser db for uid : " << GetUID();
     return PMINFO_R_ERROR;
   }
 
   if (GetUID() == GLOBAL_USER || GetUID() == OWNER_ROOT) {
     if (CreateCertDB() < 0) {
-      LOGE("Failed to create cert db for uid [%d]", GetUID());
+      LOG(ERROR) << "Failed to create cert db";
       return PMINFO_R_ERROR;
     }
   }

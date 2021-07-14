@@ -25,6 +25,8 @@
 #include <string>
 #include <vector>
 
+#include "utils/logging.hh"
+
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgr-info.h"
 
@@ -113,14 +115,14 @@ bool DBHandleProvider::IsCrashedWriteRequest() {
     return false;
 
   bool ret = true;
-  LOGD("Check process count : %zu", pid_list_.size());
+  LOG(DEBUG) << "Check process count : " << pid_list_.size();
   std::vector<pid_t> remove_pids;
   for (pid_t pid : pid_list_) {
     std::string status_path = "/proc/" + std::to_string(pid) + "/status";
 
     int fd = open(status_path.c_str(), O_RDONLY);
     if (fd < 0) {
-      LOGE("Process is crashed (%d)", pid);
+      LOG(ERROR) << "Process is crashed : " << pid;
       remove_pids.push_back(pid);
     } else {
       ret = false;
@@ -155,10 +157,10 @@ std::vector<std::pair<std::string, uid_t>> DBHandleProvider::GetParserDBPath(
   }
 
   if (db_path_list.size() == 1) {
-    LOGD("global db path : %s", db_path_list[0].first.c_str());
+    LOG(DEBUG) << "global db path : " << db_path_list[0].first;
   } else {
-    LOGD("local db path : %s", db_path_list[0].first.c_str());
-    LOGD("global db path : %s", db_path_list[1].first.c_str());
+    LOG(DEBUG) << "local db path : " << db_path_list[0].first;
+    LOG(DEBUG) << "global db path : " << db_path_list[1].first;
   }
 
   return db_path_list;
@@ -183,14 +185,14 @@ sqlite3* DBHandleProvider::GetMemoryDBHandle(const std::string& filedb_path,
   int ret = sqlite3_open_v2(memorydb_path.c_str(), &memorydb,
       SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nullptr);
   if (ret != SQLITE_OK) {
-    LOGE("Failed to open memory DB %d(%s)", ret, memorydb_path.c_str());
+    LOG(ERROR) << "Failed to open memory DB " << ret << ": " << memorydb_path;
     return nullptr;
   }
 
   ret = sqlite3_open_v2(filedb_path.c_str(), &filedb,
       SQLITE_OPEN_READONLY, nullptr);
   if (ret != SQLITE_OK) {
-    LOGE("Failed to open file DB %d(%s)", ret, filedb_path.c_str());
+    LOG(ERROR) << "Failed to open file DB " << ret << ": " << filedb_path;
     sqlite3_close_v2(memorydb);
     return nullptr;
   }
@@ -198,7 +200,7 @@ sqlite3* DBHandleProvider::GetMemoryDBHandle(const std::string& filedb_path,
   sqlite3_backup* backup = sqlite3_backup_init(memorydb, "main",
       filedb, "main");
   if (backup == nullptr) {
-    LOGE("Failed to backup for memory DB");
+    LOG(ERROR) << "Failed to backup for memory DB";
     sqlite3_close_v2(memorydb);
     sqlite3_close_v2(filedb);
     return nullptr;
@@ -236,7 +238,7 @@ void DBHandleProvider::SetMemoryMode(pid_t pid) {
 
   is_memory_ = true;
   is_memory_global_ = true;
-  LOGD("Set Memory mode : Memory");
+  LOG(DEBUG) << "Set Memory mode : Memory";
 }
 
 void DBHandleProvider::UnsetMemoryMode(pid_t pid) {
@@ -252,11 +254,11 @@ void DBHandleProvider::UnsetMemoryMode(pid_t pid) {
   if (it != pid_list_.end())
     pid_list_.erase(it);
   else
-    LOGE("Given pid is not exists in pid list : %d", pid);
+    LOG(ERROR) << "Given pid is not exists in pid list : " << pid;
 
   is_memory_ = false;
   is_memory_global_ = false;
-  LOGD("Set Memory mode : File");
+  LOG(DEBUG) << "Set Memory mode : File";
 }
 
 bool DBHandleProvider::IsMemoryDBActive(pid_t pid, bool write) {

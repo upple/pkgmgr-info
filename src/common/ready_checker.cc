@@ -18,6 +18,8 @@
 
 #include <utility>
 
+#include "utils/logging.hh"
+
 #include "pkgmgrinfo_debug.h"
 
 #undef LOG_TAG
@@ -48,7 +50,7 @@ gboolean ReadyChecker::OnReceiveEvent(GIOChannel* channel, GIOCondition cond,
           ready_checker->ready_file_ != event->name)
         continue;
 
-      _LOGI("server is ready (%s)", ready_checker->ready_file_.c_str());
+      LOG(INFO) << "server is ready : " <<  ready_checker->ready_file_;
       ready_checker->ready_ = true;
       ready_checker->Dispose();
       return G_SOURCE_CONTINUE;
@@ -67,14 +69,14 @@ ReadyChecker::ReadyChecker(const std::string& ready_path) {
 
   auto it = ready_path.find_last_of("/");
   if (it == ready_path.npos) {
-    _LOGE("Invalid path %s", ready_path.c_str());
+    LOG(ERROR) << "Invalid path: " << ready_path;
     disposed_ = true;
     return;
   }
 
   fd_ = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
   if (fd_ == -1) {
-    _LOGE("Failed to inotify_init. errno(%d)", errno);
+    LOG(ERROR) << "Failed to inotify_init. errno: " << errno;
     disposed_ = true;
     return;
   }
@@ -83,21 +85,21 @@ ReadyChecker::ReadyChecker(const std::string& ready_path) {
   ready_file_ = ready_path.substr(it + 1);
   wd_ = inotify_add_watch(fd_, ready_path_.c_str(), IN_CREATE);
   if (wd_ == -1) {
-    _LOGE("Failed to inotify_add_watch. errno(%d)", errno);
+    LOG(ERROR) << "Failed to inotify_add_watch. errno: " << errno;
     Dispose();
     return;
   }
 
   channel_ = g_io_channel_unix_new(fd_);
   if (channel_ == nullptr) {
-    _LOGE("Failed to create GIO channel");
+    LOG(ERROR) << "Failed to create GIO channel";
     Dispose();
     return;
   }
 
   tag_ = g_io_add_watch(channel_, G_IO_IN, OnReceiveEvent, this);
   if (tag_ == 0) {
-    _LOGE("Failed to add watch");
+    LOG(ERROR) << "Failed to add watch";
     Dispose();
     return;
   }
