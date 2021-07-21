@@ -10,6 +10,8 @@ ExecStart=/usr/bin/pkginfo-server
 Type=notify
 User=app_fw
 Group=app_fw
+CPUSchedulingPriority=1
+CPUSchedulingPolicy=rr
 
 [Install]
 WantedBy=basic.target
