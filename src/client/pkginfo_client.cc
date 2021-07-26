@@ -56,6 +56,7 @@ bool PkgInfoClient::SendRequest() {
     is_offline_ = true;
     return RequestHandlerDirectAccess();
   }
+
   if (!socket_->Connect()) {
     LOG(ERROR) << "Failed to connect client socket, try to direct access";
     is_offline_ = true;
@@ -94,6 +95,7 @@ PkgInfoClient::GetResultParcel() {
     LOG(ERROR) << "Socket is not ready";
     return nullptr;
   }
+
   int len = 0;
   if (socket_->ReceiveData(&len, sizeof(len)) != 0 || len <= 0) {
     LOG(ERROR) << "Fail to receive data";
@@ -134,8 +136,9 @@ bool PkgInfoClient::RequestHandlerDirectAccess() {
           << ", : " << dlerror();
       return false;
     }
-    dl_func = reinterpret_cast<void* (*)(int, unsigned char*, int, const char *)>(
-        dlsym(handle, DIRECT_ACCESS_FUNC));
+    dl_func = reinterpret_cast<void* (*)(
+        int, unsigned char*, int, const char *)>(
+            dlsym(handle, DIRECT_ACCESS_FUNC));
     if (dl_func == nullptr) {
       LOG(ERROR) << "cannot find " << DIRECT_ACCESS_FUNC << " symbol in "
           << LIBPKGMGR_INFO;

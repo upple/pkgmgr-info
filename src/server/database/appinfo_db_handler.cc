@@ -16,8 +16,8 @@
 
 #include "appinfo_db_handler.hh"
 
-#include <vector>
 #include <shared_mutex>
+#include <vector>
 
 #include "utils/logging.hh"
 

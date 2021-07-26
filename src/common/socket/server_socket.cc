@@ -50,7 +50,7 @@ ServerSocket::ServerSocket(std::string path) : AbstractSocket(std::move(path)) {
     addr_.sun_family = AF_UNIX;
     snprintf(addr_.sun_path, sizeof(addr_.sun_path), "%s", path_.c_str());
     if (access(path_.c_str(), F_OK) == 0) {
-      LOG(WARNING) << "socket is already used : " << path_;
+      LOG(WARNING) << "socket is already in use : " << path_;
       unlink(path_.c_str());
     }
 
@@ -58,6 +58,7 @@ ServerSocket::ServerSocket(std::string path) : AbstractSocket(std::move(path)) {
       LOG(ERROR) << "Fail to Bind server socket. errno: " <<  errno;
       return;
     }
+
     if (Listen() < 0) {
       LOG(ERROR) << "Fail to Listen server socket. errno: " <<  errno;
       return;
@@ -76,8 +77,7 @@ int ServerSocket::Bind() {
 int ServerSocket::Listen() { return listen(fd_, 128); }
 
 int ServerSocket::Accept() {
-  int client_fd = accept(fd_, nullptr, nullptr);
-  return client_fd;
+  return accept(fd_, nullptr, nullptr);
 }
 
 }  // namespace socket

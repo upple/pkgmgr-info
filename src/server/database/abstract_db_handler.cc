@@ -181,6 +181,7 @@ bool AbstractDBHandler::Connect() {
     LOG(ERROR) << "Invalid parameter";
     return false;
   }
+
   auto dbpath_list = GetDBPath();
   sqlite3* db;
   for (auto& dbpath : dbpath_list) {

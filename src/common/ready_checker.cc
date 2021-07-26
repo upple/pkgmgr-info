@@ -35,6 +35,7 @@ gboolean ReadyChecker::OnReceiveEvent(GIOChannel* channel, GIOCondition cond,
   struct inotify_event* event;
   auto ready_checker = reinterpret_cast<ReadyChecker*>(user_data);
   int fd = g_io_channel_unix_get_fd(channel);
+
   while ((len = read(fd, buf, sizeof(buf))) > 0) {
     for (ptr = buf; ptr < buf + len;
          ptr += sizeof(struct inotify_event) + event->len) {

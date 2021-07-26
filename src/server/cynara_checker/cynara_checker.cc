@@ -53,18 +53,22 @@ void CynaraChecker::ReplyCb(cynara_check_id id, cynara_async_call_cause cause,
   auto runner = static_cast<Runner*>(data);
   auto& inst = CynaraChecker::GetInst();
   switch (cause) {
-  case CYNARA_CALL_CAUSE_ANSWER:
-    if (resp == CYNARA_API_ACCESS_ALLOWED) {
-      auto it = inst.cynara_id_map_.find(id);
-      if (it == inst.cynara_id_map_.end()) {
-        LOG(ERROR) << "Invalid request";
-        break;
-      }
-      LOG(DEBUG) << "Allowed request";
-      runner->QueueRequest(it->second);
-      inst.cynara_id_map_.erase(it);
+  case CYNARA_CALL_CAUSE_ANSWER: {
+    if (resp != CYNARA_API_ACCESS_ALLOWED)
+      break;
+
+    auto it = inst.cynara_id_map_.find(id);
+    if (it == inst.cynara_id_map_.end()) {
+      LOG(ERROR) << "Invalid request";
+      break;
     }
+
+    LOG(DEBUG) << "Allowed request";
+    runner->QueueRequest(it->second);
+    inst.cynara_id_map_.erase(it);
+
     break;
+  }
   case CYNARA_CALL_CAUSE_CANCEL:
   case CYNARA_CALL_CAUSE_FINISH:
   case CYNARA_CALL_CAUSE_SERVICE_NOT_AVAILABLE:
@@ -97,6 +101,7 @@ void CynaraChecker::StatusCb(int old_fd, int new_fd,
       inst.cynara_sid_ = 0;
     }
   }
+
   if (new_fd != -1) {
     auto cond = G_IO_IN | G_IO_ERR | G_IO_HUP | G_IO_NVAL;
     if (status == CYNARA_STATUS_FOR_RW)
@@ -124,6 +129,7 @@ void CynaraChecker::CheckPrivilege(Runner* runner,
       return;
     }
   }
+
   char* smack_label;
   ret = cynara_creds_socket_get_client(req->GetFd(), CLIENT_METHOD_SMACK,
       &smack_label);
@@ -131,6 +137,7 @@ void CynaraChecker::CheckPrivilege(Runner* runner,
     LOG(ERROR) << "Failed to get smack label";
     return;
   }
+
   std::unique_ptr<char, decltype(std::free)*> lblPtr(smack_label, std::free);
   char* session = cynara_session_from_pid(req->GetSenderPID());
   if (session == nullptr) {
@@ -138,6 +145,7 @@ void CynaraChecker::CheckPrivilege(Runner* runner,
         << req->GetSenderPID();
     return;
   }
+
   std::unique_ptr<char, decltype(std::free)*> sessPtr(session, std::free);
   cynara_check_id id;
   bool check = false;

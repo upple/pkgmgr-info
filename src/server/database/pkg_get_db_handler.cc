@@ -86,6 +86,7 @@ int PkgGetDBHandler::Execute() {
     g_hash_table_foreach_steal(list, _move_func, &handle_list_);
 
   g_hash_table_destroy(list);
+
   return ret;
 }
 
