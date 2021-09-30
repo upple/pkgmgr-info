@@ -933,7 +933,7 @@ extern "C" EXPORT_API int _parser_clear_cache_memory_db(uid_t uid) {
     return PMINFO_R_ERROR;
 
   return  ValidateParcelable(
-      client.GetResultParcel(), pcp::ParcelableType::CertInfo);
+      client.GetResultParcel(), pcp::ParcelableType::Result);
 }
 
 static int __create_and_initialize_db(uid_t uid) {
@@ -947,7 +947,7 @@ static int __create_and_initialize_db(uid_t uid) {
     return PMINFO_R_ERROR;
 
   return ValidateParcelable(
-      client.GetResultParcel(), pcp::ParcelableType::CertInfo);
+      client.GetResultParcel(), pcp::ParcelableType::Result);
 }
 
 extern "C" EXPORT_API int _parser_create_and_initialize_db(uid_t uid) {
