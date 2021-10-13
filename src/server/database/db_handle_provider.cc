@@ -174,8 +174,7 @@ std::vector<std::pair<std::string, uid_t>> DBHandleProvider::GetParserDBPath(
 std::string DBHandleProvider::GetCertDBPath(pid_t pid, bool write) {
   std::unique_lock<std::recursive_mutex> u(lock_);
   if (is_memory_ != is_memory_global_)
-    is_memory_global_ ?
-        SetMemoryMode(pid) : UnsetMemoryMode(is_memory_global_);
+    is_memory_global_ ? SetMemoryMode(pid) : UnsetMemoryMode(pid);
 
   if (IsMemoryDBActive(pid, write))
     return cert_memory_db_path;
