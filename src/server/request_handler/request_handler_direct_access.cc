@@ -37,6 +37,11 @@
 
 extern "C" EXPORT_API void* _request_handler_direct_access(int req_type,
     unsigned char* data, int size, const char *locale) {
+  if (data == nullptr || size < 0 || locale == nullptr) {
+    LOG(ERROR) << "Invalid parameter";
+    return nullptr;
+  }
+
   std::unique_ptr<pkgmgr_server::request_handler::AbstractRequestHandler>
       handler;
   switch (req_type) {

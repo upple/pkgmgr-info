@@ -153,10 +153,12 @@ install -m 0644 gcov-obj/* %{buildroot}%{_datadir}/gcov/obj
 %defattr(-,root,root,-)
 %{_includedir}/*.h
 %{_libdir}/pkgconfig/pkgmgr-info.pc
+%{_libdir}/pkgconfig/pkgmgr-info-server.pc
 %{_libdir}/libpkgmgr-info.so
 %{_libdir}/libpkgmgr-info-server.so
 %{_includedir}/pkgmgr-client/*.hh
 %{_includedir}/pkgmgr-common/*.hh
+%{_includedir}/pkgmgr-server/*.h
 
 %files parser
 %manifest %{name}.manifest

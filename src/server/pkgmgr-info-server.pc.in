@@ -1,0 +1,13 @@
+# Package Information for pkg-config
+
+prefix=/usr
+exec_prefix=${prefix}
+libdir=@LIB_INSTALL_DIR@
+includedir=${prefix}/include
+
+Name: pkgmgr-info-server
+Description: Package Manager Info Libarary (Server)
+Version: @FULLVER@
+Requires:
+Libs: -L${libdir} -lpkgmgr-info-server
+Cflags: -I${includedir} -I${includedir}/pkgmgr-server -DSYSCONFDIR=\"@SYSCONFDIR@\"
