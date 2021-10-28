@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef REQUEST_HANDLER_DIRECT_ACCESS_H_
-#define REQUEST_HANDLER_DIRECT_ACCESS_H_
+#ifndef SERVER_REQUEST_HANDLER_REQUEST_HANDLER_DIRECT_ACCESS_H_
+#define SERVER_REQUEST_HANDLER_REQUEST_HANDLER_DIRECT_ACCESS_H_
 
 #ifdef __cplusplus
 extern "C" {
@@ -27,4 +27,4 @@ void *_request_handler_direct_access(int req_type, unsigned char* data,
 #ifdef __cplusplus
 }
 #endif
-#endif  /* REQUEST_HANDLER_DIRECT_ACCESS_H_ */
+#endif  /* SERVER_REQUEST_HANDLER_REQUEST_HANDLER_DIRECT_ACCESS_H_ */

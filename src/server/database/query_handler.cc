@@ -185,7 +185,7 @@ class QueryMaker {
 QueryMaker __query_maker;
 
 void __free_argument(gpointer data) {
-  query_args* args = (query_args*)data;
+  query_args* args = reinterpret_cast<query_args*>(data);
   g_list_free(args->argument);
   free(args);
 }
@@ -236,7 +236,8 @@ int QueryHandler::Execute() {
     }
 
     queries = g_list_append(queries, (gpointer)query);
-    query_args* arg = (query_args*)calloc(1, sizeof(query_args));
+    query_args* arg = reinterpret_cast<query_args*>(
+        calloc(1, sizeof(query_args)));
     if (arg == nullptr) {
       LOG(ERROR) << "Out of memory";
       __free_query_list(queries, args_list);
@@ -260,7 +261,7 @@ int QueryHandler::Execute() {
         int row = 0;
         int col = 0;
 
-        query_args* params = (query_args*)it->data;
+        query_args* params = reinterpret_cast<query_args*>(it->data);
         ret = get_query_result(conn.first, (const char *)queries->data,
             params->argument, &list, &row, &col);
         if (ret == PMINFO_R_ERROR) {
@@ -298,7 +299,6 @@ int QueryHandler::Execute() {
     }
     __free_query_list(queries, args_list);
     return ret;
-
   }
   return ret;
 }

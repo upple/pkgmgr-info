@@ -144,7 +144,8 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_PluginInfoTest) {
       std::vector<std::pair<int, std::vector<std::optional<std::string>>>>{
           std::make_pair(
               QUERY_INDEX_PLUGININFO_GET_APPIDS,
-              std::vector<std::optional<std::string>>{pkgid, plugin_type, plugin_name})});
+              std::vector<std::optional<std::string>>{
+                  pkgid, plugin_type, plugin_name})});
   get_query_handler.SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB);
   get_query_handler.SetOpType(
       pkgmgr_common::DBOperationType::OPERATION_TYPE_READ);
@@ -172,7 +173,8 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_GetLocaledLabelTest) {
       .WillOnce(testing::Return(GetDBHandles()));
   ASSERT_EQ(pkg_set_db_handler.Execute(), 0);
 
-  std::vector<std::pair<int, std::vector<std::optional<std::string>>>> query_args;
+  std::vector<std::pair<int,
+      std::vector<std::optional<std::string>>>> query_args;
   std::vector<std::vector<std::optional<std::string>>> expected_label;
   for (GList* app_list = ptr.get()->application; app_list;
       app_list = app_list->next) {
@@ -220,7 +222,8 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_GetDataControlTest) {
       .WillOnce(testing::Return(GetDBHandles()));
   ASSERT_EQ(pkg_set_db_handler.Execute(), 0);
 
-  std::vector<std::pair<int, std::vector<std::optional<std::string>>>> query_args;
+  std::vector<std::pair<int,
+      std::vector<std::optional<std::string>>>> query_args;
   std::vector<std::vector<std::optional<std::string>>> expected_label;
   for (GList* app_list = ptr.get()->application; app_list;
       app_list = app_list->next) {
@@ -269,7 +272,8 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_GetDataControlAppIdTest) {
       .WillOnce(testing::Return(GetDBHandles()));
   ASSERT_EQ(pkg_set_db_handler.Execute(), 0);
 
-  std::vector<std::pair<int, std::vector<std::optional<std::string>>>> query_args;
+  std::vector<std::pair<int,
+      std::vector<std::optional<std::string>>>> query_args;
   std::vector<std::vector<std::optional<std::string>>> expected_appids;
   std::map<std::string, std::vector<std::optional<std::string>>> provider_map;
   for (GList* app_list = ptr.get()->application; app_list;

@@ -170,7 +170,8 @@ std::vector<std::pair<std::string, uid_t>> AbstractDBHandler::GetDBPath() {
   else if (db_type_ == pkgmgr_common::DBType::DB_TYPE_FILE_CERTDB)
     db_path.emplace_back(
         std::make_pair(DBHandleProvider::GetInst(uid_).GetCertDBPath(pid_,
-            op_type_ == pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE), uid_));
+            op_type_ == pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE),
+            uid_));
 
   return db_path;
 }
@@ -188,7 +189,8 @@ bool AbstractDBHandler::Connect() {
     int ret = 0;
     if (op_type_ == pkgmgr_common::DBOperationType::OPERATION_TYPE_READ) {
       ret = __open_read_db(dbpath.first.c_str(), &db);
-    } else if (op_type_ == pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE) {
+    } else if (
+        op_type_ == pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE) {
       if (ConvertUID(dbpath.second) != ConvertUID(uid_))
         continue;
       ret = __open_write_db(uid_, dbpath.first.c_str(), &db);

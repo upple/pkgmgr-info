@@ -73,10 +73,12 @@ extern "C" EXPORT_API void* _request_handler_direct_access(int req_type,
       handler.reset(new pkgmgr_server::request_handler::QueryRequestHandler());
       break;
     case pkgmgr_common::ReqType::COMMAND:
-      handler.reset(new pkgmgr_server::request_handler::CommandRequestHandler());
+      handler.reset(
+          new pkgmgr_server::request_handler::CommandRequestHandler());
       break;
     case pkgmgr_common::ReqType::CREATE_DB:
-      handler.reset(new pkgmgr_server::request_handler::CreateDBRequestHandler());
+      handler.reset(
+          new pkgmgr_server::request_handler::CreateDBRequestHandler());
       break;
     default:
       handler.reset(nullptr);
