@@ -21,6 +21,7 @@
 
 #include "abstract_parcelable.hh"
 #include "command_request_handler.hh"
+#include "create_cache_request_handler.hh"
 #include "create_db_request_handler.hh"
 #include "db_handle_provider.hh"
 #include "get_appinfo_request_handler.hh"
@@ -91,6 +92,8 @@ void WorkerThread::Run() {
       new request_handler::CommandRequestHandler());
   handler[pkgmgr_common::ReqType::CREATE_DB].reset(
       new request_handler::CreateDBRequestHandler());
+  handler[pkgmgr_common::ReqType::CREATE_CACHE].reset(
+      new request_handler::CreateCacheRequestHandler());
 
   LOG(DEBUG) << "Initialize request handlers";
   while (true) {

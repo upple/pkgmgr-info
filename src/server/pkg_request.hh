@@ -32,16 +32,19 @@ namespace pkgmgr_server {
 
 class EXPORT_API PkgRequest {
  public:
+  PkgRequest() = default;
   PkgRequest(int fd);
   ~PkgRequest();
-  unsigned char* GetData();
-  int GetSize();
+
   int GetFd();
-  pid_t GetSenderPID();
-  uid_t GetSenderUID();
-  pkgmgr_common::ReqType GetRequestType();
   bool ReceiveData();
-  bool SendData(unsigned char* data, int size);
+
+  virtual unsigned char* GetData();
+  virtual int GetSize();
+  virtual pid_t GetSenderPID();
+  virtual uid_t GetSenderUID();
+  virtual pkgmgr_common::ReqType GetRequestType();
+  virtual bool SendData(unsigned char* data, int size);
 
  private:
   std::unique_ptr<pkgmgr_common::socket::DataSocket> socket_;

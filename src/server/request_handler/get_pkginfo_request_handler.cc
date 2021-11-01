@@ -6,9 +6,9 @@
 
 #include <string>
 
+#include "abstract_db_handler.hh"
 #include "filter_parcelable.hh"
 #include "parcelable_factory.hh"
-#include "pkg_get_cache_db_handler.hh"
 #include "pkg_get_db_handler.hh"
 #include "pkgmgrinfo_debug.h"
 #include "utils/logging.hh"
@@ -44,19 +44,13 @@ bool GetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
     return false;
   }
 
-  psd::PkgGetDBHandler* db;
-  if (cache_)
-    db = new psd::PkgGetCacheDBHandler(parcel->GetUid(), GetPID());
-  else
-    db = new psd::PkgGetDBHandler(parcel->GetUid(), GetPID());
+  psd::PkgGetDBHandler db(parcel->GetUid(), GetPID());
+  db.SetLocale(locale);
+  db.SetFilter(const_cast<pkgmgrinfo_filter_x*>(parcel->GetFilter()));
+  int ret = db.Execute();
 
-  db->SetLocale(locale);
-  db->SetFilter(const_cast<pkgmgrinfo_filter_x*>(parcel->GetFilter()));
-  int ret = db->Execute();
+  result_ = std::make_shared<pcp::PkgInfoParcelable>(ret, db.GetPkgHandle());
 
-  result_ = std::make_shared<pcp::PkgInfoParcelable>(ret, db->GetPkgHandle());
-
-  delete db;
   return true;
 }
 

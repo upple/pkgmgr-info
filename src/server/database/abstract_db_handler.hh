@@ -59,7 +59,6 @@ class EXPORT_API AbstractDBHandler {
   static std::shared_timed_mutex lock_;
 
  private:
-
   pkgmgr_common::DBType db_type_;
   pkgmgr_common::DBOperationType op_type_;
   uid_t uid_;

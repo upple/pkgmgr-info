@@ -14,31 +14,35 @@
  * limitations under the License.
  */
 
-#ifndef APPINFO_CACHE_DB_HANDLER_HH_
-#define APPINFO_CACHE_DB_HANDLER_HH_
-
-#include <vector>
+#include "create_cache_request.hh"
 
 #include <sys/types.h>
-
-#include "appinfo_db_handler.hh"
-#include "pkgmgrinfo_basic.h"
-#include "pkgmgrinfo_private.h"
+#include <unistd.h>
 
 namespace pkgmgr_server {
-namespace database {
 
-#ifndef EXPORT_API
-#define EXPORT_API __attribute__((visibility("default")))
-#endif
+unsigned char* CreateCacheRequest::GetData() {
+  return nullptr;
+}
 
-class EXPORT_API AppInfoCacheDBHandler : public AppInfoDBHandler {
- public:
-  AppInfoCacheDBHandler(uid_t uid, int pid);
-  int Execute() override;
-};
+int CreateCacheRequest::GetSize() {
+  return 0;
+}
 
-}  // namespace database
+pid_t CreateCacheRequest::GetSenderPID() {
+  return getpid();
+}
+
+uid_t CreateCacheRequest::GetSenderUID() {
+  return uid_;
+}
+
+pkgmgr_common::ReqType CreateCacheRequest::GetRequestType() {
+  return pkgmgr_common::ReqType::CREATE_CACHE;
+}
+
+bool CreateCacheRequest::SendData(unsigned char* data, int size) {
+  return true;
+}
+
 }  // namespace pkgmgr_server
-
-#endif  // APPINFO_CACHE_DB_HANDLER_HH_

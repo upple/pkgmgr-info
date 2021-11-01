@@ -36,6 +36,7 @@ enum ReqType {
   QUERY,
   COMMAND,
   CREATE_DB,
+  CREATE_CACHE,
   MAX
 };
 

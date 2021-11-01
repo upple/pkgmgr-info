@@ -24,6 +24,8 @@
 #include <unordered_map>
 #include <vector>
 
+#include "cache_flag.hh"
+#include "create_cache_request.hh"
 #include "cynara_checker.hh"
 #include "pkg_request.hh"
 #include "runner.hh"
@@ -94,6 +96,10 @@ int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
   auto req = std::make_shared<PkgRequest>(client_fd);
   if (req->ReceiveData()) {
     pkgmgr_common::ReqType type = req->GetRequestType();
+    if (CacheFlag::SetPreparing()) {
+      runner->QueueRequest(
+          std::make_shared<CreateCacheRequest>(req->GetSenderUID()));
+    }
     std::vector<std::string>&& privileges = GetPrivileges(type);
     CynaraChecker::GetInst().CheckPrivilege(runner, req, privileges);
   }

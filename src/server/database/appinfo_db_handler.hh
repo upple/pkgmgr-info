@@ -36,12 +36,14 @@ namespace database {
 class EXPORT_API AppInfoDBHandler : public AbstractDBHandler{
  public:
   AppInfoDBHandler(uid_t uid, int pid);
-  ~AppInfoDBHandler();
+  virtual ~AppInfoDBHandler();
   std::vector<std::shared_ptr<application_x>> GetAppHandle();
   void SetFilter(pkgmgrinfo_filter_x* filter);
   virtual int Execute();
 
  protected:
+  int GetHandleFromDB(std::vector<std::pair<sqlite3*, uid_t>>& conn_list);
+  int GetHandleFromCache(std::vector<std::pair<sqlite3*, uid_t>>& conn_list);
   pkgmgrinfo_filter_x* filter_;
   std::vector<std::shared_ptr<application_x>> handle_list_;
   uid_t uid_;

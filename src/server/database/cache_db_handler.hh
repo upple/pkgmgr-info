@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 
-#ifndef PKG_GET_CACHE_DB_HANDLER_HH_
-#define PKG_GET_CACHE_DB_HANDLER_HH_
-
-#include <sys/types.h>
+#ifndef CACHE_DB_HANDLER_HH_
+#define CACHE_DB_HANDLER_HH_
 
 #include <vector>
 
-#include "pkg_get_db_handler.hh"
+#include <sys/types.h>
+
+#include "abstract_db_handler.hh"
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
 
@@ -32,13 +32,19 @@ namespace database {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-class EXPORT_API PkgGetCacheDBHandler : public PkgGetDBHandler {
+class EXPORT_API CacheDBHandler : public AbstractDBHandler {
  public:
-  PkgGetCacheDBHandler(uid_t uid, int pid);
-  int Execute() override;
+  CacheDBHandler(uid_t uid, int pid);
+  ~CacheDBHandler();
+  int Execute();
+
+ protected:
+  pkgmgrinfo_filter_x* filter_ = nullptr;
+  std::vector<std::shared_ptr<package_x>> handle_list_;
+  uid_t uid_;
 };
 
 }  // namespace database
 }  // namespace pkgmgr_server
 
-#endif  // PKG_GET_CACHE_DB_HANDLER_HH_
+#endif  // CACHE_DB_HANDLER_HH_

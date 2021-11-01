@@ -6,7 +6,6 @@
 
 #include <string>
 
-#include "appinfo_cache_db_handler.hh"
 #include "appinfo_db_handler.hh"
 #include "filter_parcelable.hh"
 #include "parcelable_factory.hh"
@@ -44,19 +43,13 @@ bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data, int size,
     return false;
   }
 
-  psd::AppInfoDBHandler* db;
-  if (cache_)
-    db = new psd::AppInfoCacheDBHandler(parcel->GetUid(), GetPID());
-  else
-    db = new psd::AppInfoDBHandler(parcel->GetUid(), GetPID());
+  psd::AppInfoDBHandler db(parcel->GetUid(), GetPID());
+  db.SetLocale(locale);
+  db.SetFilter(const_cast<pkgmgrinfo_filter_x*>(parcel->GetFilter()));
+  int ret = db.Execute();
 
-  db->SetLocale(locale);
-  db->SetFilter(const_cast<pkgmgrinfo_filter_x*>(parcel->GetFilter()));
-  int ret = db->Execute();
+  result_ = std::make_shared<pcp::AppInfoParcelable>(ret, db.GetAppHandle());
 
-  result_ = std::make_shared<pcp::AppInfoParcelable>(ret, db->GetAppHandle());
-
-  delete db;
   return true;
 }
 

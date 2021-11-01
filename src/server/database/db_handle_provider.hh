@@ -50,7 +50,6 @@ class EXPORT_API DBHandleProvider {
   std::string GetCertDBPath(int pid, bool write);
   void SetMemoryMode(pid_t pid);
   void UnsetMemoryMode(pid_t pid);
-  bool NeedUpdate(pid_t pid, bool write, const std::string& locale);
   int UpdateCache(sqlite3* db, pid_t pid, uid_t uid, bool write,
                   const std::string& locale);
   std::vector<std::shared_ptr<package_x>> GetPackages(
@@ -60,6 +59,7 @@ class EXPORT_API DBHandleProvider {
       pid_t pid, bool write, pkgmgrinfo_filter_x* filter,
       const std::string& app);
   void TrimCache();
+  bool IsWriter(pid_t pid);
 
  private:
   explicit DBHandleProvider(uid_t uid);
@@ -69,6 +69,8 @@ class EXPORT_API DBHandleProvider {
   void ReleaseCache();
   void AddPackage(std::string package, package_x* info);
   void AddApplication(std::string app, application_x* info);
+  void InsertPID(pid_t pid);
+  bool ErasePID(pid_t pid);
 
  private:
   static std::unordered_map<uid_t, std::unique_ptr<DBHandleProvider>> provider_;
@@ -81,6 +83,7 @@ class EXPORT_API DBHandleProvider {
   static std::string cert_file_db_path_;
   static std::unordered_set<pid_t> pid_list_;
   static std::recursive_mutex lock_;
+  static std::mutex pid_list_lock_;
 
   uid_t uid_;
   bool is_memory_;
@@ -88,16 +91,11 @@ class EXPORT_API DBHandleProvider {
       parser_memory_db_handle_;
   std::string parser_memory_db_path_;
   std::string parser_file_db_path_;
-  std::string locale_;
   bool released_ = true;
   std::unordered_map<std::string, std::vector<std::shared_ptr<package_x>>>
       pkg_map_;
-  std::unordered_map<std::string, std::vector<std::shared_ptr<package_x>>>
-      old_pkg_map_;
   std::unordered_map<std::string, std::vector<std::shared_ptr<application_x>>>
       app_map_;
-  std::unordered_map<std::string, std::vector<std::shared_ptr<application_x>>>
-      old_app_map_;
 };
 
 }  // namespace database

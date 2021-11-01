@@ -26,6 +26,7 @@
 #include <string>
 #include <vector>
 
+#include "cache_flag.hh"
 #include "utils/logging.hh"
 
 #include "pkgmgr-info.h"
@@ -79,6 +80,7 @@ std::string DBHandleProvider::global_parser_file_db_path_;
 std::string DBHandleProvider::cert_file_db_path_;
 std::unordered_set<pid_t> DBHandleProvider::pid_list_;
 std::recursive_mutex DBHandleProvider::lock_;
+std::mutex DBHandleProvider::pid_list_lock_;
 
 DBHandleProvider::DBHandleProvider(uid_t uid)
     : uid_(uid),
@@ -118,7 +120,7 @@ DBHandleProvider& DBHandleProvider::GetInst(uid_t uid) {
 }
 
 bool DBHandleProvider::IsCrashedWriteRequest() {
-  std::unique_lock<std::recursive_mutex> u(lock_);
+  std::unique_lock<std::mutex> u(pid_list_lock_);
 
   if (pid_list_.empty())
     return false;
@@ -240,15 +242,11 @@ void DBHandleProvider::SetMemoryMode(pid_t pid) {
     if (cert_db != nullptr)
       cert_memory_db_handle_.reset(cert_db);
 
-    if (pid_list_.find(pid) == pid_list_.end())
-      pid_list_.insert(pid);
+    InsertPID(pid);
   }
 
   is_memory_ = true;
   is_memory_global_ = true;
-  old_pkg_map_ = std::move(pkg_map_);
-  old_app_map_ = std::move(app_map_);
-  released_ = true;
   LOG(DEBUG) << "Set Memory mode : Memory";
 }
 
@@ -257,24 +255,26 @@ void DBHandleProvider::UnsetMemoryMode(pid_t pid) {
   if (!is_memory_global_ && !is_memory_)
     return;
 
+  auto lock = CacheFlag::GetWriterLock();
+  CacheFlag::SetStatus(CacheFlag::Status::PREPARING);
+
   parser_memory_db_handle_.reset(nullptr);
   cert_memory_db_handle_.reset(nullptr);
   global_parser_memory_db_handle_.reset(nullptr);
 
-  auto it = pid_list_.find(pid);
-  if (it != pid_list_.end())
-    pid_list_.erase(it);
-  else
+  if (!ErasePID(pid))
     LOG(ERROR) << "Given pid is not exists in pid list : " << pid;
 
   is_memory_ = false;
   is_memory_global_ = false;
-  old_pkg_map_.clear();
-  old_app_map_.clear();
+  pkg_map_.clear();
+  app_map_.clear();
+  CacheFlag::SetStatus(CacheFlag::Status::UNPREPARED);
   LOG(DEBUG) << "Set Memory mode : File";
 }
 
 bool DBHandleProvider::IsMemoryDBActive(pid_t pid, bool write) {
+  std::unique_lock<std::mutex> u(pid_list_lock_);
   return (is_memory_ && pid_list_.find(pid) == pid_list_.end() && !write);
 }
 
@@ -285,27 +285,25 @@ void DBHandleProvider::TrimCache() {
 }
 
 void DBHandleProvider::ReleaseCache() {
+  auto lock = CacheFlag::GetWriterLock();
+  CacheFlag::SetStatus(CacheFlag::Status::PREPARING);
+
   app_map_.clear();
   pkg_map_.clear();
+  CacheFlag::SetStatus(CacheFlag::Status::UNPREPARED);
+
   released_ = true;
 }
 
-bool DBHandleProvider::NeedUpdate(pid_t pid, bool write,
-    const std::string& locale) {
-  std::unique_lock<std::recursive_mutex> u(lock_);
-  return (!IsMemoryDBActive(pid, write) && (locale_ != locale || released_));
+bool DBHandleProvider::IsWriter(pid_t pid) {
+  std::unique_lock<std::mutex> u(pid_list_lock_);
+  return pid_list_.find(pid) != pid_list_.end();
 }
 
 int DBHandleProvider::UpdateCache(sqlite3* db, pid_t pid, uid_t uid, bool write,
     const std::string& locale) {
-  if (!NeedUpdate(pid, write, locale))
-    return PMINFO_R_OK;
-
-  std::unique_lock<std::recursive_mutex> u(lock_);
-  if (!released_)
-    ReleaseCache();
-
-  locale_ = locale;
+  pkg_map_.clear();
+  app_map_.clear();
 
   GHashTable* list = g_hash_table_new(g_str_hash, g_str_equal);
   if (list == nullptr) {
@@ -322,7 +320,7 @@ int DBHandleProvider::UpdateCache(sqlite3* db, pid_t pid, uid_t uid, bool write,
   }
 
   int ret = pkginfo_internal_filter_get_list(db, tmp_filter, uid_,
-                                             locale_.c_str(), list);
+                                             locale.c_str(), list);
   if (ret == PMINFO_R_OK) {
     GHashTableIter iter;
     gpointer value;
@@ -341,7 +339,7 @@ int DBHandleProvider::UpdateCache(sqlite3* db, pid_t pid, uid_t uid, bool write,
 
   list = g_hash_table_new(g_str_hash, g_str_equal);
   ret = appinfo_internal_filter_get_list(db, tmp_filter, uid_, uid,
-                                         locale_.c_str(), list);
+                                         locale.c_str(), list);
   free(tmp_filter);
   if (ret == PMINFO_R_OK) {
     GHashTableIter iter;
@@ -362,10 +360,8 @@ int DBHandleProvider::UpdateCache(sqlite3* db, pid_t pid, uid_t uid, bool write,
 std::vector<std::shared_ptr<package_x>> DBHandleProvider::GetPackages(
     pid_t pid, bool write, pkgmgrinfo_filter_x* filter,
     const std::string& package) {
-  auto& pkg_map = (IsMemoryDBActive(pid, write) ? old_pkg_map_ : pkg_map_);
-
   std::vector<std::shared_ptr<package_x>> ret;
-  for (auto& info : pkg_map[package]) {
+  for (auto& info : pkg_map_[package]) {
     bool pass = true;
     for (auto* it = filter->list; it != nullptr; it = g_slist_next(it)) {
       auto node = reinterpret_cast<pkgmgrinfo_node_x*>(it->data);
@@ -392,8 +388,6 @@ void DBHandleProvider::AddPackage(std::string package, package_x* info) {
 std::vector<std::shared_ptr<application_x>> DBHandleProvider::GetApplications(
     pid_t pid, bool write, pkgmgrinfo_filter_x* filter,
     const std::string& app) {
-  auto& app_map = (IsMemoryDBActive(pid, write) ? old_app_map_ : app_map_);
-
   /* make metadata filter map */
   std::unordered_map<std::string, std::string> metadata_map;
   for (auto* it = filter->list_metadata; it != nullptr; it = g_slist_next(it)) {
@@ -405,7 +399,7 @@ std::vector<std::shared_ptr<application_x>> DBHandleProvider::GetApplications(
   }
 
   std::vector<std::shared_ptr<application_x>> ret;
-  for (auto& info : app_map[app]) {
+  for (auto& info : app_map_[app]) {
     bool pass = true;
     for (auto* it = filter->list; it != nullptr; it = g_slist_next(it)) {
       auto node = reinterpret_cast<pkgmgrinfo_node_x*>(it->data);
@@ -446,6 +440,18 @@ void DBHandleProvider::AddApplication(std::string app, application_x* info) {
       std::shared_ptr<application_x>(info, pkgmgrinfo_basic_free_application);
   app_map_[app].push_back(ptr);
   app_map_[""].push_back(std::move(ptr));
+}
+
+void DBHandleProvider::InsertPID(pid_t pid) {
+  std::unique_lock<std::mutex> u(pid_list_lock_);
+
+  pid_list_.insert(pid);
+}
+
+bool DBHandleProvider::ErasePID(pid_t pid) {
+  std::unique_lock<std::mutex> u(pid_list_lock_);
+
+  return pid_list_.erase(pid) == 1;
 }
 
 }  // namespace database
