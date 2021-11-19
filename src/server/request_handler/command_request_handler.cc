@@ -9,6 +9,7 @@
 #include "db_handle_provider.hh"
 #include "parcelable_factory.hh"
 #include "pkginfo_parcelable.hh"
+#include "remove_cache_db_handler.hh"
 #include "utils/logging.hh"
 
 #include "pkgmgrinfo_debug.h"
@@ -41,10 +42,10 @@ bool CommandRequestHandler::HandleRequest(unsigned char* data, int size,
   }
 
   if (parcel->GetCmd() == CommandType::RemoveCache) {
-    database::DBHandleProvider::GetInst(
-        parcel->GetUid()).UnsetMemoryMode(GetPID());
+    database::RemoveCacheDBHandler db(parcel->GetUid(), GetPID());
+    int ret = db.Execute();
     result_ = std::make_shared<pcp::ResultParcelable>(
-        PMINFO_R_OK, std::vector<pcp::StrArgs>{});
+        ret, std::vector<pcp::StrArgs>{});
     return true;
   }
 
