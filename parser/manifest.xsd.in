@@ -104,6 +104,7 @@
         <xs:element ref="packages:datacontrol"/>
         <xs:element ref="packages:background-category"/>
         <xs:element ref="packages:res-control"/>
+        <xs:element ref="packages:boot-sequence"/>
         <xs:any minOccurs="0" maxOccurs="unbounded" namespace="##any" processContents="lax"/>
       </xs:choice>
       <xs:attribute name="appid" use="required" type="xs:string"/>
@@ -135,6 +136,7 @@
         <xs:element ref="packages:background-category"/>
         <xs:element ref="packages:splash-screens"/>
         <xs:element ref="packages:res-control"/>
+        <xs:element ref="packages:boot-sequence"/>
         <xs:any minOccurs="0" maxOccurs="unbounded" namespace="##any" processContents="lax"/>
       </xs:choice>
       <xs:attribute name="appid" use="required" type="xs:string"/>
@@ -431,6 +433,30 @@
       <xs:attribute name="max-res-version" type="xs:string"/>
       <xs:attribute name="auto-close" type="xs:string"/>
       <xs:anyAttribute namespace="##any" processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="boot-sequence">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded" minOccurs="0">
+        <xs:element name="dependency">
+          <xs:complexType mixed="true">
+            <xs:attribute name="requires" type="xs:string"/>
+            <xs:attribute name="after" type="xs:string"/>
+            <xs:attribute name="before" type="xs:string"/>
+            <xs:attribute name="wants" type="xs:string"/>
+            <xs:attribute name="vconf" type="xs:string"/>
+            <xs:attribute name="path-exists" type="xs:string"/>
+            <xs:anyAttribute namespace="##any" processContents="lax"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="option">
+          <xs:complexType mixed="true">
+            <xs:attribute name="args" type="xs:string"/>
+            <xs:attribute name="background-launch" type="xs:string"/>
+            <xs:anyAttribute namespace="##any" processContents="lax"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
     </xs:complexType>
   </xs:element>
 </xs:schema>
