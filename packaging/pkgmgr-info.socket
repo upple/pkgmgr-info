@@ -1,5 +1,7 @@
 [Unit]
 Description=PackageManager Service
+DefaultDependencies=no
+Before=sockets.target
 
 [Socket]
 ListenStream=/run/pkgmgr-info-server

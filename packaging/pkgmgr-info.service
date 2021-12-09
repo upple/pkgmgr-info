@@ -2,7 +2,7 @@
 Description=PackageManager Service
 DefaultDependencies=no
 Requires=pkgmgr-info.socket
-After=systemd-tmpfiles-setup.service
+After=systemd-tmpfiles-setup.service pkgmgr-info.socket
 
 [Service]
 SmackProcessLabel=System
