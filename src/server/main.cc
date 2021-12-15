@@ -134,10 +134,6 @@ int main() {
   if (!main_loop)
     return -1;
 
-#if (GLIB_MAJOR_VERSION <= 2 && GLIB_MINOR_VERSION < 36)
-  g_type_init();
-#endif
-
   __pkgmgr_init();
 
   if (__init_signal_handler() < 0)
