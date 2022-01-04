@@ -74,8 +74,13 @@ class ParserDBHandlerTest : public TestFixture {
 
   virtual void SetUp() {
     sqlite3* db;
-    ASSERT_EQ(sqlite3_open_v2(TEST_PARSER_DB, &db,
-        SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, NULL), SQLITE_OK);
+
+    int ret = sqlite3_open_v2(TEST_PARSER_DB, &db,
+        SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, NULL);
+    if (ret != SQLITE_OK)
+      sqlite3_close_v2(db);
+
+    ASSERT_EQ(ret, SQLITE_OK);
 
     SetDBHandles(
         std::vector<std::pair<sqlite3*, uid_t>> { std::make_pair(db, 0) });

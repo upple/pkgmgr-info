@@ -768,6 +768,7 @@ API int get_query_result(sqlite3 *db, const char *query, GList *param,
 		ret = __bind_params(stmt, param);
 		if (ret != PMINFO_R_OK) {
 			LOGE("failed to bind parameters: %s", sqlite3_errmsg(db));
+			sqlite3_finalize(stmt);
 			return ret;
 		}
 	}
@@ -904,6 +905,7 @@ static int __execute_query(sqlite3 *db, const char *query, GList *param)
 		ret = __bind_params(stmt, param);
 		if (ret != PMINFO_R_OK) {
 			LOGE("failed to bind parameters: %s", sqlite3_errmsg(db));
+			sqlite3_finalize(stmt);
 			return ret;
 		}
 	}
