@@ -18,10 +18,6 @@ namespace psd = pkgmgr_server::database;
 namespace pkgmgr_server {
 namespace request_handler {
 
-GetAppinfoRequestHandler::GetAppinfoRequestHandler(bool cache)
-    : cache_(cache) {
-}
-
 bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data, int size,
                                              const std::string& locale) {
   auto abstract_parcel =

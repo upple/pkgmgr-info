@@ -63,7 +63,7 @@ class EXPORT_API DBHandleProvider {
 
  private:
   explicit DBHandleProvider(uid_t uid);
-  sqlite3* GetMemoryDBHandle(const std::string& filedb_path,
+  sqlite3* CreateMemoryDBHandle(const std::string& filedb_path,
                              const std::string& memorydb_path);
   bool IsMemoryDBActive(pid_t pid, bool write);
   void ReleaseCache();
@@ -73,24 +73,25 @@ class EXPORT_API DBHandleProvider {
   bool ErasePID(pid_t pid);
 
  private:
-  static std::unordered_map<uid_t, std::unique_ptr<DBHandleProvider>> provider_;
-  static bool is_memory_global_;
+  static std::unordered_map<uid_t,
+        std::unique_ptr<DBHandleProvider>> provider_map_;
+  static bool is_global_memdb_set_;
   static std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*>
-      global_parser_memory_db_handle_;
+      global_parser_memdb_handle_;
   static std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*>
-      cert_memory_db_handle_;
-  static std::string global_parser_file_db_path_;
-  static std::string cert_file_db_path_;
-  static std::unordered_set<pid_t> pid_list_;
+      cert_memdb_handle_;
+  static std::string global_parser_filedb_path_;
+  static std::string cert_filedb_path_;
+  static std::unordered_set<pid_t> writer_pid_list_;
   static std::recursive_mutex lock_;
   static std::mutex pid_list_lock_;
 
   uid_t uid_;
-  bool is_memory_;
+  bool is_user_memdb_set_;
   std::unique_ptr<sqlite3, decltype(sqlite3_close_v2)*>
-      parser_memory_db_handle_;
-  std::string parser_memory_db_path_;
-  std::string parser_file_db_path_;
+      parser_memdb_handle_;
+  std::string user_parser_memdb_path_;
+  std::string user_parser_filedb_path_;
   bool released_ = true;
   std::unordered_map<std::string, std::vector<std::shared_ptr<package_x>>>
       pkg_map_;

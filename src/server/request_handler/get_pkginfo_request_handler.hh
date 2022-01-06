@@ -19,7 +19,6 @@ namespace request_handler {
 
 class EXPORT_API GetPkginfoRequestHandler : public AbstractRequestHandler {
  public:
-  explicit GetPkginfoRequestHandler(bool cache = false);
   bool HandleRequest(unsigned char* data, int size,
       const std::string& locale) override;
 

@@ -75,9 +75,9 @@ void WorkerThread::Run() {
   std::unique_ptr<request_handler::AbstractRequestHandler>
       handler[pkgmgr_common::ReqType::MAX];
   handler[pkgmgr_common::ReqType::GET_PKG_INFO].reset(
-      new request_handler::GetPkginfoRequestHandler(true));
+      new request_handler::GetPkginfoRequestHandler());
   handler[pkgmgr_common::ReqType::GET_APP_INFO].reset(
-      new request_handler::GetAppinfoRequestHandler(true));
+      new request_handler::GetAppinfoRequestHandler());
   handler[pkgmgr_common::ReqType::SET_PKG_INFO].reset(
       new request_handler::SetPkginfoRequestHandler());
   handler[pkgmgr_common::ReqType::SET_CERT_INFO].reset(
@@ -113,13 +113,8 @@ void WorkerThread::Run() {
             || type >= pkgmgr_common::ReqType::MAX) {
       LOG(ERROR) << "Request type is invalid: " << static_cast<int>(type)
           << ",  pid:" << req->GetSenderPID();
+      SendError(req);
 
-      pkgmgr_common::parcel::AbstractParcelable parcelable(
-          0, pkgmgr_common::parcel::ParcelableType::Unknown, PMINFO_R_ERROR);
-      tizen_base::Parcel p;
-      p.WriteParcelable(parcelable);
-      std::vector<uint8_t> raw = p.GetRaw();
-      req->SendData(&raw[0], raw.size());
       continue;
     }
 
@@ -131,21 +126,13 @@ void WorkerThread::Run() {
     } catch (const std::exception& err) {
       LOG(ERROR) << "Exception occurred: " << err.what()
           << ", pid: " << req->GetSenderPID();
-      pkgmgr_common::parcel::AbstractParcelable parcelable(
-          0, pkgmgr_common::parcel::ParcelableType::Unknown, PMINFO_R_ERROR);
-      tizen_base::Parcel p;
-      p.WriteParcelable(parcelable);
-      std::vector<uint8_t> raw = p.GetRaw();
-      req->SendData(&raw[0], raw.size());
+      SendError(req);
+
       continue;
     } catch (...) {
       LOG(ERROR) << "Exception occurred pid: " << req->GetSenderPID();
-      pkgmgr_common::parcel::AbstractParcelable parcelable(
-          0, pkgmgr_common::parcel::ParcelableType::Unknown, PMINFO_R_ERROR);
-      tizen_base::Parcel p;
-      p.WriteParcelable(parcelable);
-      std::vector<uint8_t> raw = p.GetRaw();
-      req->SendData(&raw[0], raw.size());
+      SendError(req);
+
       continue;
     }
 
@@ -195,6 +182,15 @@ void WorkerThread::SetLocale(std::string locale) {
   LOG(DEBUG) << "Change locale : " << locale_.GetObject()
       << " -> "  << locale;
   locale_.SetObject(std::move(locale));
+}
+
+void WorkerThread::SendError(std::shared_ptr<PkgRequest> req) {
+  pkgmgr_common::parcel::AbstractParcelable parcelable(
+      0, pkgmgr_common::parcel::ParcelableType::Unknown, PMINFO_R_ERROR);
+  tizen_base::Parcel p;
+  p.WriteParcelable(parcelable);
+  std::vector<uint8_t> raw = p.GetRaw();
+  req->SendData(&raw[0], raw.size());
 }
 
 }  // namespace pkgmgr_server

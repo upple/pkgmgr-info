@@ -45,6 +45,7 @@ class EXPORT_API WorkerThread {
 
  private:
   void Run();
+  void SendError(std::shared_ptr<PkgRequest> req);
   static void SetMemoryTrimTimer();
   static gboolean TrimMemory(void* data);
   std::shared_ptr<PkgRequest> PopQueue();

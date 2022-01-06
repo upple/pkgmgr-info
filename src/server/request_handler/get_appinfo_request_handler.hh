@@ -19,7 +19,6 @@ namespace request_handler {
 
 class EXPORT_API GetAppinfoRequestHandler : public AbstractRequestHandler {
  public:
-  explicit GetAppinfoRequestHandler(bool cache = false);
   bool HandleRequest(unsigned char *data, int size,
       const std::string &locale) override;
 
@@ -27,7 +26,6 @@ class EXPORT_API GetAppinfoRequestHandler : public AbstractRequestHandler {
 
  private:
   std::shared_ptr<pkgmgr_common::parcel::AppInfoParcelable> result_;
-  bool cache_;
 };
 
 }  // namespace request_handler
