@@ -40,7 +40,7 @@ bool SetCertRequestHandler::HandleRequest(unsigned char* data, int size,
     return false;
   }
 
-  psd::CertSetDBHandler db(parcel->GetUid(), GetPID());
+  psd::CertSetDBHandler db(parcel->GetUid(), GetPID(), is_offline_);
   db.SetLocale(locale);
   db.SetCertHandle(const_cast<pkgmgr_certinfo_x*>(parcel->GetCertInfo()));
 

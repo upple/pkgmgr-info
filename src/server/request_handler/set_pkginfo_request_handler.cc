@@ -42,7 +42,7 @@ bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data, int size,
     return false;
   }
 
-  psd::PkgSetDBHandler db(parcel->GetUid(), GetPID());
+  psd::PkgSetDBHandler db(parcel->GetUid(), GetPID(), is_offline_);
   db.SetLocale(locale);
   db.SetWriteType(parcel->GetWriteType());
 

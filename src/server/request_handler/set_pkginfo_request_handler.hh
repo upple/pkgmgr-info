@@ -19,12 +19,15 @@ namespace request_handler {
 
 class EXPORT_API SetPkginfoRequestHandler : public AbstractRequestHandler {
  public:
+  SetPkginfoRequestHandler(bool is_offline = false) :
+      AbstractRequestHandler(), is_offline_(is_offline) {}
   bool HandleRequest(unsigned char* data, int size,
       const std::string& locale) override;
 
   std::vector<uint8_t> ExtractResult() override;
 
  private:
+  bool is_offline_;
   std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> result_;
 };
 

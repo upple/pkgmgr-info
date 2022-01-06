@@ -55,11 +55,11 @@ extern "C" EXPORT_API void* _request_handler_direct_access(int req_type,
       break;
     case pkgmgr_common::ReqType::SET_PKG_INFO:
       handler.reset(
-          new pkgmgr_server::request_handler::SetPkginfoRequestHandler());
+          new pkgmgr_server::request_handler::SetPkginfoRequestHandler(true));
       break;
     case pkgmgr_common::ReqType::SET_CERT_INFO:
       handler.reset(
-          new pkgmgr_server::request_handler::SetCertRequestHandler());
+          new pkgmgr_server::request_handler::SetCertRequestHandler(true));
       break;
     case pkgmgr_common::ReqType::GET_CERT_INFO:
       handler.reset(

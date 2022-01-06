@@ -34,13 +34,14 @@ namespace database {
 
 class EXPORT_API CertSetDBHandler : public AbstractDBHandler{
  public:
-  CertSetDBHandler(uid_t uid, int pid);
+  CertSetDBHandler(uid_t uid, int pid, bool is_offline = false);
   ~CertSetDBHandler();
   void SetCertHandle (pkgmgr_certinfo_x* cert_info);
   int Execute() override;
 
  private:
   uid_t uid_;
+  bool is_offline_;
   pkgmgr_certinfo_x* handle_;
 };
 

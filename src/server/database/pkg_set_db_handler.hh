@@ -38,7 +38,7 @@ namespace database {
 
 class EXPORT_API PkgSetDBHandler : public AbstractDBHandler{
  public:
-  PkgSetDBHandler(uid_t uid, int pid);
+  PkgSetDBHandler(uid_t uid, int pid, bool is_offline = false);
   ~PkgSetDBHandler();
   void SetPkgInfo(package_x* package);
   void SetPkgID(std::string pkgid);
@@ -50,6 +50,7 @@ class EXPORT_API PkgSetDBHandler : public AbstractDBHandler{
   std::string pkgid_;
   package_x* package_ = nullptr;
   uid_t uid_;
+  bool is_offline_;
   pkgmgr_common::PkgWriteType write_type_ = pkgmgr_common::PkgWriteType::None;
   std::vector<std::vector<std::string>> result_;
 };
