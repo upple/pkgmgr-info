@@ -63,6 +63,7 @@ API int pkgmgrinfo_archiveinfo_get_archiveinfo(const char *path,
 		return PMINFO_R_ERROR;
 	}
 
+	free(pkg_type);
 	*handle = info;
 
 	return PMINFO_R_OK;
