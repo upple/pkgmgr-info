@@ -37,7 +37,7 @@ class EXPORT_API AppInfoDBHandler : public AbstractDBHandler{
  public:
   AppInfoDBHandler(uid_t uid, int pid);
   virtual ~AppInfoDBHandler();
-  std::vector<std::shared_ptr<application_x>> GetAppHandle();
+  std::vector<std::shared_ptr<application_x>> DetachAppHandle();
   void SetFilter(pkgmgrinfo_filter_x* filter);
   virtual int Execute();
 

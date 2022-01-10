@@ -279,7 +279,7 @@ TEST_F(ParserDBHandlerTest, AppInfoDBHandlerTest) {
   appinfo_db_handler.SetLocale("test_lang");
   ASSERT_EQ(appinfo_db_handler.Execute(), 0);
 
-  auto lappinfo_list = appinfo_db_handler.GetAppHandle();
+  auto lappinfo_list = appinfo_db_handler.DetachAppHandle();
   ASSERT_EQ(lappinfo_list.size(), 1);
 
   auto test_appinfo = GetTestApplication(appid);
