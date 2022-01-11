@@ -25,20 +25,7 @@
 
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_internal.h"
-
-namespace {
-
-gboolean _move_func(gpointer key, gpointer value, gpointer user_data) {
-  application_x* info = static_cast<application_x*>(value);
-  std::vector<std::shared_ptr<application_x>>* app_list =
-      static_cast<std::vector<std::shared_ptr<application_x>>*>(user_data);
-  app_list->push_back(
-      std::shared_ptr<application_x>(info, pkgmgrinfo_basic_free_application));
-
-  return true;
-}
-
-}  // namespace
+#include "pkgmgrinfo_internal.hh"
 
 namespace pkgmgr_server {
 namespace database {
@@ -58,25 +45,23 @@ void AppInfoDBHandler::SetFilter(pkgmgrinfo_filter_x* filter) {
 
 int AppInfoDBHandler::GetHandleFromDB(
     std::vector<std::pair<sqlite3*, uid_t>>& conn_list) {
-  GHashTable* list =
-      g_hash_table_new_full(g_str_hash, g_str_equal, nullptr, nullptr);
+  std::vector<std::shared_ptr<application_x>> list;
   int ret = PMINFO_R_OK;
   for (auto& conn : conn_list) {
-    ret = appinfo_internal_filter_get_list(conn.first, filter_, conn.second,
-        uid_, GetLocale().c_str(), list);
+    ret = pkgmgr_server::internal::appinfo_internal_filter_get_list(conn.first,
+        filter_, conn.second, uid_, GetLocale().c_str(), list);
     if (ret == PMINFO_R_ERROR) {
       LOG(DEBUG) << "Failed to appinfo_internal_filter_get_list: " << ret;
       break;
     }
   }
 
-  if (g_hash_table_size(list) == 0)
+  if (list.empty())
     ret = PMINFO_R_ENOENT;
 
   if (ret == PMINFO_R_OK)
-    g_hash_table_foreach_steal(list, _move_func, &handle_list_);
+    handle_list_ = std::move(list);
 
-  g_hash_table_destroy(list);
   return ret;
 }
 

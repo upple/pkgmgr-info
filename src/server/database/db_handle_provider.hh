@@ -68,7 +68,7 @@ class EXPORT_API DBHandleProvider {
   bool IsMemoryDBActive(pid_t pid, bool write);
   void ReleaseCache();
   void AddPackage(std::string package, package_x* info);
-  void AddApplication(std::string app, application_x* info);
+  void AddApplication(std::string app, std::shared_ptr<application_x> info);
   void InsertPID(pid_t pid);
   bool ErasePID(pid_t pid);
 
