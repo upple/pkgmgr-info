@@ -19,7 +19,7 @@
 #include <shared_mutex>
 #include <vector>
 
-#include "cache_flag.hh"
+#include "cache_provider.hh"
 #include "db_handle_provider.hh"
 #include "utils/logging.hh"
 
@@ -65,38 +65,6 @@ int AppInfoDBHandler::GetHandleFromDB(
   return ret;
 }
 
-int AppInfoDBHandler::GetHandleFromCache(
-    std::vector<std::pair<sqlite3*, uid_t>>& conn_list) {
-  bool is_write_op =
-      GetOpType() == pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE;
-  int ret = PMINFO_R_OK;
-  std::string application;
-
-  for (auto* it = filter_->list; it != nullptr; it = g_slist_next(it)) {
-    auto node = reinterpret_cast<pkgmgrinfo_node_x*>(it->data);
-    if (node->prop == E_PMINFO_APPINFO_PROP_APP_ID) {
-      application = node->value;
-      break;
-    }
-  }
-
-  std::vector<std::shared_ptr<application_x>> app_list;
-  for (auto& conn : conn_list) {
-    app_list = DBHandleProvider::GetInst(conn.second)
-                  .GetApplications(
-                      GetPID(), is_write_op, filter_, application);
-
-    handle_list_.reserve(app_list.size() + handle_list_.size());
-    std::move(std::begin(app_list), std::end(app_list),
-              std::back_inserter(handle_list_));
-  }
-
-  if (handle_list_.empty())
-    ret = PMINFO_R_ENOENT;
-
-  return ret;
-}
-
 int AppInfoDBHandler::Execute() {
   std::shared_lock<std::shared_timed_mutex> s(lock_);
   SetOpType(pkgmgr_common::DBOperationType::OPERATION_TYPE_READ);
@@ -112,16 +80,40 @@ int AppInfoDBHandler::Execute() {
     if (DBHandleProvider::GetInst(conn.second).IsWriter(GetPID()))
       is_writer = true;
   }
+
   if (is_writer)
     return GetHandleFromDB(conn_list);
 
-  if (CacheFlag::GetStatus() == CacheFlag::Status::PREPARED) {
-    auto cache_lock = CacheFlag::GetReaderLock();
-    if (cache_lock.try_lock() &&
-        CacheFlag::GetStatus() == CacheFlag::Status::PREPARED)
-      return GetHandleFromCache(conn_list);
-  }
+  CacheProvider provider(GetUID());
+  if (provider.IsPrepared() && provider.GetReadLock()) {
+    bool is_write_op =
+        GetOpType() == pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE;
+    int ret = PMINFO_R_OK;
+    std::string application;
 
+    for (auto* it = filter_->list; it != nullptr; it = g_slist_next(it)) {
+      auto node = reinterpret_cast<pkgmgrinfo_node_x*>(it->data);
+      if (node->prop == E_PMINFO_APPINFO_PROP_APP_ID) {
+        application = node->value;
+        break;
+      }
+    }
+
+    std::vector<std::shared_ptr<application_x>> app_list;
+    for (auto& conn : conn_list) {
+      app_list = CacheProvider(conn.second)
+          .GetApplications(
+              GetPID(), is_write_op, filter_, application);
+      handle_list_.reserve(app_list.size() + handle_list_.size());
+      std::move(std::begin(app_list), std::end(app_list),
+                std::back_inserter(handle_list_));
+    }
+
+    if (handle_list_.empty())
+      ret = PMINFO_R_ENOENT;
+
+    return ret;
+  }
   return GetHandleFromDB(conn_list);
 }
 

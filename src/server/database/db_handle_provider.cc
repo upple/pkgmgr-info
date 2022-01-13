@@ -26,7 +26,7 @@
 #include <string>
 #include <vector>
 
-#include "cache_flag.hh"
+#include "cache_provider.hh"
 #include "utils/logging.hh"
 
 #include "pkgmgr-info.h"
@@ -165,8 +165,10 @@ std::vector<std::pair<std::string, uid_t>> DBHandleProvider::GetParserDBPath(
     db_path_list.emplace_back(
         std::make_pair(global_parser_memdb_path, GetGlobalUID()));
   } else {
-    if (uid_ > REGULAR_USER)
-      db_path_list.emplace_back(std::make_pair(user_parser_filedb_path_, uid_));
+    if (uid_ > REGULAR_USER) {
+      db_path_list.emplace_back(
+          std::make_pair(user_parser_filedb_path_, uid_));
+    }
 
     db_path_list.emplace_back(
         std::make_pair(global_parser_filedb_path_, GetGlobalUID()));
@@ -194,7 +196,7 @@ std::string DBHandleProvider::GetCertDBPath(pid_t pid, bool write) {
 }
 
 sqlite3* DBHandleProvider::CreateMemoryDBHandle(const std::string& filedb_path,
-                                             const std::string& memorydb_path) {
+    const std::string& memorydb_path) {
   sqlite3* memorydb = nullptr;
   sqlite3* filedb = nullptr;
   int ret = sqlite3_open_v2(memorydb_path.c_str(), &memorydb,
@@ -271,12 +273,12 @@ void DBHandleProvider::UnsetMemoryMode(pid_t pid) {
   is_user_memdb_set_ = false;
   is_global_memdb_set_ = false;
 
-  auto lock = CacheFlag::GetWriterLock();
-  CacheFlag::SetStatus(CacheFlag::Status::PREPARING);
+  CacheProvider provider(uid_);
+  provider.ReleaseCache();
 
-  pkg_map_.clear();
-  app_map_.clear();
-  CacheFlag::SetStatus(CacheFlag::Status::UNPREPARED);
+  if (ConvertUID(uid_) != GetGlobalUID())
+    CacheProvider(GetGlobalUID()).ReleaseCache();
+
   LOG(DEBUG) << "Set Memory mode : File";
 }
 
@@ -294,166 +296,9 @@ bool DBHandleProvider::IsMemoryDBActive(pid_t pid, bool write) {
   return true;
 }
 
-void DBHandleProvider::TrimCache() {
-  std::unique_lock<std::recursive_mutex> u(lock_);
-  if (!released_)
-    ReleaseCache();
-}
-
-void DBHandleProvider::ReleaseCache() {
-  auto lock = CacheFlag::GetWriterLock();
-  CacheFlag::SetStatus(CacheFlag::Status::PREPARING);
-
-  app_map_.clear();
-  pkg_map_.clear();
-  CacheFlag::SetStatus(CacheFlag::Status::UNPREPARED);
-
-  released_ = true;
-}
-
 bool DBHandleProvider::IsWriter(pid_t pid) {
   std::unique_lock<std::mutex> u(pid_list_lock_);
   return writer_pid_list_.find(pid) != writer_pid_list_.end();
-}
-
-int DBHandleProvider::UpdateCache(sqlite3* db, pid_t pid, uid_t uid, bool write,
-    const std::string& locale) {
-  pkg_map_.clear();
-  app_map_.clear();
-
-  GHashTable* list = g_hash_table_new(g_str_hash, g_str_equal);
-  if (list == nullptr) {
-    LOG(ERROR) << "Out of memory";
-    return PMINFO_R_ERROR;
-  }
-
-  auto tmp_filter = reinterpret_cast<pkgmgrinfo_filter_x*>(
-      calloc(1, sizeof(pkgmgrinfo_filter_x)));
-  if (tmp_filter == nullptr) {
-    LOG(ERROR) << "Out of memory";
-    g_hash_table_destroy(list);
-    return PMINFO_R_ERROR;
-  }
-
-  int ret = pkginfo_internal_filter_get_list(db, tmp_filter, uid_,
-                                             locale.c_str(), list);
-  if (ret == PMINFO_R_OK) {
-    GHashTableIter iter;
-    gpointer value;
-    g_hash_table_iter_init(&iter, list);
-    while (g_hash_table_iter_next(&iter, nullptr, &value)) {
-      auto* pkg = reinterpret_cast<package_x*>(value);
-      std::string pkgid = pkg->package;
-      AddPackage(std::move(pkgid), pkg);
-    }
-  }
-
-  g_hash_table_destroy(list);
-  if (ret == PMINFO_R_ERROR) {
-    free(tmp_filter);
-    return ret;
-  }
-
-  std::vector<std::shared_ptr<application_x>> app_list;
-  ret = pkgmgr_server::internal::appinfo_internal_filter_get_list(db,
-      tmp_filter, uid_, uid, locale.c_str(), app_list);
-  free(tmp_filter);
-  if (ret == PMINFO_R_OK) {
-    for (auto& app : app_list) {
-      app->privileges = pkg_map_[app->package].front()->privileges;
-      std::string appid = app->appid;
-      AddApplication(std::move(appid), std::move(app));
-    }
-  }
-  released_ = false;
-
-  return ret;
-}
-
-std::vector<std::shared_ptr<package_x>> DBHandleProvider::GetPackages(
-    pid_t pid, bool write, pkgmgrinfo_filter_x* filter,
-    const std::string& package) {
-  std::vector<std::shared_ptr<package_x>> ret;
-  for (auto& info : pkg_map_[package]) {
-    bool pass = true;
-    for (auto* it = filter->list; it != nullptr; it = g_slist_next(it)) {
-      auto node = reinterpret_cast<pkgmgrinfo_node_x*>(it->data);
-      auto* checker = FilterCheckerProvider::GetInst().
-          GetPkgFilterChecker(node->prop);
-      if (!checker->CheckFilter(node, info.get())) {
-        pass = false;
-        break;
-      }
-    }
-    if (pass)
-      ret.push_back(info);
-  }
-
-  return ret;
-}
-
-void DBHandleProvider::AddPackage(std::string package, package_x* info) {
-  auto ptr = std::shared_ptr<package_x>(info, pkgmgrinfo_basic_free_package);
-  pkg_map_[package].push_back(ptr);
-  pkg_map_[""].push_back(std::move(ptr));
-}
-
-std::vector<std::shared_ptr<application_x>> DBHandleProvider::GetApplications(
-    pid_t pid, bool write, pkgmgrinfo_filter_x* filter,
-    const std::string& app) {
-  /* make metadata filter map */
-  std::unordered_map<std::string, std::string> metadata_map;
-  for (auto* it = filter->list_metadata; it != nullptr; it = g_slist_next(it)) {
-    auto node = reinterpret_cast<pkgmgrinfo_metadata_node_x*>(it->data);
-    if (node->key == nullptr)
-      continue;
-
-    metadata_map[node->key] = (node->value ? node->value : "");
-  }
-
-  std::vector<std::shared_ptr<application_x>> ret;
-  for (auto& info : app_map_[app]) {
-    bool pass = true;
-    for (auto* it = filter->list; it != nullptr; it = g_slist_next(it)) {
-      auto node = reinterpret_cast<pkgmgrinfo_node_x*>(it->data);
-      auto* checker = FilterCheckerProvider::GetInst().
-          GetAppFilterChecker(node->prop);
-      if (!checker->CheckFilter(node, info.get())) {
-        pass = false;
-        break;
-      }
-    }
-    if (!pass)
-      continue;
-
-    if (!metadata_map.empty()) {
-      pass = false;
-      for (auto* it = info->metadata; it != nullptr; it = g_list_next(it)) {
-        auto* node = reinterpret_cast<metadata_x*>(it->data);
-        if (node->key != nullptr) {
-          auto metadata = metadata_map.find(node->key);
-          if (metadata == metadata_map.end())
-            continue;
-
-          if (metadata->second.empty() ||
-              strcmp(node->value ? node->value : "",
-                  metadata->second.c_str()) == 0) {
-            pass = true;
-            break;
-          }
-        }
-      }
-    }
-
-    if (pass)
-      ret.push_back(info);
-  }
-  return ret;
-}
-
-void DBHandleProvider::AddApplication(std::string app, std::shared_ptr<application_x> info) {
-  app_map_[app].push_back(info);
-  app_map_[""].push_back(std::move(info));
 }
 
 void DBHandleProvider::InsertPID(pid_t pid) {

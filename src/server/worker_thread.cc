@@ -20,6 +20,7 @@
 #include <malloc.h>
 
 #include "abstract_parcelable.hh"
+#include "cache_provider.hh"
 #include "command_request_handler.hh"
 #include "create_cache_request_handler.hh"
 #include "create_db_request_handler.hh"
@@ -120,6 +121,7 @@ void WorkerThread::Run() {
 
     try {
       handler[type]->SetPID(req->GetSenderPID());
+      handler[type]->SetUID(req->GetSenderUID());
       if (!handler[type]->HandleRequest(req->GetData(), req->GetSize(),
                                         locale_.GetObject()))
         LOG(ERROR) << "Failed to handle request";
@@ -165,9 +167,7 @@ gboolean WorkerThread::TrimMemory(void* data) {
     database::DBHandleProvider::
         GetInst(getuid()).UnsetMemoryMode(getpid());
 
-  database::DBHandleProvider::
-        GetInst(getuid()).TrimCache();
-
+  database::CacheProvider::ReleaseAll();
   return false;
 }
 

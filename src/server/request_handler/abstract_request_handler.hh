@@ -27,12 +27,15 @@ class EXPORT_API AbstractRequestHandler {
   virtual std::vector<uint8_t> ExtractResult() = 0;
 
   void SetPID(pid_t pid);
+  void SetUID(uid_t uid);
 
  protected:
   pid_t GetPID();
+  uid_t GetUID();
 
  private:
   pid_t pid_;
+  uid_t uid_;
 };
 
 }  // namespace request_handler

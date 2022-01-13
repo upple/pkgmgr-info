@@ -19,5 +19,13 @@ pid_t AbstractRequestHandler::GetPID() {
   return pid_;
 }
 
+void AbstractRequestHandler::SetUID(uid_t uid) {
+  uid_ = uid;
+}
+
+uid_t AbstractRequestHandler::GetUID() {
+  return uid_;
+}
+
 }  // namespace request_handler
 }  // namespace pkgmgr_server

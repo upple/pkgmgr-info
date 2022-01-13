@@ -19,9 +19,29 @@
 #include <shared_mutex>
 #include <vector>
 
-#include "cache_flag.hh"
+#include "cache_provider.hh"
 #include "db_handle_provider.hh"
 #include "utils/logging.hh"
+
+namespace {
+
+uid_t globaluser_uid = -1;
+
+uid_t GetGlobalUID() {
+  if (globaluser_uid == (uid_t)-1)
+    globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
+
+  return globaluser_uid;
+}
+
+uid_t ConvertUID(uid_t uid) {
+  if (uid < REGULAR_USER)
+    return GetGlobalUID();
+  else
+    return uid;
+}
+
+}  // namespace
 
 namespace pkgmgr_server {
 namespace database {
@@ -38,25 +58,25 @@ int CacheDBHandler::Execute() {
 
   std::vector<std::pair<sqlite3*, uid_t>> conn_list;
   if (!Connect()) {
-    CacheFlag::SetStatus(CacheFlag::Status::UNPREPARED);
+    CacheProvider(GetUID()).SetUnprepared();
     return PMINFO_R_ERROR;
   }
 
   conn_list = GetConnection();
-  auto lock = CacheFlag::GetWriterLock();
   int ret = PMINFO_R_OK;
+
   for (auto& conn : conn_list) {
-    ret = DBHandleProvider::GetInst(conn.second)
-              .UpdateCache(conn.first, GetPID(), uid_, false, GetLocale());
+    if (conn.second != ConvertUID(uid_))
+      continue;
+
+    CacheProvider provider(conn.second);
+    ret = provider.UpdateCache(conn.first, GetPID(), uid_, false, GetLocale());
     if (ret != PMINFO_R_OK) {
-      LOG(ERROR) << "Failed to update pkginfo cache : " << ret;
+      LOG(ERROR) << "Failed to update pkginfo cache for uid["
+                 << uid_ << "], ret : " << ret;
       break;
     }
   }
-
-  CacheFlag::SetStatus(ret == PMINFO_R_OK ?
-      CacheFlag::Status::PREPARED :
-      CacheFlag::Status::UNPREPARED);
 
   return ret;
 }

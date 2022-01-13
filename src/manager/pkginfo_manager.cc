@@ -120,9 +120,10 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
     LOG(DEBUG) << "No packages meets given condition for user " << uid;
     return PMINFO_R_ENOENT;
   }
-  for (auto& pkginfo : result_list)
+  for (auto& pkginfo : result_list) {
     g_hash_table_insert(packages, reinterpret_cast<gpointer>(pkginfo->package),
                         reinterpret_cast<gpointer>(pkginfo.get()));
+  }
 
   return PMINFO_R_OK;
 }
@@ -186,9 +187,10 @@ extern "C" EXPORT_API int _appinfo_get_applications(uid_t uid,
       std::static_pointer_cast<pcp::AppInfoParcelable>(ptr));
 
   std::vector<std::shared_ptr<application_x>> result_list = return_parcel->ExtractAppInfo();
-  for (auto& app : result_list)
+  for (auto& app : result_list) {
     g_hash_table_insert(packages, reinterpret_cast<gpointer>(app->appid),
         reinterpret_cast<gpointer>(app.get()));
+  }
 
   return PMINFO_R_OK;
 }
