@@ -360,7 +360,8 @@ int DBHandleProvider::UpdateCache(sqlite3* db, pid_t pid, uid_t uid, bool write,
   if (ret == PMINFO_R_OK) {
     for (auto& app : app_list) {
       app->privileges = pkg_map_[app->package].front()->privileges;
-      AddApplication(app->appid, std::move(app));
+      std::string appid = app->appid;
+      AddApplication(std::move(appid), std::move(app));
     }
   }
   released_ = false;
