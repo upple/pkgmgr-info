@@ -32,7 +32,7 @@ namespace pkgmgr_server {
 
 class EXPORT_API PkgRequest {
  public:
-  PkgRequest() = default;
+  PkgRequest();
   PkgRequest(int fd);
   ~PkgRequest();
 
