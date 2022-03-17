@@ -23,7 +23,7 @@ class EXPORT_API SystemLocale {
     virtual void OnChanged(const std::string& locale) = 0;
   };
 
-  static SystemLocale& GetInst();
+  static SystemLocale& GetInst(bool is_online = true);
   const std::string& Get() const;
   void RegisterEvent(IEvent* listener);
   void UnRegisterEvent();
@@ -31,9 +31,10 @@ class EXPORT_API SystemLocale {
  private:
   std::string lang_;
   std::string locale_;
+  bool is_online_;
   IEvent* listener_ = nullptr;
 
-  SystemLocale();
+  SystemLocale(bool is_online);
   ~SystemLocale();
   void SetLocale();
   static void LanChangedCb(keynode_t* node, void* user_data);
