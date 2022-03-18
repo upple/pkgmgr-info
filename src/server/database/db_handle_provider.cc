@@ -343,7 +343,8 @@ int DBHandleProvider::UpdateCache(sqlite3* db, pid_t pid, uid_t uid, bool write,
     g_hash_table_iter_init(&iter, list);
     while (g_hash_table_iter_next(&iter, nullptr, &value)) {
       auto* pkg = reinterpret_cast<package_x*>(value);
-      AddPackage(pkg->package, pkg);
+      std::string pkgid = pkg->package;
+      AddPackage(std::move(pkgid), pkg);
     }
   }
 
