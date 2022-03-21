@@ -12,14 +12,16 @@ constexpr const char DEFAULT_LOCALE[] = "No Locale";
 
 namespace pkgmgr_common {
 
-SystemLocale& SystemLocale::GetInst() {
-  static SystemLocale inst;
+SystemLocale& SystemLocale::GetInst(bool is_online) {
+  static SystemLocale inst(is_online);
 
   return inst;
 }
 
-SystemLocale::SystemLocale() {
-  vconf_notify_key_changed(VCONFKEY_LANGSET, LanChangedCb, this);
+SystemLocale::SystemLocale(bool is_online) : is_online_(is_online) {
+  if (is_online_)
+    vconf_notify_key_changed(VCONFKEY_LANGSET, LanChangedCb, this);
+
   char* lang = vconf_get_str(VCONFKEY_LANGSET);
   lang_ = lang ? std::string(lang) : "";
   free(lang);
@@ -27,7 +29,8 @@ SystemLocale::SystemLocale() {
 }
 
 SystemLocale::~SystemLocale() {
-  vconf_ignore_key_changed(VCONFKEY_LANGSET, LanChangedCb);
+  if (is_online_)
+    vconf_ignore_key_changed(VCONFKEY_LANGSET, LanChangedCb);
 }
 
 void SystemLocale::RegisterEvent(IEvent* listener) {
