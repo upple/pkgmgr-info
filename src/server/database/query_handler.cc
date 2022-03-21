@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "utils/logging.hh"
+#include "db_handle_provider.hh"
 
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
@@ -298,6 +299,7 @@ int QueryHandler::Execute() {
       }
     }
     __free_query_list(queries, args_list);
+    database::DBHandleProvider::GetInst(GetUID()).TrimCache();
     return ret;
   }
   return ret;
