@@ -432,9 +432,12 @@ std::vector<std::shared_ptr<application_x>> DBHandleProvider::GetApplications(
         auto* node = reinterpret_cast<metadata_x*>(it->data);
         if (node->key != nullptr) {
           auto metadata = metadata_map.find(node->key);
-          if (metadata != metadata_map.end() &&
-              strstr(node->value ? node->value : "",
-                  metadata->second.c_str()) != nullptr) {
+          if (metadata == metadata_map.end())
+            continue;
+
+          if (metadata->second.empty() ||
+              strcmp(node->value ? node->value : "",
+                  metadata->second.c_str()) == 0) {
             pass = true;
             break;
           }
