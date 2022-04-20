@@ -15,7 +15,8 @@ namespace request_handler {
 
 bool CreateCacheRequestHandler::HandleRequest(unsigned char* data, int size,
                                             const std::string& locale) {
-  psd::CacheDBHandler db(GetUID(), GetPID());
+  // TODO(ilho159.kim) need to get logined user id
+  psd::CacheDBHandler db(5001, GetPID());
   db.SetLocale(locale);
 
   int ret = db.Execute();

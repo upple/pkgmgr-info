@@ -24,7 +24,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "cache_provider.hh"
+#include "cache_flag.hh"
 #include "create_cache_request.hh"
 #include "cynara_checker.hh"
 #include "pkg_request.hh"
@@ -38,26 +38,6 @@
 #undef LOG_TAG
 #endif
 #define LOG_TAG "PKGMGR_INFO"
-
-namespace {
-
-uid_t globaluser_uid = -1;
-
-uid_t GetGlobalUID() {
-  if (globaluser_uid == (uid_t)-1)
-    globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
-
-  return globaluser_uid;
-}
-
-uid_t ConvertUID(uid_t uid) {
-  if (uid < REGULAR_USER)
-    return GetGlobalUID();
-  else
-    return uid;
-}
-
-}  // namespace
 
 namespace pkgmgr_server {
 namespace {
@@ -114,26 +94,15 @@ int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
   }
 
   auto req = std::make_shared<PkgRequest>(client_fd);
-  if (!req->ReceiveData())
-    return G_SOURCE_CONTINUE;
-
-  pkgmgr_server::database::CacheProvider provider(req->GetSenderUID());
-  if (provider.IsCachePreparationNecessary()) {
-    runner->QueueRequest(
-        std::make_shared<CreateCacheRequest>(req->GetSenderUID()));
-  }
-
-  if (ConvertUID(req->GetSenderUID()) != GetGlobalUID()) {
-    pkgmgr_server::database::CacheProvider global_provider(GetGlobalUID());
-    if (global_provider.IsCachePreparationNecessary()) {
+  if (req->ReceiveData()) {
+    pkgmgr_common::ReqType type = req->GetRequestType();
+    if (CacheFlag::SetPreparing()) {
       runner->QueueRequest(
-          std::make_shared<CreateCacheRequest>(GetGlobalUID()));
+          std::make_shared<CreateCacheRequest>(req->GetSenderUID()));
     }
+    std::vector<std::string>&& privileges = GetPrivileges(type);
+    CynaraChecker::GetInst().CheckPrivilege(runner, req, privileges);
   }
-
-  pkgmgr_common::ReqType type = req->GetRequestType();
-  std::vector<std::string>&& privileges = GetPrivileges(type);
-  CynaraChecker::GetInst().CheckPrivilege(runner, req, privileges);
 
   return G_SOURCE_CONTINUE;
 }

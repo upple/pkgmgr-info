@@ -21,7 +21,6 @@
 
 #include "utils/logging.hh"
 #include "db_handle_provider.hh"
-#include "cache_provider.hh"
 
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
@@ -300,8 +299,7 @@ int QueryHandler::Execute() {
       }
     }
     __free_query_list(queries, args_list);
-    CacheProvider(GetUID()).ReleaseCache();
-
+    database::DBHandleProvider::GetInst(GetUID()).TrimCache();
     return ret;
   }
   return ret;
