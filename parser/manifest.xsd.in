@@ -28,6 +28,7 @@
         <xs:element ref="packages:trust-anchor"/>
         <xs:element ref="packages:component-based-application"/>
         <xs:element ref="packages:dependencies"/>
+        <xs:element ref="packages:light-user"/>
         <xs:any minOccurs="0" maxOccurs="unbounded" namespace="##any" processContents="lax"/>
       </xs:choice>
       <xs:attribute name="storeclient-id" type="xs:string"/>
@@ -457,6 +458,12 @@
           </xs:complexType>
         </xs:element>
       </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="light-user">
+    <xs:complexType>
+      <xs:attribute name="switch-mode" use="required" type="xs:string"/>
+      <xs:anyAttribute namespace="##any" processContents="lax"/>
     </xs:complexType>
   </xs:element>
 </xs:schema>

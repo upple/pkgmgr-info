@@ -448,6 +448,7 @@ package_x* GetTestPackage(std::string pkgid) {
   package->use_system_certs = strdup("test_use_system_certs");
   package->res_type = strdup("test_res_type");
   package->res_version = strdup("test_res_version");
+  package->light_user_switch_mode = strdup("default");
 
   icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
   icon->text = strdup("test_text");
@@ -660,6 +661,7 @@ bool IsEqualPackage(package_x* packageA, package_x* packageB) {
   STR_EQ(packageA->tep_name, packageB->tep_name);
   STR_EQ(packageA->zip_mount_file, packageB->zip_mount_file);
   STR_EQ(packageA->external_path, packageB->external_path);
+  STR_EQ(packageA->light_user_switch_mode, packageB->light_user_switch_mode);
 
   INT_EQ(g_list_length(packageA->icon), g_list_length(packageB->icon));
   for (GList* a = packageA->icon, *b = packageB->icon;

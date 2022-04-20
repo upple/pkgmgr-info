@@ -500,7 +500,7 @@ int _appinfo_get_applications(sqlite3* db, uid_t db_uid, uid_t uid,
       "ai.app_zip_mount_file, ai.component_type, ai.package, "
       "ai.app_package_system, ai.app_removable, "
       "ai.app_package_installed_time, ai.app_support_mode, "
-      "ai.app_support_ambient, ai.app_setup_appid";
+      "ai.app_support_ambient, ai.app_setup_appid, ai.light_user_switch_mode";
   static const char query_uid_info[] =
       ", ui.is_disabled, ui.is_splash_screen_enabled";
   static const char query_label[] =
@@ -647,6 +647,7 @@ int _appinfo_get_applications(sqlite3* db, uid_t db_uid, uid_t uid,
       _save_column_str(stmt, idx++, &info->support_mode);
       _save_column_str(stmt, idx++, &info->support_ambient);
       _save_column_str(stmt, idx++, &info->setup_appid);
+      _save_column_str(stmt, idx++, &info->light_user_switch_mode);
       info->background_category = __get_background_category(
             bg_category_str);
       free(bg_category_str);

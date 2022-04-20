@@ -925,6 +925,25 @@ API int pkgmgrinfo_pkginfo_get_res_version(pkgmgrinfo_pkginfo_h handle,
 	return PMINFO_R_OK;
 }
 
+API int pkgmgrinfo_pkginfo_get_light_user_switch_mode(pkgmgrinfo_pkginfo_h handle, char **mode)
+{
+	pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
+
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
+	retvm_if(mode == NULL, PMINFO_R_EINVAL,
+			"Argument supplied to hold return value is NULL\n");
+
+	if (info->pkg_info == NULL)
+		return PMINFO_R_ERROR;
+
+	if (info->pkg_info->light_user_switch_mode == NULL)
+		return PMINFO_R_ERROR;
+
+	*mode = (char *)info->pkg_info->light_user_switch_mode;
+
+	return PMINFO_R_OK;
+}
+
 API int pkgmgrinfo_pkginfo_get_support_mode(pkgmgrinfo_pkginfo_h handle, int *support_mode)
 {
 	retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");

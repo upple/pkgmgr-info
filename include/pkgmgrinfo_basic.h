@@ -192,6 +192,7 @@ typedef struct application_x {
 	char *package_installed_time; /*installed time after finishing of installation*/
 	char *support_mode; /*attr*/
 	char *locale;	/*no xml part*/
+	char *light_user_switch_mode;	/**< light_user_switch_mode flag, attr, default: "dafault"*/
 	GList *label;	/*element*/
 	GList *icon;	/*element*/
 	GList *image;	/*element*/
@@ -243,6 +244,7 @@ typedef struct package_x {
 	char *res_type;	/**< res type, attr*/
 	char *res_version;	/**< res version, attr*/
 	char *is_disabled; /**< Flag that indicates if the package is disabled or not, no xml part*/
+	char *light_user_switch_mode;	/**< light_user_switch_mode flag, attr, default: "dafault"*/
 	GList *icon;		/**< package icon, element*/
 	GList *label;		/**< package label, element*/
 	GList *author;		/**< package author, element*/

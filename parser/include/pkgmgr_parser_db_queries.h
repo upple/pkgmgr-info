@@ -48,7 +48,8 @@
 	"  csc_path TEXT,\n" \
 	"  package_support_mode TEXT,\n" \
 	"  package_support_disable TEXT NOT NULL DEFAULT 'false',\n" \
-	"  package_disable TEXT NOT NULL DEFAULT 'false')"
+	"  package_disable TEXT NOT NULL DEFAULT 'false',\n" \
+	"  light_user_switch_mode TEXT NOT NULL DEFAULT 'default')"
 
 #define QUERY_CREATE_TABLE_PACKAGE_LOCALIZED_INFO \
 	"CREATE TABLE IF NOT EXISTS package_localized_info (\n" \
@@ -138,6 +139,7 @@
 	"  app_splash_screen_display TEXT NOT NULL DEFAULT 'true',\n" \
 	"  app_external_path TEXT,\n" \
 	"  app_setup_appid TEXT,\n" \
+	"  light_user_switch_mode TEXT NOT NULL DEFAULT 'default',\n" \
 	"  FOREIGN KEY(package)\n" \
 	"  REFERENCES package_info(package) ON DELETE CASCADE)"
 

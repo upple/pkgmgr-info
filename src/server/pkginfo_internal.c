@@ -484,7 +484,8 @@ static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 		"pi.storeclient_id, pi.mainapp_id, pi.package_url, pi.root_path, "
 		"pi.csc_path, pi.package_nodisplay, pi.package_api_version, "
 		"pi.package_support_disable, pi.package_tep_name, "
-		"pi.package_zip_mount_file, pi.package_support_mode, pi.package_disable";
+		"pi.package_zip_mount_file, pi.package_support_mode, pi.package_disable, "
+		"pi.light_user_switch_mode";
 	static const char query_author[] =
 		", pi.author_name, pi.author_email, pi.author_href";
 	static const char query_label[] =
@@ -616,6 +617,7 @@ static int _pkginfo_get_packages(sqlite3 *db, uid_t uid, const char *locale,
 			_save_column_str(stmt, idx++, &info->zip_mount_file);
 			_save_column_str(stmt, idx++, &info->support_mode);
 			_save_column_str(stmt, idx++, &info->is_disabled);
+			_save_column_str(stmt, idx++, &info->light_user_switch_mode);
 		}
 
 		info->for_all_users =
@@ -2299,7 +2301,7 @@ static int __insert_application_info(sqlite3 *db, manifest_x *mfx)
 		"  app_effective_appid, app_splash_screen_display,"
 		"  app_package_system, app_removable,"
 		"  app_package_installed_time, app_support_ambient,"
-		"  app_external_path, app_setup_appid) "
+		"  app_external_path, app_setup_appid, light_user_switch_mode) "
 		"VALUES (?, ?, "
 		"  ?, LOWER(?), ?, LOWER(?), LOWER(?),"
 		"  LOWER(?), LOWER(?), ?,"
@@ -2315,7 +2317,7 @@ static int __insert_application_info(sqlite3 *db, manifest_x *mfx)
 		"  ?, LOWER(?),"
 		"  LOWER(?), LOWER(?),"
 		"  ?, LOWER(?),"
-		"  ?, ?)";
+		"  ?, ?, ?)";
 	int ret;
 	sqlite3_stmt *stmt;
 	int idx;
@@ -2394,6 +2396,7 @@ static int __insert_application_info(sqlite3 *db, manifest_x *mfx)
 				__get_bool(app->support_ambient, false));
 		__BIND_TEXT(db, stmt, idx++, mfx->external_path);
 		__BIND_TEXT(db, stmt, idx++, app->setup_appid);
+		__BIND_TEXT(db, stmt, idx++, mfx->light_user_switch_mode);
 
 		ret = sqlite3_step(stmt);
 		if (ret != SQLITE_DONE) {
@@ -2548,7 +2551,8 @@ static int __insert_package_info(sqlite3 *db, manifest_x *mfx)
 		"  package_system, author_name, author_email, author_href,"
 		"  installed_time, installed_storage, storeclient_id,"
 		"  mainapp_id, package_url, root_path, external_path,"
-		"  csc_path, package_support_mode, package_support_disable) "
+		"  csc_path, package_support_mode, package_support_disable,"
+		"  light_user_switch_mode)"
 		"VALUES (?, ?,"
 		"  ?, ?, ?,"
 		"  ?, ?, ?,"
@@ -2557,7 +2561,7 @@ static int __insert_package_info(sqlite3 *db, manifest_x *mfx)
 		"  LOWER(?), ?, ?, ?,"
 		"  ?, ?, ?,"
 		"  ?, ?, ?, ?,"
-		"  ?, ?, LOWER(?))";
+		"  ?, ?, LOWER(?), ?)";
 	int ret;
 	sqlite3_stmt *stmt;
 	int idx = 1;
@@ -2606,6 +2610,7 @@ static int __insert_package_info(sqlite3 *db, manifest_x *mfx)
 	__BIND_TEXT(db, stmt, idx++,
 			mfx->support_mode ? mfx->support_mode : "0");
 	__BIND_TEXT(db, stmt, idx++, __get_bool(mfx->support_disable, false));
+	__BIND_TEXT(db, stmt, idx++, mfx->light_user_switch_mode);
 
 	ret = sqlite3_step(stmt);
 	if (ret != SQLITE_DONE) {

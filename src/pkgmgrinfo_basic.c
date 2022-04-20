@@ -444,6 +444,8 @@ static void __ps_free_application(gpointer data)
 		free((void *)application->setup_appid);
 	if (application->locale)
 		free((void *)application->locale);
+	if (application->light_user_switch_mode)
+		free((void *)application->light_user_switch_mode);
 
 	/*Free Label*/
 	g_list_free_full(application->label, __ps_free_label);
@@ -555,6 +557,8 @@ API void pkgmgrinfo_basic_free_package(package_x *package)
 		free((void *)package->res_version);
 	if (package->is_disabled)
 		free((void *)package->is_disabled);
+	if (package->light_user_switch_mode)
+		free((void *)package->light_user_switch_mode);
 
 	/*Free Icon*/
 	g_list_free_full(package->icon, __ps_free_icon);
