@@ -6,7 +6,7 @@ After=systemd-tmpfiles-setup.service pkgmgr-info.socket
 
 [Service]
 SmackProcessLabel=System
-Capabilities=cap_dac_override=i
+Capabilities=cap_dac_override,cap_sys_nice=i
 SecureBits=keep-caps
 ExecStart=/usr/bin/pkginfo-server
 Type=notify

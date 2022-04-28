@@ -46,6 +46,54 @@
 
 namespace pkgmgr_server {
 
+WorkerThread::Scheduler::Scheduler(pid_t tid) : tid_(tid) {
+  Get(&policy_, &param_);
+}
+
+void WorkerThread::Scheduler::ChangePolicy() {
+  struct sched_param param = { 0, };
+  param.sched_priority = 1;
+  if (Set(SCHED_RR, &param) != 0)
+    return;
+
+  int policy = -1;
+  Get(&policy, &param);
+  LOG(WARNING) << "Current policy: " << policy << ", priority: "
+               << param.sched_priority;
+}
+
+void WorkerThread::Scheduler::ResetPolicy() {
+  if (Set(policy_, &param_) != 0)
+    return;
+
+  struct sched_param param = { 0, };
+  int policy = -1;
+  Get(&policy, &param);
+  LOG(WARNING) << "Current policy: " << policy << ", priority: "
+               << param.sched_priority;
+}
+
+void WorkerThread::Scheduler::Get(int* policy, struct sched_param* param) {
+  if (sched_getparam(tid_, param) != 0)
+    LOG(ERROR) << "sched_getparam() is failed. errno: " << errno;
+
+  *policy = sched_getscheduler(tid_);
+  if (*policy < 0)
+    LOG(ERROR) << "sched_getscheduler() is failed. errno: " << errno;
+}
+
+int WorkerThread::Scheduler::Set(int policy, struct sched_param* param) {
+  if (sched_setscheduler(tid_, policy, param) != 0) {
+    LOG(ERROR) << "sched_setscheduler() is failed. policy: " << policy
+               << ", errno: " << errno;
+    return -1;
+  }
+
+  LOG(WARNING) << "policy: " << policy << ", sched_priority: "
+               << param->sched_priority;
+  return 0;
+}
+
 WorkerThread::WorkerThread(unsigned int num) : stop_all_(false) {
   threads_.reserve(num);
   for (unsigned int i = 0; i < num; ++i)
@@ -95,6 +143,9 @@ void WorkerThread::Run() {
   handler[pkgmgr_common::ReqType::CREATE_CACHE].reset(
       new request_handler::CreateCacheRequestHandler());
 
+  std::unique_ptr<WorkerThread::Scheduler> scheduler(
+      new WorkerThread::Scheduler(gettid()));
+
   LOG(DEBUG) << "Initialize request handlers";
   while (true) {
     std::shared_ptr<PkgRequest> req;
@@ -119,6 +170,9 @@ void WorkerThread::Run() {
     }
 
     try {
+      if (type == pkgmgr_common::ReqType::CREATE_CACHE)
+        scheduler->ChangePolicy();
+
       handler[type]->SetPID(req->GetSenderPID());
       if (!handler[type]->HandleRequest(req->GetData(), req->GetSize(),
                                         locale_.GetObject()))
@@ -127,11 +181,15 @@ void WorkerThread::Run() {
       LOG(ERROR) << "Exception occurred: " << err.what()
           << ", pid: " << req->GetSenderPID();
       SendError(req);
+      if (type == pkgmgr_common::ReqType::CREATE_CACHE)
+        scheduler->ResetPolicy();
 
       continue;
     } catch (...) {
       LOG(ERROR) << "Exception occurred pid: " << req->GetSenderPID();
       SendError(req);
+      if (type == pkgmgr_common::ReqType::CREATE_CACHE)
+        scheduler->ResetPolicy();
 
       continue;
     }
@@ -141,34 +199,37 @@ void WorkerThread::Run() {
       LOG(ERROR) << "Failed to send response pid: " << req->GetSenderPID();
       continue;
     }
+
+    if (type == pkgmgr_common::ReqType::CREATE_CACHE)
+      scheduler->ResetPolicy();
+
     LOG(WARNING) << "Success response pid: " <<  req->GetSenderPID();
   }
 }
 
 void WorkerThread::SetMemoryTrimTimer() {
-  static guint timer = 0;
-  if (timer > 0)
-    g_source_remove(timer);
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  if (timer_ > 0)
+    g_source_remove(timer_);
 
-  timer = g_timeout_add_seconds_full(G_PRIORITY_LOW, 3,
-      TrimMemory, &timer, NULL);
+  timer_ = g_timeout_add_seconds_full(G_PRIORITY_LOW, 10,
+      TrimMemory, this, NULL);
 }
 
 gboolean WorkerThread::TrimMemory(void* data) {
   LOG(DEBUG) << "Trim memory";
-  guint* timer = static_cast<guint*>(data);
-  sqlite3_release_memory(-1);
-  malloc_trim(0);
-  *timer = 0;
+  auto* h = static_cast<WorkerThread*>(data);
+  {
+    std::lock_guard<std::recursive_mutex> lock(h->mutex_);
+    h->timer_ = 0;
+  }
 
   if (database::DBHandleProvider::IsCrashedWriteRequest())
-    database::DBHandleProvider::
-        GetInst(getuid()).UnsetMemoryMode(getpid());
+    database::DBHandleProvider::GetInst(getuid()).UnsetMemoryMode(getpid());
 
-  database::DBHandleProvider::
-        GetInst(getuid()).TrimCache();
-
-  return false;
+  sqlite3_release_memory(-1);
+  malloc_trim(0);
+  return G_SOURCE_REMOVE;
 }
 
 std::shared_ptr<PkgRequest> WorkerThread::PopQueue() {

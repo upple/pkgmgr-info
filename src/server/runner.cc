@@ -69,6 +69,10 @@ Runner::Runner(unsigned int thread_num) {
   sid_ = g_unix_fd_add(server_->GetFd(), condition, OnReceiveRequest, this);
   pkgmgr_common::SystemLocale::GetInst().RegisterEvent(this);
   thread_pool_->SetLocale(pkgmgr_common::SystemLocale::GetInst().Get());
+
+  QueueRequest(
+      std::make_shared<CreateCacheRequest>(
+          tzplatform_getuid(TZ_SYS_DEFAULT_USER)));
   LOGI("Start Runner");
 }
 

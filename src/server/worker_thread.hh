@@ -18,6 +18,8 @@
 #define SERVER_WORKER_THREAD_HH_
 
 #include <glib-2.0/glib.h>
+#include <sched.h>
+#include <sys/types.h>
 
 #include <condition_variable>
 #include <memory>
@@ -46,9 +48,27 @@ class EXPORT_API WorkerThread {
  private:
   void Run();
   void SendError(std::shared_ptr<PkgRequest> req);
-  static void SetMemoryTrimTimer();
+  void SetMemoryTrimTimer();
   static gboolean TrimMemory(void* data);
   std::shared_ptr<PkgRequest> PopQueue();
+
+ private:
+  class Scheduler {
+   public:
+    Scheduler(pid_t tid);
+
+    void ChangePolicy();
+    void ResetPolicy();
+
+   private:
+    void Get(int* policy, struct sched_param* param);
+    int Set(int policy, struct sched_param* param);
+
+   private:
+    pid_t tid_;
+    int policy_ = 0;
+    struct sched_param param_ = { 0, };
+  };
 
  private:
   bool stop_all_;
@@ -57,6 +77,8 @@ class EXPORT_API WorkerThread {
   std::vector<std::thread> threads_;
   std::mutex lock_;
   std::condition_variable cv_;
+  std::recursive_mutex mutex_;
+  guint timer_ = 0;
 };
 
 }  // namespace pkgmgr_server
