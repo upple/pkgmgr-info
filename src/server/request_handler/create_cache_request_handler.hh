@@ -19,12 +19,37 @@ namespace request_handler {
 
 class EXPORT_API CreateCacheRequestHandler : public AbstractRequestHandler {
  public:
+  CreateCacheRequestHandler();
   bool HandleRequest(unsigned char* data, int size,
       const std::string& locale) override;
   std::vector<uint8_t> ExtractResult() override;
 
+  void PreExec() override;
+  void PostExec() override;
+
+ private:
+  class Scheduler {
+   public:
+    explicit Scheduler(pid_t tid);
+
+    void ChangePolicy();
+    void ResetPolicy();
+
+   private:
+    void Get(int* policy, struct sched_param* param);
+    int Set(int policy, struct sched_param* param);
+
+   private:
+    pid_t tid_;
+    int policy_ = 0;
+    struct sched_param param_ = {
+        0,
+    };
+  };
+
  private:
   std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> result_;
+  Scheduler scheduler_;
 };
 
 }  // namespace request_handler

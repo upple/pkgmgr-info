@@ -40,35 +40,17 @@ namespace pkgmgr_server {
 
 class EXPORT_API WorkerThread {
  public:
-  WorkerThread(unsigned int num);
+  explicit WorkerThread(unsigned int num);
   ~WorkerThread();
   bool PushQueue(std::shared_ptr<PkgRequest> req);
   void SetLocale(std::string locale);
 
  private:
   void Run();
-  void SendError(std::shared_ptr<PkgRequest> req);
+  void SendError(const std::shared_ptr<PkgRequest>& req);
   void SetMemoryTrimTimer();
   static gboolean TrimMemory(void* data);
   std::shared_ptr<PkgRequest> PopQueue();
-
- private:
-  class Scheduler {
-   public:
-    Scheduler(pid_t tid);
-
-    void ChangePolicy();
-    void ResetPolicy();
-
-   private:
-    void Get(int* policy, struct sched_param* param);
-    int Set(int policy, struct sched_param* param);
-
-   private:
-    pid_t tid_;
-    int policy_ = 0;
-    struct sched_param param_ = { 0, };
-  };
 
  private:
   bool stop_all_;
