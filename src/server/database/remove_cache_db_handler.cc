@@ -28,6 +28,7 @@ int RemoveCacheDBHandler::Execute() {
   std::unique_lock<std::shared_timed_mutex> u(lock_);
 
   database::DBHandleProvider::GetInst(GetUID()).UnsetMemoryMode(GetPID());
+  database::DBHandleProvider::GetInst(GetUID()).TrimCache();
 
   return PMINFO_R_OK;
 }
