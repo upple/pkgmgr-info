@@ -19,5 +19,11 @@ pid_t AbstractRequestHandler::GetPID() {
   return pid_;
 }
 
+void AbstractRequestHandler::PreExec() {
+}
+
+void AbstractRequestHandler::PostExec() {
+}
+
 }  // namespace request_handler
 }  // namespace pkgmgr_server

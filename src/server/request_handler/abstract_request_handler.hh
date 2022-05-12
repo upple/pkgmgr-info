@@ -26,6 +26,8 @@ class EXPORT_API AbstractRequestHandler {
 
   virtual std::vector<uint8_t> ExtractResult() = 0;
 
+  virtual void PreExec();
+  virtual void PostExec();
   void SetPID(pid_t pid);
 
  protected:
