@@ -72,8 +72,7 @@ CreateCacheRequestHandler::CreateCacheRequestHandler(): scheduler_(gettid()) {
 
 bool CreateCacheRequestHandler::HandleRequest(unsigned char* data, int size,
                                             const std::string& locale) {
-  // TODO(ilho159.kim) need to get logined user id
-  psd::CacheDBHandler db(5001, GetPID());
+  psd::CacheDBHandler db(GetUID(), GetPID());
   db.SetLocale(locale);
 
   int ret = db.Execute();

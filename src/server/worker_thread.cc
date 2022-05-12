@@ -17,7 +17,10 @@
 #include "worker_thread.hh"
 
 #include <sqlite3.h>
+#include <sys/types.h>
 #include <malloc.h>
+
+#include <tzplatform_config.h>
 
 #include "abstract_parcelable.hh"
 #include "request_handler_factory.hh"
@@ -34,6 +37,26 @@
 #ifndef SQLITE_ENABLE_MEMORY_MANAGEMENT
 #define SQLITE_ENABLE_MEMORY_MANAGEMENT
 #endif
+
+namespace {
+
+uid_t globaluser_uid = -1;
+
+uid_t GetGlobalUID() {
+  if (globaluser_uid == (uid_t)-1)
+    globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
+
+  return globaluser_uid;
+}
+
+uid_t ConvertUID(uid_t uid) {
+  if (uid < REGULAR_USER)
+    return GetGlobalUID();
+  else
+    return uid;
+}
+
+}  // namespace
 
 namespace pkgmgr_server {
 
@@ -91,7 +114,7 @@ void WorkerThread::Run() {
 
     try {
       handler->PreExec();
-
+      handler->SetUID(ConvertUID(req->GetSenderUID()));
       handler->SetPID(req->GetSenderPID());
       if (!handler->HandleRequest(req->GetData(), req->GetSize(),
           locale_.GetObject()))
