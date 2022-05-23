@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Samsung Electronics Co., Ltd All Rights Reserved
+ * Copyright (c) 2021 - 2022 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,6 +27,20 @@ namespace database {
 FilterCheckerProvider::FilterCheckerProvider() {
   pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_ID] =
       std::make_unique<PkgIdPkgFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_TYPE] =
+      std::make_unique<PkgTypePkgFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_VERSION] =
+      std::make_unique<VersionPkgFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_INSTALL_LOCATION] =
+      std::make_unique<InstallLocationPkgFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_INSTALLED_STORAGE] =
+      std::make_unique<InstalledStorageFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_AUTHOR_NAME] =
+      std::make_unique<AuthorNamePkgFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_AUTHOR_EMAIL] =
+      std::make_unique<AuthorEmailPkgFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_AUTHOR_HREF] =
+      std::make_unique<AuthorHrefPkgFilterChecker>();
   pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_PRIVILEGE] =
       std::make_unique<PrivilegePkgFilterChecker>();
   pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_REMOVABLE] =
@@ -39,6 +53,20 @@ FilterCheckerProvider::FilterCheckerProvider() {
       std::make_unique<ResTypePkgFilterChecker>();
   pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_CHECK_STORAGE] =
       std::make_unique<CheckStoragePkgFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_SIZE] =
+      std::make_unique<PkgSizePkgFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_READONLY] =
+      std::make_unique<ReadOnlyPkgFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_UPDATE] =
+      std::make_unique<UpdatePkgFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_APPSETTING] =
+      std::make_unique<AppSettingPkgFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_NODISPLAY_SETTING] =
+      std::make_unique<NoDisplayPkgFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_SUPPORT_DISABLE] =
+      std::make_unique<SupportDisablePkgFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_SYSTEM] =
+      std::make_unique<SystemPkgFilterChecker>();
 
   app_checker_map_[E_PMINFO_APPINFO_PROP_APP_ID] =
       std::make_unique<AppIdAppFilterChecker>();
@@ -64,6 +92,34 @@ FilterCheckerProvider::FilterCheckerProvider() {
       std::make_unique<AppDisableAppFilterChecker>();
   app_checker_map_[E_PMINFO_APPINFO_PROP_PKG_DISABLE] =
       std::make_unique<PkgDisableAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_ICON] =
+      std::make_unique<IconAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_URI] =
+      std::make_unique<URIAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_MIME] =
+      std::make_unique<MimeAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_MULTIPLE] =
+      std::make_unique<MultipleAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_ONBOOT] =
+      std::make_unique<OnBootAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_AUTORESTART] =
+      std::make_unique<AutoRestartAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_TASKMANAGE] =
+      std::make_unique<TaskManageAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_HWACCELERATION] =
+      std::make_unique<HWAccelerationAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_SCREENREADER] =
+      std::make_unique<ScreenReaderAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_LAUNCHCONDITION] =
+      std::make_unique<LaunchConditionAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_UI_GADGET] =
+      std::make_unique<UIGadgetAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_SUPPORT_DISABLE] =
+      std::make_unique<SupportDisableAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_SUPPORT_MODE] =
+      std::make_unique<SupportModeAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_CHECK_STORAGE] =
+      std::make_unique<CheckStorageAppFilterChecker>();
 
   default_pkg_checker = std::make_unique<DefaultPkgFilterChecker>();
   default_app_checker = std::make_unique<DefaultAppFilterChecker>();
