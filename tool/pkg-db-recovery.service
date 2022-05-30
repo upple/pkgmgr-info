@@ -8,7 +8,9 @@ After=systemd-tmpfiles-setup.service local-fs.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-SmackProcessLabel=System
+SmackProcessLabel=System::Privileged
+Capabilities=cap_chown,cap_dac_override,cap_fowner,cap_mac_override=i
+SecureBits=keep-caps
 ExecStart=/usr/bin/pkg-db-recovery
 
 [Install]
