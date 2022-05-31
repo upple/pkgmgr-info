@@ -61,6 +61,7 @@ int AbstractSocket::SendData(const void* buf, unsigned int size) {
 
 int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
   bool is_blocking = true;
+  int retry_count = 20;
 
   if (fcntl(fd_, F_GETFL, 0) & O_NONBLOCK)
     is_blocking = false;
@@ -82,7 +83,14 @@ int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
           return -errno;
         }
 
-        continue;
+        if (retry_count > 0) {
+          LOG(WARNING) << "Fail to receive data from "
+              << "non-blocking socket retry count : " << retry_count
+              << " left byte : " << left << " receive byte : " << recv_byte;
+          usleep(100 * 1000);
+          retry_count--;
+          continue;
+        }
       }
 
       LOG(ERROR) << "recv() is failed. fd: " << fd_ << ", errno: " << errno;
