@@ -31,12 +31,13 @@ namespace pkgmgr_server {
 class EXPORT_API CreateCacheRequest : public PkgRequest {
  public:
   CreateCacheRequest(uid_t uid) : uid_(uid) {}
-  unsigned char* GetData() override;
+  const unsigned char* GetData() override;
   int GetSize() override;
   pid_t GetSenderPID() override;
   uid_t GetSenderUID() override;
   pkgmgr_common::ReqType GetRequestType() override;
   bool SendData(unsigned char* data, int size) override;
+  bool GetPrivilegeChecked() override;
 
  private:
   uid_t uid_;

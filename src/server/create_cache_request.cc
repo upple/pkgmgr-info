@@ -21,7 +21,7 @@
 
 namespace pkgmgr_server {
 
-unsigned char* CreateCacheRequest::GetData() {
+const unsigned char* CreateCacheRequest::GetData() {
   return nullptr;
 }
 
@@ -42,6 +42,10 @@ pkgmgr_common::ReqType CreateCacheRequest::GetRequestType() {
 }
 
 bool CreateCacheRequest::SendData(unsigned char* data, int size) {
+  return true;
+}
+
+bool CreateCacheRequest::GetPrivilegeChecked() {
   return true;
 }
 

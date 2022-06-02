@@ -45,33 +45,36 @@ bool PkgInfoClient::SendRequest() {
     return false;
   }
 
+  tizen_base::Parcel p;
+  p.WriteParcelable(*parcel_.get());
+  const auto& raw = p.GetRaw();
+  int len = raw.size();
+
   // CREATE_DB request type need to be executed directly by the caller
   if (req_type_ == pkgmgr_common::ReqType::CREATE_DB) {
     is_offline_ = true;
-    return RequestHandlerDirectAccess();
+    return RequestHandlerDirectAccess(p.GetRaw());
   }
 
   if (!check_server.IsReady()) {
     LOG(WARNING) << "Server is not ready, try to direct access";
     is_offline_ = true;
-    return RequestHandlerDirectAccess();
+    return RequestHandlerDirectAccess(p.GetRaw());
   }
+
+  LOG(WARNING) << "Try to send request, Request type: "
+      << pkgmgr_common::ReqTypeToString(req_type_);
 
   if (!socket_->Connect()) {
     LOG(ERROR) << "Failed to connect client socket, try to direct access";
     is_offline_ = true;
-    return RequestHandlerDirectAccess();
+    return RequestHandlerDirectAccess(p.GetRaw());
   }
 
   if (socket_->SendData(&req_type_, sizeof(req_type_)) != 0) {
     LOG(ERROR) << "fail to send data";
     return false;
   }
-
-  tizen_base::Parcel p;
-  p.WriteParcelable(*parcel_.get());
-  const auto& raw = p.GetRaw();
-  int len = raw.size();
 
   if (socket_->SendData(&len, sizeof(len)) != 0) {
     LOG(ERROR) << "fail to send data";
@@ -121,13 +124,10 @@ PkgInfoClient::GetResultParcel() {
   return res;
 }
 
-bool PkgInfoClient::RequestHandlerDirectAccess() {
-  tizen_base::Parcel p;
-  p.WriteParcelable(*parcel_.get());
-  std::vector<uint8_t> raw = p.GetRaw();
-
+bool PkgInfoClient::RequestHandlerDirectAccess(
+    const std::vector<uint8_t>& raw) {
   static void* handle = nullptr;
-  static void* (*dl_func)(int, unsigned char*, int, const char *);
+  static void* (*dl_func)(int, const unsigned char*, int, const char *);
 
   if (handle == nullptr) {
     handle = dlopen(LIBPKGMGR_INFO, RTLD_GLOBAL | RTLD_LAZY);
@@ -137,7 +137,7 @@ bool PkgInfoClient::RequestHandlerDirectAccess() {
       return false;
     }
     dl_func = reinterpret_cast<void* (*)(
-        int, unsigned char*, int, const char *)>(
+        int, const unsigned char*, int, const char *)>(
             dlsym(handle, DIRECT_ACCESS_FUNC));
     if (dl_func == nullptr) {
       LOG(ERROR) << "cannot find " << DIRECT_ACCESS_FUNC << " symbol in "

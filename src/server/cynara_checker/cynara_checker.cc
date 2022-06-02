@@ -50,7 +50,7 @@ CynaraChecker& CynaraChecker::GetInst() {
 
 void CynaraChecker::ReplyCb(cynara_check_id id, cynara_async_call_cause cause,
     int resp, void* data) {
-  auto runner = static_cast<Runner*>(data);
+  auto worker_thread = static_cast<WorkerThread*>(data);
   auto& inst = CynaraChecker::GetInst();
   switch (cause) {
   case CYNARA_CALL_CAUSE_ANSWER: {
@@ -64,7 +64,8 @@ void CynaraChecker::ReplyCb(cynara_check_id id, cynara_async_call_cause cause,
     }
 
     LOG(DEBUG) << "Allowed request";
-    runner->QueueRequest(it->second);
+    it->second->SetPrivilegeChecked(true);
+    worker_thread->PushQueue(it->second);
     inst.cynara_id_map_.erase(it);
 
     break;
@@ -112,21 +113,21 @@ void CynaraChecker::StatusCb(int old_fd, int new_fd,
   }
 }
 
-void CynaraChecker::CheckPrivilege(Runner* runner,
+bool CynaraChecker::CheckPrivilege(WorkerThread* worker_thread,
     const std::shared_ptr<PkgRequest>& req,
     const std::vector<std::string>& privileges) {
   if (privileges.empty() || req->GetSenderUID() < REGULAR_USER) {
     LOG(DEBUG) << "Allowed request";
-    runner->QueueRequest(req);
-    return;
+    return true;
   }
 
+  std::unique_lock<std::mutex> u(lock_);
   int ret;
   if (cynara_ == nullptr) {
     ret = cynara_async_initialize(&cynara_, nullptr, StatusCb, nullptr);
     if (ret != CYNARA_API_SUCCESS) {
       LOG(ERROR) << "Failed to initialize cynara_";
-      return;
+      return false;
     }
   }
 
@@ -135,7 +136,7 @@ void CynaraChecker::CheckPrivilege(Runner* runner,
       &smack_label);
   if (ret != CYNARA_API_SUCCESS) {
     LOG(ERROR) << "Failed to get smack label";
-    return;
+    return false;
   }
 
   std::unique_ptr<char, decltype(std::free)*> lblPtr(smack_label, std::free);
@@ -143,7 +144,7 @@ void CynaraChecker::CheckPrivilege(Runner* runner,
   if (session == nullptr) {
     LOG(ERROR) << "Failed to get client session for pid:"
         << req->GetSenderPID();
-    return;
+    return false;
   }
 
   std::unique_ptr<char, decltype(std::free)*> sessPtr(session, std::free);
@@ -152,12 +153,14 @@ void CynaraChecker::CheckPrivilege(Runner* runner,
   for (auto& priv : privileges) {
     ret = cynara_async_create_request(cynara_, smack_label, session,
         std::to_string(req->GetSenderUID()).c_str(), priv.c_str(),
-        &id, ReplyCb, runner);
+        &id, ReplyCb, worker_thread);
     if (check == false) {
       cynara_id_map_[id] = req;
       check = true;
     }
   }
+
+  return false;
 }
 
 }  // namespace pkgmgr_server

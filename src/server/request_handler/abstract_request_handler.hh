@@ -21,7 +21,7 @@ namespace request_handler {
 class EXPORT_API AbstractRequestHandler {
  public:
   virtual ~AbstractRequestHandler() = default;
-  virtual bool HandleRequest(unsigned char* data, int size,
+  virtual bool HandleRequest(const unsigned char* data, int size,
       const std::string& locale) = 0;
 
   virtual std::vector<uint8_t> ExtractResult() = 0;

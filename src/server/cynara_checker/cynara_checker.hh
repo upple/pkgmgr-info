@@ -20,12 +20,13 @@
 #include <glib.h>
 #include <cynara-client-async.h>
 
+#include <mutex>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
 #include "pkg_request.hh"
-#include "runner.hh"
+#include "worker_thread.hh"
 
 namespace pkgmgr_server {
 
@@ -38,7 +39,7 @@ class EXPORT_API CynaraChecker {
   static CynaraChecker& GetInst();
   void Init();
   void Fini();
-  void CheckPrivilege(Runner* runner,
+  bool CheckPrivilege(WorkerThread* worker_thread,
       const std::shared_ptr<PkgRequest>& req,
       const std::vector<std::string>& privileges);
 
@@ -55,6 +56,7 @@ class EXPORT_API CynaraChecker {
   cynara_async* cynara_ = nullptr;
   guint cynara_sid_ = 0;
   std::unordered_map<cynara_check_id, std::shared_ptr<PkgRequest>> cynara_id_map_;
+  std::mutex lock_;
 };
 
 }  // namespace pkgmgr_server

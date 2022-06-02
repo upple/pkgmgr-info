@@ -21,8 +21,6 @@
 
 #include <algorithm>
 #include <string>
-#include <unordered_map>
-#include <vector>
 
 #include "cache_flag.hh"
 #include "create_cache_request.hh"
@@ -45,16 +43,6 @@ namespace {
 static const std::string SOCK_PATH = "/run/pkgmgr-info-server";
 const char PRIVILEGE_PACKAGE_MANAGER_ADMIN[] =
     "http://tizen.org/privilege/packagemanager.admin";
-
-std::vector<std::string> GetPrivileges(pkgmgr_common::ReqType type) {
-  std::vector<std::string> ret;
-  if (type == pkgmgr_common::SET_CERT_INFO)
-    ret.emplace_back(PRIVILEGE_PACKAGE_MANAGER_ADMIN);
-  else if (type == pkgmgr_common::SET_PKG_INFO)
-    ret.emplace_back(PRIVILEGE_PACKAGE_MANAGER_ADMIN);
-
-  return ret;
-}
 
 }  // namespace
 
@@ -100,15 +88,12 @@ int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
   }
 
   auto req = std::make_shared<PkgRequest>(client_fd);
-  if (req->ReceiveData()) {
-    pkgmgr_common::ReqType type = req->GetRequestType();
-    if (CacheFlag::SetPreparing()) {
-      runner->QueueRequest(
-          std::make_shared<CreateCacheRequest>(req->GetSenderUID()));
-    }
-    std::vector<std::string>&& privileges = GetPrivileges(type);
-    CynaraChecker::GetInst().CheckPrivilege(runner, req, privileges);
+
+  if (CacheFlag::SetPreparing()) {
+    runner->QueueRequest(
+        std::make_shared<CreateCacheRequest>(req->GetSenderUID()));
   }
+  runner->QueueRequest(std::move(req));
 
   return G_SOURCE_CONTINUE;
 }

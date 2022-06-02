@@ -39,18 +39,21 @@ class EXPORT_API PkgRequest {
   int GetFd();
   bool ReceiveData();
 
-  virtual unsigned char* GetData();
+  virtual const unsigned char* GetData();
   virtual int GetSize();
   virtual pid_t GetSenderPID();
   virtual uid_t GetSenderUID();
   virtual pkgmgr_common::ReqType GetRequestType();
   virtual bool SendData(unsigned char* data, int size);
+  virtual bool GetPrivilegeChecked();
+  virtual void SetPrivilegeChecked(bool cheked);
 
  private:
   std::unique_ptr<pkgmgr_common::socket::DataSocket> socket_;
   unsigned char* data_ = nullptr;
   pkgmgr_common::ReqType request_type_;
   int data_size_;
+  bool privilege_checked_;
 };
 
 }  // namespace pkgmgr_server
