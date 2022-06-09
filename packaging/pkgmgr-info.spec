@@ -72,11 +72,13 @@ Requires:   %{name}-common = %{version}-%{release}
 %description common-devel
 Dev package for libpkgmgr_common
 
+%if 0%{?asan_enabled}
 %package unittests
 Summary:    %{name} unittests binary
 
 %description unittests
 unittest binary
+%endif
 
 %prep
 %setup -q
@@ -91,7 +93,10 @@ export LDFLAGS+=" -lgcov"
 %endif
 
 MAJORVER=`echo %{version} | awk 'BEGIN {FS="."}{print $1}'`
-%cmake . -DFULLVER=%{version} -DMAJORVER=${MAJORVER} -DUNITDIR=%{_unitdir}
+%cmake . -DFULLVER=%{version} -DMAJORVER=${MAJORVER} -DUNITDIR=%{_unitdir} \
+%if 0%{?asan_enabled}
+	-DASAN_ENABLED=TRUE \
+%endif
 
 %__make %{?jobs:-j%jobs}
 
@@ -113,6 +118,7 @@ mkdir -p "$gcno_obj_dir"
 find . -name '*.gcno' -exec cp --parents '{}' "$gcno_obj_dir" ';'
 %endif
 
+%if 0%{?asan_enabled}
 cat << EOF > run-unittest.sh
 #!/bin/sh
 
@@ -140,6 +146,7 @@ EOF
 
 mkdir -p %{buildroot}%{_bindir}/tizen-unittests/%{name}
 install -m 0755 run-unittest.sh %{buildroot}%{_bindir}/tizen-unittests/%{name}/
+%endif
 
 mkdir -p %{buildroot}%{_unitdir}/basic.target.wants
 ln -sf ../pkg-db-recovery.service %{buildroot}%{_unitdir}/basic.target.wants/pkg-db-recovery.service
@@ -226,6 +233,8 @@ Packager Manager information api gcov objects
 %{_datadir}/gcov/obj/*
 %endif
 
+%if 0%{?asan_enabled}
 %files unittests
 %{_bindir}/pkgmgr-info-unit-test
 %{_bindir}/tizen-unittests/%{name}/run-unittest.sh
+%endif
