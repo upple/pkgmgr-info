@@ -72,7 +72,7 @@ Requires:   %{name}-common = %{version}-%{release}
 %description common-devel
 Dev package for libpkgmgr_common
 
-%if 0%{?asan_enabled}
+%if 0%{?asan} != 1
 %package unittests
 Summary:    %{name} unittests binary
 
@@ -94,8 +94,10 @@ export LDFLAGS+=" -lgcov"
 
 MAJORVER=`echo %{version} | awk 'BEGIN {FS="."}{print $1}'`
 %cmake . -DFULLVER=%{version} -DMAJORVER=${MAJORVER} -DUNITDIR=%{_unitdir} \
-%if 0%{?asan_enabled}
-	-DASAN_ENABLED=TRUE \
+%if 0%{?asan} != 1
+	-DASAN_ENABLED=FALSE
+%else
+	-DASAN_ENABLED=TRUE
 %endif
 
 %__make %{?jobs:-j%jobs}
@@ -118,7 +120,7 @@ mkdir -p "$gcno_obj_dir"
 find . -name '*.gcno' -exec cp --parents '{}' "$gcno_obj_dir" ';'
 %endif
 
-%if 0%{?asan_enabled}
+%if 0%{?asan} != 1
 cat << EOF > run-unittest.sh
 #!/bin/sh
 
@@ -233,7 +235,7 @@ Packager Manager information api gcov objects
 %{_datadir}/gcov/obj/*
 %endif
 
-%if 0%{?asan_enabled}
+%if 0%{?asan} != 1
 %files unittests
 %{_bindir}/pkgmgr-info-unit-test
 %{_bindir}/tizen-unittests/%{name}/run-unittest.sh
