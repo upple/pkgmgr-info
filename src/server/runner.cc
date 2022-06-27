@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+#include <cpu-boosting.h>
 #include <fcntl.h>
 #include <glib-unix.h>
 #include <stdlib.h>
@@ -41,8 +42,9 @@ namespace pkgmgr_server {
 namespace {
 
 static const std::string SOCK_PATH = "/run/pkgmgr-info-server";
-const char PRIVILEGE_PACKAGE_MANAGER_ADMIN[] =
+constexpr const char PRIVILEGE_PACKAGE_MANAGER_ADMIN[] =
     "http://tizen.org/privilege/packagemanager.admin";
+constexpr const char DEST_PROCESS_NAME[] = "pkgmgr-info";
 
 }  // namespace
 
@@ -52,6 +54,7 @@ Runner::Runner(unsigned int thread_num) {
   CynaraChecker::GetInst().Init();
   server_ = std::make_unique<pkgmgr_common::socket::ServerSocket>(SOCK_PATH);
   thread_pool_ = std::make_unique<WorkerThread>(thread_num_);
+  SetCPUInheritance();
   auto condition = static_cast<GIOCondition>(G_IO_IN);
   sid_ = g_unix_fd_add(server_->GetFd(), condition, OnReceiveRequest, this);
   pkgmgr_common::SystemLocale::GetInst().RegisterEvent(this);
@@ -97,6 +100,17 @@ void Runner::OnChanged(const std::string& locale) {
 bool Runner::QueueRequest(std::shared_ptr<PkgRequest> req) {
   thread_pool_->PushQueue(std::move(req));
   return true;
+}
+
+void Runner::SetCPUInheritance() {
+  int ret;
+  resource_pid_t resource_st = { 0, };
+  resource_st.pid = getpid();
+
+  ret = resource_register_cpu_inheritance_destination(
+      DEST_PROCESS_NAME, resource_st);
+  if (ret != 0)
+    LOG(ERROR) << "Fail to register cpu inheritance destination ret : " << ret;
 }
 
 }  // namespace pkgmgr_server

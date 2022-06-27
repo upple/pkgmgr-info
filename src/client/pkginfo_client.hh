@@ -15,6 +15,17 @@ namespace pkgmgr_client {
 
 class PkgInfoClient {
  public:
+  class CPUInheritanceInvoker {
+   public:
+    CPUInheritanceInvoker();
+    ~CPUInheritanceInvoker();
+    void SetCPUInheritance();
+    void ClearCPUInheritance();
+
+   private:
+    bool set_complete_;
+  };
+
   PkgInfoClient(
       std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel,
       uid_t uid, pkgmgr_common::ReqType req_type);
@@ -31,6 +42,7 @@ class PkgInfoClient {
   uid_t uid_;
   pkgmgr_common::ReqType req_type_;
   bool is_offline_;
+  CPUInheritanceInvoker cpu_inheritance_invoker_;
 };
 
 }  // namespace pkgmgr_client

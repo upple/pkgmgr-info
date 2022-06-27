@@ -46,6 +46,7 @@ class EXPORT_API Runner
  private:
   static int OnReceiveRequest(int fd, GIOCondition cond, void* user_data);
   bool QueueRequest(int client_fd);
+  void SetCPUInheritance();
 
  private:
   int sid_;

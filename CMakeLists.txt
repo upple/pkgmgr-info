@@ -45,6 +45,7 @@ pkg_check_modules(libpkgs REQUIRED
   cynara-client-async
   cynara-session
   cynara-creds-socket
+  capi-system-resource
 )
 
 FOREACH(flag ${libpkgs_CFLAGS})
@@ -68,6 +69,7 @@ pkg_check_modules(libpkgs_server REQUIRED
   cynara-client-async
   cynara-session
   cynara-creds-socket
+  capi-system-resource
 )
 
 FOREACH(flag ${libpkgs_server_CFLAGS})
