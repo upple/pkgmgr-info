@@ -18,6 +18,7 @@
 #define COMMON_CLIENT_SOCKET_HH_
 
 #include "abstract_socket.hh"
+#include "request_type.hh"
 
 namespace pkgmgr_common {
 namespace socket {
@@ -25,7 +26,7 @@ namespace socket {
 class EXPORT_API ClientSocket: public AbstractSocket {
  public:
   ClientSocket(std::string path);
-  bool Connect();
+  bool Connect(ReqType req_type);
 
  private:
   int TryConnection();
