@@ -206,6 +206,7 @@ typedef struct _pkgmgrinfo_filter_x {
 	uid_t uid;
 	GSList *list;
 	GSList *list_metadata;
+	bool cache_flag;	/* flag for pkginfo-server used to make cache */
 } pkgmgrinfo_filter_x;
 
 typedef struct _pkgmgrinfo_node_x {

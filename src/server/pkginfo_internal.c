@@ -80,7 +80,7 @@ static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 	if (!filter)
 		return PMINFO_R_OK;
 
-	if (g_slist_length(filter->list) == 0) {
+	if (filter->cache_flag) {
 		joined = E_PMINFO_PKGINFO_JOIN_LOCALIZED_INFO |
 			E_PMINFO_PKGINFO_JOIN_PRIVILEGE_INFO |
 			E_PMINFO_PKGINFO_JOIN_RES_INFO;
@@ -142,11 +142,14 @@ static int __bind_params(sqlite3_stmt *stmt, GList *params)
 	return PMINFO_R_OK;
 }
 
-static bool __check_package_storage_status(pkgmgrinfo_filter_x *tmp_filter)
+bool __check_package_storage_status(pkgmgrinfo_filter_x *tmp_filter)
 {
 	GSList *tmp_list = NULL;
 	pkgmgrinfo_node_x *tmp_node = NULL;
 	int property = -1;
+
+	if (tmp_filter->cache_flag)
+		return false;
 
 	property = _pminfo_pkginfo_convert_to_prop_bool(
 				PMINFO_PKGINFO_PROP_PACKAGE_CHECK_STORAGE);

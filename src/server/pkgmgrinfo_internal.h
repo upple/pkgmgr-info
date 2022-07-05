@@ -25,6 +25,7 @@
 #include <sqlite3.h>
 
 #include "pkgmgr_parser.h"
+#include "pkgmgrinfo_private.h"
 #include "pkgmgrinfo_type.h"
 #include "pkgmgr-info.h"
 #ifdef __cplusplus
@@ -95,6 +96,7 @@ int get_query_result(sqlite3 *db, const char *query, GList *param, GList **list,
 int execute_write_queries(sqlite3 *db, GList *queries, GList *params_list);
 int pkginfo_internal_filter_get_depends_on(sqlite3 *db, const char *pkgid, GList **list);
 
+bool __check_package_storage_status(pkgmgrinfo_filter_x *tmp_filter);
 void _save_column_int(sqlite3_stmt *stmt, int idx, int *i);
 void _save_column_str(sqlite3_stmt *stmt, int idx, char **str);
 

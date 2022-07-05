@@ -31,6 +31,8 @@
 namespace pkgmgr_server {
 namespace internal {
 
+extern API bool check_app_storage_status(pkgmgrinfo_filter_x* tmp_filter);
+
 extern API int appinfo_internal_filter_get_list(sqlite3* db,
     pkgmgrinfo_appinfo_filter_h filter, uid_t db_uid, uid_t uid,
     const char* locale,

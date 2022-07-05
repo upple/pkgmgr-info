@@ -387,7 +387,7 @@ int _get_filtered_query(pkgmgrinfo_filter_x* filter, const char* locale,
   if (!filter)
     return PMINFO_R_OK;
 
-  if (g_slist_length(filter->list) == 0) {
+  if (filter->cache_flag) {
     joined = E_PMINFO_APPINFO_JOIN_LOCALIZED_INFO |
       E_PMINFO_APPINFO_JOIN_CATEGORY |
       E_PMINFO_APPINFO_JOIN_APP_CONTROL |
@@ -460,6 +460,9 @@ bool __check_app_storage_status(pkgmgrinfo_filter_x* tmp_filter) {
 
   if (tmp_filter == nullptr)
     return true;
+
+  if (tmp_filter->cache_flag)
+    return false;
 
   property = _pminfo_appinfo_convert_to_prop_bool(
       PMINFO_APPINFO_PROP_APP_CHECK_STORAGE);
@@ -777,6 +780,10 @@ __catch:
 
 namespace pkgmgr_server {
 namespace internal {
+
+API bool check_app_storage_status(pkgmgrinfo_filter_x* tmp_filter) {
+  return ::__check_app_storage_status(tmp_filter);
+}
 
 API int appinfo_internal_filter_get_list(sqlite3* db,
     pkgmgrinfo_appinfo_filter_h filter, uid_t db_uid, uid_t uid,
