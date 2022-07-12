@@ -32,19 +32,16 @@ class EXPORT_API CreateCacheRequestHandler : public AbstractRequestHandler {
    public:
     explicit Scheduler(pid_t tid);
 
-    void ChangePolicy();
-    void ResetPolicy();
+    void ChangePriority();
+    void ResetPriority();
 
    private:
-    void Get(int* policy, struct sched_param* param);
-    int Set(int policy, struct sched_param* param);
+    int Get(int* priority);
+    int Set(int priority);
 
    private:
     pid_t tid_;
-    int policy_ = 0;
-    struct sched_param param_ = {
-        0,
-    };
+    int priority_;
   };
 
  private:

@@ -4,6 +4,8 @@
 
 #include "create_cache_request_handler.hh"
 
+#include <sys/resource.h>
+
 #include <string>
 
 #include "cache_db_handler.hh"
@@ -14,56 +16,48 @@ namespace psd = pkgmgr_server::database;
 namespace pkgmgr_server {
 namespace request_handler {
 
-CreateCacheRequestHandler::Scheduler::Scheduler(pid_t tid) : tid_(tid) {
-  Get(&policy_, &param_);
+CreateCacheRequestHandler::Scheduler::Scheduler(pid_t tid)
+    : tid_(tid), priority_(0) {
+  if (Get(&priority_) != 0)
+    priority_ = 0;
 }
 
-void CreateCacheRequestHandler::Scheduler::ChangePolicy() {
-  struct sched_param param {
-    .sched_priority = 1,
-  };
-  if (Set(SCHED_RR, &param) != 0)
+void CreateCacheRequestHandler::Scheduler::ChangePriority() {
+  if (Set(-10) != 0)
     return;
 
-  int policy = -1;
-  Get(&policy, &param);
-  LOG(WARNING) << "Current policy: " << policy
-               << ", priority: " << param.sched_priority;
+  int priority = 0;
+  if (Get(&priority) == 0)
+    LOG(WARNING) << "Current priority: " << priority;
 }
 
-void CreateCacheRequestHandler::Scheduler::ResetPolicy() {
-  if (Set(policy_, &param_) != 0)
+void CreateCacheRequestHandler::Scheduler::ResetPriority() {
+  if (Set(priority_) != 0)
     return;
 
-  struct sched_param param = {
-    .sched_priority = 0,
-  };
-  int policy = -1;
-  Get(&policy, &param);
-  LOG(WARNING) << "Current policy: " << policy
-               << ", priority: " << param.sched_priority;
+  int priority = 0;
+  if (Get(&priority) == 0)
+    LOG(WARNING) << "Current priority: " << priority;
 }
 
-void CreateCacheRequestHandler::Scheduler::Get(int* policy,
-    struct sched_param* param) {
-  if (sched_getparam(tid_, param) != 0)
-    LOG(ERROR) << "sched_getparam() is failed. errno: " << errno;
-
-  *policy = sched_getscheduler(tid_);
-  if (*policy < 0)
-    LOG(ERROR) << "sched_getscheduler() is failed. errno: " << errno;
-}
-
-int CreateCacheRequestHandler::Scheduler::Set(int policy,
-    struct sched_param* param) {
-  if (sched_setscheduler(tid_, policy, param) != 0) {
-    LOG(ERROR) << "sched_setscheduler() is failed. policy: " << policy
-               << ", errno: " << errno;
+int CreateCacheRequestHandler::Scheduler::Get(int* priority) {
+  errno = 0;
+  *priority = getpriority(PRIO_PROCESS, 0);
+  if (errno != 0) {
+    LOG(ERROR) << "getpriority() is failed. errno: " << errno;
     return -1;
   }
 
-  LOG(WARNING) << "policy: " << policy
-               << ", sched_priority: " << param->sched_priority;
+  return 0;
+}
+
+int CreateCacheRequestHandler::Scheduler::Set(int priority) {
+  if (setpriority(PRIO_PROCESS, 0, priority) != 0) {
+    LOG(ERROR) << "setpriority() is failed. , errno: " << errno;
+    return -1;
+  }
+
+  LOG(WARNING) << "priority: " << priority;
   return 0;
 }
 
@@ -85,11 +79,11 @@ std::vector<uint8_t> CreateCacheRequestHandler::ExtractResult() {
 }
 
 void CreateCacheRequestHandler::PreExec() {
-  scheduler_.ChangePolicy();
+  scheduler_.ChangePriority();
 }
 
 void CreateCacheRequestHandler::PostExec() {
-  scheduler_.ResetPolicy();
+  scheduler_.ResetPriority();
 }
 
 }  // namespace request_handler
