@@ -115,7 +115,8 @@ int AppInfoDBHandler::Execute() {
   if (is_writer)
     return GetHandleFromDB(conn_list);
 
-  if (CacheFlag::GetStatus() == CacheFlag::Status::PREPARED) {
+  if (uid_ <= GetDefaultUser() &&
+      CacheFlag::GetStatus() == CacheFlag::Status::PREPARED) {
     auto cache_lock = CacheFlag::GetReaderLock();
     if (cache_lock.try_lock() &&
         CacheFlag::GetStatus() == CacheFlag::Status::PREPARED)

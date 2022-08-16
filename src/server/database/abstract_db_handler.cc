@@ -253,5 +253,11 @@ pkgmgr_common::DBOperationType AbstractDBHandler::GetOpType() {
   return op_type_;
 }
 
+uid_t AbstractDBHandler::GetDefaultUser() {
+  static uid_t default_user = tzplatform_getuid(TZ_SYS_DEFAULT_USER);
+
+  return default_user;
+}
+
 }  // namespace database
 }  // namespace pkgmgr_server

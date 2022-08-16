@@ -51,6 +51,7 @@ class EXPORT_API Runner
  private:
   int sid_;
   unsigned int thread_num_;
+  uid_t default_uid_;
   std::unique_ptr<pkgmgr_common::socket::ServerSocket> server_;
   std::unique_ptr<WorkerThread> thread_pool_;
 };

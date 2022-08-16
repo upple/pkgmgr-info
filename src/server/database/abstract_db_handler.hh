@@ -55,6 +55,7 @@ class EXPORT_API AbstractDBHandler {
   virtual std::vector<std::pair<sqlite3*, uid_t>> GetConnection();
   void ClearDBHandle();
   const std::string& GetLocale();
+  static uid_t GetDefaultUser();
 
   static std::shared_timed_mutex lock_;
 
