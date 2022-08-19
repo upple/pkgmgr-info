@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Samsung Electronics Co., Ltd All Rights Reserved
+ * Copyright (c) 2021 - 2022 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 
-#include <unistd.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <sys/signalfd.h>
-#include <signal.h>
 #include <gio/gio.h>
 #include <glib-unix.h>
+#include <signal.h>
+#include <sys/signalfd.h>
+#include <sys/stat.h>
+#include <sys/types.h>
 #include <systemd/sd-daemon.h>
+#include <unistd.h>
 
 #include <glib.h>
 #include <dlog.h>
@@ -117,16 +117,7 @@ static void __finish(void) {
 
 static void __pkgmgr_init() {
   runner = new pkgmgr_server::Runner(5);
-
-  g_idle_add([](gpointer data) -> gboolean {
-    int fd = creat("/run/.pkginfo_server_ready",
-        S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
-    if (fd != -1)
-      close(fd);
-
-    sd_notify(0, "READY=1");
-    return G_SOURCE_REMOVE;
-  }, nullptr);
+  sd_notify(0, "READY=1");
 }
 
 int main() {

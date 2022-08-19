@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Samsung Electronics Co., Ltd All Rights Reserved
+ * Copyright (c) 2021 - 2022 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,7 +30,14 @@ namespace pkgmgr_server {
 
 class EXPORT_API CreateCacheRequest : public PkgRequest {
  public:
-  CreateCacheRequest(uid_t uid) : uid_(uid) {}
+  class IEvent {
+   public:
+    virtual ~IEvent() {}
+    virtual void OnCreateCacheDone(bool success) = 0;
+  };
+
+  CreateCacheRequest(uid_t uid, IEvent* listener)
+      : uid_(uid), listener_(listener) {}
   const unsigned char* GetData() override;
   int GetSize() override;
   pid_t GetSenderPID() override;
@@ -41,6 +48,7 @@ class EXPORT_API CreateCacheRequest : public PkgRequest {
 
  private:
   uid_t uid_;
+  IEvent* listener_;
 };
 
 }  // namespace pkgmgr_server

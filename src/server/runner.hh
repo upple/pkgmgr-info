@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Samsung Electronics Co., Ltd All Rights Reserved
+ * Copyright (c) 2021 - 2022 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,9 +24,10 @@
 #include <memory>
 #include <unordered_map>
 
+#include "create_cache_request.hh"
 #include "server_socket.hh"
-#include "worker_thread.hh"
 #include "system_locale.hh"
+#include "worker_thread.hh"
 
 namespace pkgmgr_server {
 
@@ -34,14 +35,15 @@ namespace pkgmgr_server {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-class EXPORT_API Runner
-    : public pkgmgr_common::SystemLocale::IEvent {
+class EXPORT_API Runner : public pkgmgr_common::SystemLocale::IEvent,
+                          public CreateCacheRequest::IEvent {
  public:
-  Runner(unsigned int thread_num);
+  explicit Runner(unsigned int thread_num);
   ~Runner();
   bool QueueRequest(std::shared_ptr<PkgRequest> req);
 
   void OnChanged(const std::string& locale) override;
+  void OnCreateCacheDone(bool success) override;
 
  private:
   static int OnReceiveRequest(int fd, GIOCondition cond, void* user_data);

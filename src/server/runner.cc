@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Samsung Electronics Co., Ltd All Rights Reserved
+ * Copyright (c) 2021 - 2022 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -62,7 +62,7 @@ Runner::Runner(unsigned int thread_num) {
   thread_pool_->SetLocale(pkgmgr_common::SystemLocale::GetInst().Get());
 
   if (CacheFlag::SetPreparing())
-    QueueRequest(std::make_shared<CreateCacheRequest>(default_uid_));
+    QueueRequest(std::make_shared<CreateCacheRequest>(default_uid_, this));
 
   LOGI("Start Runner");
 }
@@ -85,7 +85,7 @@ int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
 
   if (CacheFlag::SetPreparing()) {
     runner->QueueRequest(
-        std::make_shared<CreateCacheRequest>(runner->default_uid_));
+        std::make_shared<CreateCacheRequest>(runner->default_uid_, runner));
   }
   runner->QueueRequest(std::move(req));
 
@@ -99,6 +99,24 @@ void Runner::OnChanged(const std::string& locale) {
 bool Runner::QueueRequest(std::shared_ptr<PkgRequest> req) {
   thread_pool_->PushQueue(std::move(req));
   return true;
+}
+
+void Runner::OnCreateCacheDone(bool success) {
+  static bool ready = false;
+  if (success && !ready) {
+    ready = true;
+    LOG(WARNING) << "pkginfo-server is ready";
+    g_idle_add(
+        [](gpointer data) -> gboolean {
+          int fd = creat("/run/.pkginfo_server_ready",
+                         S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
+          if (fd != -1)
+            close(fd);
+
+          return G_SOURCE_REMOVE;
+        },
+        nullptr);
+  }
 }
 
 void Runner::SetCPUInheritance() {
