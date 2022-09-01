@@ -599,7 +599,7 @@ API char *__get_type_from_path(const char *pkg_path)
 
 static void __get_library_path(const char *pkg_type, const char **path)
 {
-	char buf[64];
+	char buf[PATH_MAX];
 
 	snprintf(buf, sizeof(buf), "package-manager/backendlib/lib%s.so",
 			pkg_type);
