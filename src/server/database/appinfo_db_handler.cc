@@ -27,6 +27,19 @@
 #include "pkgmgrinfo_internal.h"
 #include "pkgmgrinfo_internal.hh"
 
+namespace {
+
+uid_t globaluser_uid = -1;
+
+uid_t GetGlobalUID() {
+  if (globaluser_uid == (uid_t)-1)
+    globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
+
+  return globaluser_uid;
+}
+
+}  // namespace
+
 namespace pkgmgr_server {
 namespace database {
 
@@ -43,8 +56,13 @@ void AppInfoDBHandler::SetFilter(pkgmgrinfo_filter_x* filter) {
   filter_ = filter;
 }
 
-int AppInfoDBHandler::GetHandleFromDB(
-    std::vector<std::pair<sqlite3*, uid_t>>& conn_list) {
+int AppInfoDBHandler::GetHandleFromDB() {
+  if (!Connect()) {
+    LOG(ERROR) << "Failed to connect database";
+    return PMINFO_R_ERROR;
+  }
+
+  std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
   std::vector<std::shared_ptr<application_x>> list;
   int ret = PMINFO_R_OK;
   for (auto& conn : conn_list) {
@@ -65,11 +83,18 @@ int AppInfoDBHandler::GetHandleFromDB(
   return ret;
 }
 
-int AppInfoDBHandler::GetHandleFromCache(
-    std::vector<std::pair<sqlite3*, uid_t>>& conn_list) {
-  bool is_write_op =
-      GetOpType() == pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE;
-  int ret = PMINFO_R_OK;
+void AppInfoDBHandler::GetApplicationFromCache(uid_t uid,
+    const std::string& application) {
+  std::vector<std::shared_ptr<application_x>> app_list;
+  app_list = DBHandleProvider::GetInst(uid).GetApplications(GetPID(),
+      filter_, application);
+
+  handle_list_.reserve(app_list.size() + handle_list_.size());
+  std::move(std::begin(app_list), std::end(app_list),
+            std::back_inserter(handle_list_));
+}
+
+int AppInfoDBHandler::GetHandleFromCache() {
   std::string application;
 
   for (auto* it = filter_->list; it != nullptr; it = g_slist_next(it)) {
@@ -80,50 +105,34 @@ int AppInfoDBHandler::GetHandleFromCache(
     }
   }
 
-  std::vector<std::shared_ptr<application_x>> app_list;
-  for (auto& conn : conn_list) {
-    app_list = DBHandleProvider::GetInst(conn.second)
-                  .GetApplications(
-                      GetPID(), is_write_op, filter_, application);
+  if (uid_ > REGULAR_USER)
+    GetApplicationFromCache(uid_, application);
 
-    handle_list_.reserve(app_list.size() + handle_list_.size());
-    std::move(std::begin(app_list), std::end(app_list),
-              std::back_inserter(handle_list_));
-  }
+  GetApplicationFromCache(GetGlobalUID(), application);
 
   if (handle_list_.empty())
-    ret = PMINFO_R_ENOENT;
+    return PMINFO_R_ENOENT;
 
-  return ret;
+  return PMINFO_R_OK;
 }
 
 int AppInfoDBHandler::Execute() {
-  std::shared_lock<std::shared_timed_mutex> s(lock_);
+  std::shared_lock<std::shared_mutex> s(lock_);
   SetOpType(pkgmgr_common::DBOperationType::OPERATION_TYPE_READ);
   SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB);
 
-  if (!Connect())
-    return PMINFO_R_ERROR;
-
-  std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
-
-  bool is_writer = false;
-  for (auto& conn : conn_list) {
-    if (DBHandleProvider::GetInst(conn.second).IsWriter(GetPID()))
-      is_writer = true;
-  }
-  if (is_writer)
-    return GetHandleFromDB(conn_list);
+  if (DBHandleProvider::IsWriter(GetPID()))
+    return GetHandleFromDB();
 
   if (uid_ <= GetDefaultUser() &&
       CacheFlag::GetStatus() == CacheFlag::Status::PREPARED) {
     auto cache_lock = CacheFlag::GetReaderLock();
     if (cache_lock.try_lock() &&
         CacheFlag::GetStatus() == CacheFlag::Status::PREPARED)
-      return GetHandleFromCache(conn_list);
+      return GetHandleFromCache();
   }
 
-  return GetHandleFromDB(conn_list);
+  return GetHandleFromDB();
 }
 
 }  // namespace database

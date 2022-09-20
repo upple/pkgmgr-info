@@ -42,8 +42,9 @@ class EXPORT_API AppInfoDBHandler : public AbstractDBHandler{
   virtual int Execute();
 
  protected:
-  int GetHandleFromDB(std::vector<std::pair<sqlite3*, uid_t>>& conn_list);
-  int GetHandleFromCache(std::vector<std::pair<sqlite3*, uid_t>>& conn_list);
+  int GetHandleFromDB();
+  int GetHandleFromCache();
+  void GetApplicationFromCache(uid_t uid, const std::string& application);
   pkgmgrinfo_filter_x* filter_;
   std::vector<std::shared_ptr<application_x>> handle_list_;
   uid_t uid_;

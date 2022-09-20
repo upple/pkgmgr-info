@@ -155,7 +155,7 @@ uid_t ConvertUID(uid_t uid) {
 namespace pkgmgr_server {
 namespace database {
 
-std::shared_timed_mutex AbstractDBHandler::lock_;
+std::shared_mutex AbstractDBHandler::lock_;
 
 AbstractDBHandler::~AbstractDBHandler() {
   for (auto& db_handle : db_handle_list_)

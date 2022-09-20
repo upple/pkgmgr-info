@@ -22,7 +22,7 @@
 #include <sys/types.h>
 
 #include <memory>
-#include <mutex>
+#include <shared_mutex>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -45,6 +45,7 @@ class EXPORT_API DBHandleProvider {
   ~DBHandleProvider() = default;
   static DBHandleProvider& GetInst(uid_t uid);
   static bool IsCrashedWriteRequest();
+  static bool IsWriter(pid_t pid);
   std::vector<std::pair<std::string, uid_t>> GetParserDBPath(int pid,
                                                              bool write);
   std::string GetCertDBPath(int pid, bool write);
@@ -53,13 +54,12 @@ class EXPORT_API DBHandleProvider {
   int UpdateCache(sqlite3* db, pid_t pid, uid_t uid, bool write,
                   const std::string& locale);
   std::vector<std::shared_ptr<package_x>> GetPackages(
-      pid_t pid, bool write, pkgmgrinfo_filter_x* filter,
+      pid_t pid, pkgmgrinfo_filter_x* filter,
       const std::string& package);
   std::vector<std::shared_ptr<application_x>> GetApplications(
-      pid_t pid, bool write, pkgmgrinfo_filter_x* filter,
+      pid_t pid, pkgmgrinfo_filter_x* filter,
       const std::string& app);
   void TrimCache();
-  bool IsWriter(pid_t pid);
 
  private:
   explicit DBHandleProvider(uid_t uid);
@@ -84,7 +84,7 @@ class EXPORT_API DBHandleProvider {
   static std::string cert_filedb_path_;
   static std::unordered_set<pid_t> writer_pid_list_;
   static std::recursive_mutex lock_;
-  static std::mutex pid_list_lock_;
+  static std::shared_mutex pid_list_lock_;
 
   uid_t uid_;
   bool is_user_memdb_set_;

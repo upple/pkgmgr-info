@@ -57,7 +57,7 @@ class EXPORT_API AbstractDBHandler {
   const std::string& GetLocale();
   static uid_t GetDefaultUser();
 
-  static std::shared_timed_mutex lock_;
+  static std::shared_mutex lock_;
 
  private:
   pkgmgr_common::DBType db_type_;

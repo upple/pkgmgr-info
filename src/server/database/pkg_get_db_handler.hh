@@ -41,8 +41,9 @@ class EXPORT_API PkgGetDBHandler : public AbstractDBHandler {
   virtual int Execute();
 
  protected:
-  int GetHandleFromDB(std::vector<std::pair<sqlite3*, uid_t>>& conn_list);
-  int GetHandleFromCache(std::vector<std::pair<sqlite3*, uid_t>>& conn_list);
+  int GetHandleFromDB();
+  int GetHandleFromCache();
+  void GetPackageFromCache(uid_t uid, const std::string& package);
   pkgmgrinfo_filter_x* filter_ = nullptr;
   std::vector<std::shared_ptr<package_x>> handle_list_;
   uid_t uid_;
