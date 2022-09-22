@@ -33,5 +33,15 @@ uid_t AbstractRequestHandler::GetUID() {
   return uid_;
 }
 
+tizen_base::Parcel AbstractRequestHandler::ExtractResult() {
+  tizen_base::Parcel parcel;
+  parcel.WriteParcelable(*result_);
+  const std::vector<uint8_t>& raw = parcel.GetRaw();
+
+  result_.reset();
+
+  return parcel;
+}
+
 }  // namespace request_handler
 }  // namespace pkgmgr_server

@@ -5,6 +5,8 @@
 #ifndef SERVER_ABSTRACT_REQUEST_HANDLER_HH_
 #define SERVER_ABSTRACT_REQUEST_HANDLER_HH_
 
+#include "abstract_parcelable.hh"
+
 #include <string>
 
 #include <sys/types.h>
@@ -24,7 +26,7 @@ class EXPORT_API AbstractRequestHandler {
   virtual bool HandleRequest(const unsigned char* data, int size,
       const std::string& locale) = 0;
 
-  virtual std::vector<uint8_t> ExtractResult() = 0;
+  virtual tizen_base::Parcel ExtractResult();
 
   virtual void PreExec();
   virtual void PostExec();
@@ -32,6 +34,7 @@ class EXPORT_API AbstractRequestHandler {
   void SetUID(uid_t uid);
 
  protected:
+  std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> result_;
   pid_t GetPID();
   uid_t GetUID();
 

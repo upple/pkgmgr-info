@@ -22,7 +22,7 @@ class EXPORT_API CreateCacheRequestHandler : public AbstractRequestHandler {
   CreateCacheRequestHandler();
   bool HandleRequest(const unsigned char* data, int size,
       const std::string& locale) override;
-  std::vector<uint8_t> ExtractResult() override;
+  tizen_base::Parcel ExtractResult() override;
 
   void PreExec() override;
   void PostExec() override;
@@ -46,7 +46,6 @@ class EXPORT_API CreateCacheRequestHandler : public AbstractRequestHandler {
 
  private:
   bool success_ = false;
-  std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> result_;
   Scheduler scheduler_;
 };
 

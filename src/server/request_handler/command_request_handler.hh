@@ -22,11 +22,6 @@ class EXPORT_API CommandRequestHandler : public AbstractRequestHandler {
  public:
   bool HandleRequest(const unsigned char* data, int size,
       const std::string& locale) override;
-
-  std::vector<uint8_t> ExtractResult() override;
-
- private:
-  std::shared_ptr<pkgmgr_common::parcel::ResultParcelable> result_;
 };
 
 }  // namespace request_handler

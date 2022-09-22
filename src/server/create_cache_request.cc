@@ -41,8 +41,8 @@ pkgmgr_common::ReqType CreateCacheRequest::GetRequestType() {
   return pkgmgr_common::ReqType::CREATE_CACHE;
 }
 
-bool CreateCacheRequest::SendData(unsigned char* data, int size) {
-  bool ret = static_cast<bool>(data[0]);
+bool CreateCacheRequest::SendData(tizen_base::Parcel parcel) {
+  bool ret = static_cast<bool>((parcel.GetRaw().data())[0]);
   if (listener_ != nullptr)
     listener_->OnCreateCacheDone(ret);
 

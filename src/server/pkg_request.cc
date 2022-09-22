@@ -100,11 +100,13 @@ bool PkgRequest::ReceiveData() {
   return true;
 }
 
-bool PkgRequest::SendData(unsigned char* data, int size) {
+bool PkgRequest::SendData(tizen_base::Parcel parcel) {
+  const std::vector<uint8_t>& raw = parcel.GetRaw();
+  unsigned int size = raw.size();
   if (socket_->SendData(&size, sizeof(size)) < 0)
     return false;
 
-  return (socket_->SendData(data, size) == 0);
+  return (socket_->SendData(raw.data(), size) == 0);
 }
 
 bool PkgRequest::GetPrivilegeChecked() {

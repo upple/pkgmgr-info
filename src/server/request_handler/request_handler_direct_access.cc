@@ -94,13 +94,14 @@ extern "C" EXPORT_API void* _request_handler_direct_access(int req_type,
     LOG(ERROR) << "Failed to handle request";
     return nullptr;
   }
-  auto result = handler->ExtractResult();
-  if (result.size() == 0) {
+  tizen_base::Parcel parcel = handler->ExtractResult();
+  const std::vector<uint8_t>& raw = parcel.GetRaw();
+  if (raw.size() == 0) {
     LOG(ERROR) << "Fail to extract result";
     return nullptr;
   }
 
   return pkgmgr_common::parcel::ParcelableFactory::GetInst()
-      .CreateParcel(&result[0], result.size())
+      .CreateParcel(&raw[0], raw.size())
       .release();
 }

@@ -24,6 +24,8 @@
 #include "data_socket.hh"
 #include "request_type.hh"
 
+#include <parcel.hh>
+
 namespace pkgmgr_server {
 
 #ifndef EXPORT_API
@@ -44,7 +46,7 @@ class EXPORT_API PkgRequest {
   virtual pid_t GetSenderPID();
   virtual uid_t GetSenderUID();
   virtual pkgmgr_common::ReqType GetRequestType();
-  virtual bool SendData(unsigned char* data, int size);
+  virtual bool SendData(tizen_base::Parcel parcel);
   virtual bool GetPrivilegeChecked();
   virtual void SetPrivilegeChecked(bool cheked);
 
