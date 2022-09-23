@@ -151,6 +151,8 @@ PkgInfoClient::GetResultParcel() {
     return nullptr;
   }
 
+  LOG(WARNING) << "Success to receive result from server"
+
   cpu_inheritance_invoker_.ClearCPUInheritance();
 
   auto res = pkgmgr_common::parcel::ParcelableFactory::GetInst().CreateParcel(
