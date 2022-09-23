@@ -47,9 +47,10 @@ class EXPORT_API PkgRequest {
   virtual pid_t GetSenderTID();
   virtual uid_t GetSenderUID();
   virtual pkgmgr_common::ReqType GetRequestType();
-  virtual bool SendData(tizen_base::Parcel parcel);
+  virtual bool SendData(const tizen_base::Parcel& parcel);
   virtual bool GetPrivilegeChecked();
   virtual void SetPrivilegeChecked(bool cheked);
+  virtual unsigned char* DetachData();
 
  private:
   std::unique_ptr<pkgmgr_common::socket::DataSocket> socket_;

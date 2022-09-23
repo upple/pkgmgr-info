@@ -31,8 +31,8 @@ namespace parcel {
 class EXPORT_API ParcelableFactory {
  public:
   static ParcelableFactory& GetInst();
-  std::unique_ptr<AbstractParcelable> CreateParcel(
-      const unsigned char* data, int size);
+  std::unique_ptr<AbstractParcelable> CreateParcel(unsigned char* data,
+      int size, bool copy = false);
 
  private:
   ParcelableFactory();

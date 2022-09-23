@@ -21,7 +21,7 @@
 extern "C" {
 #endif
 
-void *_request_handler_direct_access(int req_type, const unsigned char* data,
+void *_request_handler_direct_access(int req_type, unsigned char* data,
 		int size, const char *locale);
 
 #ifdef __cplusplus

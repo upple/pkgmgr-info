@@ -256,57 +256,57 @@ TEST_F(ParcelTest, ParcelableFactory) {
   pp::DepInfoParcelable depinfo_parcelable;
 
   parcel.WriteParcelable(appinfo_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0],
-                                                      parcel.GetRaw().size());
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
+      parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::AppInfo);
   parcel.Clear();
 
   parcel.WriteParcelable(certinfo_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0],
-                                                      parcel.GetRaw().size());
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
+      parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::CertInfo);
   parcel.Clear();
 
   parcel.WriteParcelable(filter_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0],
-                                                      parcel.GetRaw().size());
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
+      parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::Filter);
   parcel.Clear();
 
   parcel.WriteParcelable(pkginfo_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0],
-                                                      parcel.GetRaw().size());
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
+      parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::PkgInfo);
   parcel.Clear();
 
   parcel.WriteParcelable(query_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0],
-                                                      parcel.GetRaw().size());
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
+      parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::Query);
   parcel.Clear();
 
   parcel.WriteParcelable(result_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0],
-                                                      parcel.GetRaw().size());
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
+      parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::Result);
   parcel.Clear();
 
   parcel.WriteParcelable(command_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0],
-                                                      parcel.GetRaw().size());
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
+      parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::Command);
   parcel.Clear();
 
   parcel.WriteParcelable(depinfo_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(&parcel.GetRaw()[0],
-                                                      parcel.GetRaw().size());
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
+      parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::DepInfo);
   parcel.Clear();

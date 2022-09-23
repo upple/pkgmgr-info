@@ -36,7 +36,7 @@
 #define EXPORT_API __attribute__((visibility("default")))
 
 extern "C" EXPORT_API void* _request_handler_direct_access(int req_type,
-    const unsigned char* data, int size, const char *locale) {
+    unsigned char* data, int size, const char *locale) {
   if (data == nullptr || size < 0 || locale == nullptr) {
     LOG(ERROR) << "Invalid parameter";
     return nullptr;
@@ -87,6 +87,7 @@ extern "C" EXPORT_API void* _request_handler_direct_access(int req_type,
 
   if (handler == nullptr) {
     LOG(ERROR) << "Can't reset handler with type : " << req_type;
+    free(data);
     return nullptr;
   }
 
@@ -95,13 +96,12 @@ extern "C" EXPORT_API void* _request_handler_direct_access(int req_type,
     return nullptr;
   }
   tizen_base::Parcel parcel = handler->ExtractResult();
-  const std::vector<uint8_t>& raw = parcel.GetRaw();
-  if (raw.size() == 0) {
+  if (parcel.GetDataSize() == 0) {
     LOG(ERROR) << "Fail to extract result";
     return nullptr;
   }
 
   return pkgmgr_common::parcel::ParcelableFactory::GetInst()
-      .CreateParcel(&raw[0], raw.size())
+      .CreateParcel(parcel.GetData(), parcel.GetDataSize(), true)
       .release();
 }

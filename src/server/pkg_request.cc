@@ -36,8 +36,7 @@ PkgRequest::PkgRequest(int fd)
 }
 
 PkgRequest::~PkgRequest() {
-  if (data_ != nullptr)
-    delete[] data_;
+  free(data_);
 }
 
 const unsigned char* PkgRequest::GetData() {
@@ -92,7 +91,7 @@ bool PkgRequest::ReceiveData() {
     return false;
   }
 
-  data_ = new (std::nothrow) unsigned char[data_size_];
+  data_ = static_cast<unsigned char*>(malloc(data_size_));
   if (data_ == nullptr) {
     LOG(ERROR) << "Out of memory";
     request_type_ = pkgmgr_common::REQ_TYPE_NONE;
@@ -101,7 +100,7 @@ bool PkgRequest::ReceiveData() {
   ret = socket_->ReceiveData(reinterpret_cast<void*>(data_), data_size_);
   if (ret < 0) {
     LOG(ERROR) << "Failed to ReceiveData";
-    delete[] data_;
+    free(data_);
     data_ = nullptr;
     request_type_ = pkgmgr_common::REQ_TYPE_NONE;
     return false;
@@ -110,13 +109,13 @@ bool PkgRequest::ReceiveData() {
   return true;
 }
 
-bool PkgRequest::SendData(tizen_base::Parcel parcel) {
-  const std::vector<uint8_t>& raw = parcel.GetRaw();
-  unsigned int size = raw.size();
+bool PkgRequest::SendData(const tizen_base::Parcel& parcel) {
+  auto* raw = parcel.GetData();
+  size_t size = parcel.GetDataSize();
   if (socket_->SendData(&size, sizeof(size)) < 0)
     return false;
 
-  return (socket_->SendData(raw.data(), size) == 0);
+  return (socket_->SendData(raw, size) == 0);
 }
 
 bool PkgRequest::GetPrivilegeChecked() {
@@ -125,6 +124,12 @@ bool PkgRequest::GetPrivilegeChecked() {
 
 void PkgRequest::SetPrivilegeChecked(bool checked) {
   privilege_checked_ = checked;
+}
+
+unsigned char* PkgRequest::DetachData() {
+  unsigned char* data = data_;
+  data_ = nullptr;
+  return data;
 }
 
 }  // namespace pkgmgr_server

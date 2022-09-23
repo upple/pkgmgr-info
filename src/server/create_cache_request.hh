@@ -44,7 +44,7 @@ class EXPORT_API CreateCacheRequest : public PkgRequest {
   pid_t GetSenderTID() override;
   uid_t GetSenderUID() override;
   pkgmgr_common::ReqType GetRequestType() override;
-  bool SendData(tizen_base::Parcel parcel) override;
+  bool SendData(const tizen_base::Parcel& parcel) override;
   bool GetPrivilegeChecked() override;
 
  private:

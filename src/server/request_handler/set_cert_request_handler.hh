@@ -21,7 +21,7 @@ class EXPORT_API SetCertRequestHandler : public AbstractRequestHandler {
  public:
   SetCertRequestHandler(bool is_offline = false) :
       AbstractRequestHandler(), is_offline_(is_offline) {}
-  bool HandleRequest(const unsigned char* data, int size,
+  bool HandleRequest(unsigned char* data, int size,
       const std::string& locale) override;
 
  private:

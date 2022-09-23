@@ -80,19 +80,17 @@ bool PkgInfoClient::SendRequest() {
 
   tizen_base::Parcel p;
   p.WriteParcelable(*parcel_.get());
-  const auto& raw = p.GetRaw();
-  int len = raw.size();
 
   // CREATE_DB request type need to be executed directly by the caller
   if (req_type_ == pkgmgr_common::ReqType::CREATE_DB) {
     is_offline_ = true;
-    return RequestHandlerDirectAccess(p.GetRaw());
+    return RequestHandlerDirectAccess(&p);
   }
 
   if (!check_server.IsReady()) {
     LOG(WARNING) << "Server is not ready, try to direct access";
     is_offline_ = true;
-    return RequestHandlerDirectAccess(p.GetRaw());
+    return RequestHandlerDirectAccess(&p);
   }
 
   LOG(WARNING) << "Try to send request, Request type: "
@@ -102,7 +100,7 @@ bool PkgInfoClient::SendRequest() {
   if (!socket_->Connect(req_type_)) {
     LOG(ERROR) << "Failed to connect client socket, try to direct access";
     is_offline_ = true;
-    return RequestHandlerDirectAccess(p.GetRaw());
+    return RequestHandlerDirectAccess(&p);
   }
 
   if (socket_->SendData(&req_type_, sizeof(req_type_)) != 0) {
@@ -116,12 +114,13 @@ bool PkgInfoClient::SendRequest() {
     return false;
   }
 
+  size_t len = p.GetDataSize();
   if (socket_->SendData(&len, sizeof(len)) != 0) {
     LOG(ERROR) << "fail to send data";
     return false;
   }
 
-  if (socket_->SendData(&raw[0], len) != 0) {
+  if (socket_->SendData(p.GetData(), len) != 0) {
     LOG(ERROR) << "Fail to send data";
     return false;
   }
@@ -145,7 +144,7 @@ PkgInfoClient::GetResultParcel() {
     return nullptr;
   }
 
-  unsigned char* raw = new (std::nothrow) unsigned char[len];
+  unsigned char* raw = static_cast<unsigned char*>(malloc(len));
   if (raw == nullptr) {
     LOG(ERROR) << "Out of memory";
     return nullptr;
@@ -153,7 +152,7 @@ PkgInfoClient::GetResultParcel() {
 
   if (socket_->ReceiveData(raw, len) != 0) {
     LOG(ERROR) << "Fail to receive data";
-    delete[] raw;
+    free(raw);
     return nullptr;
   }
 
@@ -161,18 +160,14 @@ PkgInfoClient::GetResultParcel() {
 
   cpu_inheritance_invoker_.ClearCPUInheritance();
 
-  auto res = pkgmgr_common::parcel::ParcelableFactory::GetInst().CreateParcel(
+  return pkgmgr_common::parcel::ParcelableFactory::GetInst().CreateParcel(
       raw, len);
-  delete[] raw;
-
-  return res;
 }
 
-bool PkgInfoClient::RequestHandlerDirectAccess(
-    const std::vector<uint8_t>& raw) {
+bool PkgInfoClient::RequestHandlerDirectAccess(tizen_base::Parcel* parcel) {
   static std::mutex lock;
   static void* handle = nullptr;
-  static void* (*dl_func)(int, const unsigned char*, int, const char*);
+  static void* (*dl_func)(int, unsigned char*, int, const char*);
 
   std::unique_lock<std::mutex> u(lock);
   if (handle == nullptr) {
@@ -183,7 +178,7 @@ bool PkgInfoClient::RequestHandlerDirectAccess(
       return false;
     }
     dl_func = reinterpret_cast<void* (*)(
-        int, const unsigned char*, int, const char*)>(
+        int, unsigned char*, int, const char*)>(
             dlsym(handle, DIRECT_ACCESS_FUNC));
     if (dl_func == nullptr) {
       LOG(ERROR) << "cannot find " << DIRECT_ACCESS_FUNC << " symbol in "
@@ -195,9 +190,11 @@ bool PkgInfoClient::RequestHandlerDirectAccess(
   }
   u.unlock();
 
+  size_t len = 0;
+  uint8_t* raw = parcel->Detach(&len);
   result_parcel_.reset(
       reinterpret_cast<pkgmgr_common::parcel::AbstractParcelable*>(
-          dl_func(req_type_, &raw[0], raw.size(),
+          dl_func(req_type_, raw, len,
               pkgmgr_common::SystemLocale::GetInst(false).Get().c_str())));
 
   return true;

@@ -23,7 +23,7 @@ namespace request_handler {
 class EXPORT_API AbstractRequestHandler {
  public:
   virtual ~AbstractRequestHandler() = default;
-  virtual bool HandleRequest(const unsigned char* data, int size,
+  virtual bool HandleRequest(unsigned char* data, int size,
       const std::string& locale) = 0;
 
   virtual tizen_base::Parcel ExtractResult();
