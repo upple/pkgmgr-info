@@ -1277,6 +1277,8 @@ static int __run_tag_parser_prestep(void *lib_handle, xmlTextReaderPtr reader, A
 
 static void __process_tag(void *lib_handle, xmlTextReaderPtr reader, ACTION_TYPE action, char *tag, const char *pkgid)
 {
+	xmlChar *elementName;
+
 	switch (xmlTextReaderNodeType(reader)) {
 	case XML_READER_TYPE_END_ELEMENT:
 		{
@@ -1285,8 +1287,7 @@ static void __process_tag(void *lib_handle, xmlTextReaderPtr reader, ACTION_TYPE
 	case XML_READER_TYPE_ELEMENT:
 		{
 			/* Elements without closing tag don't receive */
-			const xmlChar *elementName =
-			    xmlTextReaderLocalName(reader);
+			elementName = xmlTextReaderLocalName(reader);
 			if (elementName == NULL)
 				break;
 

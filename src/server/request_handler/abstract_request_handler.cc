@@ -36,10 +36,7 @@ uid_t AbstractRequestHandler::GetUID() {
 tizen_base::Parcel AbstractRequestHandler::ExtractResult() {
   tizen_base::Parcel parcel;
   parcel.WriteParcelable(*result_);
-  const std::vector<uint8_t>& raw = parcel.GetRaw();
-
   result_.reset();
-
   return parcel;
 }
 
