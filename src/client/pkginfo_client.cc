@@ -151,7 +151,7 @@ PkgInfoClient::GetResultParcel() {
     return nullptr;
   }
 
-  LOG(WARNING) << "Success to receive result from server"
+  LOG(WARNING) << "Success to receive result from server";
 
   cpu_inheritance_invoker_.ClearCPUInheritance();
 
