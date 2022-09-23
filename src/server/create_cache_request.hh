@@ -41,6 +41,7 @@ class EXPORT_API CreateCacheRequest : public PkgRequest {
   const unsigned char* GetData() override;
   int GetSize() override;
   pid_t GetSenderPID() override;
+  pid_t GetSenderTID() override;
   uid_t GetSenderUID() override;
   pkgmgr_common::ReqType GetRequestType() override;
   bool SendData(tizen_base::Parcel parcel) override;

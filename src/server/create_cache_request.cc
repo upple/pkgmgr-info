@@ -33,6 +33,10 @@ pid_t CreateCacheRequest::GetSenderPID() {
   return getpid();
 }
 
+pid_t CreateCacheRequest::GetSenderTID() {
+  return gettid();
+}
+
 uid_t CreateCacheRequest::GetSenderUID() {
   return uid_;
 }

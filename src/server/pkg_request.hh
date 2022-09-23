@@ -44,6 +44,7 @@ class EXPORT_API PkgRequest {
   virtual const unsigned char* GetData();
   virtual int GetSize();
   virtual pid_t GetSenderPID();
+  virtual pid_t GetSenderTID();
   virtual uid_t GetSenderUID();
   virtual pkgmgr_common::ReqType GetRequestType();
   virtual bool SendData(tizen_base::Parcel parcel);
@@ -56,6 +57,7 @@ class EXPORT_API PkgRequest {
   pkgmgr_common::ReqType request_type_;
   int data_size_;
   bool privilege_checked_;
+  pid_t sender_tid_;
 };
 
 }  // namespace pkgmgr_server
