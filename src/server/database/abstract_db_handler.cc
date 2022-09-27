@@ -215,7 +215,7 @@ bool AbstractDBHandler::Connect() {
 }
 
 void AbstractDBHandler::ClearDBHandle() {
-  for (auto db_handle : db_handle_list_)
+  for (const auto& db_handle : db_handle_list_)
     sqlite3_close_v2(db_handle.first);
 
   db_handle_list_.clear();

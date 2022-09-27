@@ -23,7 +23,6 @@
 #include <dlfcn.h>
 #include <string.h>
 #include <unistd.h>
-#include <string.h>
 #include <libxml/parser.h>
 #include <libxml/xmlschemas.h>
 #include <glib.h>

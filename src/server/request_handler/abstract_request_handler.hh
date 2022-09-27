@@ -39,8 +39,8 @@ class EXPORT_API AbstractRequestHandler {
   uid_t GetUID();
 
  private:
-  pid_t pid_;
-  uid_t uid_;
+  pid_t pid_ = -1;
+  uid_t uid_ = 0;
 };
 
 }  // namespace request_handler

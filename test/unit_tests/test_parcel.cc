@@ -201,7 +201,7 @@ TEST_F(ParcelTest, QueryParcelable) {
     { 2, { nullptr, "arg2" } }
   };
 
-  pp::QueryParcelable origin_parcelable(0, std::move(query_args),
+  pp::QueryParcelable origin_parcelable(0, query_args,
       pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
       pkgmgr_common::DBOperationType::OPERATION_TYPE_READ);
   pp::QueryParcelable new_parcelable;
