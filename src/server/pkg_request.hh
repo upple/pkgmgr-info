@@ -42,7 +42,7 @@ class EXPORT_API PkgRequest {
   bool ReceiveData();
 
   virtual const unsigned char* GetData();
-  virtual int GetSize();
+  virtual size_t GetSize();
   virtual pid_t GetSenderPID();
   virtual pid_t GetSenderTID();
   virtual uid_t GetSenderUID();
@@ -56,7 +56,7 @@ class EXPORT_API PkgRequest {
   std::unique_ptr<pkgmgr_common::socket::DataSocket> socket_;
   unsigned char* data_ = nullptr;
   pkgmgr_common::ReqType request_type_;
-  int data_size_;
+  size_t data_size_;
   bool privilege_checked_;
   pid_t sender_tid_;
 };

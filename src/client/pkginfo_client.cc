@@ -138,7 +138,7 @@ PkgInfoClient::GetResultParcel() {
     return nullptr;
   }
 
-  int len = 0;
+  size_t len = 0;
   if (socket_->ReceiveData(&len, sizeof(len)) != 0 || len <= 0) {
     LOG(ERROR) << "Fail to receive data";
     return nullptr;

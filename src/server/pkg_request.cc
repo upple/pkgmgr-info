@@ -43,7 +43,7 @@ const unsigned char* PkgRequest::GetData() {
   return data_;
 }
 
-int PkgRequest::GetSize() {
+size_t PkgRequest::GetSize() {
   return data_size_;
 }
 

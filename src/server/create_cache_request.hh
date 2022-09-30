@@ -39,7 +39,7 @@ class EXPORT_API CreateCacheRequest : public PkgRequest {
   CreateCacheRequest(uid_t uid, IEvent* listener)
       : uid_(uid), listener_(listener) {}
   const unsigned char* GetData() override;
-  int GetSize() override;
+  size_t GetSize() override;
   pid_t GetSenderPID() override;
   pid_t GetSenderTID() override;
   uid_t GetSenderUID() override;
