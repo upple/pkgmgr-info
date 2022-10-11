@@ -49,6 +49,9 @@ class EXPORT_API QueryHandler : public AbstractDBHandler {
   std::vector<pkgmgr_common::parcel::StrArgs> GetResult();
 
  private:
+  int ExecuteReadQuery(GList* queries, GList* args_list);
+  int ExecuteWriteQuery(GList* queries, GList* args_list);
+
   uid_t uid_;
   std::vector<std::string> query_;
   std::vector<pkgmgr_common::parcel::QueryArgs> query_args_;

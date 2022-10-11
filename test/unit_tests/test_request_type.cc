@@ -61,9 +61,14 @@ TEST_F(RequestTypeTest, GetPkgDepInfoTypeTest) {
   EXPECT_EQ(strcmp(ReqTypeToString(type), "GET_PKG_DEP_INFO"), 0);
 }
 
-TEST_F(RequestTypeTest, QueryTypeTest) {
-  pc::ReqType type = pc::ReqType::QUERY;
-  EXPECT_EQ(strcmp(ReqTypeToString(type), "QUERY"), 0);
+TEST_F(RequestTypeTest, GetQueryTypeTest) {
+  pc::ReqType type = pc::ReqType::READ_QUERY;
+  EXPECT_EQ(strcmp(ReqTypeToString(type), "READ_QUERY"), 0);
+}
+
+TEST_F(RequestTypeTest, SetQueryTypeTest) {
+  pc::ReqType type = pc::ReqType::WRITE_QUERY;
+  EXPECT_EQ(strcmp(ReqTypeToString(type), "WRITE_QUERY"), 0);
 }
 
 TEST_F(RequestTypeTest, CommandTypeTest) {

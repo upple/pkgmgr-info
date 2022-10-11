@@ -31,7 +31,8 @@ namespace {
 
 bool IsDBWriteRequest(pkgmgr_common::ReqType req_type) {
   if (req_type != pkgmgr_common::ReqType::SET_PKG_INFO &&
-      req_type != pkgmgr_common::ReqType::SET_CERT_INFO)
+      req_type != pkgmgr_common::ReqType::SET_CERT_INFO &&
+      req_type != pkgmgr_common::ReqType::WRITE_QUERY)
     return false;
 
   return true;

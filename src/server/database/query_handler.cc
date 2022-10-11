@@ -219,13 +219,70 @@ std::vector<pkgmgr_common::parcel::StrArgs> QueryHandler::GetResult() {
   return std::move(result_);
 }
 
-int QueryHandler::Execute() {
+int QueryHandler::ExecuteReadQuery(GList* queries, GList* args_list) {
   std::shared_lock<std::shared_mutex> s(lock_);
   if (!Connect()) {
     LOG(ERROR) << "Failed to connect database";
     return PMINFO_R_ERROR;
   }
 
+  std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
+  int ret = PMINFO_R_ERROR;
+  for (auto& conn : conn_list) {
+    for (GList* it = args_list; it; it = it->next) {
+      GList* list = nullptr;
+      int row = 0;
+      int col = 0;
+
+      query_args* params = reinterpret_cast<query_args*>(it->data);
+      ret = get_query_result(conn.first, (const char *)queries->data,
+          params->argument, &list, &row, &col);
+      if (ret == PMINFO_R_ERROR) {
+        LOG(ERROR) << "Failed to execute query";
+        return ret;
+      }
+
+      GList* tmp = list;
+      for (int i = 0; i < row; ++i) {
+        pkgmgr_common::parcel::StrArgs vt;
+        for (int j = 0; j < col; ++j) {
+          if (!tmp->data)
+            vt.emplace_back(std::nullopt);
+          else
+            vt.emplace_back(reinterpret_cast<char *>(tmp->data));
+          tmp = tmp->next;
+        }
+        result_.emplace_back(std::move(vt));
+      }
+
+      g_list_free_full(list, free);
+    }
+  }
+
+  return ret;
+}
+
+int QueryHandler::ExecuteWriteQuery(GList* queries, GList* args_list) {
+  std::unique_lock<std::shared_mutex> u(lock_);
+  if (!Connect()) {
+    LOG(ERROR) << "Failed to connect database";
+    return PMINFO_R_ERROR;
+  }
+
+  std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
+  int ret = PMINFO_R_ERROR;
+  for (auto& conn : conn_list) {
+    ret = execute_write_queries(conn.first, queries, args_list);
+    if (ret != PMINFO_R_OK) {
+      LOG(ERROR) << "Failed to execute";
+      break;
+    }
+  }
+  database::DBHandleProvider::GetInst(GetUID()).TrimCache();
+  return ret;
+}
+
+int QueryHandler::Execute() {
   GList* queries = nullptr;
   GList* args_list = nullptr;
   for (auto& i : query_args_) {
@@ -253,56 +310,15 @@ int QueryHandler::Execute() {
     args_list = g_list_append(args_list, arg);
   }
 
-  std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
-  int ret = PMINFO_R_ERROR;
   if (GetOpType() == pkgmgr_common::DBOperationType::OPERATION_TYPE_READ) {
-    for (auto& conn : conn_list) {
-      for (GList* it = args_list; it; it = it->next) {
-        GList* list = nullptr;
-        int row = 0;
-        int col = 0;
-
-        query_args* params = reinterpret_cast<query_args*>(it->data);
-        ret = get_query_result(conn.first, (const char *)queries->data,
-            params->argument, &list, &row, &col);
-        if (ret == PMINFO_R_ERROR) {
-          LOG(ERROR) << "Failed to execute query";
-          __free_query_list(queries, args_list);
-          return ret;
-        }
-
-        GList* tmp = list;
-        for (int i = 0; i < row; ++i) {
-          pkgmgr_common::parcel::StrArgs vt;
-          for (int j = 0; j < col; ++j) {
-            if (!tmp->data)
-              vt.emplace_back(std::nullopt);
-            else
-              vt.emplace_back(reinterpret_cast<char *>(tmp->data));
-            tmp = tmp->next;
-          }
-          result_.emplace_back(std::move(vt));
-        }
-
-        g_list_free_full(list, free);
-      }
-    }
+    int ret = ExecuteReadQuery(queries, args_list);
     __free_query_list(queries, args_list);
-
     return ret;
   } else {
-    for (auto& conn : conn_list) {
-      ret = execute_write_queries(conn.first, queries, args_list);
-      if (ret != PMINFO_R_OK) {
-        LOG(ERROR) << "Failed to execute";
-        break;
-      }
-    }
+    int ret = ExecuteWriteQuery(queries, args_list);
     __free_query_list(queries, args_list);
-    database::DBHandleProvider::GetInst(GetUID()).TrimCache();
     return ret;
   }
-  return ret;
 }
 
 }  // namespace database

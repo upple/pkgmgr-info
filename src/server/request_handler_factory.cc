@@ -43,7 +43,9 @@ RequestHandlerFactory::RequestHandlerFactory() {
       new request_handler::GetCertRequestHandler());
   handler[pkgmgr_common::ReqType::GET_PKG_DEP_INFO].reset(
       new request_handler::GetDepinfoRequestHandler());
-  handler[pkgmgr_common::ReqType::QUERY].reset(
+  handler[pkgmgr_common::ReqType::READ_QUERY].reset(
+      new request_handler::QueryRequestHandler());
+  handler[pkgmgr_common::ReqType::WRITE_QUERY].reset(
       new request_handler::QueryRequestHandler());
   handler[pkgmgr_common::ReqType::COMMAND].reset(
       new request_handler::CommandRequestHandler());

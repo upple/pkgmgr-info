@@ -69,7 +69,10 @@ extern "C" EXPORT_API void* _request_handler_direct_access(int req_type,
       handler.reset(
           new pkgmgr_server::request_handler::GetDepinfoRequestHandler());
       break;
-    case pkgmgr_common::ReqType::QUERY:
+    case pkgmgr_common::ReqType::READ_QUERY:
+      handler.reset(new pkgmgr_server::request_handler::QueryRequestHandler());
+      break;
+    case pkgmgr_common::ReqType::WRITE_QUERY:
       handler.reset(new pkgmgr_server::request_handler::QueryRequestHandler());
       break;
     case pkgmgr_common::ReqType::COMMAND:
