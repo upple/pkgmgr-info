@@ -76,6 +76,7 @@ int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
       return -errno;
     } else if (recv_byte < 0) {
       if (errno == EINTR) {
+        LOG(WARNING) << "Interrupt occuered, try to receive data continue";
         continue;
       } else if (errno == EAGAIN) {
         if (is_blocking) {
