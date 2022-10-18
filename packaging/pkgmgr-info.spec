@@ -1,6 +1,6 @@
 Name:       pkgmgr-info
 Summary:    Packager Manager infomation api for package
-Version:    0.22.35
+Version:    0.22.36
 Release:    1
 Group:      Application Framework/Package Management
 License:    Apache-2.0
