@@ -43,6 +43,7 @@ bool CommandRequestHandler::HandleRequest(unsigned char* data, size_t size,
 
   if (parcel->GetCmd() == CommandType::RemoveCache) {
     database::RemoveCacheDBHandler db(parcel->GetUid(), GetPID());
+    db.SetLocale(locale);
     int ret = db.Execute();
     result_ = std::make_shared<pcp::ResultParcelable>(
         ret, std::vector<pcp::StrArgs>{});

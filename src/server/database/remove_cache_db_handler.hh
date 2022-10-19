@@ -32,6 +32,9 @@ class EXPORT_API RemoveCacheDBHandler : public AbstractDBHandler {
  public:
   RemoveCacheDBHandler(uid_t uid, int pid);
   int Execute() override;
+
+ private:
+  uid_t uid_;
 };
 
 }  // namespace database

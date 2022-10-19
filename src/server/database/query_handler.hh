@@ -35,6 +35,13 @@ namespace database {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
+enum class CacheChangeFlag {
+  NONE,
+  PKG,
+  APP,
+  APPBYPKG
+};
+
 class EXPORT_API QueryHandler : public AbstractDBHandler {
  public:
   QueryHandler(uid_t uid, int pid);
@@ -50,7 +57,8 @@ class EXPORT_API QueryHandler : public AbstractDBHandler {
 
  private:
   int ExecuteReadQuery(GList* queries, GList* args_list);
-  int ExecuteWriteQuery(GList* queries, GList* args_list);
+  int ExecuteWriteQuery(GList* queries, GList* args_list,
+      const std::vector<std::pair<CacheChangeFlag, std::string>>& changes);
 
   uid_t uid_;
   std::vector<std::string> query_;
