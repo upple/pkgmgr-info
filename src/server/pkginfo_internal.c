@@ -74,6 +74,7 @@ static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 	char buf[MAX_QUERY_LEN] = { '\0' };
 	char buf2[MAX_QUERY_LEN] = { '\0' };
 	char *condition = NULL;
+	GList *tmp_params = NULL;
 	GSList *list = NULL;
 
 	if (!filter)
@@ -88,7 +89,7 @@ static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 	snprintf(buf, sizeof(buf), "%s", " WHERE 1=1 ");
 	for (list = filter->list; list; list = list->next) {
 		joined |= __get_filter_condition(list->data, uid, &condition,
-				bind_params);
+				&tmp_params);
 		if (condition == NULL)
 			continue;
 
@@ -111,6 +112,7 @@ static int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 		strncat(buf2, join_res_info,
 				sizeof(buf2) - strlen(buf2) - 1);
 
+	*bind_params = g_list_concat(*bind_params, tmp_params);
 	size = strlen(buf2) + strlen(buf) + 1;
 	*query = (char *)calloc(1, size);
 	if (*query == NULL)

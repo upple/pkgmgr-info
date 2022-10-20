@@ -382,6 +382,7 @@ int _get_filtered_query(pkgmgrinfo_filter_x* filter, const char* locale,
   char* condition = nullptr;
   char buf[MAX_QUERY_LEN] = {'\0'};
   char tmp_query[MAX_QUERY_LEN] = {'\0'};
+  GList* tmp_params = NULL;
   GSList* list;
 
   if (!filter)
@@ -399,7 +400,7 @@ int _get_filtered_query(pkgmgrinfo_filter_x* filter, const char* locale,
 
   for (list = filter->list; list; list = list->next) {
     joined |= __get_filter_condition(list->data,
-        uid, &condition, bind_params);
+        uid, &condition, &tmp_params);
     if (condition == nullptr)
       continue;
 
@@ -414,7 +415,7 @@ int _get_filtered_query(pkgmgrinfo_filter_x* filter, const char* locale,
     strncat(buf, " AND (", sizeof(buf) - strlen(buf) - 1);
   for (list = filter->list_metadata; list; list = list->next) {
     joined |= __get_metadata_filter_condition(list->data,
-        &condition, bind_params);
+        &condition, &tmp_params);
     if (condition == nullptr)
       continue;
     strncat(buf, condition, sizeof(buf) - strlen(buf) - 1);
@@ -444,6 +445,7 @@ int _get_filtered_query(pkgmgrinfo_filter_x* filter, const char* locale,
     strncat(tmp_query, join_privilege,
         sizeof(tmp_query) - strlen(tmp_query) - 1);
 
+  *bind_params = g_list_concat(*bind_params, tmp_params);
   size = strlen(tmp_query) + strlen(buf) + 1;
   *query = static_cast<char*>(calloc(1, size));
   if (*query == nullptr)
