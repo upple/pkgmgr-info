@@ -78,8 +78,7 @@ int PkgSetDBHandler::Execute() {
 
   auto lock = CacheFlag::GetWriterLock();
   if (CacheFlag::GetStatus() == CacheFlag::Status::PREPARED)
-    DBHandleProvider::GetInst(uid_)
-        .RegisterPendingPackageInfo(package_, GetPID());
+    DBHandleProvider::GetInst(uid_).RegisterPendingPackageInfo(package_);
 
   return ret;
 }
