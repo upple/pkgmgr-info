@@ -57,9 +57,9 @@ int CertGetDBHandler::Execute() {
     return ret;
 
   handle_ = reinterpret_cast<pkgmgr_certinfo_x*>(handle);
-  sqlite3* conn = GetConnection().front().first;
+  const auto& db = GetConnection().front().first;
 
-  return certinfo_internal_get(conn, pkgid_.c_str(), uid_, handle_);
+  return internal::CertInfoGet(db, pkgid_, uid_, handle_);
 }
 
 }  // namespace database

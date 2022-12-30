@@ -37,23 +37,18 @@ int RemoveCacheDBHandler::Execute() {
     return PMINFO_R_ERROR;
   }
 
-  std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
+  const auto& conn_list = GetConnection();
   auto lock = CacheFlag::GetWriterLock();
   if (CacheFlag::GetStatus() != CacheFlag::Status::PREPARED)
     return PMINFO_R_OK;
+
   CacheFlag::SetStatus(CacheFlag::Status::PREPARING);
-  bool success = true;
-  for (auto& conn : conn_list) {
-    auto& provider = database::DBHandleProvider::GetInst(conn.second);
-    success = provider.UpdatePendingPackageInfo(conn.first,
-        GetPID(), uid_, GetLocale());
-    if (!success) {
-      provider.TrimCache();
-      break;
-    }
+  for (const auto& [db, uid] : conn_list) {
+    auto& provider = database::DBHandleProvider::GetInst(uid);
+    provider.UpdatePendingPackageInfo(db, GetPID(), uid_, GetLocale());
   }
-  CacheFlag::SetStatus(success ?
-      CacheFlag::Status::PREPARED : CacheFlag::Status::UNPREPARED);
+
+  CacheFlag::SetStatus(CacheFlag::Status::PREPARED);
 
   return PMINFO_R_OK;
 }

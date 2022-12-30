@@ -60,16 +60,15 @@ int PkgSetDBHandler::Execute() {
   if (!is_offline_)
     DBHandleProvider::GetInst(uid_).SetMemoryMode(GetPID());
 
-  std::vector<std::pair<sqlite3*, uid_t>> conn_list = GetConnection();
-  sqlite3* conn = conn_list.front().first;
+  const auto& db = GetConnection().front().first;
   int ret = 0;
 
   if (write_type_ == pkgmgr_common::PkgWriteType::Insert)
-    ret = pkgmgr_parser_insert_pkg_info(conn, package_, uid_);
+    ret = pkgmgr_server::internal::InsertPkgInfo(db, package_, uid_);
   else if (write_type_ == pkgmgr_common::PkgWriteType::Update)
-    ret = pkgmgr_parser_update_pkg_info(conn, package_, uid_);
+    ret = pkgmgr_server::internal::UpdatePkgInfo(db, package_, uid_);
   else if (write_type_ == pkgmgr_common::PkgWriteType::Delete)
-    ret = pkgmgr_parser_delete_pkg_info(conn, package_->package, uid_);
+    ret = pkgmgr_server::internal::DeletePkgInfo(db, package_->package, uid_);
   else
     LOG(ERROR) << "Unknown db write type";
 

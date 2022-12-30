@@ -28,6 +28,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include <database.hpp>
 #include "filter_checker_provider.hh"
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
@@ -51,8 +52,8 @@ class EXPORT_API DBHandleProvider {
   std::string GetCertDBPath(int pid, bool write);
   void SetMemoryMode(pid_t pid);
   void UnsetMemoryMode(pid_t pid);
-  int UpdateCache(sqlite3* db, pid_t pid, uid_t uid, bool write,
-                  const std::string& locale);
+  int UpdateCache(const tizen_base::Database& db, pid_t pid, uid_t uid,
+      bool write, const std::string& locale);
   std::vector<std::shared_ptr<package_x>> GetPackages(
       pid_t pid, pkgmgrinfo_filter_x* filter,
       const std::string& package);
@@ -61,22 +62,22 @@ class EXPORT_API DBHandleProvider {
       const std::string& app);
   void TrimCache();
   void RegisterPendingPackageInfo(package_x* info);
-  bool UpdatePendingPackageInfo(sqlite3* db,
+  void UpdatePendingPackageInfo(const tizen_base::Database& db,
       pid_t pid, uid_t uid, const std::string& locale);
-  bool UpdateCachePkg(sqlite3* db, uid_t uid, const std::string& pkgid,
-      const std::string& locale);
-  bool UpdateCacheApp(sqlite3* db, uid_t uid, const std::string& appid,
-      const std::string& locale);
-  bool UpdateCacheAppByPkgid(sqlite3* db, uid_t uid, const std::string& pkgid,
-      const std::string& locale);
+  bool UpdateCachePkg(const tizen_base::Database& db, uid_t uid,
+      const std::string& pkgid, const std::string& locale);
+  bool UpdateCacheApp(const tizen_base::Database& db, uid_t uid,
+      const std::string& appid, const std::string& locale);
+  bool UpdateCacheAppByPkgid(const tizen_base::Database& db, uid_t uid,
+      const std::string& pkgid, const std::string& locale);
 
  private:
   explicit DBHandleProvider(uid_t uid);
   sqlite3* CreateMemoryDBHandle(const std::string& filedb_path,
-                             const std::string& memorydb_path);
+      const std::string& memorydb_path);
   bool IsMemoryDBActive(pid_t pid, bool write);
   void ReleaseCache();
-  void AddPackage(std::string package, package_x* info);
+  void AddPackage(std::string package, std::shared_ptr<package_x> info);
   void AddApplication(std::string app, std::shared_ptr<application_x> info);
   void InsertPID(pid_t pid);
   bool ErasePID(pid_t pid);

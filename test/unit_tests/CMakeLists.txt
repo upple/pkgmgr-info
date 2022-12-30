@@ -17,7 +17,7 @@ ADD_EXECUTABLE(${TARGET_PKGMGR_INFO_UNIT_TEST}
 ADD_DEFINITIONS("-DSYSCONFDIR=\"${SYSCONFDIR}\"")
 
 include(FindPkgConfig)
-pkg_check_modules(unit_test_pkgs REQUIRED dlog glib-2.0 gio-2.0 sqlite3 gmock parcel)
+pkg_check_modules(unit_test_pkgs REQUIRED dlog glib-2.0 gio-2.0 sqlite3 gmock parcel tizen-database)
 
 FOREACH(flag ${unit_test_pkgs_CFLAGS})
 	SET(EXTRA_CFLAGS "${EXTRA_CFLAGS} ${flag}")

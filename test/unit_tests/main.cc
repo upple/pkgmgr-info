@@ -5,6 +5,21 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
+#ifdef LOG_INTERNAL
+#include <dlog.h>
+
+extern "C" int __dlog_print(log_id_t log_id, int prio, const char *tag, const char *fmt, ...) {
+  printf("%s:", tag);
+  va_list ap;
+  va_start(ap, fmt);
+  vprintf(fmt, ap);
+  va_end(ap);
+  printf("\n");
+
+  return 0;
+}
+#endif
+
 int main(int argc, char** argv) {
   int ret = -1;
   try {
