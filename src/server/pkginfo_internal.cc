@@ -69,6 +69,9 @@ constexpr const char join_privilege_info[] =
 constexpr const char join_res_info[] =
   " LEFT OUTER JOIN package_res_info"
   "  ON pi.package=package_res_info.package";
+constexpr const char join_metadata[] =
+  " LEFT OUTER JOIN package_metadata"
+  "  ON pi.package=package_metadata.package";
 
 char* GetCString(int idx, const tizen_base::Database::Result::Record& rec) {
   std::optional<std::string> str = rec.GetString(idx);
@@ -292,6 +295,36 @@ int GetResInfo(const tizen_base::Database& db, const char* pkgid,
   return PMINFO_R_OK;
 }
 
+int GetPackageMetadata(const tizen_base::Database& db,
+    const char* pkgid, GList** metadata) {
+  auto q = tizen_base::Database::Sql(
+      "SELECT md_key, md_value "
+      "FROM package_metadata WHERE package=?")
+      .Bind(pkgid);
+
+  auto r = db.Exec(q);
+  if (!r) {
+    _LOGE("db.Exec() failed: %s", static_cast<const char*>(r));
+    return PMINFO_R_ERROR;
+  }
+
+  for (const auto& rec : r) {
+    metadata_x* info = static_cast<metadata_x*>(
+        calloc(1, sizeof(metadata_x)));
+    if (info == nullptr) {
+      LOGE("out of memory");
+      return PMINFO_R_ERROR;
+    }
+
+    int idx = 0;
+    info->key = GetCString(idx++, rec);
+    info->value = GetCString(idx++, rec);
+    *metadata = g_list_prepend(*metadata, info);
+  }
+
+  return PMINFO_R_OK;
+}
+
 int _get_filtered_query(pkgmgrinfo_filter_x *filter,
     const std::string& locale, uid_t uid,
     std::string& query, std::vector<std::string>& bind_params) {
@@ -302,7 +335,8 @@ int _get_filtered_query(pkgmgrinfo_filter_x *filter,
   if (filter->cache_flag) {
     joined = E_PMINFO_PKGINFO_JOIN_LOCALIZED_INFO |
       E_PMINFO_PKGINFO_JOIN_PRIVILEGE_INFO |
-      E_PMINFO_PKGINFO_JOIN_RES_INFO;
+      E_PMINFO_PKGINFO_JOIN_RES_INFO |
+      E_PMINFO_PKGINFO_JOIN_METADATA;
   }
 
   std::string buf = " WHERE 1=1 ";
@@ -319,6 +353,21 @@ int _get_filtered_query(pkgmgrinfo_filter_x *filter,
     free(condition);
   }
 
+  if (filter->list_pkg_metadata)
+    buf += " AND (";
+  for (GSList* list = filter->list_pkg_metadata; list; list = list->next) {
+    char* condition = nullptr;
+    joined |= __get_pkg_metadata_filter_condition(list->data,
+        &condition, &tmp_params);
+    if (condition == nullptr)
+      continue;
+    buf += condition;
+    free(condition);
+    buf += " OR ";
+  }
+  if (filter->list_pkg_metadata)
+    buf += " 1=0)";
+
   std::string buf2;
   if (joined & E_PMINFO_PKGINFO_JOIN_LOCALIZED_INFO) {
     buf2 += join_localized_info;
@@ -329,6 +378,8 @@ int _get_filtered_query(pkgmgrinfo_filter_x *filter,
     buf2 += join_privilege_info;
   if (joined & E_PMINFO_PKGINFO_JOIN_RES_INFO)
     buf2 += join_res_info;
+  if (joined & E_PMINFO_PKGINFO_JOIN_METADATA)
+    buf2 += join_metadata;
 
   for (GList* l = tmp_params; l != nullptr; l = l->next)
     bind_params.push_back(reinterpret_cast<const char*>(l->data));
@@ -564,6 +615,11 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
           &info->res_version, &info->res_allowed_packages) < 0) {
         return PMINFO_R_ERROR;
       }
+    }
+
+    if (flag & PMINFO_PKGINFO_GET_METADATA) {
+      if (GetPackageMetadata(db, info->package, &info->metadata) < 0)
+        return PMINFO_R_ERROR;
     }
 
     if (is_check_storage && __pkginfo_check_installed_storage(info) !=
@@ -1723,6 +1779,37 @@ int InsertPackageResInfo(const tizen_base::Database& db, manifest_x* mfx) {
   return 0;
 }
 
+int InsertPackageMetadataInfo(const tizen_base::Database& db, manifest_x* mfx) {
+  if (mfx->metadata == nullptr)
+    return 0;
+
+  auto q = tizen_base::Database::Sql(
+      "INSERT INTO package_metadata (package,"
+      "  md_key, md_value) VALUES (?, ?, ?)");
+  auto r = db.Prepare(q);
+  if (!r) {
+    _LOGE("db.Prepare() failed: %s", static_cast<const char*>(r));
+    return -1;
+  }
+
+  for (GList* tmp = mfx->metadata; tmp; tmp = tmp->next) {
+    metadata_x* md = reinterpret_cast<metadata_x*>(tmp->data);
+    if (md == nullptr)
+      continue;
+    q.Reset()
+        .Bind(mfx->package)
+        .Bind(md->key)
+        .Bind(md->value);
+
+    if (!db.Exec(q, r)) {
+      _LOGE("db.Exec() failed: %s", static_cast<const char*>(r));
+      return -1;
+    }
+  }
+
+  return 0;
+}
+
 int InsertApplicationInfo(const tizen_base::Database& db, manifest_x *mfx) {
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_app_info (app_id, app_component,"
@@ -1992,6 +2079,8 @@ int DoInsertPackageInfo(const tizen_base::Database& db, manifest_x* mfx) {
   if (InsertPackageDependencyInfo(db, mfx))
     return -1;
   if (InsertPackageResInfo(db, mfx))
+    return -1;
+  if (InsertPackageMetadataInfo(db, mfx))
     return -1;
 
   return 0;

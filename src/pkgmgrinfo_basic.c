@@ -590,6 +590,8 @@ API void pkgmgrinfo_basic_free_package(package_x *package)
 	g_list_free_full(package->plugin, __ps_free_plugin_info);
 	/*Free resource allowed packages*/
 	g_list_free_full(package->res_allowed_packages, __ps_free_res_allowed_packages);
+	/*Free Metadata*/
+	g_list_free_full(package->metadata, __ps_free_metadata);
 	free((void *)package);
 }
 

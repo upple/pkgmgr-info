@@ -259,6 +259,7 @@ typedef struct package_x {
 	GList *dependencies;		/**< package dependencies, element*/
 	GList *plugin;		/**< plugin execution list, no xml part*/
 	GList *res_allowed_packages;		/**< res allowed packages, element*/
+	GList *metadata;		/*element*/
 } package_x;
 
 typedef struct updateinfo_x {

@@ -1190,6 +1190,9 @@ API int pkgmgrinfo_pkginfo_filter_destroy(pkgmgrinfo_pkginfo_filter_h handle)
 	if (filter->list_metadata)
 		g_slist_free_full(filter->list_metadata,
 				__destroy_metadata_node);
+	if (filter->list_pkg_metadata)
+		g_slist_free_full(filter->list_pkg_metadata,
+				__destroy_metadata_node);
 
 	free(filter);
 
@@ -1737,4 +1740,103 @@ API int pkgmgrinfo_compare_package_version(const char *current_version,
 		*res = PMINFO_VERSION_SAME;
 
 	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_pkginfo_foreach_metadata(pkgmgrinfo_pkginfo_h handle,
+		pkgmgrinfo_pkg_metadata_list_cb metadata_func, void *user_data)
+{
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL");
+	retvm_if(metadata_func == NULL, PMINFO_R_EINVAL,
+			"Callback function is NULL");
+	int ret = -1;
+	metadata_x *ptr;
+	GList *tmp;
+	pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
+
+	if (info->pkg_info == NULL)
+		return PMINFO_R_ERROR;
+
+	for (tmp = info->pkg_info->metadata; tmp; tmp = tmp->next) {
+		ptr = (metadata_x *)tmp->data;
+		if (ptr == NULL)
+			continue;
+		if (ptr->key) {
+			ret = metadata_func(ptr->key, ptr->value ?
+					ptr->value : "", user_data);
+			if (ret < 0)
+				break;
+		}
+	}
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_pkginfo_metadata_filter_create(
+		pkgmgrinfo_pkginfo_metadata_filter_h *handle)
+{
+	return pkgmgrinfo_pkginfo_filter_create(handle);
+}
+
+API int pkgmgrinfo_pkginfo_metadata_filter_destroy(
+		pkgmgrinfo_pkginfo_metadata_filter_h handle)
+{
+	return pkgmgrinfo_pkginfo_filter_destroy(handle);
+}
+
+API int pkgmgrinfo_pkginfo_metadata_filter_add(
+		pkgmgrinfo_pkginfo_metadata_filter_h handle,
+		const char *key, const char *value)
+{
+	pkgmgrinfo_filter_x *filter = (pkgmgrinfo_filter_x *)handle;
+	pkgmgrinfo_metadata_node_x *node;
+
+	/* value can be NULL.
+	 * In that case all pkgs with specified key should be displayed
+	 */
+	if (handle == NULL || key == NULL) {
+		LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	node = calloc(1, sizeof(pkgmgrinfo_metadata_node_x));
+	if (node == NULL) {
+		LOGE("out of memory");
+		return PMINFO_R_ERROR;
+	}
+
+	node->key = strdup(key);
+	if (value && strlen(value))
+		node->value = strdup(value);
+
+	filter->list_pkg_metadata = g_slist_append(filter->list_pkg_metadata,
+			(gpointer)node);
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_pkginfo_usr_metadata_filter_foreach(
+		pkgmgrinfo_pkginfo_metadata_filter_h handle,
+		pkgmgrinfo_pkg_list_cb pkg_cb, void *user_data, uid_t uid)
+{
+	if (handle == NULL || pkg_cb == NULL) {
+		LOGE("invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	pkgmgrinfo_filter_x *filter = (pkgmgrinfo_filter_x *)handle;
+
+	if (pkgmgrinfo_pkginfo_filter_add_bool(filter,
+			PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, false))
+		return PMINFO_R_ERROR;
+
+	return _pkginfo_get_filtered_foreach_pkginfo(uid, handle,
+			PMINFO_PKGINFO_GET_ALL, pkg_cb,
+			user_data);
+}
+
+API int pkgmgrinfo_pkginfo_metadata_filter_foreach(
+		pkgmgrinfo_pkginfo_metadata_filter_h handle,
+		pkgmgrinfo_pkg_list_cb pkg_cb, void *user_data)
+{
+	return pkgmgrinfo_pkginfo_usr_metadata_filter_foreach(handle, pkg_cb,
+			user_data, _getuid());
 }

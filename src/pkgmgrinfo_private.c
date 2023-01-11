@@ -454,6 +454,26 @@ API int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList
 	return flag;
 }
 
+API int __get_pkg_metadata_filter_condition(gpointer data, char **condition,
+		GList **params)
+{
+	pkgmgrinfo_metadata_node_x *node = (pkgmgrinfo_metadata_node_x *)data;
+	char buf[MAX_QUERY_LEN];
+
+	snprintf(buf, sizeof(buf), "(package_metadata.md_key=?");
+	if (node->value)
+		strncat(buf, " AND package_metadata.md_value=?",
+				sizeof(buf) - strlen(buf) - 1);
+	strncat(buf, ")", sizeof(buf) - strlen(buf) - 1);
+
+	*condition = strdup(buf);
+	*params = g_list_append(*params, strdup(node->key));
+	if (node->value)
+		*params = g_list_append(*params, strdup(node->value));
+
+	return E_PMINFO_PKGINFO_JOIN_METADATA;
+}
+
 API int __get_metadata_filter_condition(gpointer data, char **condition,
 		GList **params)
 {

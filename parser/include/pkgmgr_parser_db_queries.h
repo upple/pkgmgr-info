@@ -288,6 +288,15 @@
 	"  FOREIGN KEY(package)\n" \
 	"  REFERENCES package_info(package) ON DELETE CASCADE)"
 
+#define QUERY_CREATE_TABLE_PACKAGE_METADATA \
+	"CREATE TABLE IF NOT EXISTS package_metadata (\n" \
+	"  package TEXT NOT NULL,\n" \
+	"  md_key TEXT NOT NULL,\n" \
+	"  md_value TEXT,\n" \
+	"  PRIMARY KEY(package, md_key, md_value)\n" \
+	"  FOREIGN KEY(package)\n" \
+	"  REFERENCES package_info(package) ON DELETE CASCADE)"
+
 /* FIXME: duplicated at pkgmgrinfo_db.c */
 #define QUERY_CREATE_TABLE_PACKAGE_CERT_INDEX_INFO \
 	"CREATE TABLE IF NOT EXISTS package_cert_index_info (\n" \
@@ -380,6 +389,7 @@ const char *PARSER_TABLES[] = {
 	"package_app_splash_screen",
 	"package_dependency_info",
 	"package_plugin_info",
+	"package_metadata",
 	NULL,
 };
 
@@ -415,6 +425,7 @@ const char *PARSER_INIT_QUERIES[] = {
 	QUERY_CREATE_TABLE_PACKAGE_APP_RES_CONTROL,
 	QUERY_CREATE_TABLE_PACKAGE_RES_INFO,
 	QUERY_CREATE_TABLE_PACKAGE_RES_ALLOWED_PACKAGE,
+	QUERY_CREATE_TABLE_PACKAGE_METADATA,
 	NULL,
 };
 
