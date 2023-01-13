@@ -389,6 +389,9 @@ const char *PARSER_TABLES[] = {
 	"package_app_splash_screen",
 	"package_dependency_info",
 	"package_plugin_info",
+	"package_app_res_control",
+	"package_res_info",
+	"package_res_allowed_package",
 	"package_metadata",
 	NULL,
 };
