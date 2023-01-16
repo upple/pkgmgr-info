@@ -35,11 +35,7 @@ set_target_properties(${TARGET_PKGMGR_INFO_UNIT_TEST} PROPERTIES COMPILE_FLAGS "
 target_link_libraries(${TARGET_PKGMGR_INFO_UNIT_TEST} PRIVATE ${unit_test_pkgs_LDFLAGS})
 
 SET_TARGET_PROPERTIES(${TARGET_PKGMGR_INFO_UNIT_TEST} PROPERTIES
-  LINK_FLAGS "-Wl,\
---wrap=fopen,\
---wrap=fopen64,\
---wrap=fgets,\
---wrap=fclose")
+  LINK_FLAGS "-Wl,--as-needed")
 
 ADD_TEST(
   NAME ${TARGET_PKGMGR_INFO_UNIT_TEST}
