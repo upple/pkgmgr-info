@@ -42,6 +42,9 @@ class EXPORT_API CacheDBHandler : public AbstractDBHandler {
   pkgmgrinfo_filter_x* filter_ = nullptr;
   std::vector<std::shared_ptr<package_x>> handle_list_;
   uid_t uid_;
+
+ private:
+  bool IsBackupDBExist();
 };
 
 }  // namespace database
