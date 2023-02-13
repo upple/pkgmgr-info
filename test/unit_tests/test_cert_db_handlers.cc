@@ -30,6 +30,7 @@
 #include "server/pkgmgrinfo_internal.h"
 
 #define TEST_CERT_DB "test.pkgmgr_cert.db"
+#define DB_VERSION_FILE "./pkg_db_version.txt"
 
 namespace psd = pkgmgr_server::database;
 
@@ -86,12 +87,12 @@ class CertDBHandlerTest : public ::testing::Test {
     std::string journal_path(TEST_CERT_DB);
     journal_path += "-journal";
     ASSERT_EQ(remove(journal_path.c_str()), 0);
+    ASSERT_EQ(remove(DB_VERSION_FILE), 0);
   }
 
  private:
   void MakeVersionFile() {
-    std::remove("./pkg_db_version.txt");
-    std::ofstream ofs("./pkg_db_version.txt");
+    std::ofstream ofs(DB_VERSION_FILE);
     ofs << "30005";
   }
 
