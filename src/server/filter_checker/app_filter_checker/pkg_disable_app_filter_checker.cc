@@ -24,7 +24,8 @@ namespace database {
 
 bool PkgDisableAppFilterChecker::CheckFilter(pkgmgrinfo_node_x* node,
     application_x* app_info, package_x* pkg_info) {
-  return (node->value != nullptr && strcasecmp(node->value, "false") == 0);
+  return (node->value != nullptr &&
+      strcasecmp(node->value, pkg_info->is_disabled) == 0);
 }
 
 }  // namespace database
