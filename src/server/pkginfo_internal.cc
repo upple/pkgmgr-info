@@ -237,7 +237,7 @@ int GetResAllowedPackages(const tizen_base::Database& db, const char* pkgid,
 
     for (GList* l = *allowed_packages; l; l = l->next) {
       allowed_package_x = (res_allowed_package_x *)l->data;
-      if (!strcmp(package, (char *)l->data))
+      if (!strcmp(package, allowed_package_x->allowed_package))
         break;
       allowed_package_x = nullptr;
     }
