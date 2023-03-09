@@ -268,7 +268,7 @@ API int pkgmgr_parser_update_global_app_disable_for_uid_info_in_db(
 	args[3] = appid;
 
 	if (_parser_execute_write_query(QUERY_INDEX_UPDATE_GLOBAL_APP_DISABLE,
-			args, 4, uid) < 0) {
+			args, 4, GLOBAL_USER) < 0) {
 		_LOGE("Fail to write to db");
 		return PM_PARSER_R_ERROR;
 	}
