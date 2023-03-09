@@ -313,8 +313,7 @@ API int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList
 		snprintf(buf, sizeof(buf), "pi.package_support_disable=? COLLATE NOCASE");
 		break;
 	case E_PMINFO_PKGINFO_PROP_PACKAGE_DISABLE:
-		snprintf(buf, sizeof(buf), "pi.package_disable=? COLLATE NOCASE");
-		break;
+		return 0;
 	case E_PMINFO_PKGINFO_PROP_PACKAGE_SYSTEM:
 		snprintf(buf, sizeof(buf), "pi.package_system=? COLLATE NOCASE");
 		break;
@@ -417,21 +416,13 @@ API int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList
 		snprintf(buf, sizeof(buf), "ai.app_ui_gadget=? COLLATE NOCASE");
 		break;
 	case E_PMINFO_APPINFO_PROP_APP_DISABLE:
-		if (strcasecmp(node->value, "true") == 0)
-			snprintf(buf, MAX_QUERY_LEN, "(ai.app_disable=? COLLATE NOCASE " \
-					"OR ui.is_disabled='true' COLLATE NOCASE)");
-		else
-			snprintf(buf, MAX_QUERY_LEN, "(ai.app_disable=? COLLATE NOCASE " \
-					"AND (ui.is_disabled='false' COLLATE NOCASE " \
-					"OR ui.is_disabled IS NULL))");
+		return 0;
 		break;
 	case E_PMINFO_APPINFO_PROP_APP_SUPPORT_DISABLE:
 		snprintf(buf, MAX_QUERY_LEN, "ai.app_support_disable=? COLLATE NOCASE");
 		break;
 	case E_PMINFO_APPINFO_PROP_PKG_DISABLE:
-		snprintf(buf, MAX_QUERY_LEN,
-				"ai.package IN (SELECT package FROM " \
-				"package_info WHERE package_disable=?)");
+		return 0;
 		break;
 	case E_PMINFO_APPINFO_PROP_APP_SUPPORT_MODE:
 		snprintf(buf, sizeof(buf), "ai.app_support_mode=?");
