@@ -512,7 +512,7 @@ int DoGetAppInfo(const tizen_base::Database& db, uid_t db_uid, uid_t uid,
   bool is_check_storage = true;
   const uid_t global_user_uid = GLOBAL_USER;
   std::string query = query_raw;
-  auto pkg_disable_filter_statue = GetPackageDisableFilterStatus(filter);
+  auto pkg_disable_filter_status = GetPackageDisableFilterStatus(filter);
 
   query += query_app_disable;
 
@@ -531,7 +531,7 @@ int DoGetAppInfo(const tizen_base::Database& db, uid_t db_uid, uid_t uid,
     bind_params.push_back(locale);
   }
 
-  if (pkg_disable_filter_statue != PackageDisableFilterStatus::None)
+  if (pkg_disable_filter_status != PackageDisableFilterStatus::None)
     query += query_package_disable;
 
   bind_params.push_back(std::to_string(uid));
@@ -680,10 +680,10 @@ int DoGetAppInfo(const tizen_base::Database& db, uid_t db_uid, uid_t uid,
       }
     }
 
-    if (pkg_disable_filter_statue != PackageDisableFilterStatus::None) {
+    if (pkg_disable_filter_status != PackageDisableFilterStatus::None) {
       tmp_record = GetCString(idx++, rec);
       if (tmp_record) {
-        bool filter_passed = CheckPkgDisableFilter(pkg_disable_filter_statue,
+        bool filter_passed = CheckPkgDisableFilter(pkg_disable_filter_status,
             tmp_record, info);
         free(tmp_record);
 
