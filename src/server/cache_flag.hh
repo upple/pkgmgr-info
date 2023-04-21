@@ -17,6 +17,7 @@
 #ifndef CACHE_FLAG_HH_
 #define CACHE_FLAG_HH_
 
+#include <mutex>
 #include <shared_mutex>
 
 namespace pkgmgr_server {
