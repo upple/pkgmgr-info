@@ -31,6 +31,7 @@ class EXPORT_API ClientSocket: public AbstractSocket {
  private:
   int TryConnection();
   void SetTimeout(int timeout_msec);
+  int GetTimeoutFromEnv();
 };
 
 }  // namespace socket
