@@ -57,9 +57,6 @@ int PkgSetDBHandler::Execute() {
   if (!Connect())
     return PMINFO_R_ERROR;
 
-  if (!is_offline_)
-    DBHandleProvider::GetInst(uid_).SetMemoryMode(GetPID());
-
   const auto& db = GetConnection().front().first;
   int ret = 0;
 

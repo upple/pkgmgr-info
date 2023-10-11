@@ -30,8 +30,6 @@ int RemoveCacheDBHandler::Execute() {
   SetOpType(pkgmgr_common::DBOperationType::OPERATION_TYPE_READ);
   SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB);
 
-  database::DBHandleProvider::GetInst(GetUID()).UnsetMemoryMode(GetPID());
-
   if (!Connect()) {
     database::DBHandleProvider::GetInst(GetUID()).TrimCache();
     return PMINFO_R_ERROR;

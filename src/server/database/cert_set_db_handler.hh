@@ -41,7 +41,6 @@ class EXPORT_API CertSetDBHandler : public AbstractDBHandler{
 
  private:
   uid_t uid_;
-  bool is_offline_;
   pkgmgr_certinfo_x* handle_;
 };
 
