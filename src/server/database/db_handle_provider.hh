@@ -83,7 +83,6 @@ class EXPORT_API DBHandleProvider {
   static std::string global_parser_filedb_path_;
   static std::string cert_filedb_path_;
   static std::unordered_set<pid_t> writer_pid_list_;
-  static std::recursive_mutex lock_;
   static std::shared_mutex pid_list_lock_;
 
   uid_t uid_;
