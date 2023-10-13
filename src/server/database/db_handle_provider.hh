@@ -45,7 +45,7 @@ class EXPORT_API DBHandleProvider {
  public:
   ~DBHandleProvider() = default;
   static DBHandleProvider& GetInst(uid_t uid);
-  static bool IsCrashedWriteRequest();
+  static std::vector<pid_t> CrashedWriteRequestPIDs();
   static bool IsWriter(pid_t pid);
   std::vector<std::pair<std::string, uid_t>> GetParserDBPath();
   std::string GetCertDBPath();
@@ -58,9 +58,9 @@ class EXPORT_API DBHandleProvider {
       pid_t pid, pkgmgrinfo_filter_x* filter,
       const std::string& app);
   void TrimCache();
-  void RegisterPendingPackageInfo(package_x* info);
+  void RegisterPendingPackageInfo(package_x* info, pid_t pid);
   void UpdatePendingPackageInfo(const tizen_base::Database& db,
-      pid_t pid, uid_t uid, const std::string& locale);
+      const std::vector<pid_t>& pids, uid_t uid, const std::string& locale);
   bool UpdateCachePkg(const tizen_base::Database& db, uid_t uid,
       const std::string& pkgid, const std::string& locale);
   bool UpdateCacheApp(const tizen_base::Database& db, uid_t uid,
@@ -92,7 +92,7 @@ class EXPORT_API DBHandleProvider {
   std::unordered_map<std::string, std::shared_ptr<package_x>> pkg_map_;
   std::unordered_map<std::string, std::shared_ptr<application_x>> app_map_;
   std::unordered_map<std::string, std::unordered_set<std::string>> pkg_app_map_;
-  std::unordered_set<std::string> pending_pkg_;
+  std::unordered_map<pid_t, std::unordered_set<std::string>> pending_pkg_;
 };
 
 }  // namespace database

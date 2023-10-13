@@ -19,6 +19,8 @@
 
 #include <sys/types.h>
 
+#include <vector>
+
 #include "abstract_db_handler.hh"
 
 namespace pkgmgr_server {
@@ -30,11 +32,12 @@ namespace database {
 
 class EXPORT_API RemoveCacheDBHandler : public AbstractDBHandler {
  public:
-  RemoveCacheDBHandler(uid_t uid, int pid);
+  RemoveCacheDBHandler(uid_t uid, std::vector<pid_t> pids);
   int Execute() override;
 
  private:
   uid_t uid_;
+  std::vector<pid_t> pids_;
 };
 
 }  // namespace database

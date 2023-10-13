@@ -22,8 +22,8 @@
 namespace pkgmgr_server {
 namespace database {
 
-RemoveCacheDBHandler::RemoveCacheDBHandler(uid_t uid, int pid)
-    : AbstractDBHandler(uid, pid), uid_(uid) {}
+RemoveCacheDBHandler::RemoveCacheDBHandler(uid_t uid, std::vector<pid_t> pids)
+    : AbstractDBHandler(uid, 0), uid_(uid), pids_(std::move(pids)) {}
 
 int RemoveCacheDBHandler::Execute() {
   std::unique_lock<std::shared_mutex> u(lock_);
@@ -43,7 +43,7 @@ int RemoveCacheDBHandler::Execute() {
   CacheFlag::SetStatus(CacheFlag::Status::PREPARING);
   for (const auto& [db, uid] : conn_list) {
     auto& provider = database::DBHandleProvider::GetInst(uid);
-    provider.UpdatePendingPackageInfo(db, GetPID(), uid_, GetLocale());
+    provider.UpdatePendingPackageInfo(db, pids_, uid_, GetLocale());
   }
 
   CacheFlag::SetStatus(CacheFlag::Status::PREPARED);
