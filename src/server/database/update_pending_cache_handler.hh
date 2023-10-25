@@ -14,11 +14,12 @@
  * limitations under the License.
  */
 
-#ifndef REMOVE_CACHE_DB_HANDLER_HH_
-#define REMOVE_CACHE_DB_HANDLER_HH_
+#ifndef UPDATE_PENDING_CACHE_HANDLER_HH_
+#define UPDATE_PENDING_CACHE_HANDLER_HH_
 
 #include <sys/types.h>
 
+#include <unordered_set>
 #include <vector>
 
 #include "abstract_db_handler.hh"
@@ -30,18 +31,20 @@ namespace database {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-class EXPORT_API RemoveCacheDBHandler : public AbstractDBHandler {
+class EXPORT_API UpdatePendingCacheHandler : public AbstractDBHandler {
  public:
-  RemoveCacheDBHandler(uid_t uid, std::vector<pid_t> pids);
+  UpdatePendingCacheHandler(uid_t uid, std::unordered_set<pid_t> pids,
+      std::vector<std::string> args);
   int Execute() override;
 
  private:
   uid_t uid_;
-  std::vector<pid_t> pids_;
+  std::unordered_set<pid_t> pids_;
+  std::vector<std::string> args_;
 };
 
 }  // namespace database
 }  // namespace pkgmgr_server
 
-#endif  // REMOVE_CACHE_DB_HANDLER_HH_
+#endif  // UPDATE_PENDING_CACHE_HANDLER_HH_
 

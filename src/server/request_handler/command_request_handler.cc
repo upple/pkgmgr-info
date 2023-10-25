@@ -9,7 +9,7 @@
 #include "db_handle_provider.hh"
 #include "parcelable_factory.hh"
 #include "pkginfo_parcelable.hh"
-#include "remove_cache_db_handler.hh"
+#include "update_pending_cache_handler.hh"
 #include "utils/logging.hh"
 
 #include "pkgmgrinfo_debug.h"
@@ -41,8 +41,8 @@ bool CommandRequestHandler::HandleRequest(unsigned char* data, size_t size,
     return false;
   }
 
-  if (parcel->GetCmd() == CommandType::RemoveCache) {
-    database::RemoveCacheDBHandler db(parcel->GetUid(), {GetPID()});
+  if (parcel->GetCmd() == CommandType::UpdatePendingCache) {
+    database::UpdatePendingCacheHandler db(parcel->GetUid(), {GetPID()}, parcel->GetArgs());
     db.SetLocale(locale);
     int ret = db.Execute();
     result_ = std::make_shared<pcp::ResultParcelable>(

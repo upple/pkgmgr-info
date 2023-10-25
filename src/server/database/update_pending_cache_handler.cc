@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#include "remove_cache_db_handler.hh"
+#include "update_pending_cache_handler.hh"
 
 #include "cache_flag.hh"
 #include "db_handle_provider.hh"
@@ -22,10 +22,10 @@
 namespace pkgmgr_server {
 namespace database {
 
-RemoveCacheDBHandler::RemoveCacheDBHandler(uid_t uid, std::vector<pid_t> pids)
-    : AbstractDBHandler(uid, 0), uid_(uid), pids_(std::move(pids)) {}
+UpdatePendingCacheHandler::UpdatePendingCacheHandler(uid_t uid, std::unordered_set<pid_t> pids, std::vector<std::string> args)
+    : AbstractDBHandler(uid, 0), uid_(uid), pids_(std::move(pids)), args_(std::move(args)) {}
 
-int RemoveCacheDBHandler::Execute() {
+int UpdatePendingCacheHandler::Execute() {
   std::unique_lock<std::shared_mutex> u(lock_);
   SetOpType(pkgmgr_common::DBOperationType::OPERATION_TYPE_READ);
   SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB);
@@ -43,7 +43,10 @@ int RemoveCacheDBHandler::Execute() {
   CacheFlag::SetStatus(CacheFlag::Status::PREPARING);
   for (const auto& [db, uid] : conn_list) {
     auto& provider = database::DBHandleProvider::GetInst(uid);
-    provider.UpdatePendingPackageInfo(db, pids_, uid_, GetLocale());
+    if (!args_.empty())
+      provider.UpdatePendingPackageInfo(args_);
+    else
+      provider.UpdateCrashedWriterPackageInfo(pids_);
   }
 
   CacheFlag::SetStatus(CacheFlag::Status::PREPARED);

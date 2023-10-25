@@ -646,3 +646,8 @@ API int pkgmgr_parser_clear_cache_memory_db(void)
 {
 	return pkgmgr_parser_clear_cache_usr_memory_db(__getuid());
 }
+
+API int pkgmgr_parser_update_pending_cache(const char *pkgid)
+{
+	return _parser_update_pending_cache(pkgid);
+}

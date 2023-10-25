@@ -219,7 +219,7 @@ TEST_F(ParcelTest, QueryParcelable) {
 TEST_F(ParcelTest, CommandParcelable) {
   tizen_base::Parcel parcel;
 
-  pp::CommandParcelable origin_parcelable(0, RemoveCache);
+  pp::CommandParcelable origin_parcelable(0, UpdatePendingCache, {});
   pp::CommandParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);

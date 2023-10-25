@@ -126,28 +126,25 @@ DBHandleProvider& DBHandleProvider::GetInst(uid_t uid) {
   return *prov;
 }
 
-std::vector<pid_t> DBHandleProvider::CrashedWriteRequestPIDs() {
+std::unordered_set<pid_t> DBHandleProvider::CrashedWriteRequestPIDs() {
   std::unique_lock<std::shared_mutex> u(pid_list_lock_);
 
   if (writer_pid_list_.empty())
     return {};
 
   LOG(DEBUG) << "Check process count : " << writer_pid_list_.size();
-  std::vector<pid_t> remove_pids;
+  std::unordered_set<pid_t> remove_pids;
   for (pid_t pid : writer_pid_list_) {
     std::string status_path = "/proc/" + std::to_string(pid) + "/status";
 
     int fd = open(status_path.c_str(), O_RDONLY);
     if (fd < 0) {
       LOG(ERROR) << "Process is crashed : " << pid;
-      remove_pids.push_back(pid);
+      remove_pids.emplace(pid);
     } else {
       close(fd);
     }
   }
-
-  for (pid_t pid : remove_pids)
-    writer_pid_list_.erase(pid);
 
   return remove_pids;
 }
@@ -218,7 +215,7 @@ int DBHandleProvider::UpdateCache(const tizen_base::Database& db, pid_t pid,
   int ret = internal::GetPkgInfo(db, &tmp_filter, uid_, locale, pkgs);
   if (ret == PMINFO_R_OK) {
     for (auto& [key, val] : pkgs)
-      AddPackage(std::move(key), std::move(val));
+      AddPackage(std::move(val));
   }
 
   if (!GetModifiedTime(dbpath, &end_time))
@@ -251,8 +248,7 @@ int DBHandleProvider::UpdateCache(const tizen_base::Database& db, pid_t pid,
       }
 
       app->privileges = it->second->privileges;
-      std::string appid = app->appid;
-      AddApplication(std::move(appid), std::move(app));
+      AddApplication(std::move(app));
     }
   }
 
@@ -334,9 +330,26 @@ std::vector<std::shared_ptr<package_x>> DBHandleProvider::GetPackages(
   return ret;
 }
 
-void DBHandleProvider::AddPackage(std::string package,
-    std::shared_ptr<package_x> info) {
-  pkg_map_[package] = std::move(info);
+void DBHandleProvider::AddPackage(std::shared_ptr<package_x> info) {
+  pkg_map_[info->package] = std::move(info);
+}
+
+void DBHandleProvider::AddApplication(std::shared_ptr<application_x> info) {
+  std::string appid = info->appid;
+  std::string pkgid = info->package;
+  app_map_[appid] = std::move(info);
+  pkg_app_map_[pkgid].emplace(std::move(appid));
+}
+
+void DBHandleProvider::ErasePackage(const std::string& pkgid) {
+  auto it = pkg_app_map_.find(pkgid);
+  if (it != pkg_app_map_.end()) {
+    for (const auto& app : it->second)
+      app_map_.erase(app);
+    pkg_app_map_.erase(it);
+  }
+
+  pkg_map_.erase(pkgid);
 }
 
 inline bool CheckAppFilters(pkgmgrinfo_filter_x* filter,
@@ -405,74 +418,110 @@ std::vector<std::shared_ptr<application_x>> DBHandleProvider::GetApplications(
   return ret;
 }
 
-void DBHandleProvider::AddApplication(std::string app,
-    std::shared_ptr<application_x> info) {
-  pkg_app_map_[info->package].emplace(app);
-  app_map_[app] = std::move(info);
-}
-
-void DBHandleProvider::InsertPID(pid_t pid) {
+void DBHandleProvider::InsertWriterPID(pid_t pid) {
   std::unique_lock<std::shared_mutex> u(pid_list_lock_);
 
   writer_pid_list_.insert(pid);
 }
 
-bool DBHandleProvider::ErasePID(pid_t pid) {
+bool DBHandleProvider::EraseWriterPID(pid_t pid) {
   std::unique_lock<std::shared_mutex> u(pid_list_lock_);
 
   return writer_pid_list_.erase(pid) == 1;
 }
 
-void DBHandleProvider::RegisterPendingPackageInfo(package_x* info, pid_t pid) {
+void DBHandleProvider::RegisterPendingPackageInfo(
+    const tizen_base::Database& db, package_x* info, pid_t pid, uid_t uid,
+    const std::string& locale, pkgmgr_common::PkgWriteType write_type) {
   if (!info || !info->package)
     return;
 
-  InsertPID(pid);
+  InsertWriterPID(pid);
 
-  pending_pkg_[pid].emplace(info->package);
-}
+  if (write_type != pkgmgr_common::PkgWriteType::Delete) {
+    pkgmgrinfo_filter_x tmp_filter = { 0, };
+    pkgmgrinfo_node_x node = {
+      .prop = E_PMINFO_PKGINFO_PROP_PACKAGE_ID
+    };
+    tmp_filter.cache_flag = true;
+    tmp_filter.list = g_slist_append(tmp_filter.list, (gpointer)&node);
+    std::map<std::string, std::shared_ptr<package_x>> pkgs;
 
-void DBHandleProvider::UpdatePendingPackageInfo(const tizen_base::Database& db,
-    const std::vector<pid_t>& pids, uid_t uid, const std::string& locale) {
-  pkgmgrinfo_filter_x tmp_filter = { 0, };
-  pkgmgrinfo_node_x node = {
-    .prop = E_PMINFO_PKGINFO_PROP_PACKAGE_ID
-  };
-  tmp_filter.cache_flag = true;
-  tmp_filter.list = g_slist_append(tmp_filter.list, (gpointer)&node);
-  std::map<std::string, std::shared_ptr<package_x>> pkgs;
-  for (const pid_t& pid : pids) {
-    for (const auto& pkg : pending_pkg_[pid]) {
-      pkg_map_.erase(pkg);
-      for (auto& appid : pkg_app_map_[pkg]) {
-        app_map_.erase(appid);
+    node.value = const_cast<char*>(info->package);
+    internal::GetPkgInfo(db, &tmp_filter, uid_, locale, pkgs);
+    node.prop = E_PMINFO_APPINFO_PROP_APP_PACKAGE;
+    for (auto& [pkgid, pkg_handle] : pkgs) {
+      node.value = const_cast<char*>(pkgid.c_str());
+      std::vector<std::shared_ptr<application_x>> app_list;
+      internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list);
+
+      for (auto& app : app_list) {
+        app->privileges = pkg_handle->privileges;
+        pending_app_[pkgid].emplace_back(std::move(app));
       }
 
-      pkg_app_map_.erase(pkg);
-      node.value = const_cast<char*>(pkg.c_str());
-      internal::GetPkgInfo(db, &tmp_filter, uid_, locale, pkgs);
+      pending_pkg_[pkgid] = std::make_pair(pid, std::move(pkg_handle));
     }
 
-    pending_pkg_.erase(pid);
+    g_slist_free(tmp_filter.list);
+  } else {
+    pending_pkg_[info->package] = std::make_pair(pid, nullptr);
+    pending_app_.erase(info->package);
   }
+}
 
-  for (auto& [key, val] : pkgs)
-    AddPackage(key, val);
+void DBHandleProvider::UpdatePendingPackageInfo(
+    const std::vector<std::string>& pkgids) {
+  for (const auto& pkgid : pkgids) {
+    auto pkg_it = pending_pkg_.find(pkgid);
+    if (pkg_it == pending_pkg_.end())
+      continue;
 
-  node.prop = E_PMINFO_APPINFO_PROP_APP_PACKAGE;
-  for (auto& [key, val] : pkgs) {
-    node.value = val->package;
-    std::vector<std::shared_ptr<application_x>> app_list;
-    internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list);
-
-    for (auto& app : app_list) {
-      app->privileges = val->privileges;
-      std::string appid = app->appid;
-      AddApplication(std::move(appid), std::move(app));
+    ErasePackage(pkgid);
+    auto app_it = pending_app_.find(pkgid);
+    if (app_it != pending_app_.end()) {
+      for (auto& app : app_it->second)
+        AddApplication(std::move(app));
+      pending_app_.erase(app_it);
     }
-  }
 
-  g_slist_free(tmp_filter.list);
+    if (pkg_it->second.second)
+      AddPackage(std::move(pkg_it->second.second));
+
+    EraseWriterPID(pkg_it->second.first);
+    pending_pkg_.erase(pkg_it);
+  }
+}
+
+void DBHandleProvider::UpdateCrashedWriterPackageInfo(
+    const std::unordered_set<pid_t>& pids) {
+  for (auto it = pending_pkg_.begin(); it != pending_pkg_.end();) {
+    pid_t pid = it->second.first;
+    if (pids.find(pid) == pids.end()) {
+      it++;
+      continue;
+    }
+
+    const auto& pkgid = it->first;
+    auto old_app_it = pkg_app_map_.find(pkgid);
+    if (old_app_it != pkg_app_map_.end()) {
+      for (const auto& app : old_app_it->second)
+        app_map_.erase(app);
+
+      pkg_app_map_.erase(old_app_it);
+    }
+
+    auto app_it = pending_app_.find(pkgid);
+    if (app_it != pending_app_.end()) {
+      for (auto& app : app_it->second)
+        AddApplication(std::move(app));
+      pending_app_.erase(app_it);
+    }
+
+    AddPackage(std::move(it->second.second));
+    EraseWriterPID(it->second.first);
+    it = pending_pkg_.erase(it);
+  }
 }
 
 bool DBHandleProvider::UpdateCachePkg(const tizen_base::Database& db, uid_t uid,
@@ -487,10 +536,9 @@ bool DBHandleProvider::UpdateCachePkg(const tizen_base::Database& db, uid_t uid,
   std::map<std::string, std::shared_ptr<package_x>> pkgs;
   internal::GetPkgInfo(db, &tmp_filter, uid_, locale, pkgs);
   for (auto& [key, val] : pkgs) {
-    AddPackage(key, val);
-    for (auto& appid : pkg_app_map_[key]) {
+    AddPackage(val);
+    for (auto& appid : pkg_app_map_[key])
       app_map_.erase(appid);
-    }
 
     pkg_app_map_.erase(key);
     std::vector<std::shared_ptr<application_x>> app_list;
@@ -499,8 +547,7 @@ bool DBHandleProvider::UpdateCachePkg(const tizen_base::Database& db, uid_t uid,
     internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list);
     for (auto& app : app_list) {
       app->privileges = val->privileges;
-      std::string appid = app->appid;
-      AddApplication(std::move(appid), std::move(app));
+      AddApplication(std::move(app));
     }
   }
 
@@ -531,8 +578,7 @@ bool DBHandleProvider::UpdateCacheApp(const tizen_base::Database& db, uid_t uid,
 
     pkg_app_map_[app->package].erase(app->appid);
     app->privileges = it->second->privileges;
-    std::string appid = app->appid;
-    AddApplication(std::move(appid), std::move(app));
+    AddApplication(std::move(app));
   }
 
   return true;
@@ -566,8 +612,7 @@ bool DBHandleProvider::UpdateCacheAppByPkgid(const tizen_base::Database& db,
 
   for (auto& app : app_list) {
     app->privileges = pkg->privileges;
-    std::string appid = app->appid;
-    AddApplication(std::move(appid), std::move(app));
+    AddApplication(std::move(app));
   }
 
   g_slist_free(tmp_filter.list);

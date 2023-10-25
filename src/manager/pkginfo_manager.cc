@@ -927,9 +927,24 @@ extern "C" EXPORT_API int _pkginfo_delete_certinfo(const char* pkgid) {
 
 extern "C" EXPORT_API int _parser_clear_cache_memory_db(uid_t uid) {
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::CommandParcelable(uid, CommandType::RemoveCache));
+      new pcp::CommandParcelable(uid, CommandType::RemoveCache, {}));
 
   pkgmgr_client::PkgInfoClient client(parcelable, uid,
+                                      pkgmgr_common::ReqType::COMMAND);
+
+  if (!client.SendRequest())
+    return PMINFO_R_ERROR;
+
+  return  ValidateParcelable(
+      client.GetResultParcel(), pcp::ParcelableType::Result);
+}
+
+extern "C" EXPORT_API int _parser_update_pending_cache(const char* pkgid) {
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(
+      new pcp::CommandParcelable(_getuid(),
+          CommandType::RemoveCache, { pkgid }));
+
+  pkgmgr_client::PkgInfoClient client(parcelable, _getuid(),
                                       pkgmgr_common::ReqType::COMMAND);
 
   if (!client.SendRequest())

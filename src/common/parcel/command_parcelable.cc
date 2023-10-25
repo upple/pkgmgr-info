@@ -26,31 +26,44 @@ CommandParcelable::CommandParcelable()
     : AbstractParcelable(0, ParcelableType::Command),
     uid_(0), cmd_(CommandType::Unknown) {}
 
-CommandParcelable::CommandParcelable(uid_t uid, CommandType cmd)
-    : AbstractParcelable(0, ParcelableType::Command), uid_(uid), cmd_(cmd) {}
+CommandParcelable::CommandParcelable(uid_t uid, CommandType cmd,
+    std::vector<std::string> args)
+        : AbstractParcelable(0, ParcelableType::Command),
+            uid_(uid), cmd_(cmd), args_(std::move(args)) {}
 
 void CommandParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
   parcel->WriteUInt32(static_cast<int>(uid_));
   parcel->WriteUInt32(static_cast<int>(cmd_));
+  parcel->WriteUInt32(static_cast<int>(args_.size()));
+  for (const auto& arg : args_)
+    parcel->WriteString(arg);
 }
 
 void CommandParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   AbstractParcelable::ReadFromParcel(parcel);
 
-  uint32_t cmd, uid;
+  uint32_t cmd, uid, arg_size;
 
   parcel->ReadUInt32(&uid);
   uid_ = uid;
   parcel->ReadUInt32(&cmd);
   cmd_ = static_cast<CommandType>(cmd);
+  parcel->ReadUInt32(&arg_size);
+  for (uint32_t i = 0; i < arg_size; ++i)
+    args_.emplace_back(parcel->ReadString());
 }
 
 CommandType CommandParcelable::GetCmd() {
   return cmd_;
 }
+
 void CommandParcelable::SetCmd(CommandType cmd) {
   cmd_ = cmd;
+}
+
+const std::vector<std::string>& CommandParcelable::GetArgs() {
+  return args_;
 }
 
 }  // namespace parcel
