@@ -13,6 +13,7 @@ OOMScoreAdjust=-100
 Type=notify
 User=app_fw
 Group=app_fw
+MemoryLimit=100M
 
 [Install]
 WantedBy=basic.target
