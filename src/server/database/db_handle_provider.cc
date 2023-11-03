@@ -518,7 +518,9 @@ void DBHandleProvider::UpdateCrashedWriterPackageInfo(
       pending_app_.erase(app_it);
     }
 
-    AddPackage(std::move(it->second.second));
+    if (it->second.second)
+      AddPackage(std::move(it->second.second));
+
     EraseWriterPID(it->second.first);
     it = pending_pkg_.erase(it);
   }
