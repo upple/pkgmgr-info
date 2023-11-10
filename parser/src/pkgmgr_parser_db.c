@@ -637,16 +637,6 @@ API int pkgmgr_parser_unregister_pkg_plugin_info_in_db(const char *pkgid)
 	return pkgmgr_parser_unregister_pkg_plugin_info_in_usr_db(pkgid, __getuid());
 }
 
-API int pkgmgr_parser_clear_cache_usr_memory_db(uid_t uid)
-{
-	return _parser_clear_cache_memory_db(uid);
-}
-
-API int pkgmgr_parser_clear_cache_memory_db(void)
-{
-	return pkgmgr_parser_clear_cache_usr_memory_db(__getuid());
-}
-
 API int pkgmgr_parser_update_pending_cache(const char *pkgid)
 {
 	return _parser_update_pending_cache(pkgid);

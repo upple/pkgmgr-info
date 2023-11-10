@@ -8,7 +8,6 @@
 
 enum CommandType {
   Unknown = -1,
-  RemoveCache,
   UpdatePendingCache
 };
 

@@ -582,9 +582,6 @@ int pkgmgr_parser_unregister_pkg_plugin_info_in_usr_db(const char *pkgid, uid_t 
 
 int pkgmgr_parser_create_and_initialize_db(uid_t uid);
 
-int pkgmgr_parser_clear_cache_memory_db(void);
-int pkgmgr_parser_clear_cache_usr_memory_db(uid_t uid);
-
 int pkgmgr_parser_update_pending_cache(const char *pkgid);
 
 /** @} */

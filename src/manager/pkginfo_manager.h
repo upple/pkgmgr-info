@@ -93,8 +93,6 @@ int _pkginfo_get_certinfo(const char *pkgid, pkgmgr_certinfo_x* cert,
 
 int _pkginfo_delete_certinfo(const char *pkgid);
 
-int _parser_clear_cache_memory_db(uid_t uid);
-
 int _parser_update_pending_cache(const char *pkgid);
 
 int _parser_create_and_initialize_db(uid_t uid);
