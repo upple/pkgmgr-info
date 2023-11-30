@@ -238,6 +238,11 @@ typedef void *required_privilege_h;
 typedef void *pkgmgrinfo_appinfo_app_control_h;
 
 /**
+ * @brief A handle to get privilege
+ */
+typedef void *pkgmgrinfo_pkginfo_privilege_h;
+
+/**
  * @brief type definition.
  */
 typedef void pkgmgrinfo_client;
@@ -319,6 +324,21 @@ typedef int (*pkgmgrinfo_app_category_list_cb) (const char *category_name,
  */
 typedef int (*pkgmgrinfo_pkg_privilege_list_cb) (const char *privilege_name,
 							void *user_data);
+
+/**
+ * @fn int (*pkgmgrinfo_pkg_privilege_list_cb_v2) (pkgmgrinfo_pkginfo_privilege_h privilege, void *user_data)
+ *
+ * @brief Specifies the type of function passed to pkgmgrinfo_pkginfo_foreach_privilege_v2()
+ *
+ * @param[in] privilege the handle of the privilege
+ * @param[in] user_data user data passed to pkgmgrinfo_pkginfo_foreach_privilege_v2()
+ *
+ * @return 0 if success, negative value(<0) if fail. Callback is not called if return value is negative.\n
+ *
+ * @see  pkgmgrinfo_pkginfo_foreach_privilege_v2()
+ */
+typedef int (*pkgmgrinfo_pkg_privilege_list_cb_v2) (
+		pkgmgrinfo_pkginfo_privilege_h privilege, void *user_data);
 
 /**
  * @fn int (*pkgmgrinfo_pkg_appdefined_privilege_list_cb) (const char *privilege_name, const char *license_path, void *user_data)
@@ -608,5 +628,10 @@ typedef enum {
 	PMINFO_PERMISSION_SIGNATURE,		/**< permission type is signature*/
 	PMINFO_PERMISSION_PRIVILEGE,		/**< permission type is privilege*/
 } pkgmgrinfo_permission_type;
+
+typedef enum {
+	PMINFO_PRIVILEGE_NORMAL = 0,		/**< normal privilege*/
+	PMINFO_PRIVILEGE_APPDEFINES,		/**< appdefines privilege*/
+} pkgmgrinfo_privilege_category;
 
 #endif

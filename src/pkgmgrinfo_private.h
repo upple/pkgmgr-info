@@ -309,6 +309,11 @@ typedef struct _pkg_plugin_set {
 	get_pkg_detail_info_from_package;
 } pkg_plugin_set;
 
+typedef struct _pkgmgrinfo_privilege_x {
+	pkgmgrinfo_privilege_category category;
+	void *priv;
+} pkgmgrinfo_privilege_x;
+
 pkgmgrinfo_pkginfo_filter_prop_str _pminfo_pkginfo_convert_to_prop_str(const char *property);
 pkgmgrinfo_pkginfo_filter_prop_int _pminfo_pkginfo_convert_to_prop_int(const char *property);
 pkgmgrinfo_pkginfo_filter_prop_bool _pminfo_pkginfo_convert_to_prop_bool(const char *property);

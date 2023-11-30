@@ -1455,6 +1455,110 @@ API int pkgmgrinfo_pkginfo_foreach_privilege(pkgmgrinfo_pkginfo_h handle,
 	return PMINFO_R_OK;
 }
 
+API int pkgmgrinfo_pkginfo_foreach_privilege_v2(pkgmgrinfo_pkginfo_h handle,
+		pkgmgrinfo_pkg_privilege_list_cb_v2 privilege_func,
+		void *user_data)
+{
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL");
+	retvm_if(privilege_func == NULL, PMINFO_R_EINVAL, "Callback function is NULL");
+	int ret;
+	privilege_x *privilege;
+	appdefined_privilege_x *appdefined_privilege;
+	pkgmgrinfo_privilege_x privilege_handle;
+	GList *tmp;
+	pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
+
+	if (info->pkg_info == NULL)
+		return PMINFO_R_ERROR;
+
+	for (tmp = info->pkg_info->privileges; tmp; tmp = tmp->next) {
+
+		privilege = (privilege_x *)tmp->data;
+		if (privilege == NULL)
+			continue;
+		privilege_handle.category = PMINFO_PRIVILEGE_NORMAL;
+		privilege_handle.priv = (void *)privilege;
+		ret = privilege_func((pkgmgrinfo_pkginfo_privilege_h)&privilege_handle, user_data);
+		if (ret < 0)
+			return PMINFO_R_OK;
+	}
+
+	for (tmp = info->pkg_info->appdefined_privileges; tmp;
+			tmp = tmp->next) {
+		appdefined_privilege = (appdefined_privilege_x *)tmp->data;
+		if (appdefined_privilege == NULL)
+			continue;
+		privilege_handle.category = PMINFO_PRIVILEGE_APPDEFINES;
+		privilege_handle.priv = (void *)appdefined_privilege;
+		ret = privilege_func((pkgmgrinfo_pkginfo_privilege_h)&privilege_handle, user_data);
+		if (ret < 0)
+			return PMINFO_R_OK;
+	}
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_get_privilege_category(pkgmgrinfo_pkginfo_privilege_h handle, pkgmgrinfo_privilege_category *category)
+{
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "privilege handle is NULL");
+	retvm_if(category == NULL, PMINFO_R_EINVAL,
+			"Argument supplied to hold return value is NULL");
+
+	*category = ((pkgmgrinfo_privilege_x *)handle)->category;
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_get_privilege_name(pkgmgrinfo_pkginfo_privilege_h handle, char **name)
+{
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "privilege handle is NULL");
+	retvm_if(name == NULL, PMINFO_R_EINVAL,
+			"Argument supplied to hold return value is NULL");
+
+	int ret = PMINFO_R_OK;
+	pkgmgrinfo_privilege_x *privilege_handle = (pkgmgrinfo_privilege_x *)handle;
+	switch (privilege_handle->category) {
+	case PMINFO_PRIVILEGE_NORMAL:
+		*name = ((privilege_x *)privilege_handle->priv)->value;
+		break;
+	case PMINFO_PRIVILEGE_APPDEFINES:
+		*name = ((appdefined_privilege_x *)privilege_handle->priv)->value;
+		break;
+	default:
+		LOGE("Invalid privilege category : %d",
+				privilege_handle->category);
+		ret = PMINFO_R_ERROR;
+		break;
+	}
+
+	return ret;
+}
+
+API int pkgmgrinfo_get_privilege_type(pkgmgrinfo_pkginfo_privilege_h handle, char **type)
+{
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "privilege handle is NULL");
+	retvm_if(type == NULL, PMINFO_R_EINVAL,
+			"Argument supplied to hold return value is NULL");
+
+	int ret = PMINFO_R_OK;
+	pkgmgrinfo_privilege_x *privilege_handle = (pkgmgrinfo_privilege_x *)handle;
+	switch (privilege_handle->category) {
+	case PMINFO_PRIVILEGE_NORMAL:
+		*type = ((privilege_x *)privilege_handle->priv)->type;
+		break;
+	case PMINFO_PRIVILEGE_APPDEFINES:
+		*type = ((appdefined_privilege_x *)privilege_handle->priv)->type;
+		break;
+	default:
+		LOGE("Invalid privilege category : %d",
+				privilege_handle->category);
+		ret = PMINFO_R_ERROR;
+		break;
+	}
+
+	return ret;
+}
+
 API int pkgmgrinfo_pkginfo_foreach_plugin(pkgmgrinfo_pkginfo_h handle,
 			pkgmgrinfo_plugin_list_cb plugin_func, void *user_data)
 {

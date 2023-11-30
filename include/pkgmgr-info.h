@@ -2736,6 +2736,141 @@ int pkgmgrinfo_pkginfo_foreach_appdefined_privilege(pkgmgrinfo_pkginfo_h handle,
 			pkgmgrinfo_pkg_appdefined_privilege_list_cb privilege_func, void *user_data);
 
 /**
+ * @fn	int pkgmgrinfo_pkginfo_foreach_privilege_v2(pkgmgrinfo_pkginfo_h handle,
+			pkgmgrinfo_pkg_privilege_list_cb_v2 privilege_func,
+			void *user_data);
+ * @brief	This API gets the list of privilege for a particular package
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ * @param[in]	handle		pointer to the package info handle.
+ * @param[in]	privilege_func	callback function for list
+ * @param[in]	user_data	user data to be passed to callback function
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @retval	PMINFO_R_ERROR	internal error
+ * @pre		pkgmgrinfo_pkginfo_get_pkginfo()
+ * @post	pkgmgrinfo_pkginfo_destroy_pkginfo()
+ * @code
+int privilege_func(pkgmgrinfo_pkginfo_privilege_h handle, void *user_data)
+{
+	char* type;
+	char* name;
+	if (pkgmgrinfo_get_privilege_name(handle, &name) != PMINFO_R_OK)
+		return 0;
+
+	if (pkgmgrinfo_get_privilege_type(handle, &type) != PMINFO_R_OK)
+		return 0;
+
+	printf("privilege : %s, type : %s\n", name, type);
+
+	return 0;
+}
+
+static int print_privilege(const char *package, char *privilege)
+{
+	int ret = 0;
+	pkgmgrinfo_pkginfo_h handle;
+	ret = pkgmgrinfo_pkginfo_get_pkginfo(package, &handle);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	ret = pkgmgrinfo_pkginfo_foreach_privilege_v2(handle, privilege_func, NULL);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
+		return -1;
+	}
+	pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_pkginfo_foreach_privilege_v2(pkgmgrinfo_pkginfo_h handle,
+		pkgmgrinfo_pkg_privilege_list_cb_v2 privilege_func,
+		void *user_data);
+
+/**
+ * @fn int pkgmgrinfo_get_privilege_category(pkgmgrinfo_pkginfo_privilege_h handle, pkgmgrinfo_privilege_category *category)
+ * @brief	This API retrieves the privilege category from privilge handle
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in]	handle		pointer to privilege handle
+ * @param[out]	category	privilege category
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @code
+static int get_privilege_category_from_handle(pkgmgrinfo_pkginfo_privilege_h handle)
+{
+	int ret = 0;
+	pkgmgrinfo_privilege_category category;
+
+	ret = pkgmgrinfo_get_privilege_category(handle, &category);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_get_privilege_category(pkgmgrinfo_pkginfo_privilege_h handle, pkgmgrinfo_privilege_category *category);
+
+/**
+ * @fn int pkgmgrinfo_get_privilege_name(pkgmgrinfo_pkginfo_privilege_h handle, char **name)
+ * @brief	This API retrieves the privilege name from privilge handle
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in]	handle	pointer to privilege handle
+ * @param[out]	name	privilege name
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @code
+static int get_privilege_name_from_handle(pkgmgrinfo_pkginfo_privilege_h handle)
+{
+	int ret = 0;
+	pkgmgrinfo_privilege_name name;
+
+	ret = pkgmgrinfo_get_privilege_name(handle, &name);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_get_privilege_name(pkgmgrinfo_pkginfo_privilege_h handle, char **name);
+
+/**
+ * @fn int pkgmgrinfo_get_privilege_type(pkgmgrinfo_pkginfo_privilege_h handle, char **type)
+ * @brief	This API retrieves the privilege type from privilge handle
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in]	handle	pointer to privilege handle
+ * @param[out]	type	privilege type
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @code
+static int get_privilege_type_from_handle(pkgmgrinfo_pkginfo_privilege_h handle)
+{
+	int ret = 0;
+	pkgmgrinfo_privilege_type type;
+
+	ret = pkgmgrinfo_get_privilege_type(handle, &type);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_get_privilege_type(pkgmgrinfo_pkginfo_privilege_h handle, char **type);
+
+/**
  * @fn	int pkgmgrinfo_pkginfo_foreach_plugin(pkgmgrinfo_pkginfo_h handle,
 			pkgmgrinfo_plugin_list_cb plugin_func, void *user_data);
  * @brief	This API gets the list of plugin execution info for a particular package
