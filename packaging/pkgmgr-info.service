@@ -1,8 +1,8 @@
 [Unit]
 Description=PackageManager Service
 DefaultDependencies=no
-Requires=pkgmgr-info.socket
-After=systemd-tmpfiles-setup.service pkgmgr-info.socket
+Requires=pkgmgr-info.socket buxton2.socket
+After=systemd-tmpfiles-setup.service pkgmgr-info.socket buxton2.socket
 
 [Service]
 SmackProcessLabel=System
