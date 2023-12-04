@@ -38,6 +38,7 @@ enum ReqType {
   COMMAND,
   CREATE_DB,
   CREATE_CACHE,
+  REMOVE_ALL_CACHE,
   MAX
 };
 

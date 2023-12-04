@@ -178,14 +178,10 @@ void DBHandleProvider::TrimCache() {
 }
 
 void DBHandleProvider::ReleaseCache() {
-  auto lock = CacheFlag::GetWriterLock();
-  CacheFlag::SetStatus(CacheFlag::Status::PREPARING);
-
   app_map_.clear();
   pkg_map_.clear();
   pending_pkg_.clear();
   pkg_app_map_.clear();
-  CacheFlag::SetStatus(CacheFlag::Status::UNPREPARED);
 
   released_ = true;
 }

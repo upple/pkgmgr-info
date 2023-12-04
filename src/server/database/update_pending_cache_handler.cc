@@ -31,6 +31,7 @@ int UpdatePendingCacheHandler::Execute() {
   SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB);
 
   if (!Connect()) {
+    auto lock = CacheFlag::GetWriterLock();
     database::DBHandleProvider::GetInst(GetUID()).TrimCache();
     return PMINFO_R_ERROR;
   }

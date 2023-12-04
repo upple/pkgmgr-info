@@ -27,6 +27,7 @@
 #include "create_cache_request.hh"
 #include "cynara_checker.hh"
 #include "pkg_request.hh"
+#include "remove_all_cache_request.hh"
 #include "runner.hh"
 #include "utils/logging.hh"
 
@@ -94,6 +95,7 @@ int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
 
 void Runner::OnChanged(const std::string& locale) {
   thread_pool_->SetLocale(locale);
+  QueueRequest(std::make_shared<RemoveAllCacheRequest>(default_uid_));
 }
 
 bool Runner::QueueRequest(std::shared_ptr<PkgRequest> req) {

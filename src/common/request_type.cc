@@ -31,6 +31,7 @@ const char* ReqTypeToString(ReqType type) {
       "COMMAND",
       "CREATE_DB",
       "CREATE_CACHE",
+      "REMOVE_ALL_CACHE",
       "ERROR_REQ_TYPE"
   };
 
