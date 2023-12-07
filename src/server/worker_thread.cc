@@ -24,6 +24,7 @@
 
 #include "abstract_parcelable.hh"
 #include "cynara_checker.hh"
+#include "db_change_observer.hh"
 #include "request_handler_factory.hh"
 #include "server/database/db_handle_provider.hh"
 #include "server/database/update_pending_cache_handler.hh"
@@ -127,6 +128,8 @@ void WorkerThread::Run() {
       }
 
       pkgmgr_common::ReqType type = req->GetRequestType();
+      if (pkgmgr_common::IsDbWriteRequest(type))
+        StopDbChangeListening();
       std::vector<std::string> privileges = GetPrivileges(type);
       if (!CynaraChecker::GetInst().CheckPrivilege(this, req, privileges))
         continue;
@@ -207,6 +210,16 @@ void WorkerThread::SendError(const std::shared_ptr<PkgRequest>& req) {
   tizen_base::Parcel p;
   p.WriteParcelable(parcelable);
   req->SendData(p);
+}
+
+void WorkerThread::StopDbChangeListening() {
+  auto& db_observer = pkgmgr_common::DbChangeObserver::GetInst();
+
+  if (db_observer.GetDisposed())
+    return;
+
+  LOG(WARNING) << "Try stop listening db change";
+  db_observer.StopListening();
 }
 
 }  // namespace pkgmgr_server

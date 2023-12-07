@@ -41,4 +41,13 @@ const char* ReqTypeToString(ReqType type) {
   return convertArray[type];
 }
 
+bool IsDbWriteRequest(ReqType type) {
+  if (type == pkgmgr_common::ReqType::SET_PKG_INFO ||
+      type == pkgmgr_common::ReqType::SET_CERT_INFO ||
+      type == pkgmgr_common::ReqType::WRITE_QUERY)
+    return true;
+
+  return false;
+}
+
 }  // namespace pkgmgr_common

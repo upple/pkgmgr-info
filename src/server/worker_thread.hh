@@ -49,6 +49,7 @@ class EXPORT_API WorkerThread {
   void Run();
   void SendError(const std::shared_ptr<PkgRequest>& req);
   void SetMemoryTrimTimer();
+  void StopDbChangeListening();
   static gboolean TrimMemory(void* data);
   std::shared_ptr<PkgRequest> PopQueue();
 

@@ -44,6 +44,8 @@ enum ReqType {
 
 EXPORT_API const char* ReqTypeToString(ReqType type);
 
+EXPORT_API bool IsDbWriteRequest(ReqType type);
+
 }  // namespace pkgmgr_common
 
 #endif  // COMMON_REQUEST_TYPE_HH_

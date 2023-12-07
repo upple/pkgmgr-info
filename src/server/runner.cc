@@ -60,6 +60,8 @@ Runner::Runner(unsigned int thread_num) {
   sid_ = g_unix_fd_add(server_->GetFd(), condition, OnReceiveRequest, this);
   default_uid_ = tzplatform_getuid(TZ_SYS_DEFAULT_USER);
   pkgmgr_common::SystemLocale::GetInst().RegisterEvent(this);
+  pkgmgr_common::DbChangeObserver::GetInst().Listen();
+  pkgmgr_common::DbChangeObserver::GetInst().RegisterEvent(this);
   thread_pool_->SetLocale(pkgmgr_common::SystemLocale::GetInst().Get());
 
   if (CacheFlag::SetPreparing())
@@ -70,8 +72,11 @@ Runner::Runner(unsigned int thread_num) {
 
 Runner::~Runner() {
   g_source_remove(sid_);
+  if (timer_ > 0)
+    g_source_remove(timer_);
   CynaraChecker::GetInst().Fini();
   pkgmgr_common::SystemLocale::GetInst().UnRegisterEvent();
+  pkgmgr_common::DbChangeObserver::GetInst().UnRegisterEvent();
 }
 
 int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
@@ -98,6 +103,11 @@ void Runner::OnChanged(const std::string& locale) {
   QueueRequest(std::make_shared<RemoveAllCacheRequest>(default_uid_));
 }
 
+void Runner::OnDbChanged() {
+  QueueRequest(std::make_shared<RemoveAllCacheRequest>(default_uid_));
+  SetCreateCacheTimer();
+}
+
 bool Runner::QueueRequest(std::shared_ptr<PkgRequest> req) {
   thread_pool_->PushQueue(std::move(req));
   return true;
@@ -105,7 +115,10 @@ bool Runner::QueueRequest(std::shared_ptr<PkgRequest> req) {
 
 void Runner::OnCreateCacheDone(bool success) {
   static bool ready = false;
-  if (success && !ready) {
+  if (ready)
+    return;
+
+  if (success) {
     ready = true;
     LOG(WARNING) << "pkginfo-server is ready";
     g_idle_add(
@@ -118,6 +131,9 @@ void Runner::OnCreateCacheDone(bool success) {
           return G_SOURCE_REMOVE;
         },
         nullptr);
+  } else {
+    LOG(WARNING) << "Fail to create cache";
+    SetCreateCacheTimer();
   }
 }
 
@@ -130,6 +146,29 @@ void Runner::SetCPUInheritance() {
       DEST_PROCESS_NAME, resource_st);
   if (ret != 0)
     LOG(ERROR) << "Fail to register cpu inheritance destination ret : " << ret;
+}
+
+void Runner::SetCreateCacheTimer() {
+  if (timer_ > 0)
+    g_source_remove(timer_);
+
+  timer_ = g_timeout_add_seconds_full(G_PRIORITY_LOW, 10,
+      RetryCreateCache, this, NULL);
+}
+
+gboolean Runner::RetryCreateCache(void* data) {
+  LOG(WARNING) << "Retry to create cache";
+  auto* runner = static_cast<Runner*>(data);
+  runner->timer_ = 0;
+
+  pkgmgr_common::DbChangeObserver::GetInst().SetChanged(false);
+  pkgmgr_common::DbChangeObserver::GetInst().Listen();
+
+  if (CacheFlag::SetPreparing()) {
+    runner->QueueRequest(
+        std::make_shared<CreateCacheRequest>(runner->default_uid_, runner));
+  }
+  return G_SOURCE_REMOVE;
 }
 
 }  // namespace pkgmgr_server

@@ -25,6 +25,7 @@
 #include <unordered_map>
 
 #include "create_cache_request.hh"
+#include "db_change_observer.hh"
 #include "server_socket.hh"
 #include "system_locale.hh"
 #include "worker_thread.hh"
@@ -36,6 +37,7 @@ namespace pkgmgr_server {
 #endif
 
 class EXPORT_API Runner : public pkgmgr_common::SystemLocale::IEvent,
+                          public pkgmgr_common::DbChangeObserver::IEvent,
                           public CreateCacheRequest::IEvent {
  public:
   explicit Runner(unsigned int thread_num);
@@ -43,12 +45,15 @@ class EXPORT_API Runner : public pkgmgr_common::SystemLocale::IEvent,
   bool QueueRequest(std::shared_ptr<PkgRequest> req);
 
   void OnChanged(const std::string& locale) override;
+  void OnDbChanged() override;
   void OnCreateCacheDone(bool success) override;
 
  private:
   static int OnReceiveRequest(int fd, GIOCondition cond, void* user_data);
   bool QueueRequest(int client_fd);
   void SetCPUInheritance();
+  void SetCreateCacheTimer();
+  static gboolean RetryCreateCache(void* data);
 
  private:
   int sid_;
@@ -56,6 +61,7 @@ class EXPORT_API Runner : public pkgmgr_common::SystemLocale::IEvent,
   uid_t default_uid_;
   std::unique_ptr<pkgmgr_common::socket::ServerSocket> server_;
   std::unique_ptr<WorkerThread> thread_pool_;
+  guint timer_ = 0;
 };
 
 }  // namespace pkgmgr_server
