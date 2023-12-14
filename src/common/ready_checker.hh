@@ -14,11 +14,8 @@
  * limitations under the License.
  */
 
-#include <gio/gio.h>
-#include <glib.h>
-#include <sys/inotify.h>
-
 #include <string>
+#include <atomic>
 
 #ifndef READY_CHECKER_HH_
 #define READY_CHECKER_HH_
@@ -32,24 +29,14 @@ namespace pkgmgr_common {
 class EXPORT_API ReadyChecker {
  public:
   explicit ReadyChecker(const std::string& ready_path);
-  ~ReadyChecker();
   ReadyChecker(const ReadyChecker&) = delete;
   ReadyChecker& operator = (const ReadyChecker&) = delete;
   bool IsReady() const;
+  bool Check();
 
  private:
   std::string ready_path_;
-  std::string ready_file_;
-  int fd_ = 0;
-  int wd_ = 0;
-  GIOChannel* channel_ = nullptr;
-  int tag_ = 0;
-  bool ready_ = false;
-  bool disposed_ = false;
-
-  void Dispose();
-  static gboolean OnReceiveEvent(GIOChannel* channel, GIOCondition cond,
-      gpointer user_data);
+  std::atomic<bool> ready_ = false;
 };
 
 }  // namespace pkgmgr_common
