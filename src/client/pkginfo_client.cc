@@ -88,7 +88,8 @@ bool PkgInfoClient::SendRequest() {
   }
 
   if (!check_server.IsReady()) {
-    LOG(WARNING) << "Server is not ready, try to direct access";
+    LOG(WARNING) << "Server is not ready, try to direct access"
+        ", Request type: " << pkgmgr_common::ReqTypeToString(req_type_);
     is_offline_ = true;
     return RequestHandlerDirectAccess(&p);
   }
@@ -98,7 +99,8 @@ bool PkgInfoClient::SendRequest() {
 
   cpu_inheritance_invoker_.SetCPUInheritance();
   if (!socket_->Connect(req_type_)) {
-    LOG(ERROR) << "Failed to connect client socket, try to direct access";
+    LOG(ERROR) << "Failed to connect client socket, try to direct access"
+        ", Request type: " << pkgmgr_common::ReqTypeToString(req_type_);
     is_offline_ = true;
     return RequestHandlerDirectAccess(&p);
   }
@@ -196,6 +198,8 @@ bool PkgInfoClient::RequestHandlerDirectAccess(tizen_base::Parcel* parcel) {
       reinterpret_cast<pkgmgr_common::parcel::AbstractParcelable*>(
           dl_func(req_type_, raw, len,
               pkgmgr_common::SystemLocale::GetInst(false).Get().c_str())));
+
+  LOG(WARNING) << "Success to receive result";
 
   return true;
 }
