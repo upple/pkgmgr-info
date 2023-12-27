@@ -18,6 +18,7 @@
 #include <glib.h>
 #include <sys/inotify.h>
 
+#include <mutex>
 #include <string>
 #include <shared_mutex>
 
