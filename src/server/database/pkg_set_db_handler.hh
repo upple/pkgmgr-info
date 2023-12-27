@@ -41,13 +41,11 @@ class EXPORT_API PkgSetDBHandler : public AbstractDBHandler{
   PkgSetDBHandler(uid_t uid, int pid, bool is_offline = false);
   ~PkgSetDBHandler();
   void SetPkgInfo(package_x* package);
-  void SetPkgID(std::string pkgid);
   void SetWriteType(pkgmgr_common::PkgWriteType write_type);
   int Execute() override;
   std::vector<std::vector<std::string>> GetResult();
 
  private:
-  std::string pkgid_;
   package_x* package_ = nullptr;
   uid_t uid_;
   bool is_offline_;
