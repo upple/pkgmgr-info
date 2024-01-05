@@ -555,6 +555,8 @@ API void pkgmgrinfo_basic_free_package(package_x *package)
 		free((void *)package->res_type);
 	if (package->res_version)
 		free((void *)package->res_version);
+        if (package->lib)
+                free((void *)package->lib);
 	if (package->is_disabled)
 		free((void *)package->is_disabled);
 	if (package->light_user_switch_mode)
@@ -594,4 +596,3 @@ API void pkgmgrinfo_basic_free_package(package_x *package)
 	g_list_free_full(package->metadata, __ps_free_metadata);
 	free((void *)package);
 }
-

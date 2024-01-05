@@ -275,6 +275,7 @@
 	"  package TEXT NOT NULL,\n" \
 	"  res_type TEXT NOT NULL,\n" \
 	"  res_version TEXT NOT NULL,\n" \
+	"  lib TEXT NOT NULL DEFAULT 'false',\n" \
 	"  PRIMARY KEY(res_type, res_version)\n" \
 	"  FOREIGN KEY(package)\n" \
 	"  REFERENCES package_info(package) ON DELETE CASCADE)"
