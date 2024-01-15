@@ -62,6 +62,7 @@ int AbstractSocket::SendData(const void* buf, unsigned int size) {
 int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
   bool is_blocking = true;
   int retry_count = 20;
+  int block_retry_count = 5;
 
   if (fcntl(fd_, F_GETFL, 0) & O_NONBLOCK)
     is_blocking = false;
@@ -81,7 +82,12 @@ int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
         continue;
       } else if (errno == EAGAIN) {
         if (is_blocking) {
-          LOG(ERROR) << "Timed out. fd: " << fd_ << ", errno: " << EAGAIN;
+          LOG(ERROR) << "Timed out. fd: " << fd_ << ", errno: " << EAGAIN
+              << " remaining retry count : " << block_retry_count;
+          if (block_retry_count > 0) {
+            block_retry_count--;
+            continue;
+          }
           return -EAGAIN;
         }
 
