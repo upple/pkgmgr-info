@@ -147,11 +147,11 @@ int SaveCertIndex(const tizen_base::Database& db,
 int SaveCertInfo(const tizen_base::Database& db,
     std::string_view pkgid, char* cert_info[]) {
   auto q_insert = tizen_base::Database::Sql(
-      "INSERT INTO package_cert_info (package, package_count,"
+      "INSERT OR REPLACE INTO package_cert_info (package,"
       " author_root_cert, author_im_cert, author_signer_cert,"
       " dist_root_cert, dist_im_cert, dist_signer_cert,"
       " dist2_root_cert, dist2_im_cert, dist2_signer_cert) "
-      "VALUES(?, 1,"
+      "VALUES(?,"
       " (SELECT cert_id FROM package_cert_index_info"
       "	WHERE cert_info=?),"
       " (SELECT cert_id FROM package_cert_index_info"
@@ -175,19 +175,9 @@ int SaveCertInfo(const tizen_base::Database& db,
   for (int i = 0; i < MAX_CERT_TYPE; i++)
     q_insert.Bind(cert_info[i]);
 
-  int code = static_cast<int>(db.Exec(q_insert));
-  if (code == SQLITE_CONSTRAINT) {
-    auto q_update = tizen_base::Database::Sql(
-        "UPDATE package_cert_info "
-        "SET package_count = package_count + 1 "
-        "WHERE package=?")
-        .Bind(std::string(pkgid));
-    auto r = db.Exec(q_update);
-    if (!r) {
-      _LOGE("error: %s", static_cast<const char*>(r));
-      return PMINFO_R_ERROR;
-    }
-  } else if (code != SQLITE_DONE) {
+  auto r = db.Exec(q_insert);
+  if (static_cast<int>(r) != SQLITE_DONE) {
+    _LOGE("error: %s", static_cast<const char*>(r));
     return PMINFO_R_ERROR;
   }
 

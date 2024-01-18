@@ -86,8 +86,7 @@ constexpr const char query_certinfo_compare_app_certinfo[] =
     "package_app_info WHERE app_id IN (?, ?)";
 
 constexpr const char query_pkginfo_delete_certinfo[] =
-    "UPDATE package_cert_info SET "
-    "package_count = package_count - 1 WHERE package=?";
+    "DELETE FROM package_cert_info WHERE package=?";
 
 // For pkgmgr_parser
 constexpr const char query_insert_package_plugin_execution_info[] =

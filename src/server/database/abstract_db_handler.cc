@@ -76,6 +76,7 @@ tizen_base::Database OpenWriteDb(uid_t uid, const std::string& path) {
   tizen_base::Database db(path.c_str(), SQLITE_OPEN_READWRITE,
       WriteDbBusyHandler);
   db.OneStepExec({ "PRAGMA foreign_keys=ON" });
+  db.OneStepExec({ "PRAGMA recursive_triggers=ON" });
 
   return db;
 }
