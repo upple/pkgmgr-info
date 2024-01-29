@@ -66,13 +66,13 @@ int GetCertInfo(const tizen_base::Database& db, int cert_id[],
 
 int GetCertId(const tizen_base::Database& db,
     std::string_view pkgid, int (&cert_id)[MAX_CERT_TYPE]) {
-  auto q = tizen_base::Database::Sql(
+  auto q = std::move(tizen_base::Database::Sql(
       "SELECT author_root_cert, author_im_cert, "
       "author_signer_cert, dist_root_cert, "
       "dist_im_cert, dist_signer_cert, dist2_root_cert, "
       "dist2_im_cert, dist2_signer_cert "
       "FROM package_cert_info WHERE package=?")
-      .Bind(std::string(pkgid));
+      .Bind(std::string(pkgid)));
 
   auto r = db.Exec(q);
   if (!r) {
@@ -146,7 +146,7 @@ int SaveCertIndex(const tizen_base::Database& db,
 
 int SaveCertInfo(const tizen_base::Database& db,
     std::string_view pkgid, char* cert_info[]) {
-  auto q_insert = tizen_base::Database::Sql(
+  auto q_insert = std::move(tizen_base::Database::Sql(
       "INSERT OR REPLACE INTO package_cert_info (package,"
       " author_root_cert, author_im_cert, author_signer_cert,"
       " dist_root_cert, dist_im_cert, dist_signer_cert,"
@@ -170,7 +170,7 @@ int SaveCertInfo(const tizen_base::Database& db,
       "	WHERE cert_info=?),"
       " (SELECT cert_id FROM package_cert_index_info"
       "	WHERE cert_info=?))")
-      .Bind(std::string(pkgid));
+      .Bind(std::string(pkgid)));
 
   for (int i = 0; i < MAX_CERT_TYPE; i++)
     q_insert.Bind(cert_info[i]);
