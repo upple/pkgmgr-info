@@ -374,8 +374,6 @@ const char *PARSER_TABLES[] = {
 const char *CERT_TABLES[] = {
 	"package_cert_info",
 	"package_cert_index_info",
-	"update_cert_info",
-	"update_cert_info2",
 	"delete_cert_info",
 	"update_cert_index_info",
 	NULL,
