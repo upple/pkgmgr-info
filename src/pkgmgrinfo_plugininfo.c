@@ -46,7 +46,7 @@ API int pkgmgrinfo_plugininfo_foreach_plugininfo(const char *pkgid,
 
 	ret = _plugininfo_get_appids(pkgid, plugin_type, plugin_name,
 			&appid_list);
-	if (ret != PMINFO_R_OK) {
+	if (ret == PMINFO_R_ERROR) {
 		_LOGE("Fail to get plugininfo");
 		return ret;
 	}
@@ -64,6 +64,5 @@ API int pkgmgrinfo_plugininfo_foreach_plugininfo(const char *pkgid,
 
 	g_list_free_full(appid_list, free);
 
-	return ret;
-
+	return PMINFO_R_OK;
 }
