@@ -308,7 +308,6 @@
 #define QUERY_CREATE_TABLE_PACKAGE_CERT_INFO \
 	"CREATE TABLE IF NOT EXISTS package_cert_info (\n" \
 	"  package TEXT PRIMARY KEY,\n" \
-	"  package_count INTEGER,\n" \
 	"  author_root_cert INTEGER,\n" \
 	"  author_im_cert INTEGER,\n" \
 	"  author_signer_cert INTEGER,\n" \
