@@ -4,6 +4,7 @@ DefaultDependencies=no
 Before=ac.service
 Requires=local-fs.target
 After=systemd-tmpfiles-setup.service local-fs.target
+ConditionPathExists=!/csa/system_rw_update_run
 
 [Service]
 Type=oneshot
