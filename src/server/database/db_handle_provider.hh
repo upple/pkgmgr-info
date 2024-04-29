@@ -62,8 +62,12 @@ class EXPORT_API DBHandleProvider {
   void RegisterPendingPackageInfo(const tizen_base::Database& db,
       package_x* info, pid_t pid, uid_t uid, const std::string& locale,
       pkgmgr_common::PkgWriteType write_type);
-  void UpdatePendingPackageInfo(const std::vector<std::string>& pkgids);
-  void UpdateCrashedWriterPackageInfo(const std::unordered_set<pid_t>& pids);
+  void UpdatePendingPackageInfo(const tizen_base::Database& db,
+      uid_t uid, const std::string& locale,
+      const std::vector<std::string>& pkgids);
+  void UpdateCrashedWriterPackageInfo(const tizen_base::Database& db,
+      uid_t uid, const std::string& locale,
+      const std::unordered_set<pid_t>& pids);
   bool UpdateCachePkg(const tizen_base::Database& db, uid_t uid,
       const std::string& pkgid, const std::string& locale);
   bool UpdateCacheApp(const tizen_base::Database& db, uid_t uid,
@@ -96,8 +100,7 @@ class EXPORT_API DBHandleProvider {
   std::unordered_map<std::string, std::shared_ptr<package_x>> pkg_map_;
   std::unordered_map<std::string, std::shared_ptr<application_x>> app_map_;
   std::unordered_map<std::string, std::unordered_set<std::string>> pkg_app_map_;
-  std::unordered_map<std::string, std::pair<pid_t, std::shared_ptr<package_x>>> pending_pkg_;
-  std::unordered_map<std::string, std::vector<std::shared_ptr<application_x>>> pending_app_;
+  std::unordered_map<std::string, pid_t> pending_pkg_;
 };
 
 }  // namespace database

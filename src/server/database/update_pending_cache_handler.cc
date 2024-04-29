@@ -45,9 +45,9 @@ int UpdatePendingCacheHandler::Execute() {
   for (const auto& [db, uid] : conn_list) {
     auto& provider = database::DBHandleProvider::GetInst(uid);
     if (!args_.empty())
-      provider.UpdatePendingPackageInfo(args_);
+      provider.UpdatePendingPackageInfo(db, uid, GetLocale(), args_);
     else
-      provider.UpdateCrashedWriterPackageInfo(pids_);
+      provider.UpdateCrashedWriterPackageInfo(db, uid, GetLocale(), pids_);
   }
 
   CacheFlag::SetStatus(CacheFlag::Status::PREPARED);
