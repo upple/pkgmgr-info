@@ -46,7 +46,6 @@ static void CheckDbLock(const std::string& dbpath) {
   unsigned int maj;
   unsigned int min;
   unsigned long long ino;
-  char cmdline[BUFSIZE];
   char type[1024];
 
   if (stat(dbpath.c_str(), &sb) == -1) {
