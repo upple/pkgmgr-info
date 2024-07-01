@@ -326,11 +326,11 @@ int GetPackageMetadata(const tizen_base::Database& db,
   return PMINFO_R_OK;
 }
 
-int _get_filtered_query(pkgmgrinfo_filter_x *filter,
+void _get_filtered_query(pkgmgrinfo_filter_x *filter,
     const std::string& locale, uid_t uid,
     std::string& query, std::vector<std::string>& bind_params) {
   if (!filter)
-    return PMINFO_R_OK;
+    return;
 
   int joined = 0;
   if (filter->cache_flag) {
@@ -387,8 +387,6 @@ int _get_filtered_query(pkgmgrinfo_filter_x *filter,
 
   query = buf2 + buf;
   g_list_free_full(tmp_params, free);
-
-  return PMINFO_R_OK;
 }
 
 bool CheckPackageStorageStatus(pkgmgrinfo_filter_x* tmp_filter) {
@@ -476,7 +474,6 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
   static const char query_res_lib[] =
     ", (SELECT lib FROM package_res_info WHERE pi.package=package)";
   static const char query_from_clause[] = " FROM package_info as pi";
-  int ret = PMINFO_R_ERROR;
   char* tmp_record = nullptr;
   std::vector<std::string> bind_params;
   bool is_check_storage = true;
@@ -516,12 +513,7 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
 
   query += query_from_clause;
   std::string constraints;
-  ret = _get_filtered_query(filter, locale, uid,
-      constraints, bind_params);
-  if (ret != PMINFO_R_OK) {
-    LOGE("Failed to get WHERE clause");
-    return PMINFO_R_EINVAL;
-  }
+  _get_filtered_query(filter, locale, uid, constraints, bind_params);
 
   if (!constraints.empty())
     query += constraints;

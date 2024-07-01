@@ -288,13 +288,13 @@ constexpr const char join_privilege[] =
     " LEFT OUTER JOIN package_privilege_info"
     " ON ai.package=package_privilege_info.package ";
 
-int GetFilteredQuery(pkgmgrinfo_filter_x* filter, const char* locale,
+void GetFilteredQuery(pkgmgrinfo_filter_x* filter, const char* locale,
     uid_t uid, std::string& query, std::list<std::string>& bind_params) {
   int joined = 0;
   char* condition = nullptr;
 
   if (!filter)
-    return PMINFO_R_OK;
+    return;
 
   if (filter->cache_flag) {
     joined = E_PMINFO_APPINFO_JOIN_LOCALIZED_INFO |
@@ -354,8 +354,6 @@ int GetFilteredQuery(pkgmgrinfo_filter_x* filter, const char* locale,
 
   query = tmp_query + buf;
   g_list_free_full(tmp_params, free);
-
-  return PMINFO_R_OK;
 }
 
 bool __check_app_storage_status(pkgmgrinfo_filter_x* tmp_filter) {
@@ -538,11 +536,7 @@ int DoGetAppInfo(const tizen_base::Database& db, uid_t db_uid, uid_t uid,
   is_check_storage = __check_app_storage_status(filter);
 
   std::string constraint;
-  int ret = GetFilteredQuery(filter, locale, uid, constraint, bind_params);
-  if (ret != PMINFO_R_OK) {
-    LOGE("Failed to get WHERE clause");
-    return PMINFO_R_ERROR;
-  }
+  GetFilteredQuery(filter, locale, uid, constraint, bind_params);
 
   query += query_from_clause;
   query += query_uid_info_clause;
