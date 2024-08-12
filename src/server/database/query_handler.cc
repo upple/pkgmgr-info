@@ -146,6 +146,11 @@ constexpr const char query_unregister_all_pkg_update_info[] =
     "UPDATE package_update_info "
     "SET update_type='none'";
 
+constexpr char query_update_RO_to_RW_package_info[] =
+    "UPDATE package_info "
+    "SET package_preload='false', package_system='false', package_update='false' "
+    "WHERE package=?";
+
 class QueryMaker {
  public:
   using CacheChangeFlag = pkgmgr_server::database::CacheChangeFlag;
@@ -178,6 +183,7 @@ class QueryMaker {
     { query_register_pkg_update_info, CacheChangeFlag::NONE, 0 },
     { query_unregister_pkg_update_info, CacheChangeFlag::NONE, 0 },
     { query_unregister_all_pkg_update_info, CacheChangeFlag::NONE, 0 },
+    { query_update_RO_to_RW_package_info, CacheChangeFlag::PKG, 0 },
   };
 
   const std::tuple<const char*, CacheChangeFlag, int>& GetQueryInfo(int index) {
