@@ -597,6 +597,19 @@ int pkgmgr_parser_update_pending_cache(const char *pkgid);
 int pkgmgr_parser_update_ro_to_rw_pkg_in_db(const char *pkgid);
 int pkgmgr_parser_update_ro_to_rw_pkg_in_usr_db(const char *pkgid, uid_t uid);
 
+/**
+ * @fn int pkgmgr_parser_update_rw_to_ro_update_pkg_in_db(const char *pkgid)
+ * @brief	This API updates package info that updated from RW package to RO to RW updated package
+ *
+ * @par		This API is only for internal usage
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in]	pkgid	package ID
+ * @return	0 if success, error code(<0) if fail
+ */
+int pkgmgr_parser_update_rw_to_ro_updated_pkg_in_db(const char *pkgid);
+int pkgmgr_parser_update_rw_to_ro_updated_pkg_in_usr_db(const char *pkgid, uid_t uid);
+
 /** @} */
 #ifdef __cplusplus
 }

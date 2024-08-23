@@ -659,3 +659,22 @@ API int pkgmgr_parser_update_ro_to_rw_pkg_in_db(const char *pkgid)
 {
 	return pkgmgr_parser_update_ro_to_rw_pkg_in_usr_db(pkgid, __getuid());
 }
+
+API int pkgmgr_parser_update_rw_to_ro_updated_pkg_in_usr_db(
+		const char *pkgid, uid_t uid)
+{
+	const char *args[1] = { pkgid };
+	if (_parser_execute_write_query(
+			QUERY_INDEX_UPDATE_RW_TO_RO_UPDATED_PACKAGE_INFO,
+			args, 1, uid) < 0) {
+		_LOGE("Fail to write to db");
+		return PM_PARSER_R_ERROR;
+	}
+
+	return PM_PARSER_R_OK;
+}
+
+API int pkgmgr_parser_update_rw_to_ro_updated_pkg_in_db(const char *pkgid)
+{
+	return pkgmgr_parser_update_rw_to_ro_updated_pkg_in_usr_db(pkgid, __getuid());
+}
