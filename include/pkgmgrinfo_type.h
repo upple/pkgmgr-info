@@ -233,6 +233,11 @@ typedef void *pkgmgrinfo_archiveinfo_h;
 typedef void *required_privilege_h;
 
 /**
+ * @brief A handle to get app control information
+ */
+typedef void *pkgmgrinfo_appinfo_app_control_h;
+
+/**
  * @brief type definition.
  */
 typedef void pkgmgrinfo_client;
@@ -454,6 +459,21 @@ typedef int (*pkgmgrinfo_app_control_list_cb) (const char *operation, const char
  */
 typedef int (*pkgmgrinfo_app_control_list_cb_v2) (const char *operation,
 		const char *uri, const char *mime, const char *id,
+		void *user_data);
+/**
+ * @fn int (*pkgmgrinfo_app_control_list_cb_v3) (pkgmgrinfo_appinfo_app_control_h app_control, void *user_data)
+ *
+ * @brief Specifies the type of function passed to pkgmgrinfo_appinfo_foreach_appcontrol_v3()
+ *
+ * @param[in] app_control The handle of the app-control
+ * @param[in] user_data   The user data passed from pkgmgrinfo_appinfo_foreach_appcontrol_v3()
+ *
+ * @return 0 if success, negative value(<0) if fail. Callback is not called if return value is negative.\n
+ *
+ * @see  pkgmgrinfo_appinfo_foreach_appcontrol_v3()
+ */
+typedef int (*pkgmgrinfo_app_control_list_cb_v3) (
+		pkgmgrinfo_appinfo_app_control_h app_control,
 		void *user_data);
 
 /**

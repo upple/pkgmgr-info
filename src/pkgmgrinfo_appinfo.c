@@ -2812,3 +2812,153 @@ API int pkgmgrinfo_appinfo_foreach_remote_appcontrol_v2(
 
 	return PMINFO_R_OK;
 }
+
+API int pkgmgrinfo_appinfo_foreach_appcontrol_v3(pkgmgrinfo_appinfo_h handle,
+		pkgmgrinfo_app_control_list_cb_v3 appcontrol_func,
+		void *user_data)
+{
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "appinfo handle is NULL");
+	retvm_if(appcontrol_func == NULL,
+			PMINFO_R_EINVAL, "Callback function is NULL");
+	int ret;
+	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
+	appcontrol_x *appcontrol;
+	GList *tmp;
+
+	if (info->app_info == NULL)
+		return PMINFO_R_ERROR;
+
+	for (tmp = info->app_info->appcontrol; tmp; tmp = tmp->next) {
+		appcontrol = (appcontrol_x *)tmp->data;
+		if (appcontrol == NULL ||
+				!strcasecmp(appcontrol->visibility,
+						"remote-only"))
+			continue;
+		ret = appcontrol_func(appcontrol, user_data);
+		if (ret < 0)
+			break;
+	}
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_appinfo_foreach_remote_appcontrol_v3(
+		pkgmgrinfo_appinfo_h handle,
+		pkgmgrinfo_app_control_list_cb_v3 appcontrol_func,
+		void *user_data)
+{
+	retvm_if(handle == NULL, PMINFO_R_EINVAL, "appinfo handle is NULL");
+	retvm_if(appcontrol_func == NULL,
+			PMINFO_R_EINVAL, "Callback function is NULL");
+	int ret;
+	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
+	appcontrol_x *appcontrol;
+	GList *tmp;
+
+	if (info->app_info == NULL)
+		return PMINFO_R_ERROR;
+
+	for (tmp = info->app_info->appcontrol; tmp; tmp = tmp->next) {
+		appcontrol = (appcontrol_x *)tmp->data;
+		if (appcontrol == NULL ||
+				!strcasecmp(appcontrol->visibility,
+						"local-only"))
+			continue;
+		ret = appcontrol_func(appcontrol, user_data);
+		if (ret < 0)
+			break;
+	}
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_appinfo_appcontrol_get_operation(
+		pkgmgrinfo_appinfo_app_control_h handle,
+		const char **operation) {
+	appcontrol_x *app_control = (appcontrol_x *)handle;
+
+	if (app_control == NULL || operation == NULL) {
+		_LOGE("Invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	if (app_control->operation == NULL)
+		return PMINFO_R_ENOENT;
+	*operation = app_control->operation;
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_appinfo_appcontrol_get_uri(
+		pkgmgrinfo_appinfo_app_control_h handle,
+		const char **uri) {
+	appcontrol_x *app_control = (appcontrol_x *)handle;
+
+	if (app_control == NULL || uri == NULL) {
+		_LOGE("Invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	if (app_control->uri == NULL)
+		return PMINFO_R_ENOENT;
+	*uri = app_control->uri;
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_appinfo_appcontrol_get_mime(
+		pkgmgrinfo_appinfo_app_control_h handle,
+		const char **mime) {
+	appcontrol_x *app_control = (appcontrol_x *)handle;
+
+	if (app_control == NULL || mime == NULL) {
+		_LOGE("Invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	if (app_control->mime == NULL)
+		return PMINFO_R_ENOENT;
+	*mime = app_control->mime;
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_appinfo_appcontrol_get_id(
+		pkgmgrinfo_appinfo_app_control_h handle,
+		const char **id) {
+	appcontrol_x *app_control = (appcontrol_x *)handle;
+
+	if (app_control == NULL || id == NULL) {
+		_LOGE("Invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	if (app_control->id == NULL)
+		return PMINFO_R_ENOENT;
+	*id = app_control->id;
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_appinfo_appcontrol_foreach_privilege(
+		pkgmgrinfo_appinfo_app_control_h handle,
+		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
+		void *user_data) {
+	int ret;
+	GList *tmp_list;
+	appcontrol_x *app_control = (appcontrol_x *)handle;
+
+	if (app_control == NULL || privilege_func == NULL) {
+		_LOGE("Invalid parameter");
+		return PMINFO_R_EINVAL;
+	}
+
+	for (tmp_list = app_control->privileges; tmp_list != NULL;
+			tmp_list = g_list_next(tmp_list)) {
+		ret = privilege_func((char *)tmp_list->data, user_data);
+		if (ret != 0)
+			break;
+	}
+
+	return PMINFO_R_OK;
+}

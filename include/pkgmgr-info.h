@@ -7261,6 +7261,328 @@ int pkgmgrinfo_archiveinfo_foreach_dependency(pkgmgrinfo_archiveinfo_h handle,
 		pkgmgrinfo_pkg_dependency_list_cb callback, void *user_data);
 
 /**
+ * @fn	int pkgmgrinfo_appinfo_foreach_appcontrol_v3(pkgmgrinfo_appinfo_h handle,
+			pkgmgrinfo_app_control_list_cb_v3 appcontrol_func, void *user_data);
+ * @fn	int pkgmgrinfo_appinfo_foreach_remote_appcontrol_v3(pkgmgrinfo_appinfo_h handle,
+			pkgmgrinfo_app_control_list_cb_v3 appcontrol_func, void *user_data);
+ * @brief	This API gets the list of app-control for a particular application
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ * @param[in]	handle		pointer to the application info handle.
+ * @param[in]	appcontrol_func	callback function for list
+ * @param[in]   user_data	user data to be passed to callback function
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @retval	PMINFO_R_ERROR	internal error
+ * @pre		pkgmgrinfo_appinfo_get_appinfo()
+ * @post	pkgmgrinfo_appinfo_destroy_appinfo()
+ * @code
+static int appcontrol_cb(pkgmgrinfo_appinfo_app_control_h app_control, void *user_data)
+{
+	int* counts = (int*)user_data;
+	(*counts)++;
+
+	return 0;
+}
+
+static int list_appcontrol_info(const char *appid)
+{
+	int ret = 0;
+	int counts = 0;
+	pkgmgrinfo_appinfo_h handle;
+	ret = pkgmgrinfo_appinfo_get_appinfo(appid, &handle);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	ret = pkgmgrinfo_appinfo_foreach_appcontrol_v3(handle, appcontrol_cb, &counts);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_appinfo_destroy_appinfo(handle);
+		return -1;
+	}
+	pkgmgrinfo_appinfo_destroy_appinfo(handle);
+	printf("appcontrol counts : %d\n", counts);
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_appinfo_foreach_appcontrol_v3(pkgmgrinfo_appinfo_h handle,
+		pkgmgrinfo_app_control_list_cb_v3 appcontrol_func,
+		void *user_data);
+int pkgmgrinfo_appinfo_foreach_remote_appcontrol_v3(pkgmgrinfo_appinfo_h handle,
+		pkgmgrinfo_app_control_list_cb_v3 appcontrol_func,
+		void *user_data);
+
+/**
+ * @fn int pkgmgrinfo_appinfo_appcontrol_get_operation(
+ * 		pkgmgrinfo_appinfo_app_control_h handle,
+ *		const char **operation)
+ * @brief	This API gets the operation of app-control
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in] handle		pointer to the app control handle.
+ * @param[out] operation	pointer to hold operation
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @retval	PMINFO_R_ENOENT	no valid data
+ * @pre		pkgmgrinfo_appinfo_foreach_appcontrol_v3()
+ * @post	None
+ * @see		pkgmgrinfo_appinfo_foreach_appcontrol_v3()
+ * @code
+static int appcontrol_cb(pkgmgrinfo_appinfo_app_control_h app_control, void *user_data)
+{
+	int ret = 0;
+	const char* operation = NULL;
+	ret = pkgmgrinfo_appinfo_appcontrol_get_operation(app_control, &operation);
+	if (ret == PMINFO_R_OK) {
+		printf("operation : %s\n", operation);
+	}
+
+	return 0;
+}
+
+static int list_appcontrol_info(const char *appid)
+{
+	int ret = 0;
+	pkgmgrinfo_appinfo_h handle;
+	ret = pkgmgrinfo_appinfo_get_appinfo(appid, &handle);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	ret = pkgmgrinfo_appinfo_foreach_appcontrol_v3(handle, appcontrol_cb, NULL);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_appinfo_destroy_appinfo(handle);
+		return -1;
+	}
+	pkgmgrinfo_appinfo_destroy_appinfo(handle);
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_appinfo_appcontrol_get_operation(
+		pkgmgrinfo_appinfo_app_control_h handle,
+		const char **operation);
+
+/**
+ * @fn int pkgmgrinfo_appinfo_appcontrol_get_uri(
+ * 		pkgmgrinfo_appinfo_app_control_h handle,
+ *		const char **uri)
+ * @brief	This API gets the uri of app-control
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in] handle		pointer to the app control handle.
+ * @param[out] uri		pointer to hold uri
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @retval	PMINFO_R_ENOENT	no valid data
+ * @pre		pkgmgrinfo_appinfo_foreach_appcontrol_v3()
+ * @post	None
+ * @see		pkgmgrinfo_appinfo_foreach_appcontrol_v3()
+ * @code
+static int appcontrol_cb(pkgmgrinfo_appinfo_app_control_h app_control, void *user_data)
+{
+	int ret = 0;
+	const char* uri = NULL;
+	ret = pkgmgrinfo_appinfo_appcontrol_get_uri(app_control, &uri);
+	if (ret == PMINFO_R_OK) {
+		printf("uri : %s\n", uri);
+	}
+
+	return 0;
+}
+
+static int list_appcontrol_info(const char *appid)
+{
+	int ret = 0;
+	pkgmgrinfo_appinfo_h handle;
+	ret = pkgmgrinfo_appinfo_get_appinfo(appid, &handle);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	ret = pkgmgrinfo_appinfo_foreach_appcontrol_v3(handle, appcontrol_cb, NULL);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_appinfo_destroy_appinfo(handle);
+		return -1;
+	}
+	pkgmgrinfo_appinfo_destroy_appinfo(handle);
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_appinfo_appcontrol_get_uri(
+		pkgmgrinfo_appinfo_app_control_h handle,
+		const char **uri);
+
+/**
+ * @fn int pkgmgrinfo_appinfo_appcontrol_get_mime(
+ * 		pkgmgrinfo_appinfo_app_control_h handle,
+ *		const char **mime)
+ * @brief	This API gets the mime of app-control
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in] handle		pointer to the app control handle.
+ * @param[out] mime		pointer to hold mime
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @retval	PMINFO_R_ENOENT	no valid data
+ * @pre		pkgmgrinfo_appinfo_foreach_appcontrol_v3()
+ * @post	None
+ * @see		pkgmgrinfo_appinfo_foreach_appcontrol_v3()
+ * @code
+static int appcontrol_cb(pkgmgrinfo_appinfo_app_control_h app_control, void *user_data)
+{
+	int ret = 0;
+	const char* mime = NULL;
+	ret = pkgmgrinfo_appinfo_appcontrol_get_mime(app_control, &mime);
+	if (ret == PMINFO_R_OK) {
+		printf("mime : %s\n", mime);
+	}
+
+	return 0;
+}
+
+static int list_appcontrol_info(const char *appid)
+{
+	int ret = 0;
+	pkgmgrinfo_appinfo_h handle;
+	ret = pkgmgrinfo_appinfo_get_appinfo(appid, &handle);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	ret = pkgmgrinfo_appinfo_foreach_appcontrol_v3(handle, appcontrol_cb, NULL);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_appinfo_destroy_appinfo(handle);
+		return -1;
+	}
+	pkgmgrinfo_appinfo_destroy_appinfo(handle);
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_appinfo_appcontrol_get_mime(
+		pkgmgrinfo_appinfo_app_control_h handle,
+		const char **mime);
+
+/**
+ * @fn int pkgmgrinfo_appinfo_appcontrol_get_id(
+ * 		pkgmgrinfo_appinfo_app_control_h handle,
+ *		const char **id)
+ * @brief	This API gets the id of app-control
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in] handle		pointer to the app control handle.
+ * @param[out] id		pointer to hold id
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @retval	PMINFO_R_ENOENT	no valid data
+ * @pre		pkgmgrinfo_appinfo_foreach_appcontrol_v3()
+ * @post	None
+ * @see		pkgmgrinfo_appinfo_foreach_appcontrol_v3()
+ * @code
+static int appcontrol_cb(pkgmgrinfo_appinfo_app_control_h app_control, void *user_data)
+{
+	int ret = 0;
+	const char* id = NULL;
+	ret = pkgmgrinfo_appinfo_appcontrol_get_id(app_control, &id);
+	if (ret == PMINFO_R_OK) {
+		printf("id : %s\n", id);
+	}
+
+	return 0;
+}
+
+static int list_appcontrol_info(const char *appid)
+{
+	int ret = 0;
+	pkgmgrinfo_appinfo_h handle;
+	ret = pkgmgrinfo_appinfo_get_appinfo(appid, &handle);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	ret = pkgmgrinfo_appinfo_foreach_appcontrol_v3(handle, appcontrol_cb, NULL);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_appinfo_destroy_appinfo(handle);
+		return -1;
+	}
+	pkgmgrinfo_appinfo_destroy_appinfo(handle);
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_appinfo_appcontrol_get_id(
+		pkgmgrinfo_appinfo_app_control_h handle,
+		const char **id);
+
+
+/**
+ * @fn int pkgmgrinfo_appinfo_appcontrol_foreach_privilege(
+		pkgmgrinfo_appinfo_app_control_h handle,
+		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
+		void *user_data)
+ * @brief	This API gets the id of app-control
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in] handle		pointer to the app control handle.
+ * @param[in] privilege_func	callback function for list
+ * @param[in] user_data		user data to be passed to callback function
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @pre		pkgmgrinfo_appinfo_foreach_appcontrol_v3()
+ * @post	None
+ * @see		pkgmgrinfo_appinfo_foreach_appcontrol_v3()
+ * @code
+static int appcontrol_privilege_cb(const char *privilege_name, void *user_data)
+{
+	printf("privilege : %s\n", privilege_name);
+
+	return 0;
+}
+
+static int appcontrol_cb(pkgmgrinfo_appinfo_app_control_h app_control, void *user_data)
+{
+	int ret = 0;
+	ret = pkgmgrinfo_appinfo_appcontrol_foreach_privilege(app_control, appcontrol_privilege_cb, NULL);
+	if (ret != PMINFO_R_OK) {
+		printf("Failed to get appcontrol's privilege\n");
+	}
+
+	return 0;
+}
+
+static int list_appcontrol_info(const char *appid)
+{
+	int ret = 0;
+	pkgmgrinfo_appinfo_h handle;
+	ret = pkgmgrinfo_appinfo_get_appinfo(appid, &handle);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	ret = pkgmgrinfo_appinfo_foreach_appcontrol_v3(handle, appcontrol_cb, NULL);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_appinfo_destroy_appinfo(handle);
+		return -1;
+	}
+	pkgmgrinfo_appinfo_destroy_appinfo(handle);
+	return 0;
+}
+ * @endcode
+ */
+int pkgmgrinfo_appinfo_appcontrol_foreach_privilege(
+		pkgmgrinfo_appinfo_app_control_h handle,
+		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
+		void *user_data);
+
+/**
  * @pkgmgrinfo client API end
 **/
 

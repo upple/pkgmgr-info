@@ -44,45 +44,6 @@ char* GetCString(int idx, const tizen_base::Database::Result::Record& rec) {
   return strdup(str->c_str());
 }
 
-void ParseAppControl(GList** appcontrol,
-    const char* appcontrol_str, const char* visibility, const char* id) {
-  char* dup;
-  char* token;
-  char* ptr = nullptr;
-  appcontrol_x* ac;
-
-  if (appcontrol_str == nullptr)
-    return;
-
-  dup = strdup(appcontrol_str);
-  if (dup == nullptr) {
-    _LOGE("out of memory");
-    return;
-  }
-
-  do {
-    ac = static_cast<appcontrol_x*>(calloc(1, sizeof(appcontrol_x)));
-    if (ac == nullptr) {
-      _LOGE("out of memory");
-      break;
-    }
-    token = strtok_r(dup, "|", &ptr);
-    if (token && strcmp(token, "NULL"))
-      ac->operation = strdup(token);
-    token = strtok_r(nullptr, "|", &ptr);
-    if (token && strcmp(token, "NULL"))
-      ac->uri = strdup(token);
-    token = strtok_r(nullptr, "|", &ptr);
-    if (token && strcmp(token, "NULL"))
-      ac->mime = strdup(token);
-    ac->visibility = strdup(visibility);
-    ac->id = strdup(id);
-    *appcontrol = g_list_prepend(*appcontrol, ac);
-  } while ((token = strtok_r(nullptr, ";", &ptr)));
-
-  free(dup);
-}
-
 int GetSplashScreens(const tizen_base::Database& db,
     const char* appid, GList** splashscreens) {
   auto q = std::move(tizen_base::Database::Sql(
@@ -148,6 +109,72 @@ int GetMetadata(const tizen_base::Database& db,
   return PMINFO_R_OK;
 }
 
+GList* GetAppControlPrivileges(const tizen_base::Database& db,
+    const char* app_id, const char* app_control) {
+  auto q = std::move(tizen_base::Database::Sql(
+      "SELECT privilege "
+      "FROM package_app_app_control_privilege "
+      "WHERE app_id=? AND app_control=?")
+      .Bind(app_id)
+      .Bind(app_control));
+
+  auto r = db.Exec(q);
+  if (!r) {
+    _LOGE("db.Exec() failed: %s", static_cast<const char*>(r));
+    return nullptr;
+  }
+
+  GList* privileges = nullptr;
+  for (const auto& rec : r) {
+    char* val = GetCString(0, rec);
+    if (val)
+      privileges = g_list_prepend(privileges, (gpointer)val);
+  }
+
+  return privileges;
+}
+
+void ParseAppControl(const tizen_base::Database& db, GList** appcontrol,
+    const char* appcontrol_str, const char* visibility,
+    const char* id, const char* appid) {
+  char* dup;
+  char* token;
+  char* ptr = nullptr;
+  appcontrol_x* ac;
+
+  if (appcontrol_str == nullptr)
+    return;
+
+  dup = strdup(appcontrol_str);
+  if (dup == nullptr) {
+    _LOGE("out of memory");
+    return;
+  }
+
+  do {
+    ac = static_cast<appcontrol_x*>(calloc(1, sizeof(appcontrol_x)));
+    if (ac == nullptr) {
+      _LOGE("out of memory");
+      break;
+    }
+    token = strtok_r(dup, "|", &ptr);
+    if (token && strcmp(token, "NULL"))
+      ac->operation = strdup(token);
+    token = strtok_r(nullptr, "|", &ptr);
+    if (token && strcmp(token, "NULL"))
+      ac->uri = strdup(token);
+    token = strtok_r(nullptr, "|", &ptr);
+    if (token && strcmp(token, "NULL"))
+      ac->mime = strdup(token);
+    ac->visibility = strdup(visibility);
+    ac->id = strdup(id);
+    ac->privileges = GetAppControlPrivileges(db, appid, appcontrol_str);
+    *appcontrol = g_list_prepend(*appcontrol, ac);
+  } while ((token = strtok_r(nullptr, ";", &ptr)));
+
+  free(dup);
+}
+
 int GetAppControl(const tizen_base::Database& db,
     const char* appid, GList** appcontrol) {
   auto q = std::move(tizen_base::Database::Sql(
@@ -162,8 +189,8 @@ int GetAppControl(const tizen_base::Database& db,
   }
 
   for (const auto& rec : r) {
-    ParseAppControl(appcontrol, rec.GetString(0)->c_str(),
-        rec.GetString(1)->c_str(), rec.GetString(2)->c_str());
+    ParseAppControl(db, appcontrol, rec.GetString(0)->c_str(),
+        rec.GetString(1)->c_str(), rec.GetString(2)->c_str(), appid);
   }
 
   return PMINFO_R_OK;
