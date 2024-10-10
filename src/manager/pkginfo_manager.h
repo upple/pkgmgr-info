@@ -20,6 +20,7 @@
 #include <sys/types.h>
 
 #include <glib.h>
+#include <parcel.h>
 
 #include "pkgmgrinfo_private.h"
 
@@ -96,6 +97,14 @@ int _pkginfo_delete_certinfo(const char *pkgid);
 int _parser_update_pending_cache(const char *pkgid);
 
 int _parser_create_and_initialize_db(uid_t uid);
+
+int _write_package_to_parcel(package_x *info, parcel_h parcel);
+
+int _read_package_from_parcel(parcel_h parcel, package_x **info);
+
+int _write_application_to_parcel(application_x *info, parcel_h parcel);
+
+int _read_application_from_parcel(parcel_h parcel, application_x **info);
 
 #ifdef __cplusplus
 }

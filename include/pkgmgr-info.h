@@ -43,9 +43,10 @@
 #define __PKG_INFO_H__
 
 #include <errno.h>
+#include <parcel.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include <sys/types.h>
+#include <unistd.h>
 
 #include "pkgmgrinfo_type.h"
 
@@ -7581,6 +7582,11 @@ int pkgmgrinfo_appinfo_appcontrol_foreach_privilege(
 		pkgmgrinfo_appinfo_app_control_h handle,
 		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
 		void *user_data);
+
+int pkgmgrinfo_pkginfo_to_parcel(pkgmgrinfo_pkginfo_h handle, parcel_h* parcel);
+int pkgmgrinfo_appinfo_to_parcel(pkgmgrinfo_appinfo_h handle, parcel_h* parcel);
+int pkgmgrinfo_pkginfo_from_parcel(parcel_h parcel, pkgmgrinfo_pkginfo_h* handle);
+int pkgmgrinfo_appinfo_from_parcel(parcel_h parcel, pkgmgrinfo_appinfo_h* handle);
 
 /**
  * @pkgmgrinfo client API end

@@ -2962,3 +2962,80 @@ API int pkgmgrinfo_appinfo_appcontrol_foreach_privilege(
 
 	return PMINFO_R_OK;
 }
+
+API int pkgmgrinfo_appinfo_to_parcel(pkgmgrinfo_appinfo_h handle, parcel_h* parcel)
+{
+	parcel_h result = NULL;
+	int ret;
+
+	if (parcel_create(&result) != PARCEL_ERROR_NONE) {
+		_LOGE("parcel_create fail");
+		return PMINFO_R_ERROR;
+	}
+
+	pkgmgr_appinfo_x *info = (pkgmgr_appinfo_x *)handle;
+	ret = _write_application_to_parcel(info->app_info, result);
+	if (ret != PMINFO_R_OK) {
+		_LOGE("_write_application_to_parcel fail, %d", ret);
+		parcel_destroy(result);
+		return ret;
+	}
+
+	ret = parcel_write_int32(result, (int32_t)info->app_component);
+	if (ret != PARCEL_ERROR_NONE) {
+		_LOGE("Failed to write uid");
+		parcel_destroy(result);
+		return PMINFO_R_ERROR;
+	}
+
+	*parcel = result;
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_appinfo_from_parcel(parcel_h parcel, pkgmgrinfo_appinfo_h* handle)
+{
+	pkgmgr_appinfo_x *info;
+	application_x* app;
+	int ret;
+	int32_t app_component;
+
+	info = calloc(1, sizeof(pkgmgr_appinfo_x));
+	if (info == NULL) {
+		_LOGE("out of memory");
+		return PMINFO_R_ERROR;
+	}
+
+	ret = _read_application_from_parcel(parcel, &info->app_info);
+	if (ret != PMINFO_R_OK) {
+		_LOGE("_read_application_from_parcel fail, %d", ret);
+		__cleanup_appinfo(info);
+		return ret;
+	}
+
+	info->locale = strdup(info->app_info->locale);
+	if (info->locale == NULL) {
+		_LOGE("Out of memory");
+		__cleanup_appinfo(info);
+		return PMINFO_R_ERROR;
+	}
+
+	info->package = strdup(info->app_info->package);
+	if (!info->package) {
+		_LOGE("out of memory");
+		__cleanup_appinfo(info);
+		return PMINFO_R_ERROR;
+	}
+
+	ret = parcel_read_int32(parcel, &app_component);
+	if (ret != PARCEL_ERROR_NONE) {
+		_LOGE("Failed to read app component");
+		__cleanup_appinfo(info);
+		return PMINFO_R_ERROR;
+	}
+	info->app_component = app_component;
+
+	*handle = info;
+
+	return PMINFO_R_OK;
+}

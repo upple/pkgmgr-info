@@ -1904,3 +1904,71 @@ API int pkgmgrinfo_pkginfo_get_metadata_value(
 
 	return PMINFO_R_EINVAL;
 }
+
+API int pkgmgrinfo_pkginfo_to_parcel(pkgmgrinfo_pkginfo_h handle, parcel_h* parcel)
+{
+	parcel_h result = NULL;
+	int ret;
+
+	if (parcel_create(&result) != PARCEL_ERROR_NONE) {
+		_LOGE("parcel_create fail");
+		return PMINFO_R_ERROR;
+	}
+
+	pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
+	ret = _write_package_to_parcel(info->pkg_info, result);
+	if (ret != PMINFO_R_OK) {
+		_LOGE("_write_package_to_parcel fail, %d", ret);
+		parcel_destroy(result);
+		return ret;
+	}
+
+	ret = parcel_write_uint32(result, info->uid);
+	if (ret != PARCEL_ERROR_NONE) {
+		_LOGE("Failed to write uid");
+		parcel_destroy(result);
+		return PMINFO_R_ERROR;
+	}
+
+	*parcel = result;
+
+	return PMINFO_R_OK;
+}
+
+API int pkgmgrinfo_pkginfo_from_parcel(parcel_h parcel, pkgmgrinfo_pkginfo_h* handle)
+{
+	pkgmgr_pkginfo_x *info;
+	package_x* pkg;
+	int ret;
+
+	info = calloc(1, sizeof(pkgmgr_pkginfo_x));
+	if (info == NULL) {
+		_LOGE("out of memory");
+		return PMINFO_R_ERROR;
+	}
+
+	ret = _read_package_from_parcel(parcel, &info->pkg_info);
+	if (ret != PMINFO_R_OK) {
+		_LOGE("_read_package_from_parcel fail, %d", ret);
+		__cleanup_pkginfo(info);
+		return ret;
+	}
+
+	ret = parcel_read_uint32(parcel, &info->uid);
+	if (ret != PARCEL_ERROR_NONE) {
+		_LOGE("Failed to read uid");
+		__cleanup_pkginfo(info);
+		return PMINFO_R_ERROR;
+	}
+
+	info->locale = strdup(info->pkg_info->locale);
+	if (info->locale == NULL) {
+		_LOGE("Out of memory");
+		__cleanup_pkginfo(info);
+		return PMINFO_R_ERROR;
+	}
+
+	*handle = info;
+
+	return PMINFO_R_OK;
+}

@@ -962,3 +962,156 @@ extern "C" EXPORT_API int _parser_create_and_initialize_db(uid_t uid) {
 
   return PMINFO_R_OK;
 }
+
+extern "C" EXPORT_API int _write_package_to_parcel(
+    package_x *info, parcel_h parcel) {
+  auto parcelable =
+      std::make_shared<pcp::PkgInfoParcelable>(
+          0,
+          std::vector<std::shared_ptr<package_x>>(1,
+              std::shared_ptr<package_x>(info, [] (package_x*) -> void {})),
+          false);
+
+  tizen_base::Parcel p;
+  p.WriteParcelable(*parcelable.get());
+
+  if (parcel_write_uint32(parcel, p.GetDataSize()) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to write data size";
+    return PMINFO_R_ERROR;
+  }
+
+  if (parcel_burst_write(parcel, p.GetData(),
+      p.GetDataSize()) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to write data";
+    return PMINFO_R_ERROR;
+  }
+
+  return PMINFO_R_OK;
+}
+
+extern "C" EXPORT_API int _read_package_from_parcel(
+    parcel_h parcel, package_x **info) {
+  int ret;
+  uint32_t data_size;
+  unsigned char* buf;
+
+  if (parcel_read_uint32(parcel, &data_size) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to read data size";
+    return PMINFO_R_ERROR;
+  }
+
+  buf = reinterpret_cast<unsigned char*>(malloc(data_size));
+  if (buf == nullptr) {
+    LOG(ERROR) << "Out of memory";
+    return PMINFO_R_ERROR;
+  }
+
+  if (parcel_burst_read(parcel, buf, data_size) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to read data";
+    free(buf);
+    return PMINFO_R_ERROR;
+  }
+
+  auto abstract_parcelable =
+      pcp::ParcelableFactory::GetInst().CreateParcel(buf, data_size, false);
+
+  if (abstract_parcelable == nullptr ||
+      abstract_parcelable->GetType() != pcp::ParcelableType::PkgInfo) {
+    LOG(ERROR) << "Invalid parcel or type";
+    return PMINFO_R_ERROR;
+  }
+
+  auto* pkginfo_parcelable = dynamic_cast<pcp::PkgInfoParcelable*>(abstract_parcelable.get());
+  if (pkginfo_parcelable == nullptr) {
+    LOG(ERROR) << "Parcel is empty";
+    return PMINFO_R_ERROR;
+  }
+
+  auto pkginfo = pkginfo_parcelable->ExtractPkgInfo();
+  if (pkginfo.size() != 1) {
+    LOG(ERROR) << "invalid size of packages";
+    for (auto& pkg : pkginfo)
+      pkgmgrinfo_basic_free_package(pkg.get());
+    return PMINFO_R_ERROR;
+  }
+
+  *info = pkginfo[0].get();
+
+  return PMINFO_R_OK;
+}
+
+extern "C" EXPORT_API int _write_application_to_parcel(
+    application_x *info, parcel_h parcel) {
+  auto parcelable =
+      std::make_shared<pcp::AppInfoParcelable>(
+          0,
+          std::vector<std::shared_ptr<application_x>>(1,
+              std::shared_ptr<application_x>(info, [] (application_x*) -> void {})));
+
+  tizen_base::Parcel p;
+  p.WriteParcelable(*parcelable.get());
+
+  if (parcel_write_uint32(parcel, p.GetDataSize()) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to write data size";
+    return PMINFO_R_ERROR;
+  }
+
+  if (parcel_burst_write(parcel, p.GetData(),
+      p.GetDataSize()) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to write data";
+    return PMINFO_R_ERROR;
+  }
+
+  return PMINFO_R_OK;
+}
+
+extern "C" EXPORT_API int _read_application_from_parcel(
+    parcel_h parcel, application_x **info) {
+  int ret;
+  uint32_t data_size;
+  unsigned char* buf;
+
+  if (parcel_read_uint32(parcel, &data_size) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to read data size";
+    return PMINFO_R_ERROR;
+  }
+
+  buf = reinterpret_cast<unsigned char*>(malloc(data_size));
+  if (buf == nullptr) {
+    LOG(ERROR) << "Out of memory";
+    return PMINFO_R_ERROR;
+  }
+
+  if (parcel_burst_read(parcel, buf, data_size) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to read data";
+    free(buf);
+    return PMINFO_R_ERROR;
+  }
+
+  auto abstract_parcelable =
+      pcp::ParcelableFactory::GetInst().CreateParcel(buf, data_size, false);
+
+  if (abstract_parcelable == nullptr ||
+      abstract_parcelable->GetType() != pcp::ParcelableType::AppInfo) {
+    LOG(ERROR) << "Invalid parcel or type";
+    return PMINFO_R_ERROR;
+  }
+
+  auto* appinfo_parcelable = dynamic_cast<pcp::AppInfoParcelable*>(abstract_parcelable.get());
+  if (appinfo_parcelable == nullptr) {
+    LOG(ERROR) << "Parcel is empty";
+    return PMINFO_R_ERROR;
+  }
+
+  auto appinfo = appinfo_parcelable->ExtractAppInfo();
+  if (appinfo.size() != 1) {
+    LOG(ERROR) << "invalid size of apps";
+    for (auto& app : appinfo)
+      pkgmgrinfo_basic_free_application(app.get());
+    return PMINFO_R_ERROR;
+  }
+
+  *info = appinfo[0].get();
+
+  return PMINFO_R_OK;
+}
