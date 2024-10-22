@@ -34,6 +34,7 @@
 #include <glib.h>
 
 #include "pkgmgrinfo_basic.h"
+#include "pkgmgrinfo_extension.h"
 #include "pkgmgrinfo_private.h"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgr-info.h"

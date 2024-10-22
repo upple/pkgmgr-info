@@ -11,6 +11,7 @@
 
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_debug.h"
+#include "pkgmgrinfo_extension.h"
 #include "pkgmgrinfo_private.h"
 #include "pkgmgr_parser.h"
 #include "manager/pkginfo_manager.h"
