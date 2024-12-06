@@ -221,7 +221,8 @@ int GetResControl(const tizen_base::Database& db, const char* appid,
     GList** res_control) {
   auto q = std::move(tizen_base::Database::Sql(
       "SELECT res_type, min_res_version, max_res_version, auto_close "
-      "FROM package_app_res_control WHERE app_id=?")
+      "FROM package_app_res_control WHERE app_id=? "
+      "ORDER BY rowid ASC")
       .Bind(appid));
 
   auto r = db.Exec(q);
