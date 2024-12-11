@@ -119,8 +119,9 @@ int ClientSocket::TryConnection() {
     return -1;
   }
 
-  int ret =
-      connect(fd_, reinterpret_cast<struct sockaddr*>(&addr_), sizeof(addr_));
+  // +1 for '\0' prefix (abstract namespace socket)
+  size_t len = offsetof(struct sockaddr_un, sun_path) + GetPath().length() + 1;
+  int ret = connect(fd_, reinterpret_cast<struct sockaddr*>(&addr_), len);
   if (fcntl(fd_, F_SETFL, flags) != 0) {
     LOG(ERROR) << "Failed to set flags: " << flags << " on fd: " << fd_
         << ", errno: " <<  errno;

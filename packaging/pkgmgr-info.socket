@@ -4,7 +4,7 @@ DefaultDependencies=no
 Before=sockets.target
 
 [Socket]
-ListenStream=/run/pkgmgr-info-server
+ListenStream=@/run/pkgmgr-info-server
 SocketMode=0666
 SmackLabelIPIn=*
 SmackLabelIPOut=@

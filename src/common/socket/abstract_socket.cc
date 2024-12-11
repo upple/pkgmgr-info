@@ -155,7 +155,9 @@ int AbstractSocket::Create() {
   }
 
   addr_.sun_family = AF_UNIX;
-  snprintf(addr_.sun_path, sizeof(addr_.sun_path), "%s", path_.c_str());
+  // abstract namespace socket address should start with null character.
+  addr_.sun_path[0] = '\0';
+  snprintf(addr_.sun_path + 1, sizeof(addr_.sun_path) - 1, "%s", path_.c_str());
   SetOption();
   GetFdInfo();
   return 0;
