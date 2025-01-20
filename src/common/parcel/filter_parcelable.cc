@@ -21,6 +21,7 @@
 
 #include "pkgmgrinfo_private.h"
 #include "pkgmgr-info.h"
+#include "utils/logging.hh"
 
 namespace pkgmgr_common {
 namespace parcel {
@@ -100,6 +101,11 @@ void FilterParcelable::ReadFilter(tizen_base::Parcel* parcel) {
 
   filter_ = reinterpret_cast<pkgmgrinfo_filter_x*>(
       calloc(1, sizeof(pkgmgrinfo_filter_x)));
+
+  if (filter_ == nullptr) {
+    LOG(ERROR) << "out of memory";
+    return;
+  }
 
   ReadInt(parcel, &val);
   filter_->uid = val;
