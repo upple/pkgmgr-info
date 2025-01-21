@@ -32,7 +32,7 @@ class EXPORT_API ParcelableFactory {
  public:
   static ParcelableFactory& GetInst();
   std::unique_ptr<AbstractParcelable> CreateParcel(unsigned char* data,
-      int size, bool copy = false);
+      size_t size, bool copy = false);
 
  private:
   ParcelableFactory();

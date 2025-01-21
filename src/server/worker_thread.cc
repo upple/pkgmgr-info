@@ -88,8 +88,12 @@ WorkerThread::~WorkerThread() {
   stop_all_ = true;
   cv_.notify_all();
 
-  for (auto& t : threads_)
-    t.join();
+  try {
+    for (auto& t : threads_)
+      t.join();
+  } catch (const std::system_error& e) {
+    LOG(ERROR) << "Exception occurred: " << e.what();
+  }
 }
 
 bool WorkerThread::PushQueue(std::shared_ptr<PkgRequest> req) {

@@ -41,7 +41,7 @@ ParcelableFactory& ParcelableFactory::GetInst() {
 }
 
 std::unique_ptr<AbstractParcelable> ParcelableFactory::CreateParcel(
-    unsigned char* data, int size, bool copy) {
+    unsigned char* data, size_t size, bool copy) {
   int tmp;
   std::unique_ptr<AbstractParcelable> res = nullptr;
 
