@@ -28,12 +28,8 @@
 
 namespace {
 
-uid_t globaluser_uid = -1;
-
 uid_t GetGlobalUID() {
-  if (globaluser_uid == (uid_t)-1)
-    globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
-
+  const static uid_t globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
   return globaluser_uid;
 }
 

@@ -31,9 +31,8 @@ enum ParcelableType {
 
 class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
  public:
-  AbstractParcelable() : uid_(0), type_(ParcelableType::Unknown), ret_(0) {}
-  AbstractParcelable(uid_t uid, ParcelableType type, int ret = 0)
-      : uid_(uid), type_(type), ret_(ret) {}
+  AbstractParcelable();
+  AbstractParcelable(uid_t uid, ParcelableType type, int ret = 0);
 
   virtual ~AbstractParcelable();
   uid_t GetUid();

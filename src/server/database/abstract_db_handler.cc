@@ -119,16 +119,11 @@ tizen_base::Database OpenCreateDb(const std::string& path) {
 }
 
 uid_t ConvertUID(uid_t uid) {
-  static uid_t globaluser_uid = -1;
+  const static uid_t globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
 
-  if (uid < REGULAR_USER) {
-    if (globaluser_uid == (uid_t)-1)
-      globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
+  if (uid < REGULAR_USER) return globaluser_uid;
 
-    return globaluser_uid;
-  } else {
-    return uid;
-  }
+  return uid;
 }
 
 }  // namespace

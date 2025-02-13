@@ -16,10 +16,35 @@
 
 #include "abstract_parcelable.hh"
 
+#include <tzplatform_config.h>
+
 #include <cstring>
+
+namespace {
+
+uid_t ConvertUID(uid_t uid) {
+  constexpr uid_t REGULAR_USER = 5000;
+  constexpr uid_t REGULAR_APP_UID_MIN = 10000;
+  const static uid_t defaultuser_uid = tzplatform_getuid(TZ_SYS_DEFAULT_USER);
+  const static uid_t globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
+
+  if (uid < REGULAR_USER) return globaluser_uid;
+
+  if (uid >= REGULAR_APP_UID_MIN) return defaultuser_uid;
+
+  return uid;
+}
+
+}
 
 namespace pkgmgr_common {
 namespace parcel {
+
+AbstractParcelable::AbstractParcelable()
+    : uid_(0), type_(ParcelableType::Unknown), ret_(0) {}
+
+AbstractParcelable::AbstractParcelable(uid_t uid, ParcelableType type,
+    int ret) : uid_(ConvertUID(uid)), type_(type), ret_(ret) {}
 
 AbstractParcelable::~AbstractParcelable() {}
 
@@ -101,7 +126,7 @@ uid_t AbstractParcelable::GetUid() {
 }
 
 void AbstractParcelable::SetUid(uid_t uid) {
-  uid_ = uid;
+  uid_ = ConvertUID(uid);
 }
 
 ParcelableType AbstractParcelable::GetType() {
