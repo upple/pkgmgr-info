@@ -85,7 +85,7 @@
 
 #define retm_if(expr, fmt, arg...) do { \
 	if (expr) { \
-		PKGMGR_INFO_DEBUG_ERR("(%s) "fmt, #expr, ##arg); \
+		PKGMGR_INFO_DEBUG_ERR("(%s) "#fmt, #expr, ##arg); \
 		return; \
 	} \
 } while (0)
@@ -99,21 +99,21 @@
 
 #define retvm_if(expr, val, fmt, arg...) do { \
 	if (expr) { \
-		PKGMGR_INFO_DEBUG_ERR("(%s) "fmt, #expr, ##arg); \
+		PKGMGR_INFO_DEBUG_ERR("(%s) "#fmt, #expr, ##arg); \
 		return (val); \
 	} \
 } while (0)
 
 #define trym_if(expr, fmt, arg...) do { \
 	if (expr) { \
-		PKGMGR_INFO_DEBUG_ERR("(%s) "fmt, #expr, ##arg); \
+		PKGMGR_INFO_DEBUG_ERR("(%s) "#fmt, #expr, ##arg); \
 		goto catch; \
 	} \
 } while (0)
 
 #define tryvm_if(expr, val, fmt, arg...) do { \
 	if (expr) { \
-		PKGMGR_INFO_DEBUG_ERR("(%s) "fmt, #expr, ##arg); \
+		PKGMGR_INFO_DEBUG_ERR("(%s) "#fmt, #expr, ##arg); \
 		val; \
 		goto catch; \
 	} \

@@ -47,14 +47,14 @@ CertInfoParcelable::CertInfoParcelable(
 CertInfoParcelable::CertInfoParcelable(uid_t uid, std::string pkgid)
     : AbstractParcelable(uid, ParcelableType::CertInfo),
       cert_info_(nullptr),
-      pkgid_(pkgid),
+      pkgid_(std::move(pkgid)),
       auto_release_(true) {}
 
 CertInfoParcelable::CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x* cert_info,
                                        std::string pkgid, bool auto_release)
     : AbstractParcelable(uid, ParcelableType::CertInfo),
       cert_info_(cert_info),
-      pkgid_(pkgid),
+      pkgid_(std::move(pkgid)),
       auto_release_(auto_release) {}
 
 CertInfoParcelable::~CertInfoParcelable() {

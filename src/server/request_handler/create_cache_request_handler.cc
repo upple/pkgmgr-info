@@ -11,6 +11,23 @@
 #include "cache_db_handler.hh"
 #include "utils/logging.hh"
 
+namespace {
+
+class ProcessTimeMeasurer {
+ public:
+  ProcessTimeMeasurer(const char* func_name) : func_name_(func_name), start_(std::chrono::system_clock::now()) {}
+  ~ProcessTimeMeasurer() {
+    std::chrono::system_clock::time_point end = std::chrono::system_clock::now();
+    std::chrono::nanoseconds nanosec = end - start_;
+    LOG(ERROR) << func_name_  << " spend time : " << nanosec.count();
+  }
+ private:
+  const char* func_name_;
+  std::chrono::system_clock::time_point start_;
+};
+
+}
+
 namespace psd = pkgmgr_server::database;
 
 namespace pkgmgr_server {
@@ -66,6 +83,7 @@ CreateCacheRequestHandler::CreateCacheRequestHandler(): scheduler_(gettid()) {
 
 bool CreateCacheRequestHandler::HandleRequest(unsigned char* data, size_t size,
     const std::string& locale) {
+  auto measurer = ProcessTimeMeasurer("CreateCacheRequestHandler::HandleRequest");
   psd::CacheDBHandler db(GetUID(), GetPID());
   db.SetLocale(locale);
 

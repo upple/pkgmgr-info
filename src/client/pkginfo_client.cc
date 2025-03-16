@@ -63,12 +63,15 @@ void PkgInfoClient::CPUInheritanceInvoker::ClearCPUInheritance() {
 PkgInfoClient::PkgInfoClient(
     std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel,
     uid_t uid, pkgmgr_common::ReqType req_type)
-    : parcel_(parcel),
+    : parcel_(std::move(parcel)),
       result_parcel_(nullptr),
       uid_(uid),
       req_type_(req_type),
       is_offline_(false) {
   socket_ = std::make_unique<pkgmgr_common::socket::ClientSocket>(SOCK_PATH);
+  if (req_type == pkgmgr_common::ReqType::GET_PKG_INFO
+      || req_type == pkgmgr_common::ReqType::GET_APP_INFO)
+    is_offline_ = true;
 }
 
 bool PkgInfoClient::SendRequest() {
@@ -82,7 +85,10 @@ bool PkgInfoClient::SendRequest() {
   p.WriteParcelable(*parcel_.get());
 
   // CREATE_DB request type need to be executed directly by the caller
-  if (req_type_ == pkgmgr_common::ReqType::CREATE_DB) {
+  // GET_PKG_INFO, GET_APP_INFO request type directly access shared memory or database
+  if (req_type_ == pkgmgr_common::ReqType::CREATE_DB ||
+      req_type_ == pkgmgr_common::ReqType::GET_PKG_INFO ||
+      req_type_ == pkgmgr_common::ReqType::GET_APP_INFO) {
     is_offline_ = true;
     return RequestHandlerDirectAccess(&p);
   }

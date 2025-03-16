@@ -18,6 +18,7 @@
 
 #include <vector>
 
+#include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
@@ -166,6 +167,10 @@ void AppInfoParcelable::ReadLabel(tizen_base::Parcel* parcel, GList** list) {
 
   for (int i = 0; i < size; ++i) {
     label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
+    if (!label) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &label->lang);
     ReadString(parcel, &label->name);
     ReadString(parcel, &label->text);
@@ -180,6 +185,10 @@ void AppInfoParcelable::ReadIcon(tizen_base::Parcel* parcel, GList** list) {
 
   for (int i = 0; i < size; ++i) {
     icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
+    if (!icon) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &icon->text);
     ReadString(parcel, &icon->lang);
     ReadString(parcel, &icon->section);
@@ -197,6 +206,10 @@ void AppInfoParcelable::ReadImage(tizen_base::Parcel* parcel, GList** list) {
 
   for (int i = 0; i < size; ++i) {
     image_x* image = reinterpret_cast<image_x*>(calloc(1, sizeof(image_x)));
+    if (!image) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &image->text);
     ReadString(parcel, &image->lang);
     ReadString(parcel, &image->section);
@@ -225,6 +238,10 @@ void AppInfoParcelable::ReadMetadata(tizen_base::Parcel* parcel,
   for (int i = 0; i < size; ++i) {
     metadata_x* metadata =
         reinterpret_cast<metadata_x*>(calloc(1, sizeof(metadata_x)));
+    if (!metadata) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &metadata->key);
     ReadString(parcel, &metadata->value);
 
@@ -252,6 +269,10 @@ void AppInfoParcelable::ReadDatacontrol(
   for (int i = 0; i < size; ++i) {
     datacontrol_x* datacontrol =
         reinterpret_cast<datacontrol_x*>(calloc(1, sizeof(datacontrol_x)));
+    if (!datacontrol) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &datacontrol->providerid);
     ReadString(parcel, &datacontrol->access);
     ReadString(parcel, &datacontrol->type);
@@ -287,6 +308,10 @@ void AppInfoParcelable::ReadAppcontrol(
   for (int i = 0; i < size; ++i) {
     appcontrol_x* appcontrol =
         reinterpret_cast<appcontrol_x*>(calloc(1, sizeof(appcontrol_x)));
+    if (!appcontrol) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &appcontrol->operation);
     ReadString(parcel, &appcontrol->uri);
     ReadString(parcel, &appcontrol->mime);
@@ -313,6 +338,10 @@ void AppInfoParcelable::ReadSplashscreens(
   for (int i = 0; i < size; ++i) {
     splashscreen_x* splashscreen =
         reinterpret_cast<splashscreen_x*>(calloc(1, sizeof(splashscreen_x)));
+    if (!splashscreen) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &splashscreen->src);
     ReadString(parcel, &splashscreen->type);
     ReadString(parcel, &splashscreen->dpi);
@@ -333,6 +362,10 @@ void AppInfoParcelable::ReadResControl(
   for (int i = 0; i < size; ++i) {
     res_control_x* res_control =
         reinterpret_cast<res_control_x*>(calloc(1, sizeof(res_control_x)));
+    if (!res_control) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &res_control->res_type);
     ReadString(parcel, &res_control->min_res_version);
     ReadString(parcel, &res_control->max_res_version);
@@ -366,6 +399,10 @@ std::vector<std::shared_ptr<application_x>>
 application_x* AppInfoParcelable::ReadApplication(tizen_base::Parcel* parcel) {
   application_x* application =
       reinterpret_cast<application_x*>(calloc(1, sizeof(application_x)));
+  if (!application) {
+    _LOGE("Out of memory");
+    return nullptr;
+  }
 
   ReadString(parcel, &application->appid);
   ReadString(parcel, &application->exec);

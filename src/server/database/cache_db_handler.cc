@@ -21,6 +21,7 @@
 
 #include "cache_flag.hh"
 #include "db_handle_provider.hh"
+#include "shm_manager.hh"
 #include "utils/logging.hh"
 
 namespace pkgmgr_server {
@@ -64,8 +65,8 @@ int CacheDBHandler::Execute() {
   auto lock = CacheFlag::GetWriterLock();
   int ret = PMINFO_R_OK;
   for (const auto& [db, uid] : conn_list) {
-    ret = DBHandleProvider::GetInst(uid)
-              .UpdateCache(db, GetPID(), uid_, false, GetLocale());
+    ret = shared_memory::ShmManager::GetInst(uid)
+        .CreateSharedMemory(db, uid_, GetLocale());
     if (ret != PMINFO_R_OK) {
       LOG(ERROR) << "Failed to update pkginfo cache : " << ret;
       break;

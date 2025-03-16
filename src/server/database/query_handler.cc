@@ -23,6 +23,7 @@
 #include "utils/logging.hh"
 #include "cache_flag.hh"
 #include "db_handle_provider.hh"
+#include "shm_manager.hh"
 
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
@@ -262,7 +263,7 @@ int QueryHandler::ExecuteWriteQuery(const std::vector<std::string>& queries,
 
   const auto& conn_list = GetConnection();
   int ret = PMINFO_R_ERROR;
-  bool is_writer = DBHandleProvider::IsWriter(GetPID());
+  bool is_writer = shared_memory::ShmManager::IsWriter(GetPID());
   for (const auto& conn : conn_list) {
     ret = internal::ExecuteWriteQueries(conn.first, queries, args_list);
     if (ret != PMINFO_R_OK) {
@@ -279,18 +280,18 @@ int QueryHandler::ExecuteWriteQuery(const std::vector<std::string>& queries,
   CacheFlag::SetStatus(CacheFlag::Status::PREPARING);
   auto lock = CacheFlag::GetWriterLock();
   for (auto& conn : conn_list) {
-    auto& provider = database::DBHandleProvider::GetInst(conn.second);
+    auto& shm_manager = shared_memory::ShmManager::GetInst(conn.second);
     for (const auto& [flag, name] : changes) {
       switch (flag) {
       case CacheChangeFlag::PKG:
-        success = provider.UpdateCachePkg(conn.first, uid_, name, GetLocale());
+        success = shm_manager.UpdatePkg(conn.first, uid_, name, GetLocale());
         break;
       case CacheChangeFlag::APP:
-        success = provider.UpdateCacheApp(conn.first, uid_, name, GetLocale());
+        success = shm_manager.UpdateApp(conn.first, uid_, name, GetLocale());
         break;
       case CacheChangeFlag::APPBYPKG:
         success =
-            provider.UpdateCacheAppByPkgid(conn.first, uid_, name, GetLocale());
+            shm_manager.UpdateAppByPkgid(conn.first, uid_, name, GetLocale());
         break;
       default:
         break;
@@ -304,7 +305,7 @@ int QueryHandler::ExecuteWriteQuery(const std::vector<std::string>& queries,
     }
 
     if (!success) {
-      provider.TrimCache();
+      shm_manager.TrimCache();
       break;
     }
   }

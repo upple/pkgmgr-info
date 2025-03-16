@@ -17,7 +17,7 @@
 #include "remove_all_cache_db_handler.hh"
 
 #include "cache_flag.hh"
-#include "db_handle_provider.hh"
+#include "shm_manager.hh"
 #include "utils/logging.hh"
 
 namespace {
@@ -42,8 +42,8 @@ int RemoveAllCacheDBHandler::Execute() {
   if (CacheFlag::GetStatus() != CacheFlag::Status::PREPARED)
     return PMINFO_R_OK;
   CacheFlag::SetStatus(CacheFlag::Status::PREPARING);
-  database::DBHandleProvider::GetInst(GetUID()).TrimCache();
-  database::DBHandleProvider::GetInst(GetGlobalUID()).TrimCache();
+  shared_memory::ShmManager::GetInst(GetUID()).TrimCache();
+  shared_memory::ShmManager::GetInst(GetGlobalUID()).TrimCache();
 
   CacheFlag::SetStatus(CacheFlag::Status::UNPREPARED);
 
