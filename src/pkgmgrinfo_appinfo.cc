@@ -80,19 +80,6 @@ static bool __check_disable_filter_exist(pkgmgrinfo_filter_x *filter,
   return false;
 }
 
-class ProcessTimeMeasurer {
- public:
-  ProcessTimeMeasurer(const char* func_name) : func_name_(func_name), start_(std::chrono::system_clock::now()) {}
-  ~ProcessTimeMeasurer() {
-    std::chrono::system_clock::time_point end = std::chrono::system_clock::now();
-    std::chrono::nanoseconds nanosec = end - start_;
-    LOG(ERROR) << func_name_  << " spend time : " << nanosec.count();
-  }
- private:
-  const char* func_name_;
-  std::chrono::system_clock::time_point start_;
-};
-
 static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
   pkgmgrinfo_appinfo_filter_h filter, pkgmgrinfo_appinfo_h *handle)
 {
@@ -106,15 +93,12 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
   std::map<std::string, pc::AppInfoHandle> list;
   pkgmgr_appinfo_x *info;
 
-  {
-    auto measurer = ProcessTimeMeasurer(__FUNCTION__);
-    if (reader.Init()) {
-      ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-    } else {
-      ret = _appinfo_get_applications(uid,
-          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-          PMINFO_APPINFO_GET_ALL, &list);
-    }
+  if (reader.Init()) {
+    ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
+  } else {
+    ret = _appinfo_get_applications(uid,
+        reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+        PMINFO_APPINFO_GET_ALL, &list);
   }
   if (ret != PMINFO_R_OK)
     return ret;
@@ -338,15 +322,12 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
   pkgmgr_appinfo_x info;
   ps::ShmAppReader reader(uid);
   std::map<std::string, pc::AppInfoHandle> list;
-  {
-    auto measurer = ProcessTimeMeasurer(__FUNCTION__);
-    if (reader.Init())
-      ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-    else
-      ret = _appinfo_get_applications(uid,
-          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-          PMINFO_APPINFO_GET_ALL, &list);
-  }
+  if (reader.Init())
+    ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
+  else
+    ret = _appinfo_get_applications(uid,
+        reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+        PMINFO_APPINFO_GET_ALL, &list);
   if (ret == PMINFO_R_ERROR)
     return ret;
 
@@ -2192,15 +2173,12 @@ API int pkgmgrinfo_appinfo_usr_filter_count(
   ps::ShmAppReader reader(uid);
   std::map<std::string, pc::AppInfoHandle> list;
 
-  {
-    auto measurer = ProcessTimeMeasurer(__FUNCTION__);
-    if (reader.Init())
-      ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-    else
-      ret = _appinfo_get_applications(uid,
-          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-          0, &list);
-  }
+  if (reader.Init())
+    ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
+  else
+    ret = _appinfo_get_applications(uid,
+        reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+        0, &list);
   if (ret == PMINFO_R_ERROR)
     return ret;
 

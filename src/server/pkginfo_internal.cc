@@ -583,22 +583,9 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
 
     if (!CheckPackageDisableFilter(filter, package, is_disabled))
       continue;
-//
-//    if (!(flag & PMINFO_APPINFO_GET_BASICINFO) && info->is_disabled) {
-//      free(info->is_disabled);
-//      info->is_disabled = nullptr;
-//    }
 
     pkgmgr_common::PkgInfoHandle handle = writer.ExtractPkgInfo();
-//
-//    //packages[info->package] = std::move(pkg);
-
-    //if (pkginfo_list.size() == 0) {
-      //LOGE("%s", pkgmgr_common::PkgInfoHandle::ToString(handle).c_str());
-    //}
-    //LOGE("%s", pkgmgr_common::PkgInfoHandle::ToString(handle).c_str());
     pkginfo_list.emplace_back(std::move(handle));
-    //return PMINFO_R_OK;
   }
 
   return PMINFO_R_OK;

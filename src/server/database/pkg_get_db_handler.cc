@@ -51,7 +51,6 @@ int PkgGetDBHandler::GetHandle() {
   const auto& conn_list = GetConnection();
   int ret = PMINFO_R_OK;
   std::vector<pkgmgr_common::PkgInfoHandle> pkgs;
-  //std::map<std::string, std::shared_ptr<package_x>> pkgs;
   for (const auto& [db, uid] : conn_list) {
     ret = internal::GetPkgInfo(db, filter_, uid, GetLocale(), pkgs);
     if (ret == PMINFO_R_ERROR) {

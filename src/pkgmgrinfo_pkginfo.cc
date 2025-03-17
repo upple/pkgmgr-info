@@ -121,19 +121,6 @@ static bool __check_disable_filter_exist(pkgmgrinfo_filter_x *filter)
   return false;
 }
 
-class ProcessTimeMeasurer {
- public:
-  ProcessTimeMeasurer(const char* func_name) : func_name_(func_name), start_(std::chrono::system_clock::now()) {}
-  ~ProcessTimeMeasurer() {
-    std::chrono::system_clock::time_point end = std::chrono::system_clock::now();
-    std::chrono::nanoseconds nanosec = end - start_;
-    LOG(ERROR) << func_name_  << " spend time : " << nanosec.count();
-  }
- private:
-  const char* func_name_;
-  std::chrono::system_clock::time_point start_;
-};
-
 static int _pkginfo_get_filtered_foreach_pkginfo(uid_t uid,
     pkgmgrinfo_filter_x *filter, int flag,
     pkgmgrinfo_pkg_list_cb pkg_list_cb, void *user_data)
@@ -151,17 +138,14 @@ static int _pkginfo_get_filtered_foreach_pkginfo(uid_t uid,
       return PMINFO_R_ERROR;
     }
   }
-  {
-    auto measurer = ProcessTimeMeasurer(__FUNCTION__);
-    if (reader.Init())
-      ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-    else
-      ret = _pkginfo_get_packages(uid,
-          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-          PMINFO_PKGINFO_GET_ALL, &list);
-    if (ret == PMINFO_R_ERROR)
-      return ret;
-  }
+  if (reader.Init())
+    ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
+  else
+    ret = _pkginfo_get_packages(uid,
+        reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+        PMINFO_PKGINFO_GET_ALL, &list);
+  if (ret == PMINFO_R_ERROR)
+    return ret;
 
   for (const auto& pkg : list) {
     info.uid = uid;
@@ -185,15 +169,12 @@ static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
   int ret;
   ps::ShmPkgReader reader(uid);
   std::map<std::string, pc::PkgInfoHandle> list;
-  {
-    auto measurer = ProcessTimeMeasurer(__FUNCTION__);
-    if (reader.Init()) {
-      ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-    } else {
-      ret = _pkginfo_get_packages(uid,
-          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-          PMINFO_PKGINFO_GET_ALL, &list);
-    }
+  if (reader.Init()) {
+    ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
+  } else {
+    ret = _pkginfo_get_packages(uid,
+        reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+        PMINFO_PKGINFO_GET_ALL, &list);
   }
   if (ret != PMINFO_R_OK)
     return ret;
@@ -1383,15 +1364,12 @@ API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h filter, 
       return PMINFO_R_ERROR;
   }
 
-  {
-    auto measurer = ProcessTimeMeasurer(__FUNCTION__);
-    if (reader.Init())
-      ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-    else
-      ret = _pkginfo_get_packages(uid,
-          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-          PMINFO_PKGINFO_GET_ALL, &list);
-  }
+  if (reader.Init())
+    ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
+  else
+    ret = _pkginfo_get_packages(uid,
+        reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+        PMINFO_PKGINFO_GET_ALL, &list);
   if (ret == PMINFO_R_ERROR)
     return ret;
   *count = list.size();

@@ -192,17 +192,10 @@ template<typename T>
 std::pair<int, int> ShmWriter<T>::GetHandleInsertIndex(const char* key) const {
   int l = 0;
   int r = GetHandleSize();
-  LOGD("handle size : %d", r);
   auto* ptr = (ps::HandleMappingData*)index_mapper_.GetPtr();
-  for (int i = l; i < r; ++i) {
-    LOGD("key_index : %u, index : %u, len: %u", ptr[i].key_index, ptr[i].index, ptr[i].len);
-    LOGD("keys : %s\n", key_mapper_.GetPtr() + ptr[i].key_index);
-  }
 
   while (l < r) {
     int mid = (l + r) / 2;
-    //T handle(handle_mapper_.GetPtr() + ptr[mid].index, ptr[mid].len, false);
-    LOGE("find insert index[%d]: %s", mid, key_mapper_.GetPtr() + ptr[mid].key_index);
     const char* key_ptr = reinterpret_cast<const char*>(key_mapper_.GetPtr() + ptr[mid].key_index);
     int result = strcmp(key, key_ptr);
     if (result == 0) {
@@ -220,11 +213,6 @@ std::pair<int, int> ShmWriter<T>::GetHandleInsertIndex(const char* key) const {
 
 template<typename T>
 bool ShmWriter<T>::RemoveIndex(size_t index, size_t key_size) {
-//  if (index < 0) {
-//    LOGE("invalid index : %d", index);
-//    return false;
-//  }
-
   auto* ptr = (ps::HandleMappingData*)index_mapper_.GetPtr();
   size_t handle_size = GetHandleSize();
 
