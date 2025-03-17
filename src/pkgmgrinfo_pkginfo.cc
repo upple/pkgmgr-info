@@ -1614,6 +1614,8 @@ static void __free_depends_on(gpointer data)
   pkgmgrinfo_basic_free_dependency(dep);
 }
 
+extern "C" {
+
 /* This API is not exported at the header file */
 API int pkgmgrinfo_pkginfo_foreach_depends_on_by_pkgid(const char *pkgid,
     pkgmgrinfo_pkg_dependency_list_cb dependency_cb,
@@ -1643,6 +1645,8 @@ API int pkgmgrinfo_pkginfo_foreach_depends_on_by_pkgid(const char *pkgid,
   g_list_free_full(pkg_list, __free_depends_on);
 
   return PMINFO_R_OK;
+}
+
 }
 
 API int pkgmgrinfo_pkginfo_foreach_depends_on(pkgmgrinfo_pkginfo_h handle,

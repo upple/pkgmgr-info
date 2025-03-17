@@ -146,6 +146,19 @@ int ShmManager::CreateSharedMemory(const tizen_base::Database& db,
   std::sort(pkgs.begin(), pkgs.end());
   std::sort(apps.begin(), apps.end());
 
+  if (!pkg_writer_.Init()) {
+    LOG(ERROR) << "pkg_writer init fail";
+    return PMINFO_R_ERROR;
+  }
+
+  if (!app_writer_.Init()) {
+    LOG(ERROR) << "pkg_writer init fail";
+    return PMINFO_R_ERROR;
+  }
+
+  auto p_lock = pkg_writer_.GetLock();
+  auto a_lock = app_writer_.GetLock();
+
   if (!pkg_writer_.CreateSharedMemory(pkgs)) {
     LOG(ERROR) << "Failed to create pkg shared memory";
     return PMINFO_R_ERROR;
@@ -156,6 +169,13 @@ int ShmManager::CreateSharedMemory(const tizen_base::Database& db,
     return PMINFO_R_ERROR;
   }
 
+  pkg_app_map_.clear();
+  for (const auto& pkg : pkgs)
+    pkg_app_map_[pkg.GetPackage()];
+
+  for (const auto& app : apps)
+    pkg_app_map_[app.GetPackage()].emplace(app.GetAppId());
+
   released_ = false;
 
   return PMINFO_R_OK;
@@ -163,12 +183,14 @@ int ShmManager::CreateSharedMemory(const tizen_base::Database& db,
 
 void ShmManager::InsertWriterPID(pid_t pid) {
   std::unique_lock<std::shared_mutex> u(pid_list_lock_);
+  LOGD("InsertWriterPID %d", pid);
 
   writer_pid_list_.insert(pid);
 }
 
 bool ShmManager::EraseWriterPID(pid_t pid) {
   std::unique_lock<std::shared_mutex> u(pid_list_lock_);
+  LOGD("EraseWriterPID %d", pid);
 
   return writer_pid_list_.erase(pid) == 1;
 }
@@ -177,6 +199,7 @@ void ShmManager::RegisterPendingPackageInfo(
     const tizen_base::Database& db, package_x* info,
     pid_t pid, uid_t uid, const std::string& locale,
     pkgmgr_common::PkgWriteType write_type) {
+  LOGD("register pending package info : %s", info->package);
   if (!info || !info->package)
     return;
 
@@ -212,6 +235,9 @@ void ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
   tmp_filter.cache_flag = true;
   tmp_filter.list = g_slist_append(tmp_filter.list, (gpointer)&node);
 
+  auto p_lock = pkg_writer_.GetLock();
+  auto a_lock = app_writer_.GetLock();
+
   for (const auto& pkgid : pkgids) {
     auto pkg_it = pending_pkg_.find(pkgid);
     if (pkg_it == pending_pkg_.end())
@@ -244,11 +270,13 @@ void ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
 }
 
 void ShmManager::TrimCache() {
+  LOGD("TrimCache");
   if (!released_)
     ReleaseCache();
 }
 
 void ShmManager::ReleaseCache() {
+  LOGD("ReleaseCache");
   pending_pkg_.clear();
 
   released_ = true;
@@ -258,6 +286,7 @@ void ShmManager::UpdateCrashedWriterPackageInfo(
     const tizen_base::Database& db,
     uid_t uid, const std::string& locale,
     const std::unordered_set<pid_t>& pids) {
+  LOGD("UpdateCrashedWriterPackageInfo");
   std::vector<std::string> pkgids;
   for (const auto& [pkgid, pid] : pending_pkg_) {
     if (pids.find(pid) == pids.end())
@@ -281,6 +310,8 @@ bool ShmManager::UpdatePkg(const tizen_base::Database& db, uid_t uid,
   tmp_filter.list = g_slist_append(tmp_filter.list, (gpointer)&node);
   std::vector<pkgmgr_common::PkgInfoHandle> pkgs;
   internal::GetPkgInfo(db, &tmp_filter, uid_, locale, pkgs);
+  auto p_lock = pkg_writer_.GetLock();
+  auto a_lock = app_writer_.GetLock();
   for (const auto& pkg : pkgs) {
     std::string pkgid = pkg.GetPackage();
     if (!pkg_writer_.Erase(pkgid))
@@ -317,10 +348,12 @@ bool ShmManager::UpdateApp(const tizen_base::Database& db, uid_t uid,
   tmp_filter.list = g_slist_append(tmp_filter.list, (gpointer)&node);
 
   std::vector<pkgmgr_common::AppInfoHandle> app_list;
-  if (!app_writer_.Erase(appid))
-    return false;
   internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list);
   g_slist_free(tmp_filter.list);
+
+  auto a_lock = app_writer_.GetLock();
+  if (!app_writer_.Erase(appid))
+    return false;
 
   for (const auto& app : app_list)
     if (!AddApp(app))
@@ -343,6 +376,7 @@ bool ShmManager::UpdateAppByPkgid(const tizen_base::Database& db,
   std::vector<pkgmgr_common::AppInfoHandle> app_list;
   internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list);
 
+  auto a_lock = app_writer_.GetLock();
   for (const auto& appid : pkg_app_map_[pkgid])
     if (!app_writer_.Erase(appid))
       return false;

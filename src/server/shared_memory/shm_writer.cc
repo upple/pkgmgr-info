@@ -44,18 +44,17 @@ namespace pc = pkgmgr_common;
 namespace ps = pkgmgr_common::shared_memory;
 
 template<typename T>
-bool ShmWriter<T>::CreateSharedMemory(const std::vector<T>& handles) {
+bool ShmWriter<T>::Init() {
   if (!config_handler_.Create()) {
     LOGE("Failed to create config handler");
     return false;
   }
 
-  int ret = config_handler_.GetWriteLock();
-  if (ret != 0) {
-    LOGE("GetWriteLock fail, %d", ret);
-    return false;
-  }
+  return true;
+}
 
+template<typename T>
+bool ShmWriter<T>::CreateSharedMemory(const std::vector<T>& handles) {
   WriteHandles(handles);
 
   config_handler_.SetMemSize(handle_mapper_.GetSize());
@@ -396,6 +395,11 @@ int ShmWriter<T>::PrepareHandleSpace(size_t size) {
 template<typename T>
 size_t ShmWriter<T>::GetHandleSize() const {
   return index_mapper_.GetSize() / sizeof(ps::HandleMappingData);
+}
+
+template<typename T>
+LockGuard ShmWriter<T>::GetLock() {
+  return LockGuard(config_handler_);
 }
 
 }  // namespace shared_memory

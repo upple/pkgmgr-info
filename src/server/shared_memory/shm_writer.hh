@@ -43,6 +43,20 @@ namespace shared_memory {
 namespace pc = pkgmgr_common;
 namespace ps = pkgmgr_common::shared_memory;
 
+class LockGuard {
+ public:
+  LockGuard(ps::ShmConfigHandler& config_handler) : config_handler_(config_handler) {
+    config_handler_.GetWriteLock();
+  }
+
+  ~LockGuard() {
+    config_handler_.Unlock();
+  }
+
+ private:
+  ps::ShmConfigHandler& config_handler_;
+};
+
 template <typename T>
 class ShmWriter {
  public:
@@ -53,9 +67,11 @@ class ShmWriter {
           handle_mapper_(handle_shm_name),
           index_mapper_(index_shm_name),
           key_mapper_(key_shm_name) {}
+  bool Init();
   bool CreateSharedMemory(const std::vector<T>& handles);
   bool Erase(const std::string& key);
   bool Insert(const T& handle);
+  LockGuard GetLock();
 
  private:
   bool WriteHandles(const std::vector<T>& handles);
