@@ -28,9 +28,6 @@
 
 #include "pkgmgrinfo_storage_status.h"
 
-
-
-
 #include <fstream>
 
 #undef LOG_TAG
@@ -156,8 +153,8 @@ ShmMapper::ShmMapper(const char* shm_name)
     : shm_name_(shm_name), mem_size_(0), mem_ptr_(nullptr) {}
 
 ShmMapper::~ShmMapper() {
-  if (mem_ptr_)
-    munmap(mem_ptr_, mem_size_);
+  if (mem_ptr_ && munmap(mem_ptr_, mem_size_) != 0)
+    LOGE("Failed to munmap %s", shm_name_);
 }
 
 uint8_t* ShmMapper::GetPtr() const {
@@ -174,8 +171,7 @@ ShmWriteMapper::ShmWriteMapper(const char* shm_name) :
 ShmWriteMapper::~ShmWriteMapper() {
   if (fd_ != -1)
     close(fd_);
-  if (munmap(mem_ptr_, mem_size_) != 0)
-    LOGE("Failed to munmap %s", shm_name_);
+  fd_ = -1;
 }
 
 bool ShmWriteMapper::Init(size_t mem_size) {
@@ -255,8 +251,7 @@ ShmReadMapper::ShmReadMapper(const char* shm_name) :
 ShmReadMapper::~ShmReadMapper() {
   if (fd_ != -1)
     close(fd_);
-  if (mem_ptr_ && munmap(mem_ptr_, mem_size_) != 0)
-    LOGE("Failed to munmap %s", shm_name_);
+  fd_ = -1;
 }
 
 bool ShmReadMapper::Init() {
@@ -316,6 +311,7 @@ uint8_t* ShmReadMapper::CopyPartial(size_t offset, size_t size) {
   } else { // case out-mmap, read file
     if (lseek(fd_, offset, SEEK_SET) == -1) {
       LOGE("lseek fail fd(%d), index(%zd)", fd_, offset);
+      free(ptr);
       close(fd_);
       fd_ = -1;
       return nullptr;

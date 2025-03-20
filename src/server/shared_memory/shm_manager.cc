@@ -199,10 +199,13 @@ void ShmManager::RegisterPendingPackageInfo(
     const tizen_base::Database& db, package_x* info,
     pid_t pid, uid_t uid, const std::string& locale,
     pkgmgr_common::PkgWriteType write_type) {
-  LOGD("register pending package info : %s", info->package);
-  if (!info || !info->package)
+  if (!info || !info->package) {
+    LOGW("register pending package info(%p), info->package(%p)",
+        info, info == nullptr ? nullptr : info->package);
     return;
+  }
 
+  LOGD("register pending package info : %s", info->package);
   InsertWriterPID(pid);
   pending_pkg_[info->package] = pid;
 }

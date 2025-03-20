@@ -67,12 +67,12 @@ int GetSplashScreens(const tizen_base::Database& db,
   auto& list_writer = writer.GetSplashscreensListWriter();
   for (const auto& rec : r) {
     list_writer.AddItem()
-        .WriteSrc(GetCString(0, rec))
-        .WriteType(GetCString(1, rec))
-        .WriteOrientation(GetCString(2, rec))
-        .WriteIndicatordisplay(GetCString(3, rec))
-        .WriteOperation(GetCString(4, rec))
-        .WriteColorDepth(GetCString(5, rec));
+        .WriteSrc(GetCString2(0, rec))
+        .WriteType(GetCString2(1, rec))
+        .WriteOrientation(GetCString2(2, rec))
+        .WriteIndicatordisplay(GetCString2(3, rec))
+        .WriteOperation(GetCString2(4, rec))
+        .WriteColorDepth(GetCString2(5, rec));
   }
 
   return PMINFO_R_OK;
@@ -220,10 +220,10 @@ int GetResControl(const tizen_base::Database& db, const char* appid,
   auto& list_writer = writer.GetResControlListWriter();
   for (const auto& rec : r) {
     list_writer.AddItem()
-        .WriteResType(GetCString(0, rec))
-        .WriteMinResVersion(GetCString(1, rec))
-        .WriteMaxResVersion(GetCString(2, rec))
-        .WriteAutoClose(GetCString(3, rec));
+        .WriteResType(GetCString2(0, rec))
+        .WriteMinResVersion(GetCString2(1, rec))
+        .WriteMaxResVersion(GetCString2(2, rec))
+        .WriteAutoClose(GetCString2(3, rec));
   }
 
   return PMINFO_R_OK;
