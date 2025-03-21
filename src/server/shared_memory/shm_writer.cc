@@ -213,7 +213,7 @@ std::pair<int, int> ShmWriter<T>::GetHandleInsertIndex(const char* key) const {
 
 template<typename T>
 bool ShmWriter<T>::RemoveIndex(size_t index, size_t key_size) {
-  auto* ptr = (ps::HandleMappingData*)index_mapper_.GetPtr();
+  auto* ptr = reinterpret_cast<ps::HandleMappingData*>(index_mapper_.GetPtr());
   size_t handle_size = GetHandleSize();
 
   free_space_.emplace(ptr[index].len, ptr[index].index);
@@ -228,6 +228,8 @@ bool ShmWriter<T>::RemoveIndex(size_t index, size_t key_size) {
       index_mapper_.GetSize() - sizeof(ps::HandleMappingData));
   config_handler_.SetIndexMemSize(index_mapper_.GetSize());
 
+  // Resize may change real ptr
+  ptr = reinterpret_cast<ps::HandleMappingData*>(index_mapper_.GetPtr());
   for (size_t i = index; i < GetHandleSize(); ++i)
     ptr[i].key_index -= key_size;
 
@@ -321,6 +323,7 @@ bool ShmWriter<T>::InsertKey(const char* key, int index) {
   }
   config_handler_.SetKeyMemSize(key_mapper_.GetSize());
 
+  // Resize may change real ptr
   ptr = reinterpret_cast<char*>(key_mapper_.GetPtr());
   if (moved_num > 0)
     memmove((void*)(ptr + index + key_size), (void*)(ptr + index), moved_num);
