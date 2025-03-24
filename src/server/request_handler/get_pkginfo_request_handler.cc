@@ -13,7 +13,6 @@
 #include "pkgmgrinfo_debug.h"
 #include "utils/logging.hh"
 
-namespace pc = pkgmgr_common;
 namespace pcp = pkgmgr_common::parcel;
 namespace psd = pkgmgr_server::database;
 
@@ -28,16 +27,16 @@ bool GetPkginfoRequestHandler::HandleRequest(unsigned char* data,
   if (abstract_parcel == nullptr ||
       abstract_parcel->GetType() != pcp::ParcelableType::Filter) {
     LOG(ERROR) << "Invalid parcel or type";
-    result_ = std::make_shared<pcp::ROPkgInfoParcelable>(
-        PMINFO_R_ERROR, std::vector<pc::PkgInfoHandle>{});
+    result_ = std::make_shared<pcp::PkgInfoParcelable>(
+        PMINFO_R_ERROR, std::vector<std::shared_ptr<package_x>>{});
     return false;
   }
 
   auto* parcel = dynamic_cast<pcp::FilterParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
     LOG(ERROR) << "Parcel is empty";
-    result_ = std::make_shared<pcp::ROPkgInfoParcelable>(
-        PMINFO_R_ERROR, std::vector<pc::PkgInfoHandle>{});
+    result_ = std::make_shared<pcp::PkgInfoParcelable>(
+        PMINFO_R_ERROR, std::vector<std::shared_ptr<package_x>>{});
     return false;
   }
 
@@ -46,7 +45,7 @@ bool GetPkginfoRequestHandler::HandleRequest(unsigned char* data,
   db.SetFilter(const_cast<pkgmgrinfo_filter_x*>(parcel->GetFilter()));
   int ret = db.Execute();
 
-  result_ = std::make_shared<pcp::ROPkgInfoParcelable>(ret, db.GetPkgHandle());
+  result_ = std::make_shared<pcp::PkgInfoParcelable>(ret, db.GetPkgHandle());
 
   return true;
 }

@@ -31,7 +31,6 @@
 #include "pkgmgr_query_index.h"
 
 #include "client/pkginfo_client.hh"
-#include "common/pkgmgr_info_handle.hh"
 #include "common/parcel/appinfo_parcelable.hh"
 #include "common/parcel/certinfo_parcelable.hh"
 #include "common/parcel/command_parcelable.hh"
@@ -42,9 +41,6 @@
 #include "common/parcel/pkginfo_parcelable.hh"
 #include "common/parcel/query_parcelable.hh"
 #include "common/parcel/result_parcelable.hh"
-#include "common/parcel/ro_appinfo_parcelable.hh"
-#include "common/parcel/ro_pkginfo_parcelable.hh"
-#include "common/shared_memory/shm_pkg_reader.hh"
 #include "utils/logging.hh"
 
 #include "pkg_write_type.hh"
@@ -61,11 +57,8 @@
 #define EXPORT_API __attribute__((visibility("default")))
 
 namespace pcp = pkgmgr_common::parcel;
-namespace pc = pkgmgr_common;
 
 namespace {
-
-static int is_writer_ = 0;
 
 int ValidateParcelable(
     std::shared_ptr<pcp::AbstractParcelable> parcel,
@@ -91,13 +84,12 @@ int ValidateParcelable(
 }  // namespace
 
 extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
-    pkgmgrinfo_filter_x* filter, int flag, void *packages) {
-  auto list = reinterpret_cast<std::map<std::string, pc::PkgInfoHandle>*>(packages);
+    pkgmgrinfo_filter_x* filter, int flag, GHashTable* packages) {
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
       new pcp::FilterParcelable(uid,
           static_cast<pkgmgrinfo_filter_x*>(filter), flag, false));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::GET_PKG_INFO);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -114,13 +106,13 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
     return ptr->GetRequestResult();
   }
 
-  if (ptr->GetType() != pcp::ParcelableType::ROPkgInfo) {
+  if (ptr->GetType() != pcp::ParcelableType::PkgInfo) {
     LOG(ERROR) << "Invalid parcelable type";
     return PMINFO_R_ERROR;
   }
 
-  std::shared_ptr<pcp::ROPkgInfoParcelable> return_parcel(
-      std::static_pointer_cast<pcp::ROPkgInfoParcelable>(
+  std::shared_ptr<pcp::PkgInfoParcelable> return_parcel(
+      std::static_pointer_cast<pcp::PkgInfoParcelable>(
           ptr));
 
   auto result_list = return_parcel->ExtractPkgInfo();
@@ -129,7 +121,8 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
     return PMINFO_R_ENOENT;
   }
   for (auto& pkginfo : result_list)
-    list->emplace(pkginfo.GetPackage(), std::move(pkginfo));
+    g_hash_table_insert(packages, reinterpret_cast<gpointer>(pkginfo->package),
+                        reinterpret_cast<gpointer>(pkginfo.get()));
 
   return PMINFO_R_OK;
 }
@@ -139,7 +132,7 @@ extern "C" EXPORT_API int _pkginfo_get_depends_on(uid_t uid,
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
       new pcp::DepInfoParcelable(std::string(pkgid)));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::GET_PKG_DEP_INFO);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -158,15 +151,14 @@ extern "C" EXPORT_API int _pkginfo_get_depends_on(uid_t uid,
   return PMINFO_R_OK;
 }
 
-int _appinfo_get_applications(uid_t uid,
-    pkgmgrinfo_filter_x *filter, int flag, void *applications) {
-  auto list = reinterpret_cast<std::map<std::string, pc::AppInfoHandle>*>(applications);
+extern "C" EXPORT_API int _appinfo_get_applications(uid_t uid,
+    pkgmgrinfo_filter_x* filter, int flag, GHashTable* packages) {
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
       new pcp::FilterParcelable(uid,
           static_cast<pkgmgrinfo_filter_x*>(filter), flag, false));
 
   pkgmgr_client::PkgInfoClient client(
-      std::move(parcelable), uid, pkgmgr_common::ReqType::GET_APP_INFO);
+      parcelable, uid, pkgmgr_common::ReqType::GET_APP_INFO);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
 
@@ -185,17 +177,18 @@ int _appinfo_get_applications(uid_t uid,
     return ret;
   }
 
-  if (ptr->GetType() != pcp::ParcelableType::ROAppInfo) {
+  if (ptr->GetType() != pcp::ParcelableType::AppInfo) {
     LOG(ERROR) << "Invalid parcelable type";
     return PMINFO_R_ERROR;
   }
 
-  std::shared_ptr<pcp::ROAppInfoParcelable> return_parcel(
-      std::static_pointer_cast<pcp::ROAppInfoParcelable>(ptr));
+  std::shared_ptr<pcp::AppInfoParcelable> return_parcel(
+      std::static_pointer_cast<pcp::AppInfoParcelable>(ptr));
 
-  auto result_list = return_parcel->ExtractAppInfo();
+  std::vector<std::shared_ptr<application_x>> result_list = return_parcel->ExtractAppInfo();
   for (auto& app : result_list)
-    list->emplace(app.GetAppId(), std::move(app));
+    g_hash_table_insert(packages, reinterpret_cast<gpointer>(app->appid),
+        reinterpret_cast<gpointer>(app.get()));
 
   return PMINFO_R_OK;
 }
@@ -208,7 +201,7 @@ extern "C" EXPORT_API char* _appinfo_get_localed_label(
           pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::READ_QUERY);
   if (!client.SendRequest())
     return nullptr;
@@ -247,7 +240,7 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_info(
           pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::READ_QUERY);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -300,7 +293,7 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_appid(
           pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::READ_QUERY);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -344,7 +337,7 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
           pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::READ_QUERY);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -398,7 +391,7 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_privileges(
           pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::READ_QUERY);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -438,7 +431,7 @@ extern "C" EXPORT_API int _appinfo_get_appcontrol_privileges(
           pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::READ_QUERY);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -492,7 +485,7 @@ extern "C" EXPORT_API int _plugininfo_get_appids(
           pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), _getuid(),
+  pkgmgr_client::PkgInfoClient client(parcelable, _getuid(),
       pkgmgr_common::ReqType::READ_QUERY);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -577,7 +570,7 @@ extern "C" EXPORT_API int _get_pkg_updateinfo(const char* pkgid,
           pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::READ_QUERY);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -663,7 +656,7 @@ extern "C" EXPORT_API int _pkginfo_set_usr_installed_storage(const char* pkgid,
           pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::WRITE_QUERY);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -679,7 +672,7 @@ extern "C" EXPORT_API int _certinfo_compare_pkg_certinfo(const char* l_pkgid,
           { QUERY_INDEX_CERTINFO_COMPARE_PKG_CERTINFO, { l_pkgid, r_pkgid } },
           pkgmgr_common::DBType::DB_TYPE_FILE_CERTDB,
           pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), 0,
+  pkgmgr_client::PkgInfoClient client(parcelable, 0,
       pkgmgr_common::ReqType::READ_QUERY);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -726,7 +719,7 @@ extern "C" EXPORT_API int _certinfo_compare_app_certinfo(uid_t uid,
           { QUERY_INDEX_CERTINFO_COMPARE_APP_CERTINFO, { l_appid, r_appid } },
           pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::READ_QUERY);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -775,7 +768,7 @@ extern "C" EXPORT_API int _parser_execute_write_query(
           pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
                                       pkgmgr_common::ReqType::WRITE_QUERY);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -801,7 +794,7 @@ extern "C" EXPORT_API int _parser_execute_write_queries(
           pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
           pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::WRITE_QUERY);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -818,17 +811,13 @@ extern "C" EXPORT_API int _parser_insert_manifest_info(
               std::shared_ptr<package_x>(mfx, [] (package_x*) -> void {})),
               pkgmgr_common::PkgWriteType::Insert, false);
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::SET_PKG_INFO);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
 
-  int ret = ValidateParcelable(
+  return ValidateParcelable(
       client.GetResultParcel(), pcp::ParcelableType::Result);
-  if (ret == PMINFO_R_OK)
-    is_writer_ = 1;
-
-  return ret;
 }
 
 extern "C" EXPORT_API int _parser_update_manifest_info(
@@ -839,17 +828,13 @@ extern "C" EXPORT_API int _parser_update_manifest_info(
               std::shared_ptr<package_x>(mfx, [] (package_x*) -> void {})),
               pkgmgr_common::PkgWriteType::Update, false);
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::SET_PKG_INFO);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
 
-  int ret = ValidateParcelable(
+  return ValidateParcelable(
       client.GetResultParcel(), pcp::ParcelableType::Result);
-  if (ret == PMINFO_R_OK)
-    is_writer_ = 1;
-
-  return ret;
 }
 
 extern "C" EXPORT_API int _parser_delete_manifest_info(
@@ -860,24 +845,20 @@ extern "C" EXPORT_API int _parser_delete_manifest_info(
               std::shared_ptr<package_x>(mfx, [] (package_x*) -> void {})),
               pkgmgr_common::PkgWriteType::Delete, false);
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::SET_PKG_INFO);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
 
-  int ret = ValidateParcelable(
+  return ValidateParcelable(
       client.GetResultParcel(), pcp::ParcelableType::Result);
-  if (ret == PMINFO_R_OK)
-    is_writer_ = 1;
-
-  return ret;
 }
 
 extern "C" EXPORT_API int _pkginfo_insert_certinfo(const char* pkgid,
     pkgmgr_certinfo_x* cert, uid_t uid) {
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
       new pcp::CertInfoParcelable(uid, cert, false));
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
       pkgmgr_common::ReqType::SET_CERT_INFO);
 
   if (!client.SendRequest())
@@ -893,7 +874,7 @@ extern "C" EXPORT_API int _pkginfo_get_certinfo(const char* pkgid,
       new pcp::CertInfoParcelable(uid,
           std::string(pkgid)));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+  pkgmgr_client::PkgInfoClient client(parcelable, uid,
                                       pkgmgr_common::ReqType::GET_CERT_INFO);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -935,7 +916,7 @@ extern "C" EXPORT_API int _pkginfo_delete_certinfo(const char* pkgid) {
           pkgmgr_common::DBType::DB_TYPE_FILE_CERTDB,
           pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), 0,
+  pkgmgr_client::PkgInfoClient client(parcelable, 0,
                                       pkgmgr_common::ReqType::WRITE_QUERY);
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -949,9 +930,8 @@ extern "C" EXPORT_API int _parser_update_pending_cache(const char* pkgid) {
       new pcp::CommandParcelable(_getuid(),
           CommandType::UpdatePendingCache, { pkgid }));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), _getuid(),
+  pkgmgr_client::PkgInfoClient client(parcelable, _getuid(),
                                       pkgmgr_common::ReqType::COMMAND);
-  is_writer_ = 0;
 
   if (!client.SendRequest())
     return PMINFO_R_ERROR;
@@ -964,7 +944,7 @@ static int __create_and_initialize_db(uid_t uid) {
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
       new pcp::CreateDBParcelable(uid));
 
-  pkgmgr_client::PkgInfoClient client(std::move(parcelable), _getuid(),
+  pkgmgr_client::PkgInfoClient client(parcelable, _getuid(),
                                       pkgmgr_common::ReqType::CREATE_DB);
 
   if (!client.SendRequest())
@@ -983,6 +963,155 @@ extern "C" EXPORT_API int _parser_create_and_initialize_db(uid_t uid) {
   return PMINFO_R_OK;
 }
 
-extern "C" EXPORT_API int _is_writer() {
-  return is_writer_;
+extern "C" EXPORT_API int _write_package_to_parcel(
+    package_x *info, parcel_h parcel) {
+  auto parcelable =
+      std::make_shared<pcp::PkgInfoParcelable>(
+          0,
+          std::vector<std::shared_ptr<package_x>>(1,
+              std::shared_ptr<package_x>(info, [] (package_x*) -> void {})),
+          false);
+
+  tizen_base::Parcel p;
+  p.WriteParcelable(*parcelable.get());
+
+  if (parcel_write_uint32(parcel, p.GetDataSize()) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to write data size";
+    return PMINFO_R_ERROR;
+  }
+
+  if (parcel_burst_write(parcel, p.GetData(),
+      p.GetDataSize()) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to write data";
+    return PMINFO_R_ERROR;
+  }
+
+  return PMINFO_R_OK;
+}
+
+extern "C" EXPORT_API int _read_package_from_parcel(
+    parcel_h parcel, package_x **info) {
+  int ret;
+  uint32_t data_size;
+  unsigned char* buf;
+
+  if (parcel_read_uint32(parcel, &data_size) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to read data size";
+    return PMINFO_R_ERROR;
+  }
+
+  buf = reinterpret_cast<unsigned char*>(malloc(data_size));
+  if (buf == nullptr) {
+    LOG(ERROR) << "Out of memory";
+    return PMINFO_R_ERROR;
+  }
+
+  if (parcel_burst_read(parcel, buf, data_size) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to read data";
+    free(buf);
+    return PMINFO_R_ERROR;
+  }
+
+  auto abstract_parcelable =
+      pcp::ParcelableFactory::GetInst().CreateParcel(buf, data_size, false);
+
+  if (abstract_parcelable == nullptr ||
+      abstract_parcelable->GetType() != pcp::ParcelableType::PkgInfo) {
+    LOG(ERROR) << "Invalid parcel or type";
+    return PMINFO_R_ERROR;
+  }
+
+  auto* pkginfo_parcelable = dynamic_cast<pcp::PkgInfoParcelable*>(abstract_parcelable.get());
+  if (pkginfo_parcelable == nullptr) {
+    LOG(ERROR) << "Parcel is empty";
+    return PMINFO_R_ERROR;
+  }
+
+  auto pkginfo = pkginfo_parcelable->ExtractPkgInfo();
+  if (pkginfo.size() != 1) {
+    LOG(ERROR) << "invalid size of packages";
+    for (auto& pkg : pkginfo)
+      pkgmgrinfo_basic_free_package(pkg.get());
+    return PMINFO_R_ERROR;
+  }
+
+  *info = pkginfo[0].get();
+
+  return PMINFO_R_OK;
+}
+
+extern "C" EXPORT_API int _write_application_to_parcel(
+    application_x *info, parcel_h parcel) {
+  auto parcelable =
+      std::make_shared<pcp::AppInfoParcelable>(
+          0,
+          std::vector<std::shared_ptr<application_x>>(1,
+              std::shared_ptr<application_x>(info, [] (application_x*) -> void {})));
+
+  tizen_base::Parcel p;
+  p.WriteParcelable(*parcelable.get());
+
+  if (parcel_write_uint32(parcel, p.GetDataSize()) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to write data size";
+    return PMINFO_R_ERROR;
+  }
+
+  if (parcel_burst_write(parcel, p.GetData(),
+      p.GetDataSize()) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to write data";
+    return PMINFO_R_ERROR;
+  }
+
+  return PMINFO_R_OK;
+}
+
+extern "C" EXPORT_API int _read_application_from_parcel(
+    parcel_h parcel, application_x **info) {
+  int ret;
+  uint32_t data_size;
+  unsigned char* buf;
+
+  if (parcel_read_uint32(parcel, &data_size) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to read data size";
+    return PMINFO_R_ERROR;
+  }
+
+  buf = reinterpret_cast<unsigned char*>(malloc(data_size));
+  if (buf == nullptr) {
+    LOG(ERROR) << "Out of memory";
+    return PMINFO_R_ERROR;
+  }
+
+  if (parcel_burst_read(parcel, buf, data_size) != PARCEL_ERROR_NONE) {
+    LOG(ERROR) << "Failed to read data";
+    free(buf);
+    return PMINFO_R_ERROR;
+  }
+
+  auto abstract_parcelable =
+      pcp::ParcelableFactory::GetInst().CreateParcel(buf, data_size, false);
+
+  if (abstract_parcelable == nullptr ||
+      abstract_parcelable->GetType() != pcp::ParcelableType::AppInfo) {
+    LOG(ERROR) << "Invalid parcel or type";
+    return PMINFO_R_ERROR;
+  }
+
+  auto* appinfo_parcelable = dynamic_cast<pcp::AppInfoParcelable*>(abstract_parcelable.get());
+  if (appinfo_parcelable == nullptr) {
+    LOG(ERROR) << "Parcel is empty";
+    return PMINFO_R_ERROR;
+  }
+
+  auto appinfo = appinfo_parcelable->ExtractAppInfo();
+  if (appinfo.size() != 1) {
+    LOG(ERROR) << "invalid size of apps";
+    for (auto& app : appinfo)
+      pkgmgrinfo_basic_free_application(app.get());
+    return PMINFO_R_ERROR;
+  }
+
+  *info = appinfo[0].get();
+
+  return PMINFO_R_OK;
 }

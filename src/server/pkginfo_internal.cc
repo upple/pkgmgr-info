@@ -28,9 +28,7 @@
 #include <glib.h>
 #include <system_info.h>
 
-#include <optional>
 #include <queue>
-#include <map>
 #include <set>
 #include <string>
 #include <string_view>
@@ -41,13 +39,8 @@
 #include "pkgmgrinfo_private.h"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgr-info.h"
-#include "pkgmgr_info_handle.hh"
-#include "pkgmgr_info_handle_writer.hh"
 
 namespace {
-
-using LocalizedInfo =
-    std::tuple<const char*, const char*, const char*, const char*, std::pair<const char*, std::optional<std::string>>>;
 
 constexpr const char LDPI[] = "ldpi";
 constexpr const char MDPI[] = "mdpi";
@@ -88,14 +81,26 @@ char* GetCString(int idx, const tizen_base::Database::Result::Record& rec) {
   return strdup(str->c_str());
 }
 
-const char* GetCString2(int idx, const tizen_base::Database::Result::Record& rec) {
-  return rec.GetCString(idx);
+int _pkginfo_add_description_info_into_list(const char *locale,
+    char *record, GList **description) {
+  description_x *info;
+
+  info = reinterpret_cast<description_x*>(calloc(1, sizeof(description_x)));
+  if (info == NULL) {
+    LOGE("out of memory");
+    return PMINFO_R_ERROR;
+  }
+  info->lang = strdup(locale);
+  info->text = record;
+  *description = g_list_prepend(*description, info);
+
+  return PMINFO_R_OK;
 }
 
 int GetPluginExecutionInfo(const tizen_base::Database& db,
-    const char* pkgid, pkgmgr_common::PkgInfoHandleWriter& writer) {
+    const char* pkgid, GList** plugins) {
   auto q = std::move(tizen_base::Database::Sql(
-      "SELECT pkgid, appid, plugin_type, plugin_name FROM package_plugin_info "
+      "SELECT appid, plugin_type, plugin_name FROM package_plugin_info "
       "WHERE pkgid=?")
       .Bind(pkgid));
 
@@ -105,20 +110,26 @@ int GetPluginExecutionInfo(const tizen_base::Database& db,
     return PMINFO_R_ERROR;
   }
 
-  auto& plugin_writer = writer.GetPluginListWriter();
   for (const auto& rec : r) {
-    plugin_writer.AddItem()
-      .WritePkgid(GetCString2(0, rec))
-      .WriteAppid(GetCString2(1, rec))
-      .WritePluginType(GetCString2(2, rec))
-      .WritePluginName(GetCString2(3, rec));
+    plugin_x* plugin = reinterpret_cast<plugin_x*>(
+        calloc(1, sizeof(plugin_x)));
+    if (!plugin) {
+      LOGE("out of memory");
+      return PMINFO_R_ERROR;
+    }
+
+    plugin->pkgid = strdup(pkgid);
+    plugin->appid = GetCString(0, rec);
+    plugin->plugin_type = GetCString(1, rec);
+    plugin->plugin_name = GetCString(2, rec);
+    *plugins = g_list_prepend(*plugins, (gpointer)plugin);
   }
 
   return PMINFO_R_OK;
 }
 
 int GetPrivilege(const tizen_base::Database& db, const char* pkgid,
-    pkgmgr_common::PkgInfoHandleWriter& writer) {
+    GList** privileges) {
   auto q = std::move(tizen_base::Database::Sql(
       "SELECT DISTINCT privilege, type FROM package_privilege_info "
       "WHERE package=?")
@@ -129,18 +140,24 @@ int GetPrivilege(const tizen_base::Database& db, const char* pkgid,
     return PMINFO_R_ERROR;
   }
 
-  auto& privilege_list_writer = writer.GetPrivilegesListWriter();
   for (const auto& rec : r) {
-    privilege_list_writer.AddItem()
-        .WriteValue(GetCString2(0, rec))
-        .WriteType(GetCString2(1, rec));
+    privilege_x* privilege = reinterpret_cast<privilege_x*>(
+        calloc(1, sizeof(privilege_x)));
+    if (!privilege) {
+      LOGE("failed to alloc memory");
+      return PMINFO_R_ERROR;
+    }
+
+    privilege->value = GetCString(0, rec);
+    privilege->type = GetCString(1, rec);
+    *privileges = g_list_prepend(*privileges, (gpointer)privilege);
   }
 
   return PMINFO_R_OK;
 }
 
 int GetAppdefinedPrivilege(const tizen_base::Database& db,
-    const char* pkgid, pkgmgr_common::PkgInfoHandleWriter& writer) {
+    const char* pkgid, GList** privileges) {
   auto q = std::move(tizen_base::Database::Sql(
       "SELECT DISTINCT privilege, license, type FROM "
       "package_appdefined_privilege_info WHERE package=?")
@@ -151,19 +168,25 @@ int GetAppdefinedPrivilege(const tizen_base::Database& db,
     return PMINFO_R_ERROR;
   }
 
-  auto& privilege_writer = writer.GetAppdefinedPrivilegesListWriter();
   for (const auto& rec : r) {
-    privilege_writer.AddItem()
-        .WriteType(GetCString2(2, rec))
-        .WriteValue(GetCString2(0, rec))
-        .WriteLicense(GetCString2(1, rec));
+    appdefined_privilege_x* privilege = reinterpret_cast<
+        appdefined_privilege_x*>(calloc(1, sizeof(appdefined_privilege_x)));
+    if (!privilege) {
+      LOGE("failed to alloc memory");
+      return PMINFO_R_ERROR;
+    }
+
+    privilege->value = GetCString(0, rec);
+    privilege->license = GetCString(1, rec);
+    privilege->type = GetCString(2, rec);
+    *privileges = g_list_prepend(*privileges, (gpointer)privilege);
   }
 
   return PMINFO_R_OK;
 }
 
 int GetDependency(const tizen_base::Database& db, const char* pkgid,
-    pkgmgr_common::PkgInfoHandleWriter& writer) {
+    GList** dependencies) {
   auto q = std::move(tizen_base::Database::Sql(
       "SELECT DISTINCT depends_on, type, required_version "
       "FROM package_dependency_info WHERE package=?")
@@ -174,19 +197,25 @@ int GetDependency(const tizen_base::Database& db, const char* pkgid,
     return PMINFO_R_ERROR;
   }
 
-  auto& dependency_writer = writer.GetDependenciesListWriter();
   for (const auto& rec : r) {
-    dependency_writer.AddItem()
-        .WriteDependsOn(GetCString2(0, rec))
-        .WriteType(GetCString2(1, rec))
-        .WriteRequiredVersion(GetCString2(2, rec));
+    dependency_x* dependency = reinterpret_cast<
+        dependency_x*>(calloc(1, sizeof(dependency_x)));
+    if (!dependency) {
+      LOGE("failed to alloc memory");
+      return PMINFO_R_ERROR;
+    }
+
+    dependency->depends_on = GetCString(0, rec);
+    dependency->type = GetCString(1, rec);
+    dependency->required_version = GetCString(2, rec);
+    *dependencies = g_list_prepend(*dependencies, (gpointer)dependency);
   }
 
   return PMINFO_R_OK;
 }
 
 int GetResAllowedPackages(const tizen_base::Database& db, const char* pkgid,
-    pkgmgr_common::PkgInfoHandleWriter& writer) {
+    GList** allowed_packages) {
   auto q = std::move(tizen_base::Database::Sql(
       "SELECT DISTINCT allowed_package, required_privilege "
       "FROM package_res_allowed_package WHERE package=?")
@@ -197,37 +226,52 @@ int GetResAllowedPackages(const tizen_base::Database& db, const char* pkgid,
     return PMINFO_R_ERROR;
   }
 
-  std::map<std::string, std::vector<std::string>> allowed_packages_map;
   for (const auto& rec : r) {
-    const char* package = nullptr;
-    const char* privilege = nullptr;
+    res_allowed_package_x* allowed_package_x = nullptr;
+    char* package = nullptr;
+    char* privilege = nullptr;
 
-    package = GetCString2(0, rec);
+    package = GetCString(0, rec);
     if (!package)
       continue;
 
-    auto& required_privileges = allowed_packages_map[package];
-    privilege = GetCString2(1, rec);
+    for (GList* l = *allowed_packages; l; l = l->next) {
+      allowed_package_x = (res_allowed_package_x *)l->data;
+      if (!strcmp(package, allowed_package_x->allowed_package))
+        break;
+      allowed_package_x = nullptr;
+    }
+
+    if (allowed_package_x) {
+      free(package);
+    } else {
+      allowed_package_x = reinterpret_cast<res_allowed_package_x*>(calloc(1,
+          sizeof(res_allowed_package_x)));
+      if (allowed_package_x == nullptr) {
+        LOGE("failed to alloc memory");
+        free(package);
+        return PMINFO_R_ERROR;
+      }
+      allowed_package_x->allowed_package = package;
+      *allowed_packages = g_list_prepend(*allowed_packages,
+          (gpointer)allowed_package_x);
+    }
+
+    privilege = GetCString(1, rec);
     if (!privilege)
       continue;
 
-    required_privileges.emplace_back(privilege);
-  }
-
-  auto& res_allowed_package_list_writer = writer.GetResAllowedPackagesListWriter();
-  for (auto& it : allowed_packages_map) {
-    auto& res_allowed_package_writer = res_allowed_package_list_writer.AddItem();
-    res_allowed_package_writer.WriteAllowedPackage(it.first.c_str());
-    for (const std::string& priv : it.second)
-      res_allowed_package_writer.GetRequiredPrivilegeWriter()
-          .Write(priv.c_str());
+    allowed_package_x->required_privileges = g_list_prepend(
+        allowed_package_x->required_privileges,
+        privilege);
   }
 
   return PMINFO_R_OK;
 }
 
 int GetResInfo(const tizen_base::Database& db, const char* pkgid,
-    pkgmgr_common::PkgInfoHandleWriter& writer) {
+    char** res_type, char** res_version, char** lib,
+    GList** res_allowed_packages) {
   auto q = std::move(tizen_base::Database::Sql(
       "SELECT DISTINCT res_type, res_version, lib "
       "FROM package_res_info WHERE package=?")
@@ -242,18 +286,18 @@ int GetResInfo(const tizen_base::Database& db, const char* pkgid,
   if (!rec)
     return PMINFO_R_OK;
 
-  if (GetResAllowedPackages(db, pkgid, writer) != PMINFO_R_OK)
+  if (GetResAllowedPackages(db, pkgid, res_allowed_packages) != PMINFO_R_OK)
     return PMINFO_R_ERROR;
 
-  writer.WriteResType(GetCString2(0, *rec));
-  writer.WriteResVersion(GetCString2(1, *rec));
-  writer.WriteLib(GetCString2(2, *rec));
+  *res_type = GetCString(0, *rec);
+  *res_version = GetCString(1, *rec);
+  *lib = GetCString(2, *rec);
 
   return PMINFO_R_OK;
 }
 
 int GetPackageMetadata(const tizen_base::Database& db,
-    const char* pkgid, pkgmgr_common::PkgInfoHandleWriter& writer) {
+    const char* pkgid, GList** metadata) {
   auto q = std::move(tizen_base::Database::Sql(
       "SELECT md_key, md_value "
       "FROM package_metadata WHERE package=?")
@@ -265,11 +309,18 @@ int GetPackageMetadata(const tizen_base::Database& db,
     return PMINFO_R_ERROR;
   }
 
-  auto& metadata_writer = writer.GetMetadataListWriter();
   for (const auto& rec : r) {
-    metadata_writer.AddItem()
-        .WriteKey(GetCString2(0, rec))
-        .WriteValue(GetCString2(1, rec));
+    metadata_x* info = static_cast<metadata_x*>(
+        calloc(1, sizeof(metadata_x)));
+    if (info == nullptr) {
+      LOGE("out of memory");
+      return PMINFO_R_ERROR;
+    }
+
+    int idx = 0;
+    info->key = GetCString(idx++, rec);
+    info->value = GetCString(idx++, rec);
+    *metadata = g_list_prepend(*metadata, info);
   }
 
   return PMINFO_R_OK;
@@ -362,7 +413,7 @@ bool CheckPackageStorageStatus(pkgmgrinfo_filter_x* tmp_filter) {
 }
 
 bool CheckPackageDisableFilter(const pkgmgrinfo_filter_x* filter,
-    const char* pkgid, const char* is_disabled) {
+    const package_x* pkg_info) {
   GSList* tmp_list = nullptr;
   pkgmgrinfo_node_x* tmp_node = nullptr;
   int property = -1;
@@ -375,11 +426,11 @@ bool CheckPackageDisableFilter(const pkgmgrinfo_filter_x* filter,
     if (property != tmp_node->prop)
       continue;
 
-    if (strcasecmp(tmp_node->value, is_disabled) == 0)
+    if (strcasecmp(tmp_node->value, pkg_info->is_disabled) == 0)
       return true;
 
-    if (strcasecmp(is_disabled, "true") == 0)
-      LOGW("The package [%s] is disabled", pkgid);
+    if (strcasecmp(pkg_info->is_disabled, "true") == 0)
+      LOGW("The package [%s] is disabled", pkg_info->package);
 
     return false;
   }
@@ -388,7 +439,7 @@ bool CheckPackageDisableFilter(const pkgmgrinfo_filter_x* filter,
 
 int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
     const std::string& locale, pkgmgrinfo_filter_x* filter, int flag,
-    std::vector<pkgmgr_common::PkgInfoHandle>& pkginfo_list) {
+    std::map<std::string, std::shared_ptr<package_x>>& packages) {
   static const char query_raw[] =
     "SELECT DISTINCT pi.package, pi.installed_storage, pi.external_path, "
     "pi.package_disable";
@@ -423,6 +474,7 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
   static const char query_res_lib[] =
     ", (SELECT lib FROM package_res_info WHERE pi.package=package)";
   static const char query_from_clause[] = " FROM package_info as pi";
+  char* tmp_record = nullptr;
   std::vector<std::string> bind_params;
   bool is_check_storage = true;
   const uid_t global_user_uid = GLOBAL_USER;
@@ -477,115 +529,134 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
   }
 
   for (const auto& rec : r) {
-    pkgmgr_common::PkgInfoHandleWriter writer;
-    writer.WriteLocale(locale.c_str());
-    int idx = 0;
-    const char* package = nullptr;
-    const char* installed_storage = nullptr;
-    const char* external_path = nullptr;
-    const char* is_disabled = nullptr;
-    writer.WritePackage(package = GetCString2(idx++, rec));
-    writer.WriteInstalledStorage(installed_storage = GetCString2(idx++, rec));
-    writer.WriteExternalPath(external_path = GetCString2(idx++, rec));
-    is_disabled = GetCString2(idx++, rec);
-    if (flag & PMINFO_APPINFO_GET_BASICINFO) {
-      writer.WriteIsDisabled(is_disabled);
-      writer.WriteVersion(GetCString2(idx++, rec));
-      writer.WriteInstallLocation(GetCString2(idx++, rec));
-      writer.WriteRemovable(GetCString2(idx++, rec));
-      writer.WritePreload(GetCString2(idx++, rec));
-      writer.WriteReadonly(GetCString2(idx++, rec));
-      writer.WriteUpdate(GetCString2(idx++, rec));
-      writer.WriteAppSetting(GetCString2(idx++, rec));
-      writer.WriteSystem(GetCString2(idx++, rec));
-      writer.WriteType(GetCString2(idx++, rec));
-      writer.WritePackageSize(GetCString2(idx++, rec));
-      writer.WriteInstalledTime(GetCString2(idx++, rec));
-      writer.WriteStoreClientId(GetCString2(idx++, rec));
-      writer.WriteMainAppId(GetCString2(idx++, rec));
-      writer.WritePackageUrl(GetCString2(idx++, rec));
-      writer.WriteRootPath(GetCString2(idx++, rec));
-      writer.WriteCscPath(GetCString2(idx++, rec));
-      writer.WriteNoDisplaySetting(GetCString2(idx++, rec));
-      writer.WriteApiVersion(GetCString2(idx++, rec));
-      writer.WriteSupportDisable(GetCString2(idx++, rec));
-      writer.WriteTepName(GetCString2(idx++, rec));
-      writer.WriteZipMountFile(GetCString2(idx++, rec));
-      writer.WriteSupportMode(GetCString2(idx++, rec));
-      writer.WriteLightUserSwitchMode(GetCString2(idx++, rec));
+    package_x* info = reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
+    if (info == nullptr) {
+      LOGE("out of memory");
+      return PMINFO_R_ERROR;
     }
 
-    writer.WriteForAllUsers((uid != global_user_uid) ? "false" : "true");
+    std::shared_ptr<package_x> pkg(info, pkgmgrinfo_basic_free_package);
+    info->locale = strdup(locale.c_str());
+    if (info->locale == nullptr) {
+      LOGE("Out of memory");
+      return PMINFO_R_ERROR;
+    }
 
-    if (GetPluginExecutionInfo(db, package, writer))
+    int idx = 0;
+    // Temp impl
+    info->package = GetCString(idx++, rec);
+    info->installed_storage = GetCString(idx++, rec);
+    info->external_path = GetCString(idx++, rec);
+    info->is_disabled = GetCString(idx++, rec);
+    if (flag & PMINFO_APPINFO_GET_BASICINFO) {
+      info->version = GetCString(idx++, rec);
+      info->installlocation = GetCString(idx++, rec);
+      info->removable = GetCString(idx++, rec);
+      info->preload = GetCString(idx++, rec);
+      info->readonly = GetCString(idx++, rec);
+      info->update = GetCString(idx++, rec);
+      info->appsetting = GetCString(idx++, rec);
+      info->system = GetCString(idx++, rec);
+      info->type = GetCString(idx++, rec);
+      info->package_size = GetCString(idx++, rec);
+      info->installed_time = GetCString(idx++, rec);
+      info->storeclient_id = GetCString(idx++, rec);
+      info->mainapp_id = GetCString(idx++, rec);
+      info->package_url = GetCString(idx++, rec);
+      info->root_path = GetCString(idx++, rec);
+      info->csc_path = GetCString(idx++, rec);
+      info->nodisplay_setting = GetCString(idx++, rec);
+      info->api_version = GetCString(idx++, rec);
+      info->support_disable = GetCString(idx++, rec);
+      info->tep_name = GetCString(idx++, rec);
+      info->zip_mount_file = GetCString(idx++, rec);
+      info->support_mode = GetCString(idx++, rec);
+      info->light_user_switch_mode = GetCString(idx++, rec);
+    }
+
+    info->for_all_users =
+      strdup((uid != global_user_uid) ? "false" : "true");
+
+    if (GetPluginExecutionInfo(db, info->package, &info->plugin))
       return PMINFO_R_ERROR;
 
     if (flag & PMINFO_PKGINFO_GET_AUTHOR) {
-      auto& author_list_writer = writer.GetAuthorListWriter();
-      author_list_writer.AddItem()
-          .WriteText(GetCString2(idx, rec))
-          .WriteEmail(GetCString2(idx + 1, rec))
-          .WriteHref(GetCString2(idx + 2, rec));
-      idx += 3;
+      author_x* author = reinterpret_cast<author_x*>(calloc(1, sizeof(author_x)));
+      if (author == nullptr) {
+        return PMINFO_R_ERROR;
+      }
+      author->text = GetCString(idx++, rec);
+      author->email = GetCString(idx++, rec);
+      author->href = GetCString(idx++, rec);
+      info->author = g_list_prepend(info->author, author);
     }
 
     if (flag & PMINFO_PKGINFO_GET_LABEL) {
-      auto& label_list_writer = writer.GetLabelListWriter();
-      label_list_writer.AddItem()
-          .WriteText(GetCString2(idx++, rec))
-          .WriteLang(locale.c_str());
+      tmp_record = GetCString(idx++, rec);
+      if (_add_label_info_into_list(locale.c_str(),
+          tmp_record, &info->label)) {
+        return PMINFO_R_ERROR;
+      }
     }
 
     if (flag & PMINFO_PKGINFO_GET_ICON) {
-      auto& icon_list_writer = writer.GetIconListWriter();
-      icon_list_writer.AddItem()
-          .WriteText(GetCString2(idx++, rec))
-          .WriteLang(locale.c_str());
+      tmp_record = GetCString(idx++, rec);
+      if (_add_icon_info_into_list(locale.c_str(),
+          tmp_record, &info->icon)) {
+        return PMINFO_R_ERROR;
+      }
     }
 
     if (flag & PMINFO_PKGINFO_GET_DESCRIPTION) {
-      auto& description_writer = writer.GetDescriptionListWriter();
-      description_writer.AddItem()
-          .WriteText(GetCString2(idx++, rec))
-          .WriteLang(locale.c_str());
+      tmp_record = GetCString(idx++, rec);
+      if (_pkginfo_add_description_info_into_list(locale.c_str(),
+          tmp_record, &info->description)) {
+        return PMINFO_R_ERROR;
+      }
     }
 
     if (flag & PMINFO_PKGINFO_GET_PRIVILEGE) {
-      if (GetPrivilege(db, package, writer))
+      if (GetPrivilege(db, info->package, &info->privileges))
         return PMINFO_R_ERROR;
     }
 
     if (flag & PMINFO_PKGINFO_GET_APPDEFINED_PRIVILEGE) {
-      if (GetAppdefinedPrivilege(db, package, writer)) {
+      if (GetAppdefinedPrivilege(db, info->package,
+            &info->appdefined_privileges)) {
         return PMINFO_R_ERROR;
       }
     }
 
     if (flag & PMINFO_PKGINFO_GET_DEPENDENCY) {
-      if (GetDependency(db, package, writer))
+      if (GetDependency(db, info->package, &info->dependencies))
         return PMINFO_R_ERROR;
     }
 
     if (flag & PMINFO_PKGINFO_GET_RES_INFO) {
-      if (GetResInfo(db, package, writer) < 0) {
+      if (GetResInfo(db, info->package, &info->res_type,
+          &info->res_version, &info->lib, &info->res_allowed_packages) < 0) {
         return PMINFO_R_ERROR;
       }
     }
 
     if (flag & PMINFO_PKGINFO_GET_METADATA) {
-      if (GetPackageMetadata(db, package, writer) < 0)
+      if (GetPackageMetadata(db, info->package, &info->metadata) < 0)
         return PMINFO_R_ERROR;
     }
 
-    if (is_check_storage && __pkginfo_check_installed_storage(
-        package, installed_storage, external_path) != PMINFO_R_OK)
+    if (is_check_storage && __pkginfo_check_installed_storage(info) !=
+            PMINFO_R_OK)
       continue;
 
-    if (!CheckPackageDisableFilter(filter, package, is_disabled))
+    if (!CheckPackageDisableFilter(filter, info))
       continue;
 
-    pkgmgr_common::PkgInfoHandle handle = writer.ExtractPkgInfo();
-    pkginfo_list.emplace_back(std::move(handle));
+    if (!(flag & PMINFO_APPINFO_GET_BASICINFO) && info->is_disabled) {
+      free(info->is_disabled);
+      info->is_disabled = nullptr;
+    }
+
+    packages[info->package] = std::move(pkg);
   }
 
   return PMINFO_R_OK;
@@ -2174,7 +2245,7 @@ int GetQueryResult(const tizen_base::Database& db,
 int GetPkgInfo(const tizen_base::Database& db,
     pkgmgrinfo_pkginfo_filter_h filter, uid_t uid,
     const std::string& locale,
-    std::vector<pkgmgr_common::PkgInfoHandle>& pkginfo_list) {
+    std::map<std::string, std::shared_ptr<package_x>>& pkginfo_list) {
   if (!static_cast<bool>(db) || filter == nullptr) {
     LOGE("Invalid argument");
     return PMINFO_R_EINVAL;

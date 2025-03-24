@@ -2,7 +2,7 @@
 # Recovery tool for pkg db corruption
 # By Junghyun Yeon <jungh.yeon@samsung.com>
 
-CMAKE_MINIMUM_REQUIRED(VERSION 2.8.12)
+CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
 SET(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
 
 ### Get required CFLAGS, LDFLAGS from pkg-config

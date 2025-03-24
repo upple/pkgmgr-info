@@ -2,7 +2,7 @@
 # Communication modules for pkg-mgr client lib and server process
 # By Youmin Ha <youmin.ha@samsung.com>
 
-cmake_minimum_required(VERSION 2.8.12)
+cmake_minimum_required(VERSION 2.6)
 #set(CMAKE_SKIP_BUILD_RPATH true)
 set(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
 

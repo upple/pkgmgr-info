@@ -20,9 +20,9 @@ class EXPORT_API PkgInfoParcelable : public AbstractParcelable {
  public:
   PkgInfoParcelable();
   PkgInfoParcelable(uid_t uid,
-      std::vector<std::shared_ptr<package_x>> pkg_list,
+      std::vector<std::shared_ptr<package_x>>&& pkg_list,
       PkgWriteType write_type, bool auto_release = true);
-  PkgInfoParcelable(int ret, std::vector<std::shared_ptr<package_x>> pkg_list,
+  PkgInfoParcelable(int ret, std::vector<std::shared_ptr<package_x>>&& pkg_list,
       bool auto_release = true);
   ~PkgInfoParcelable();
   const std::vector<std::shared_ptr<package_x>>& GetPkgInfo();

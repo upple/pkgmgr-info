@@ -19,7 +19,6 @@
 
 #include <vector>
 
-#include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
 #include "pkgmgr-info.h"
 #include "utils/logging.hh"
@@ -102,6 +101,7 @@ void FilterParcelable::ReadFilter(tizen_base::Parcel* parcel) {
 
   filter_ = reinterpret_cast<pkgmgrinfo_filter_x*>(
       calloc(1, sizeof(pkgmgrinfo_filter_x)));
+
   if (filter_ == nullptr) {
     LOG(ERROR) << "out of memory";
     return;
@@ -138,10 +138,6 @@ pkgmgrinfo_node_x* FilterParcelable::ReadPkgmgrInfoNode(
     tizen_base::Parcel* parcel) {
   pkgmgrinfo_node_x* node = reinterpret_cast<pkgmgrinfo_node_x*>(
       calloc(1, sizeof(pkgmgrinfo_node_x)));
-  if (!node) {
-    _LOGE("Out of memory");
-    return nullptr;
-  }
   ReadInt(parcel, &node->prop);
   ReadString(parcel, &node->key);
   ReadString(parcel, &node->value);
@@ -162,10 +158,6 @@ pkgmgrinfo_metadata_node_x* FilterParcelable::ReadPkgmgrInfoMetadataNode(
   pkgmgrinfo_metadata_node_x* node =
       reinterpret_cast<pkgmgrinfo_metadata_node_x*>(
           calloc(1, sizeof(pkgmgrinfo_metadata_node_x)));
-  if (!node) {
-    _LOGE("Out of memory");
-    return nullptr;
-  }
   ReadString(parcel, &node->key);
   ReadString(parcel, &node->value);
 

@@ -107,8 +107,8 @@ TEST_F(ParcelTest, AppInfoParcelable) {
   tizen_base::Parcel parcel;
   std::vector<std::shared_ptr<application_x>> origin_applications;
 
-  origin_applications.emplace_back(GetTestApplication("test_appid1"), pkgmgrinfo_basic_free_application);
-  origin_applications.emplace_back(GetTestApplication("test_appid2"), pkgmgrinfo_basic_free_application);
+  origin_applications.emplace_back(GetTestApplication("test_appid1"), std::free);
+  origin_applications.emplace_back(GetTestApplication("test_appid2"), std::free);
   pp::AppInfoParcelable origin_parcelable(0, std::move(origin_applications));
   pp::AppInfoParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);
@@ -122,8 +122,8 @@ TEST_F(ParcelTest, PkgInfoParcelable) {
   tizen_base::Parcel parcel;
   std::vector<std::shared_ptr<package_x>> origin_packages;
 
-  origin_packages.emplace_back(GetTestPackage("test_pkgid1"), pkgmgrinfo_basic_free_package);
-  origin_packages.emplace_back(GetTestPackage("test_pkgid2"), pkgmgrinfo_basic_free_package);
+  origin_packages.emplace_back(GetTestPackage("test_pkgid1"), std::free);
+  origin_packages.emplace_back(GetTestPackage("test_pkgid2"), std::free);
   pp::PkgInfoParcelable origin_parcelable(0, std::move(origin_packages));
   pp::PkgInfoParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);

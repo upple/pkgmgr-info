@@ -156,7 +156,7 @@ int SetDbVersion(const tizen_base::Database& db) {
 
   std::string sql = "PRAGMA user_version=" + version;
   try {
-    db.OneStepExec({ std::move(sql) });
+    db.OneStepExec({ sql });
   } catch (const tizen_base::DbException& e) {
     _LOGE("OneStepExec failed: %s", e.msg());
     return -1;

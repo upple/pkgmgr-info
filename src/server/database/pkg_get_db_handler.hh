@@ -24,7 +24,6 @@
 #include "abstract_db_handler.hh"
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
-#include "pkgmgr_info_handle.hh"
 
 namespace pkgmgr_server {
 namespace database {
@@ -37,14 +36,16 @@ class EXPORT_API PkgGetDBHandler : public AbstractDBHandler {
  public:
   PkgGetDBHandler(uid_t uid, int pid);
   virtual ~PkgGetDBHandler();
-  std::vector<pkgmgr_common::PkgInfoHandle> GetPkgHandle();
+  std::vector<std::shared_ptr<package_x>> GetPkgHandle();
   void SetFilter(pkgmgrinfo_filter_x* filter);
   virtual int Execute();
 
  protected:
-  int GetHandle();
+  int GetHandleFromDB();
+  int GetHandleFromCache();
+  void GetPackageFromCache(uid_t uid, const std::string& package);
   pkgmgrinfo_filter_x* filter_ = nullptr;
-  std::vector<pkgmgr_common::PkgInfoHandle> handle_list_;
+  std::vector<std::shared_ptr<package_x>> handle_list_;
   uid_t uid_;
 };
 

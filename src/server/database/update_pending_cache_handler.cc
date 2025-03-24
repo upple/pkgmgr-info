@@ -18,7 +18,6 @@
 
 #include "cache_flag.hh"
 #include "db_handle_provider.hh"
-#include "shm_manager.hh"
 
 namespace pkgmgr_server {
 namespace database {
@@ -33,7 +32,7 @@ int UpdatePendingCacheHandler::Execute() {
 
   if (!Connect()) {
     auto lock = CacheFlag::GetWriterLock();
-    shared_memory::ShmManager::GetInst(GetUID()).TrimCache();
+    database::DBHandleProvider::GetInst(GetUID()).TrimCache();
     return PMINFO_R_ERROR;
   }
 
@@ -44,11 +43,11 @@ int UpdatePendingCacheHandler::Execute() {
 
   CacheFlag::SetStatus(CacheFlag::Status::PREPARING);
   for (const auto& [db, uid] : conn_list) {
-    auto& shm_manager = shared_memory::ShmManager::GetInst(uid);
+    auto& provider = database::DBHandleProvider::GetInst(uid);
     if (!args_.empty())
-      shm_manager.UpdatePendingPackageInfo(db, uid, GetLocale(), args_);
+      provider.UpdatePendingPackageInfo(db, uid, GetLocale(), args_);
     else
-      shm_manager.UpdateCrashedWriterPackageInfo(db, uid, GetLocale(), pids_);
+      provider.UpdateCrashedWriterPackageInfo(db, uid, GetLocale(), pids_);
   }
 
   CacheFlag::SetStatus(CacheFlag::Status::PREPARED);

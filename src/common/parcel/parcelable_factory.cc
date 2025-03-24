@@ -27,8 +27,6 @@
 #include "pkginfo_parcelable.hh"
 #include "query_parcelable.hh"
 #include "result_parcelable.hh"
-#include "ro_appinfo_parcelable.hh"
-#include "ro_pkginfo_parcelable.hh"
 #include "command_parcelable.hh"
 
 namespace pkgmgr_common {
@@ -87,14 +85,6 @@ std::unique_ptr<AbstractParcelable> ParcelableFactory::CreateParcel(
       break;
     case ParcelableType::CreateDB:
       res = std::make_unique<CreateDBParcelable>();
-      parcel.ReadParcelable(res.get());
-      break;
-    case ParcelableType::ROPkgInfo:
-      res = std::make_unique<ROPkgInfoParcelable>();
-      parcel.ReadParcelable(res.get());
-      break;
-    case ParcelableType::ROAppInfo:
-      res = std::make_unique<ROAppInfoParcelable>();
       parcel.ReadParcelable(res.get());
       break;
     case ParcelableType::Unknown:

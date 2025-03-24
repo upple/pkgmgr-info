@@ -261,7 +261,6 @@ API int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList
 
 	switch (node->prop) {
 	case E_PMINFO_PKGINFO_PROP_PACKAGE_ID:
-		_LOGD("E_PMINFO_PKGINFO_PROP_PACKAGE_ID filter : %s", node->value);
 		snprintf(buf, sizeof(buf), "pi.package=?");
 		break;
 	case E_PMINFO_PKGINFO_PROP_PACKAGE_TYPE:
@@ -332,7 +331,6 @@ API int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList
 			break;
 		}
 	case E_PMINFO_APPINFO_PROP_APP_ID:
-		_LOGD("E_PMINFO_APPINFO_PROP_APP_ID filter : %s", node->value);
 		snprintf(buf, sizeof(buf), "ai.app_id=?");
 		break;
 	case E_PMINFO_APPINFO_PROP_APP_COMPONENT:
@@ -519,17 +517,17 @@ API int _add_label_info_into_list(const char *locale, char *value, GList **label
 	return PMINFO_R_OK;
 }
 
-API int __pkginfo_check_installed_storage(const char *package, const char *installed_storage, const char *external_path)
+API int __pkginfo_check_installed_storage(package_x *pkginfo)
 {
 	char buf[MAX_QUERY_LEN] = {'\0'};
 	int ret;
 
-	retvm_if(package == NULL, PMINFO_R_OK, "pkgid is NULL\n");
-	retvm_if(installed_storage == NULL, PMINFO_R_ERROR,
+	retvm_if(pkginfo->package == NULL, PMINFO_R_OK, "pkgid is NULL\n");
+	retvm_if(pkginfo->installed_storage == NULL, PMINFO_R_ERROR,
 			"installed_storage is NULL\n");
 
-	if (strcmp(installed_storage, "installed_external") == 0) {
-		snprintf(buf, MAX_QUERY_LEN - 1, "%s", external_path);
+	if (strcmp(pkginfo->installed_storage, "installed_external") == 0) {
+		snprintf(buf, MAX_QUERY_LEN - 1, "%s", pkginfo->external_path);
 		ret = access(buf, R_OK);
 		if (ret != 0) {
 			_LOGE("can not access [%s] - %d", buf, ret);
@@ -540,16 +538,16 @@ API int __pkginfo_check_installed_storage(const char *package, const char *insta
 	return PMINFO_R_OK;
 }
 
-API int __appinfo_check_installed_storage(const char *installed_storage, const char *external_path)
+API int __appinfo_check_installed_storage(application_x *appinfo)
 {
-	retvm_if(installed_storage == NULL, PMINFO_R_ERROR,
+	retvm_if(appinfo->installed_storage == NULL, PMINFO_R_ERROR,
 			"installed_storage is NULL\n");
 
-	if (strcmp(installed_storage, "installed_external") == 0) {
-		retvm_if(external_path == NULL, PMINFO_R_ERROR,
+	if (strcmp(appinfo->installed_storage, "installed_external") == 0) {
+		retvm_if(appinfo->external_path == NULL, PMINFO_R_ERROR,
 				"external path is NULL\n");
-		if (access(external_path, R_OK) != 0) {
-			_LOGE("can not access [%s]", external_path);
+		if (access(appinfo->external_path, R_OK) != 0) {
+			_LOGE("can not access [%s]", appinfo->external_path);
 			return PMINFO_R_ERROR;
 		}
 	}

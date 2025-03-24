@@ -29,13 +29,13 @@ extern "C" {
 #endif
 
 int _pkginfo_get_packages(uid_t uid,
-		pkgmgrinfo_filter_x *filter, int flag, void *packages);
+		pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages);
 
 int _pkginfo_get_depends_on(uid_t uid,
 		const char *pkgid, GList **dependencies);
 
 int _appinfo_get_applications(uid_t uid,
-		pkgmgrinfo_filter_x *filter, int flag, void *applications);
+		pkgmgrinfo_filter_x *filter, int flag, GHashTable *packages);
 
 char *_appinfo_get_localed_label(const char *appid, const char *locale,
 		uid_t uid);
@@ -98,7 +98,13 @@ int _parser_update_pending_cache(const char *pkgid);
 
 int _parser_create_and_initialize_db(uid_t uid);
 
-int _is_writer();
+int _write_package_to_parcel(package_x *info, parcel_h parcel);
+
+int _read_package_from_parcel(parcel_h parcel, package_x **info);
+
+int _write_application_to_parcel(application_x *info, parcel_h parcel);
+
+int _read_application_from_parcel(parcel_h parcel, application_x **info);
 
 #ifdef __cplusplus
 }
