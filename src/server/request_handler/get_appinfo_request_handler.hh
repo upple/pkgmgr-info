@@ -6,7 +6,7 @@
 #define SERVER_GET_APPINFO_REQUEST_HANDLER_HH_
 
 #include "abstract_request_handler.hh"
-#include "appinfo_parcelable.hh"
+#include "ro_appinfo_parcelable.hh"
 
 #include <string>
 

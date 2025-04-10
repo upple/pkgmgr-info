@@ -19,7 +19,7 @@
 #include <vector>
 
 #include "cache_flag.hh"
-#include "db_handle_provider.hh"
+#include "shm_manager.hh"
 #include "utils/logging.hh"
 
 #include "pkgmgrinfo_debug.h"
@@ -70,9 +70,10 @@ int PkgSetDBHandler::Execute() {
   if (is_offline_ || ret != PMINFO_R_OK)
     return ret;
 
+
   auto lock = CacheFlag::GetWriterLock();
   if (CacheFlag::GetStatus() == CacheFlag::Status::PREPARED) {
-    DBHandleProvider::GetInst(uid_).RegisterPendingPackageInfo(db,
+    shared_memory::ShmManager::GetInst(uid_).RegisterPendingPackageInfo(db,
         package_, GetPID(), uid_, GetLocale(), write_type_);
   }
 

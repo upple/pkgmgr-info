@@ -189,19 +189,6 @@ typedef enum _pkgmgrinfo_appinfo_disable_type {
 	E_APPINFO_DISABLE_TYPE_APP
 } pkgmgrinfo_appinfo_disable_type;
 
-typedef struct _pkgmgr_pkginfo_x {
-	uid_t uid;
-	package_x *pkg_info;
-	char *locale;
-} pkgmgr_pkginfo_x;
-
-typedef struct _pkgmgr_appinfo_x {
-	const char *package;
-	char *locale;
-	pkgmgrinfo_app_component app_component;
-	application_x *app_info;
-} pkgmgr_appinfo_x;
-
 /*For filter APIs*/
 typedef struct _pkgmgrinfo_filter_x {
 	uid_t uid;
@@ -311,7 +298,7 @@ typedef struct _pkg_plugin_set {
 
 typedef struct _pkgmgrinfo_privilege_x {
 	pkgmgrinfo_privilege_category category;
-	void *priv;
+	const void *priv;
 } pkgmgrinfo_privilege_x;
 
 pkgmgrinfo_pkginfo_filter_prop_str _pminfo_pkginfo_convert_to_prop_str(const char *property);
@@ -322,18 +309,15 @@ pkgmgrinfo_appinfo_filter_prop_str _pminfo_appinfo_convert_to_prop_str(const cha
 pkgmgrinfo_appinfo_filter_prop_int _pminfo_appinfo_convert_to_prop_int(const char *property);
 pkgmgrinfo_appinfo_filter_prop_bool _pminfo_appinfo_convert_to_prop_bool(const char *property);
 
-pkgmgrinfo_pkginfo_filter_prop_range _pminfo_pkginfo_convert_to_prop_range(const char *property);
-
 void _pkgmgrinfo_node_destroy(pkgmgrinfo_node_x *node);
 
-int _check_create_cert_db(void);
 int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList **param);
 int __get_pkg_metadata_filter_condition(gpointer data, char **condition, GList **param);
 int __get_metadata_filter_condition(gpointer data, char **condition, GList **param);
 int _add_icon_info_into_list(const char *locale, char *value, GList **icon);
 int _add_label_info_into_list(const char *locale, char *value, GList **label);
-int __pkginfo_check_installed_storage(package_x *pkginfo);
-int __appinfo_check_installed_storage(application_x *appinfo);
+int __pkginfo_check_installed_storage(const char *package, const char *installed_storage, const char *external_path);
+int __appinfo_check_installed_storage(const char *installed_storage, const char *external_path);
 char *__get_type_from_path(const char *pkg_path);
 pkg_plugin_set *__load_library(const char *pkg_type);
 void __unload_library(const char *pkg_type);

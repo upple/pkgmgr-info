@@ -20,6 +20,7 @@
 
 #include "appinfo_parcelable.hh"
 
+#include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
@@ -256,6 +257,10 @@ void PkgInfoParcelable::ReadIcon(tizen_base::Parcel* parcel, GList** list) {
 
   for (int i = 0; i < size; ++i) {
     icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
+    if (!icon) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &icon->text);
     ReadString(parcel, &icon->lang);
     ReadString(parcel, &icon->section);
@@ -273,6 +278,10 @@ void PkgInfoParcelable::ReadLabel(tizen_base::Parcel* parcel, GList** list) {
 
   for (int i = 0; i < size; ++i) {
     label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
+    if (!label) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &label->lang);
     ReadString(parcel, &label->name);
     ReadString(parcel, &label->text);
@@ -288,6 +297,10 @@ void PkgInfoParcelable::ReadAuthor(tizen_base::Parcel* parcel, GList** list) {
   for (int i = 0; i < size; ++i) {
     author_x* author = reinterpret_cast<author_x*>(
         calloc(1, sizeof(author_x)));
+    if (!author) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &author->email);
     ReadString(parcel, &author->href);
     ReadString(parcel, &author->text);
@@ -305,6 +318,10 @@ void PkgInfoParcelable::ReadDescription(
   for (int i = 0; i < size; ++i) {
     description_x* description =
         reinterpret_cast<description_x*>(calloc(1, sizeof(description_x)));
+    if (!description) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &description->name);
     ReadString(parcel, &description->text);
     ReadString(parcel, &description->lang);
@@ -325,6 +342,10 @@ void PkgInfoParcelable::ReadPrivileges(
   for (int i = 0; i < size; ++i) {
     privilege_x* privilege =
         reinterpret_cast<privilege_x*>(calloc(1, sizeof(privilege_x)));
+    if (!privilege) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &privilege->type);
     ReadString(parcel, &privilege->value);
 
@@ -341,6 +362,10 @@ void PkgInfoParcelable::ReadAppdefinedPrivileges(
     appdefined_privilege_x* appdefined_privilege =
         reinterpret_cast<appdefined_privilege_x*>(
             calloc(1, sizeof(appdefined_privilege_x)));
+    if (!appdefined_privilege) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &appdefined_privilege->type);
     ReadString(parcel, &appdefined_privilege->value);
     ReadString(parcel, &appdefined_privilege->license);
@@ -358,6 +383,10 @@ void PkgInfoParcelable::ReadProvidesAppdefinedPrivileges(
     appdefined_privilege_x* appdefined_privilege =
         reinterpret_cast<appdefined_privilege_x*>(
             calloc(1, sizeof(appdefined_privilege_x)));
+    if (!appdefined_privilege) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &appdefined_privilege->type);
     ReadString(parcel, &appdefined_privilege->value);
     ReadString(parcel, &appdefined_privilege->license);
@@ -402,6 +431,10 @@ void PkgInfoParcelable::ReadDependencies(
   for (int i = 0; i < size; ++i) {
     dependency_x* dependendy =
         reinterpret_cast<dependency_x*>(calloc(1, sizeof(dependency_x)));
+    if (!dependendy) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &dependendy->depends_on);
     ReadString(parcel, &dependendy->type);
     ReadString(parcel, &dependendy->required_version);
@@ -417,6 +450,10 @@ void PkgInfoParcelable::ReadPlugin(tizen_base::Parcel* parcel, GList** list) {
   for (int i = 0; i < size; ++i) {
     plugin_x* plugin = reinterpret_cast<plugin_x*>(
         calloc(1, sizeof(plugin_x)));
+    if (!plugin) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &plugin->pkgid);
     ReadString(parcel, &plugin->appid);
     ReadString(parcel, &plugin->plugin_type);
@@ -435,6 +472,10 @@ void PkgInfoParcelable::ReadResAllowedPackages(tizen_base::Parcel* parcel,
     res_allowed_package_x* res_allowed_package =
         reinterpret_cast<res_allowed_package_x*>(
             calloc(1, sizeof(res_allowed_package_x)));
+    if (!res_allowed_package) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &res_allowed_package->allowed_package);
 
     int priv_len;
@@ -458,6 +499,10 @@ void PkgInfoParcelable::ReadMetadata(tizen_base::Parcel* parcel, GList** list) {
   for (int i = 0; i < size; ++i) {
     metadata_x* metadata =
         reinterpret_cast<metadata_x*>(calloc(1, sizeof(metadata_x)));
+    if (!metadata) {
+      _LOGE("Out of memory");
+      return;
+    }
     ReadString(parcel, &metadata->key);
     ReadString(parcel, &metadata->value);
 
@@ -468,6 +513,10 @@ void PkgInfoParcelable::ReadMetadata(tizen_base::Parcel* parcel, GList** list) {
 package_x* PkgInfoParcelable::ReadPackage(tizen_base::Parcel* parcel) {
   package_x* package =
       reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
+  if (!package) {
+    _LOGE("Out of memory");
+    return nullptr;
+  }
 
   ReadString(parcel, &package->for_all_users);
   ReadString(parcel, &package->package);
@@ -527,14 +576,14 @@ PkgInfoParcelable::PkgInfoParcelable()
     write_type_(PkgWriteType::None), auto_release_(true) {}
 
 PkgInfoParcelable::PkgInfoParcelable(
-    uid_t uid, std::vector<std::shared_ptr<package_x>>&& pkg_list,
+    uid_t uid, std::vector<std::shared_ptr<package_x>> pkg_list,
     PkgWriteType write_type, bool auto_release)
     : AbstractParcelable(uid, ParcelableType::PkgInfo),
     pkg_list_(std::move(pkg_list)), write_type_(write_type),
     auto_release_(auto_release) {}
 
 PkgInfoParcelable::PkgInfoParcelable(
-    int ret, std::vector<std::shared_ptr<package_x>>&& pkg_list,
+    int ret, std::vector<std::shared_ptr<package_x>> pkg_list,
     bool auto_release)
     : AbstractParcelable(0, ParcelableType::PkgInfo, ret),
     pkg_list_(std::move(pkg_list)), write_type_(PkgWriteType::None),

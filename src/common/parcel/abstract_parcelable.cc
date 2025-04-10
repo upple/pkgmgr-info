@@ -52,6 +52,30 @@ bool AbstractParcelable::ReadInt(tizen_base::Parcel* parcel, int* val) {
   return parcel->ReadInt32(val);
 }
 
+bool AbstractParcelable::ReadBuffer(tizen_base::Parcel* parcel,
+    void** buf, uint32_t* size) {
+  uint32_t buf_size;
+  if (parcel->ReadUInt32(&buf_size) != TIZEN_ERROR_NONE)
+    return false;
+
+  if (buf_size == 0)
+    return false;
+
+  void* ptr = malloc(buf_size);
+  if (ptr == nullptr)
+    return false;
+
+  if (parcel->Read(ptr, buf_size) != TIZEN_ERROR_NONE) {
+    free(ptr);
+    return false;
+  }
+
+  *buf = ptr;
+  *size = buf_size;
+
+  return true;
+}
+
 bool AbstractParcelable::ReadString(tizen_base::Parcel* parcel, char** val) {
   bool is_null;
   if (parcel->ReadBool(&is_null) != TIZEN_ERROR_NONE)
@@ -80,6 +104,12 @@ std::optional<std::string> AbstractParcelable::ReadString(
 
 void AbstractParcelable::WriteInt(tizen_base::Parcel* parcel, int i) const {
   parcel->WriteInt32(i);
+}
+
+void AbstractParcelable::WriteBuffer(tizen_base::Parcel* parcel,
+    const void* buf, uint32_t size) const {
+  parcel->WriteUInt32(size);
+  parcel->Write(buf, size);
 }
 
 void AbstractParcelable::WriteString(tizen_base::Parcel* parcel,

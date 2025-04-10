@@ -1,4 +1,4 @@
-CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
+CMAKE_MINIMUM_REQUIRED(VERSION 2.8.12)
 
 PROJECT(pkgmgr-info)
 
@@ -19,11 +19,13 @@ INCLUDE_DIRECTORIES(
   ${CMAKE_SOURCE_DIR}/src/common
   ${CMAKE_SOURCE_DIR}/src/common/socket
   ${CMAKE_SOURCE_DIR}/src/common/parcel
+  ${CMAKE_SOURCE_DIR}/src/common/shared_memory
+  ${CMAKE_SOURCE_DIR}/src/common/filter_checker
   ${CMAKE_SOURCE_DIR}/src/server
   ${CMAKE_SOURCE_DIR}/src/server/cynara_checker
-  ${CMAKE_SOURCE_DIR}/src/server/filter_checker
   ${CMAKE_SOURCE_DIR}/src/server/database
   ${CMAKE_SOURCE_DIR}/src/server/request_handler
+  ${CMAKE_SOURCE_DIR}/src/server/shared_memory
 )
 
 ### Required packages

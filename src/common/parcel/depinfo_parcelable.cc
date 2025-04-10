@@ -17,6 +17,7 @@
 
 #include <vector>
 
+#include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
@@ -89,6 +90,10 @@ void DepInfoParcelable::WriteDependency(tizen_base::Parcel* parcel,
 dependency_x* DepInfoParcelable::ReadDependency(tizen_base::Parcel* parcel) {
   dependency_x* dep =
       reinterpret_cast<dependency_x*>(calloc(1, sizeof(dependency_x)));
+  if (!dep) {
+    _LOGE("Out of memory");
+    return nullptr;
+  }
   ReadString(parcel, &dep->pkgid);
   ReadString(parcel, &dep->depends_on);
   ReadString(parcel, &dep->type);

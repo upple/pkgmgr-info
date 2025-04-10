@@ -28,6 +28,7 @@
 #include "request_handler_factory.hh"
 #include "server/database/db_handle_provider.hh"
 #include "server/database/update_pending_cache_handler.hh"
+#include "server/shared_memory/shm_manager.hh"
 #include "utils/logging.hh"
 
 #include "pkgmgrinfo_debug.h"
@@ -185,7 +186,7 @@ gboolean WorkerThread::TrimMemory(void* data) {
   }
 
   auto crashed_writer_pids =
-      database::DBHandleProvider::CrashedWriteRequestPIDs();
+      shared_memory::ShmManager::CrashedWriteRequestPIDs();
   if (!crashed_writer_pids.empty()) {
     database::UpdatePendingCacheHandler db(getuid(), std::move(crashed_writer_pids), {});
     db.SetLocale(h->locale_.GetObject());

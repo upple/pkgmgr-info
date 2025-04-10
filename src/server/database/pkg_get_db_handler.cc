@@ -26,15 +26,6 @@
 #include "pkgmgrinfo_internal.h"
 #include "utils/logging.hh"
 
-namespace {
-
-uid_t GetGlobalUID() {
-  const static uid_t globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
-  return globaluser_uid;
-}
-
-}  // namespace
-
 namespace pkgmgr_server {
 namespace database {
 
@@ -43,7 +34,7 @@ PkgGetDBHandler::PkgGetDBHandler(uid_t uid, int pid)
 
 PkgGetDBHandler::~PkgGetDBHandler() {}
 
-std::vector<std::shared_ptr<package_x>> PkgGetDBHandler::GetPkgHandle() {
+std::vector<pkgmgr_common::PkgInfoHandle> PkgGetDBHandler::GetPkgHandle() {
   return std::move(handle_list_);
 }
 
@@ -51,7 +42,7 @@ void PkgGetDBHandler::SetFilter(pkgmgrinfo_filter_x* filter) {
   filter_ = filter;
 }
 
-int PkgGetDBHandler::GetHandleFromDB() {
+int PkgGetDBHandler::GetHandle() {
   if (!Connect()) {
     LOG(ERROR) << "Failed to connect database";
     return PMINFO_R_ERROR;
@@ -59,7 +50,7 @@ int PkgGetDBHandler::GetHandleFromDB() {
 
   const auto& conn_list = GetConnection();
   int ret = PMINFO_R_OK;
-  std::map<std::string, std::shared_ptr<package_x>> pkgs;
+  std::vector<pkgmgr_common::PkgInfoHandle> pkgs;
   for (const auto& [db, uid] : conn_list) {
     ret = internal::GetPkgInfo(db, filter_, uid, GetLocale(), pkgs);
     if (ret == PMINFO_R_ERROR) {
@@ -71,40 +62,7 @@ int PkgGetDBHandler::GetHandleFromDB() {
   if (pkgs.empty())
     return PMINFO_R_ENOENT;
 
-  for (auto& [key, val] : pkgs)
-    handle_list_.push_back(std::move(val));
-
-  return PMINFO_R_OK;
-}
-
-void PkgGetDBHandler::GetPackageFromCache(uid_t uid,
-    const std::string& package) {
-  std::vector<std::shared_ptr<package_x>> pkg_list =
-      DBHandleProvider::GetInst(uid).GetPackages(GetPID(), filter_, package);
-
-  handle_list_.reserve(pkg_list.size() + handle_list_.size());
-  std::move(std::begin(pkg_list), std::end(pkg_list),
-            std::back_inserter(handle_list_));
-}
-
-int PkgGetDBHandler::GetHandleFromCache() {
-  std::string package;
-
-  for (auto* it = filter_->list; it != nullptr; it = g_slist_next(it)) {
-    auto node = reinterpret_cast<pkgmgrinfo_node_x*>(it->data);
-    if (node->prop == E_PMINFO_PKGINFO_PROP_PACKAGE_ID) {
-      package = node->value;
-      break;
-    }
-  }
-
-  if (uid_ > REGULAR_USER)
-    GetPackageFromCache(uid_, package);
-
-  GetPackageFromCache(GetGlobalUID(), package);
-
-  if (handle_list_.empty())
-    return PMINFO_R_ENOENT;
+  handle_list_ = std::move(pkgs);
 
   return PMINFO_R_OK;
 }
@@ -114,18 +72,7 @@ int PkgGetDBHandler::Execute() {
   SetOpType(pkgmgr_common::DBOperationType::OPERATION_TYPE_READ);
   SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB);
 
-  if (DBHandleProvider::IsWriter(GetPID()))
-    return GetHandleFromDB();
-
-  if (uid_ <= GetDefaultUser() &&
-      CacheFlag::GetStatus() == CacheFlag::Status::PREPARED) {
-    auto cache_lock = CacheFlag::GetReaderLock();
-    if (cache_lock.try_lock() &&
-        CacheFlag::GetStatus() == CacheFlag::Status::PREPARED)
-      return GetHandleFromCache();
-  }
-
-  return GetHandleFromDB();
+  return GetHandle();
 }
 
 }  // namespace database

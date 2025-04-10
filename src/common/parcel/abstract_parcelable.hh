@@ -26,7 +26,9 @@ enum ParcelableType {
   Query,
   Result,
   Command,
-  CreateDB
+  CreateDB,
+  ROPkgInfo,
+  ROAppInfo
 };
 
 class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
@@ -47,10 +49,12 @@ class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
   bool ReadString(tizen_base::Parcel* parcel, char** val);
   std::optional<std::string> ReadString(tizen_base::Parcel* parcel);
   bool ReadInt(tizen_base::Parcel* parcel, int* val);
+  bool ReadBuffer(tizen_base::Parcel* parcel, void** buf, uint32_t* size);
   void WriteString(tizen_base::Parcel* parcel, const char* str) const;
   void WriteString(tizen_base::Parcel* parcel,
       const std::optional<std::string>& str) const;
   void WriteInt(tizen_base::Parcel* parcel, int i) const;
+  void WriteBuffer(tizen_base::Parcel* parcel, const void* buf, uint32_t size) const;
 
  private:
   uid_t uid_;

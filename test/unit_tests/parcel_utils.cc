@@ -19,6 +19,8 @@
 #include <iostream>
 
 #include "pkgmgrinfo_basic.h"
+#include "pkgmgr_info_handle.hh"
+#include "pkgmgr-info.h"
 
 bool IS_STR_EQ(const char* a, const char* b) {
   if (a == nullptr && b == nullptr)
@@ -44,142 +46,162 @@ bool IS_STR_EQ(const char* a, const char* b) {
     }                                                                        \
 } while (0);
 
-application_x* GetTestApplication(std::string appid) {
-  application_x* application;
-  application =
-      reinterpret_cast<application_x*>(calloc(1, sizeof(application_x)));
+#define STRDUP_IF_NOT_NULL(x) x ? strdup(x) : nullptr
 
-  application->appid = strdup(appid.c_str());
-  application->exec = strdup("test_exec");
-  application->nodisplay = strdup("test_nodisplay");
-  application->multiple = strdup("test_multiple");
-  application->taskmanage = strdup("test_taskmanage");
-  application->type = strdup("test_type");
-  application->hwacceleration = strdup("test_hwacceleration");
-  application->screenreader = strdup("test_screenreader");
-  application->mainapp = strdup("test_mainapp");
-  application->package = strdup("test_package");
-  application->recentimage = strdup("test_recentimage");
-  application->launchcondition = strdup("test_launchcondition");
-  application->indicatordisplay = strdup("test_indicatordisplay");
-  application->portraitimg = strdup("test_portraitimg");
-  application->landscapeimg = strdup("test_landscapeimg");
-  application->guestmode_visibility = strdup("test_guestmode_visibility");
-  application->component = strdup("test_component");
-  application->permission_type = strdup("test_permission_type");
-  application->component_type = strdup("test_component");
-  application->preload = strdup("test_preload");
-  application->submode = strdup("test_submode");
-  application->submode_mainid = strdup("test_submode_mainid");
-  application->process_pool = strdup("test_process_pool");
-  application->installed_storage = strdup("test_installed_storage");
-  application->autorestart = strdup("test_autorestart");
-  application->onboot = strdup("test_onboot");
-  application->support_disable = strdup("test_support_disable");
-  application->ui_gadget = strdup("test_ui_gadget");
-  application->launch_mode = strdup("test_launch_mode");
-  application->support_ambient = strdup("test_support_ambient");
-  application->setup_appid = strdup("test_setup_appid");
-  application->package_type = strdup("test_type");
-  application->tep_name = strdup("test_tep_name");
-  application->zip_mount_file = strdup("test_zip_mount_file");
-  application->root_path = strdup("test_root_path");
-  application->api_version = strdup("test_api_version");
-  application->for_all_users = strdup("false");
-  application->is_disabled = strdup("false");
-  application->splash_screen_display = strdup("test_splash_screen_display");
-  application->external_path = strdup("test_external_path");
-  application->package_system = strdup("test_system");
-  application->removable = strdup("test_removable");
-  application->package_installed_time = strdup("test_installed_time");
-  application->support_mode = strdup("test_support_mode");
+application_x* GetTestApplication(std::string appid) {
+  application_x* application =
+      reinterpret_cast<application_x*>(calloc(1, sizeof(application_x)));
+  if (!application)
+    return nullptr;
+  std::unique_ptr<application_x,
+      decltype(pkgmgrinfo_basic_free_application)*> application_auto(
+          application, pkgmgrinfo_basic_free_application);
+
+  application->appid = STRDUP_IF_NOT_NULL(appid.c_str());
+  application->exec = STRDUP_IF_NOT_NULL("test_exec");
+  application->nodisplay = STRDUP_IF_NOT_NULL("test_nodisplay");
+  application->multiple = STRDUP_IF_NOT_NULL("test_multiple");
+  application->taskmanage = STRDUP_IF_NOT_NULL("test_taskmanage");
+  application->type = STRDUP_IF_NOT_NULL("test_type");
+  application->hwacceleration = STRDUP_IF_NOT_NULL("test_hwacceleration");
+  application->screenreader = STRDUP_IF_NOT_NULL("test_screenreader");
+  application->mainapp = STRDUP_IF_NOT_NULL("test_mainapp");
+  application->package = STRDUP_IF_NOT_NULL("test_package");
+  application->recentimage = STRDUP_IF_NOT_NULL("test_recentimage");
+  application->launchcondition = STRDUP_IF_NOT_NULL("test_launchcondition");
+  application->indicatordisplay = STRDUP_IF_NOT_NULL("test_indicatordisplay");
+  application->portraitimg = STRDUP_IF_NOT_NULL("test_portraitimg");
+  application->landscapeimg = STRDUP_IF_NOT_NULL("test_landscapeimg");
+  application->guestmode_visibility = STRDUP_IF_NOT_NULL("test_guestmode_visibility");
+  application->component = STRDUP_IF_NOT_NULL("test_component");
+  application->permission_type = STRDUP_IF_NOT_NULL("test_permission_type");
+  application->component_type = STRDUP_IF_NOT_NULL("test_component");
+  application->preload = STRDUP_IF_NOT_NULL("test_preload");
+  application->submode = STRDUP_IF_NOT_NULL("test_submode");
+  application->submode_mainid = STRDUP_IF_NOT_NULL("test_submode_mainid");
+  application->process_pool = STRDUP_IF_NOT_NULL("test_process_pool");
+  application->installed_storage = STRDUP_IF_NOT_NULL("test_installed_storage");
+  application->autorestart = STRDUP_IF_NOT_NULL("test_autorestart");
+  application->onboot = STRDUP_IF_NOT_NULL("test_onboot");
+  application->support_disable = STRDUP_IF_NOT_NULL("test_support_disable");
+  application->ui_gadget = STRDUP_IF_NOT_NULL("test_ui_gadget");
+  application->launch_mode = STRDUP_IF_NOT_NULL("test_launch_mode");
+  application->support_ambient = STRDUP_IF_NOT_NULL("test_support_ambient");
+  application->setup_appid = STRDUP_IF_NOT_NULL("test_setup_appid");
+  application->package_type = STRDUP_IF_NOT_NULL("test_type");
+  application->tep_name = STRDUP_IF_NOT_NULL("test_tep_name");
+  application->zip_mount_file = STRDUP_IF_NOT_NULL("test_zip_mount_file");
+  application->root_path = STRDUP_IF_NOT_NULL("test_root_path");
+  application->api_version = STRDUP_IF_NOT_NULL("test_api_version");
+  application->for_all_users = STRDUP_IF_NOT_NULL("false");
+  application->is_disabled = STRDUP_IF_NOT_NULL("false");
+  application->splash_screen_display = STRDUP_IF_NOT_NULL("test_splash_screen_display");
+  application->external_path = STRDUP_IF_NOT_NULL("test_external_path");
+  application->package_system = STRDUP_IF_NOT_NULL("test_system");
+  application->removable = STRDUP_IF_NOT_NULL("test_removable");
+  application->package_installed_time = STRDUP_IF_NOT_NULL("test_installed_time");
+  application->support_mode = STRDUP_IF_NOT_NULL("test_support_mode");
 
   label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
-  label->lang = strdup("test_lang");
-  label->name = strdup("test_name");
-  label->text = strdup("test_text");
+  if (!label)
+    return nullptr;
+  label->lang = STRDUP_IF_NOT_NULL("test_lang");
+  label->name = STRDUP_IF_NOT_NULL("test_name");
+  label->text = STRDUP_IF_NOT_NULL("test_text");
   application->label = g_list_append(application->label, label);
 
   icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
-  icon->text = strdup("test_text");
-  icon->lang = strdup("test_lang");
-  icon->section = strdup("test_section");
-  icon->size = strdup("test_size");
-  icon->resolution = strdup("test_resolution");
-  icon->dpi = strdup("ldpi");
+  if (!icon)
+    return nullptr;
+  icon->text = STRDUP_IF_NOT_NULL("test_text");
+  icon->lang = STRDUP_IF_NOT_NULL("test_lang");
+  icon->section = STRDUP_IF_NOT_NULL("test_section");
+  icon->size = STRDUP_IF_NOT_NULL("test_size");
+  icon->resolution = STRDUP_IF_NOT_NULL("test_resolution");
+  icon->dpi = STRDUP_IF_NOT_NULL("ldpi");
   application->icon = g_list_append(application->icon, icon);
 
   application->category =
-      g_list_append(application->category, strdup("test_category"));
+      g_list_append(application->category, STRDUP_IF_NOT_NULL("test_category"));
 
   metadata_x* metadata =
       reinterpret_cast<metadata_x*>(calloc(1, sizeof(metadata_x)));
-  metadata->key = strdup("test_key");
-  metadata->value = strdup("test_value");
+  if (!metadata)
+    return nullptr;
+  metadata->key = STRDUP_IF_NOT_NULL("test_key");
+  metadata->value = STRDUP_IF_NOT_NULL("test_value");
   application->metadata = g_list_append(application->metadata, metadata);
 
   datacontrol_x* datacontrol =
       reinterpret_cast<datacontrol_x*>(calloc(1, sizeof(datacontrol_x)));
-  datacontrol->providerid = strdup(appid.c_str());
-  datacontrol->access = strdup("test_access");
-  datacontrol->type = strdup("test_type");
-  datacontrol->trusted = strdup("test_trusted");
+  if (!datacontrol)
+    return nullptr;
+  datacontrol->providerid = STRDUP_IF_NOT_NULL(appid.c_str());
+  datacontrol->access = STRDUP_IF_NOT_NULL("test_access");
+  datacontrol->type = STRDUP_IF_NOT_NULL("test_type");
+  datacontrol->trusted = STRDUP_IF_NOT_NULL("test_trusted");
   datacontrol->privileges = g_list_append(datacontrol->privileges,
-      strdup("test_datacontrol_privilege"));
+      STRDUP_IF_NOT_NULL("test_datacontrol_privilege"));
   application->datacontrol =
       g_list_append(application->datacontrol, datacontrol);
 
   application->background_category = g_list_prepend(
-      application->background_category, strdup("enable"));
+      application->background_category, STRDUP_IF_NOT_NULL("enable"));
   application->background_category = g_list_prepend(
-      application->background_category, strdup("media"));
+      application->background_category, STRDUP_IF_NOT_NULL("media"));
   application->background_category = g_list_prepend(
-      application->background_category, strdup("download"));
+      application->background_category, STRDUP_IF_NOT_NULL("download"));
   application->background_category = g_list_prepend(
-      application->background_category, strdup("background-network"));
+      application->background_category, STRDUP_IF_NOT_NULL("background-network"));
   application->background_category = g_list_prepend(
-      application->background_category, strdup("location"));
+      application->background_category, STRDUP_IF_NOT_NULL("location"));
   application->background_category = g_list_prepend(
-      application->background_category, strdup("sensor"));
+      application->background_category, STRDUP_IF_NOT_NULL("sensor"));
   application->background_category = g_list_prepend(
-      application->background_category, strdup("iot-communication"));
+      application->background_category, STRDUP_IF_NOT_NULL("iot-communication"));
   application->background_category = g_list_prepend(
-      application->background_category, strdup("system"));
+      application->background_category, STRDUP_IF_NOT_NULL("system"));
 
   appcontrol_x* appcontrol =
       reinterpret_cast<appcontrol_x*>(calloc(1, sizeof(appcontrol_x)));
-  appcontrol->operation = strdup("test_operation");
-  appcontrol->uri = strdup("test_uri");
-  appcontrol->mime = strdup("test_mime");
-  appcontrol->visibility = strdup("test_visibility");
-  appcontrol->id = strdup("test_id");
+  if (!appcontrol)
+    return nullptr;
+  appcontrol->operation = STRDUP_IF_NOT_NULL("test_operation");
+  appcontrol->uri = STRDUP_IF_NOT_NULL("test_uri");
+  appcontrol->mime = STRDUP_IF_NOT_NULL("test_mime");
+  appcontrol->visibility = STRDUP_IF_NOT_NULL("test_visibility");
+  appcontrol->id = STRDUP_IF_NOT_NULL("test_id");
   appcontrol->privileges = g_list_append(
-      appcontrol->privileges, strdup("test_appcontrol_privilege"));
+      appcontrol->privileges, STRDUP_IF_NOT_NULL("test_appcontrol_privilege"));
   application->appcontrol = g_list_append(application->appcontrol, appcontrol);
 
   splashscreen_x* splashscreen =
       reinterpret_cast<splashscreen_x*>(calloc(1, sizeof(splashscreen_x)));
-  splashscreen->src = strdup("test_src");
-  splashscreen->type = strdup("ttest_type");
-  splashscreen->dpi = strdup("ldpi");
-  splashscreen->orientation = strdup("portrait");
+  if (!splashscreen)
+    return nullptr;
+  splashscreen->src = STRDUP_IF_NOT_NULL("test_src");
+  splashscreen->type = STRDUP_IF_NOT_NULL("ttest_type");
+  splashscreen->dpi = STRDUP_IF_NOT_NULL("ldpi");
+  splashscreen->orientation = STRDUP_IF_NOT_NULL("portrait");
   splashscreen->indicatordisplay =
-      strdup("indicatordisptest_indicatordisplay");
-  splashscreen->operation = strdup("operattest_operation");
-  splashscreen->color_depth = strdup("color_detest_color_depth");
+      STRDUP_IF_NOT_NULL("indicatordisptest_indicatordisplay");
+  splashscreen->operation = STRDUP_IF_NOT_NULL("operattest_operation");
+  splashscreen->color_depth = STRDUP_IF_NOT_NULL("color_detest_color_depth");
   application->splashscreens =
       g_list_append(application->splashscreens, splashscreen);
 
   res_control_x* res_control =
       reinterpret_cast<res_control_x*>(calloc(1, sizeof(res_control_x)));
-  res_control->res_type = strdup("test_res_type");
-  res_control->min_res_version = strdup("1.0.0");
-  res_control->max_res_version = strdup("2.0.0");
-  res_control->auto_close = strdup("true");
+  if (!res_control)
+    return nullptr;
+  res_control->res_type = STRDUP_IF_NOT_NULL("test_res_type");
+  res_control->min_res_version = STRDUP_IF_NOT_NULL("1.0.0");
+  res_control->max_res_version = STRDUP_IF_NOT_NULL("2.0.0");
+  res_control->auto_close = STRDUP_IF_NOT_NULL("true");
   application->res_control =
       g_list_append(application->res_control, res_control);
 
-  return application;
+  return application_auto.release();
 }
 
 bool IsEqualApplicationExtraInfo(application_x* applicationA,
@@ -402,11 +424,185 @@ bool IsEqualApplicationsStructure(
   return true;
 }
 
+application_x* AppInfoHandleToApplicationX(const pkgmgr_common::AppInfoHandle& handle) {
+  application_x* application;
+  application =
+      reinterpret_cast<application_x*>(calloc(1, sizeof(application_x)));
+  if (!application)
+    return nullptr;
+  std::unique_ptr<application_x,
+      decltype(pkgmgrinfo_basic_free_application)*> application_auto(
+          application, pkgmgrinfo_basic_free_application);
+
+  application->appid = STRDUP_IF_NOT_NULL(handle.GetAppId());
+  application->exec = STRDUP_IF_NOT_NULL(handle.GetExec());
+  application->nodisplay = STRDUP_IF_NOT_NULL(handle.GetNodisplay());
+  application->multiple = STRDUP_IF_NOT_NULL(handle.GetMultiple());
+  application->taskmanage = STRDUP_IF_NOT_NULL(handle.GetTaskManage());
+  application->type = STRDUP_IF_NOT_NULL(handle.GetType());
+  application->hwacceleration = STRDUP_IF_NOT_NULL(handle.GetHwAcceleration());
+  application->screenreader = STRDUP_IF_NOT_NULL(handle.GetScreenReader());
+  application->mainapp = STRDUP_IF_NOT_NULL(handle.GetMainApp());
+  application->package = STRDUP_IF_NOT_NULL(handle.GetPackage());
+  application->recentimage = STRDUP_IF_NOT_NULL(handle.GetRecentimage());
+  application->launchcondition = STRDUP_IF_NOT_NULL(handle.GetLaunchCondition());
+  application->indicatordisplay = STRDUP_IF_NOT_NULL(handle.GetIndicatorDisplay());
+  application->portraitimg = STRDUP_IF_NOT_NULL(handle.GetPortraitImg());
+  application->landscapeimg = STRDUP_IF_NOT_NULL(handle.GetLandscapeImg());
+  application->guestmode_visibility = STRDUP_IF_NOT_NULL(handle.GetGuestModeVisibility());
+  application->component = STRDUP_IF_NOT_NULL(handle.GetComponent());
+  application->permission_type = STRDUP_IF_NOT_NULL(handle.GetPermissionType());
+  application->component_type = STRDUP_IF_NOT_NULL(handle.GetComponentType());
+  application->preload = STRDUP_IF_NOT_NULL(handle.GetPreload());
+  application->submode = STRDUP_IF_NOT_NULL(handle.GetSubmode());
+  application->submode_mainid = STRDUP_IF_NOT_NULL(handle.GetSubmodeMainId());
+  application->process_pool = STRDUP_IF_NOT_NULL(handle.GetProcessPool());
+  application->installed_storage = STRDUP_IF_NOT_NULL(handle.GetInstalledStorage());
+  application->autorestart = STRDUP_IF_NOT_NULL(handle.GetAutoRestart());
+  application->onboot = STRDUP_IF_NOT_NULL(handle.GetOnboot());
+  application->support_disable = STRDUP_IF_NOT_NULL(handle.GetSupportDisable());
+  application->ui_gadget = STRDUP_IF_NOT_NULL(handle.GetUiGadget());
+  application->launch_mode = STRDUP_IF_NOT_NULL(handle.GetLaunchMode());
+  application->support_ambient = STRDUP_IF_NOT_NULL(handle.GetSupportAmbient());
+  application->setup_appid = STRDUP_IF_NOT_NULL(handle.GetSetupAppId());
+  application->package_type = STRDUP_IF_NOT_NULL(handle.GetPackageType());
+  application->tep_name = STRDUP_IF_NOT_NULL(handle.GetTepName());
+  application->zip_mount_file = STRDUP_IF_NOT_NULL(handle.GetZipMountFile());
+  application->root_path = STRDUP_IF_NOT_NULL(handle.GetRootPath());
+  application->api_version = STRDUP_IF_NOT_NULL(handle.GetApiVersion());
+  application->for_all_users = STRDUP_IF_NOT_NULL(handle.GetForAllUsers());
+  application->is_disabled = STRDUP_IF_NOT_NULL(handle.GetIsDisabled());
+  application->splash_screen_display = STRDUP_IF_NOT_NULL(handle.GetSplashScreenDisplay());
+  application->external_path = STRDUP_IF_NOT_NULL(handle.GetExternalPath());
+  application->package_system = STRDUP_IF_NOT_NULL(handle.GetPackageSystem());
+  application->removable = STRDUP_IF_NOT_NULL(handle.GetRemovable());
+  application->package_installed_time = STRDUP_IF_NOT_NULL(handle.GetPackageInstalledTime());
+  application->support_mode = STRDUP_IF_NOT_NULL(handle.GetSupportMode());
+
+  for (auto item : handle.GetLabel()) {
+    label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
+    if (!label)
+      return nullptr;
+    label->lang = STRDUP_IF_NOT_NULL(item.Lang());
+    label->name = STRDUP_IF_NOT_NULL(item.Name());
+    label->text = STRDUP_IF_NOT_NULL(item.Text());
+    application->label = g_list_append(application->label, label);
+  }
+
+  for (auto item : handle.GetIcon()) {
+    icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
+    if (!icon)
+      return nullptr;
+    icon->text = STRDUP_IF_NOT_NULL(item.Text());
+    icon->lang = STRDUP_IF_NOT_NULL(item.Lang());
+    icon->section = STRDUP_IF_NOT_NULL(item.Section());
+    icon->size = STRDUP_IF_NOT_NULL(item.Size());
+    icon->resolution = STRDUP_IF_NOT_NULL(item.Resolution());
+    icon->dpi = STRDUP_IF_NOT_NULL(item.Dpi());
+    application->icon = g_list_append(application->icon, icon);
+  }
+
+  for (auto item : handle.GetCategory()) {
+    application->category =
+        g_list_append(application->category, STRDUP_IF_NOT_NULL(item));
+  }
+
+  for (auto item : handle.GetMetadata()) {
+    metadata_x* metadata =
+        reinterpret_cast<metadata_x*>(calloc(1, sizeof(metadata_x)));
+    if (!metadata)
+      return nullptr;
+    metadata->key = STRDUP_IF_NOT_NULL(item.Key());
+    metadata->value = STRDUP_IF_NOT_NULL(item.Value());
+    application->metadata = g_list_append(application->metadata, metadata);
+  }
+
+  datacontrol_x* datacontrol =
+      reinterpret_cast<datacontrol_x*>(calloc(1, sizeof(datacontrol_x)));
+    if (!datacontrol)
+      return nullptr;
+  datacontrol->providerid = STRDUP_IF_NOT_NULL(handle.GetAppId());
+  datacontrol->access = STRDUP_IF_NOT_NULL("test_access");
+  datacontrol->type = STRDUP_IF_NOT_NULL("test_type");
+  datacontrol->trusted = STRDUP_IF_NOT_NULL("test_trusted");
+  datacontrol->privileges = g_list_append(datacontrol->privileges,
+      STRDUP_IF_NOT_NULL("test_datacontrol_privilege"));
+  application->datacontrol =
+      g_list_append(application->datacontrol, datacontrol);
+
+  application->background_category = g_list_prepend(
+      application->background_category, STRDUP_IF_NOT_NULL("enable"));
+  application->background_category = g_list_prepend(
+      application->background_category, STRDUP_IF_NOT_NULL("media"));
+  application->background_category = g_list_prepend(
+      application->background_category, STRDUP_IF_NOT_NULL("download"));
+  application->background_category = g_list_prepend(
+      application->background_category, STRDUP_IF_NOT_NULL("background-network"));
+  application->background_category = g_list_prepend(
+      application->background_category, STRDUP_IF_NOT_NULL("location"));
+  application->background_category = g_list_prepend(
+      application->background_category, STRDUP_IF_NOT_NULL("sensor"));
+  application->background_category = g_list_prepend(
+      application->background_category, STRDUP_IF_NOT_NULL("iot-communication"));
+  application->background_category = g_list_prepend(
+      application->background_category, STRDUP_IF_NOT_NULL("system"));
+
+  for (auto item : handle.GetAppcontrol()) {
+    appcontrol_x* appcontrol =
+        reinterpret_cast<appcontrol_x*>(calloc(1, sizeof(appcontrol_x)));
+    if (!appcontrol)
+      return nullptr;
+    appcontrol->operation = STRDUP_IF_NOT_NULL(item.Operation());
+    appcontrol->uri = STRDUP_IF_NOT_NULL(item.Uri());
+    appcontrol->mime = STRDUP_IF_NOT_NULL(item.Mime());
+    appcontrol->visibility = STRDUP_IF_NOT_NULL(item.Visibility());
+    appcontrol->id = STRDUP_IF_NOT_NULL(item.Id());
+    for (auto priv : item.Privileges())
+      appcontrol->privileges = g_list_append(
+          appcontrol->privileges, STRDUP_IF_NOT_NULL(priv));
+    application->appcontrol = g_list_append(application->appcontrol, appcontrol);
+  }
+
+  for (auto item : handle.GetSplashscreens()) {
+    splashscreen_x* splashscreen =
+        reinterpret_cast<splashscreen_x*>(calloc(1, sizeof(splashscreen_x)));
+    if (!splashscreen)
+      return nullptr;
+    splashscreen->src = STRDUP_IF_NOT_NULL(item.Src());
+    splashscreen->type = STRDUP_IF_NOT_NULL(item.Type());
+    splashscreen->dpi = STRDUP_IF_NOT_NULL(item.Dpi());
+    splashscreen->orientation = STRDUP_IF_NOT_NULL(item.Orientation());
+    splashscreen->indicatordisplay =
+        STRDUP_IF_NOT_NULL(item.Indicatordisplay());
+    splashscreen->operation = STRDUP_IF_NOT_NULL(item.Operation());
+    splashscreen->color_depth = STRDUP_IF_NOT_NULL(item.ColorDepth());
+    application->splashscreens =
+        g_list_append(application->splashscreens, splashscreen);
+  }
+
+  for (auto item : handle.GetResControl()) {
+    res_control_x* res_control =
+        reinterpret_cast<res_control_x*>(calloc(1, sizeof(res_control_x)));
+    if (!res_control)
+      return nullptr;
+    res_control->res_type = STRDUP_IF_NOT_NULL(item.ResType());
+    res_control->min_res_version = STRDUP_IF_NOT_NULL(item.MinResVersion());
+    res_control->max_res_version = STRDUP_IF_NOT_NULL(item.MaxResVersion());
+    res_control->auto_close = STRDUP_IF_NOT_NULL(item.AutoClose());
+    application->res_control =
+        g_list_append(application->res_control, res_control);
+  }
+
+  return application_auto.release();
+}
+
 bool IsEqualApplicationsInfo(
-    const std::vector<std::shared_ptr<application_x>>& applicationsA,
+    const std::vector<pkgmgr_common::AppInfoHandle>& applicationsA,
     const std::vector<std::shared_ptr<application_x>>& applicationsB) {
   for (unsigned int i = 0; i < applicationsA.size(); ++i) {
-    if (!IsEqualApplication(applicationsA[i].get(), applicationsB[i].get()))
+  std::unique_ptr<application_x, decltype(pkgmgrinfo_basic_free_application)*> ptr(
+      AppInfoHandleToApplicationX(applicationsA[i]), pkgmgrinfo_basic_free_application);
+    if (!IsEqualApplication(ptr.get(), applicationsB[i].get()))
       return false;
   }
 
@@ -416,87 +612,104 @@ bool IsEqualApplicationsInfo(
 package_x* GetTestPackage(std::string pkgid) {
   package_x* package;
   package = reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
+  if (!package)
+    return nullptr;
+  std::unique_ptr<package_x,
+      decltype(pkgmgrinfo_basic_free_package)*> package_auto(
+          package, pkgmgrinfo_basic_free_package);
 
-  package->for_all_users = strdup("false");
-  package->package = strdup(pkgid.c_str());
-  package->version = strdup("test_version");
-  package->installlocation = strdup("test_installlocation");
-  package->ns = strdup("test_ns");
-  package->removable = strdup("test_removable");
-  package->preload = strdup("test_preload");
-  package->readonly = strdup("test_readonly");
-  package->update = strdup("test_update");
-  package->appsetting = strdup("test_appsetting");
-  package->system = strdup("test_system");
-  package->type = strdup("test_type");
-  package->package_size = strdup("test_package_size");
-  package->installed_time = strdup("test_installed_time");
-  package->installed_storage = strdup("test_installed_storage");
-  package->storeclient_id = strdup("test_storeclient_id");
-  package->mainapp_id = strdup("test_mainapp_id");
-  package->package_url = strdup("test_package_url");
-  package->root_path = strdup("test_root_path");
-  package->csc_path = strdup("test_csc_path");
-  package->nodisplay_setting = strdup("test_nodisplay_setting");
-  package->support_mode = strdup("test_support_mode");
-  package->support_disable = strdup("test_support_disable");
-  package->api_version = strdup("test_api_version");
-  package->tep_name = strdup("test_tep_name");
-  package->zip_mount_file = strdup("test_zip_mount_file");
-  package->backend_installer = strdup("test_backend_installer");
-  package->external_path = strdup("test_external_path");
-  package->use_system_certs = strdup("test_use_system_certs");
-  package->res_type = strdup("test_res_type");
-  package->res_version = strdup("test_res_version");
-  package->lib = strdup("false");
-  package->light_user_switch_mode = strdup("default");
+  package->for_all_users = STRDUP_IF_NOT_NULL("false");
+  package->package = STRDUP_IF_NOT_NULL(pkgid.c_str());
+  package->version = STRDUP_IF_NOT_NULL("test_version");
+  package->installlocation = STRDUP_IF_NOT_NULL("test_installlocation");
+  package->ns = STRDUP_IF_NOT_NULL("test_ns");
+  package->removable = STRDUP_IF_NOT_NULL("test_removable");
+  package->preload = STRDUP_IF_NOT_NULL("test_preload");
+  package->readonly = STRDUP_IF_NOT_NULL("test_readonly");
+  package->update = STRDUP_IF_NOT_NULL("test_update");
+  package->appsetting = STRDUP_IF_NOT_NULL("test_appsetting");
+  package->system = STRDUP_IF_NOT_NULL("test_system");
+  package->type = STRDUP_IF_NOT_NULL("test_type");
+  package->package_size = STRDUP_IF_NOT_NULL("test_package_size");
+  package->installed_time = STRDUP_IF_NOT_NULL("test_installed_time");
+  package->installed_storage = STRDUP_IF_NOT_NULL("test_installed_storage");
+  package->storeclient_id = STRDUP_IF_NOT_NULL("test_storeclient_id");
+  package->mainapp_id = STRDUP_IF_NOT_NULL("test_mainapp_id");
+  package->package_url = STRDUP_IF_NOT_NULL("test_package_url");
+  package->root_path = STRDUP_IF_NOT_NULL("test_root_path");
+  package->csc_path = STRDUP_IF_NOT_NULL("test_csc_path");
+  package->nodisplay_setting = STRDUP_IF_NOT_NULL("test_nodisplay_setting");
+  package->support_mode = STRDUP_IF_NOT_NULL("test_support_mode");
+  package->support_disable = STRDUP_IF_NOT_NULL("test_support_disable");
+  package->api_version = STRDUP_IF_NOT_NULL("test_api_version");
+  package->tep_name = STRDUP_IF_NOT_NULL("test_tep_name");
+  package->zip_mount_file = STRDUP_IF_NOT_NULL("test_zip_mount_file");
+  package->backend_installer = STRDUP_IF_NOT_NULL("test_backend_installer");
+  package->external_path = STRDUP_IF_NOT_NULL("test_external_path");
+  package->use_system_certs = STRDUP_IF_NOT_NULL("test_use_system_certs");
+  package->res_type = STRDUP_IF_NOT_NULL("test_res_type");
+  package->res_version = STRDUP_IF_NOT_NULL("test_res_version");
+  package->lib = STRDUP_IF_NOT_NULL("false");
+  package->light_user_switch_mode = STRDUP_IF_NOT_NULL("default");
 
   icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
-  icon->text = strdup("test_text");
-  icon->lang = strdup("test_lang");
-  icon->section = strdup("test_section");
-  icon->size = strdup("test_size");
-  icon->resolution = strdup("test_resolution");
-  icon->dpi = strdup("ldpi");
+  if (!icon)
+    return nullptr;
+  icon->text = STRDUP_IF_NOT_NULL("test_text");
+  icon->lang = STRDUP_IF_NOT_NULL("test_lang");
+  icon->section = STRDUP_IF_NOT_NULL("test_section");
+  icon->size = STRDUP_IF_NOT_NULL("test_size");
+  icon->resolution = STRDUP_IF_NOT_NULL("test_resolution");
+  icon->dpi = STRDUP_IF_NOT_NULL("ldpi");
   package->icon = g_list_append(package->icon, icon);
 
 
   label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
-  label->lang = strdup("test_lang");
-  label->name = strdup("test_name");
-  label->text = strdup("test_text");
+  if (!label)
+    return nullptr;
+  label->lang = STRDUP_IF_NOT_NULL("test_lang");
+  label->name = STRDUP_IF_NOT_NULL("test_name");
+  label->text = STRDUP_IF_NOT_NULL("test_text");
   package->label = g_list_append(package->label, label);
 
 
   author_x* author = reinterpret_cast<author_x*>(calloc(1, sizeof(author_x)));
-  author->email = strdup("test_email");
-  author->href = strdup("test_href");
-  author->text = strdup("test_text");
-  author->lang = strdup("test_lang");
+  if (!author)
+    return nullptr;
+  author->email = STRDUP_IF_NOT_NULL("test_email");
+  author->href = STRDUP_IF_NOT_NULL("test_href");
+  author->text = STRDUP_IF_NOT_NULL("test_text");
+  author->lang = STRDUP_IF_NOT_NULL("test_lang");
 
   package->author = g_list_append(package->author, author);
 
   description_x* description =
       reinterpret_cast<description_x*>(calloc(1, sizeof(description_x)));
-  description->name = strdup("test_name");
-  description->text = strdup("test_text");
-  description->lang = strdup("test_lang");
+  if (!description)
+    return nullptr;
+  description->name = STRDUP_IF_NOT_NULL("test_name");
+  description->text = STRDUP_IF_NOT_NULL("test_text");
+  description->lang = STRDUP_IF_NOT_NULL("test_lang");
 
   package->description = g_list_append(package->description, description);
 
   privilege_x* privilege =
       reinterpret_cast<privilege_x*>(calloc(1, sizeof(privilege_x)));
-  privilege->type = strdup("test_type");
-  privilege->value = strdup("test_value");
+  if (!privilege)
+    return nullptr;
+  privilege->type = STRDUP_IF_NOT_NULL("test_type");
+  privilege->value = STRDUP_IF_NOT_NULL("test_value");
 
   package->privileges = g_list_append(package->privileges, privilege);
 
   appdefined_privilege_x* appdefined_privilege =
       reinterpret_cast<appdefined_privilege_x*>(
           calloc(1, sizeof(appdefined_privilege_x)));
-  appdefined_privilege->type = strdup("test_type");
-  appdefined_privilege->value = strdup("test_value");
-  appdefined_privilege->license = strdup("test_license");
+  if (!appdefined_privilege)
+    return nullptr;
+  appdefined_privilege->type = STRDUP_IF_NOT_NULL("test_type");
+  appdefined_privilege->value = STRDUP_IF_NOT_NULL("test_value");
+  appdefined_privilege->license = STRDUP_IF_NOT_NULL("test_license");
 
   package->appdefined_privileges =
       g_list_append(package->appdefined_privileges, appdefined_privilege);
@@ -504,9 +717,11 @@ package_x* GetTestPackage(std::string pkgid) {
   appdefined_privilege_x* provides_appdefined_privileges =
       reinterpret_cast<appdefined_privilege_x*>(
           calloc(1, sizeof(appdefined_privilege_x)));
-  provides_appdefined_privileges->type = strdup("test_type");
-  provides_appdefined_privileges->value = strdup("test_value");
-  provides_appdefined_privileges->license = strdup("test_license");
+  if (!provides_appdefined_privileges)
+    return nullptr;
+  provides_appdefined_privileges->type = STRDUP_IF_NOT_NULL("test_type");
+  provides_appdefined_privileges->value = STRDUP_IF_NOT_NULL("test_value");
+  provides_appdefined_privileges->license = STRDUP_IF_NOT_NULL("test_license");
 
   package->provides_appdefined_privileges =
       g_list_append(package->provides_appdefined_privileges,
@@ -516,20 +731,24 @@ package_x* GetTestPackage(std::string pkgid) {
       GetTestDepInfo(pkgid));
 
   plugin_x* plugin = reinterpret_cast<plugin_x*>(calloc(1, sizeof(plugin_x)));
-  plugin->pkgid = strdup(pkgid.c_str());
-  plugin->appid = strdup("test_appid");
-  plugin->plugin_type = strdup("test_plugin_type");
-  plugin->plugin_name = strdup("test_plugin_name");
+  if (!plugin)
+    return nullptr;
+  plugin->pkgid = STRDUP_IF_NOT_NULL(pkgid.c_str());
+  plugin->appid = STRDUP_IF_NOT_NULL("test_appid");
+  plugin->plugin_type = STRDUP_IF_NOT_NULL("test_plugin_type");
+  plugin->plugin_name = STRDUP_IF_NOT_NULL("test_plugin_name");
 
   package->plugin = g_list_append(package->plugin, plugin);
 
   res_allowed_package_x* allowed_package =
       reinterpret_cast<res_allowed_package_x*>(calloc(1,
           sizeof(res_allowed_package_x)));
-  allowed_package->allowed_package = strdup("test_allowed_package");
+  if (!allowed_package)
+    return nullptr;
+  allowed_package->allowed_package = STRDUP_IF_NOT_NULL("test_allowed_package");
   allowed_package->required_privileges = g_list_append(
       allowed_package->required_privileges,
-          strdup("test_required_privilege1"));
+          STRDUP_IF_NOT_NULL("test_required_privilege1"));
 
   package->res_allowed_packages =
       g_list_append(package->res_allowed_packages, allowed_package);
@@ -539,14 +758,14 @@ package_x* GetTestPackage(std::string pkgid) {
   package->application = g_list_append(package->application,
       GetTestApplication("test_app2"));
 
-  return package;
+  return package_auto.release();
 }
 
 package_x* GetUpdatedTestPackage(std::string pkgid) {
   auto package = GetTestPackage(pkgid);
 
   free(package->version);
-  package->version = strdup("2.0.0");
+  package->version = STRDUP_IF_NOT_NULL("2.0.0");
 
   return package;
 }
@@ -768,14 +987,184 @@ bool IsEqualPackagesStructure(
   return true;
 }
 
+package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
+  package_x* package =
+      reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
+  if (!package)
+    return nullptr;
+  std::unique_ptr<package_x,
+      decltype(pkgmgrinfo_basic_free_package)*> package_auto(
+          package, pkgmgrinfo_basic_free_package);
+
+  package->for_all_users = STRDUP_IF_NOT_NULL(handle.GetForAllUsers());
+  package->package = STRDUP_IF_NOT_NULL(handle.GetPackage());
+  package->version = STRDUP_IF_NOT_NULL(handle.GetVersion());
+  package->installlocation = STRDUP_IF_NOT_NULL(handle.GetInstallLocation());
+  package->ns = handle.GetNameSpace() ? STRDUP_IF_NOT_NULL(handle.GetNameSpace()) : nullptr;
+  package->removable = STRDUP_IF_NOT_NULL(handle.GetRemovable());
+  package->preload = STRDUP_IF_NOT_NULL(handle.GetPreload());
+  package->readonly = STRDUP_IF_NOT_NULL(handle.GetReadonly());
+  package->update = STRDUP_IF_NOT_NULL(handle.GetUpdate());
+  package->appsetting = STRDUP_IF_NOT_NULL(handle.GetAppSetting());
+  package->system = STRDUP_IF_NOT_NULL(handle.GetSystem());
+  package->type = STRDUP_IF_NOT_NULL(handle.GetType());
+  package->package_size = STRDUP_IF_NOT_NULL(handle.GetPackageSize());
+  package->installed_time = STRDUP_IF_NOT_NULL(handle.GetInstalledTime());
+  package->installed_storage = STRDUP_IF_NOT_NULL(handle.GetInstalledStorage());
+  package->storeclient_id = STRDUP_IF_NOT_NULL(handle.GetStoreClientId());
+  package->mainapp_id = STRDUP_IF_NOT_NULL(handle.GetMainAppId());
+  package->package_url = STRDUP_IF_NOT_NULL(handle.GetPackageUrl());
+  package->root_path = STRDUP_IF_NOT_NULL(handle.GetRootPath());
+  package->csc_path = STRDUP_IF_NOT_NULL(handle.GetCscPath());
+  package->nodisplay_setting = STRDUP_IF_NOT_NULL(handle.GetNoDisplaySetting());
+  package->support_mode = STRDUP_IF_NOT_NULL(handle.GetSupportMode());
+  package->support_disable = STRDUP_IF_NOT_NULL(handle.GetSupportDisable());
+  package->api_version = STRDUP_IF_NOT_NULL(handle.GetApiVersion());
+  package->tep_name = STRDUP_IF_NOT_NULL(handle.GetTepName());
+  package->zip_mount_file = STRDUP_IF_NOT_NULL(handle.GetZipMountFile());
+  package->backend_installer = STRDUP_IF_NOT_NULL(handle.GetBackendInstaller());
+  package->external_path = STRDUP_IF_NOT_NULL(handle.GetExternalPath());
+  package->use_system_certs = STRDUP_IF_NOT_NULL(handle.GetUseSystemCerts());
+  package->res_type = STRDUP_IF_NOT_NULL(handle.GetResType());
+  package->res_version = STRDUP_IF_NOT_NULL(handle.GetResVersion());
+  package->lib = STRDUP_IF_NOT_NULL(handle.GetLib());
+  package->light_user_switch_mode = STRDUP_IF_NOT_NULL(handle.GetLightUserSwitchMode());
+
+  for (auto item : handle.GetIcon()) {
+    icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
+    if (!icon)
+      return nullptr;
+    icon->text = STRDUP_IF_NOT_NULL(item.Text());
+    icon->lang = STRDUP_IF_NOT_NULL(item.Lang());
+    icon->section = STRDUP_IF_NOT_NULL(item.Section());
+    icon->size = STRDUP_IF_NOT_NULL(item.Size());
+    icon->resolution = STRDUP_IF_NOT_NULL(item.Resolution());
+    icon->dpi = STRDUP_IF_NOT_NULL(item.Dpi());
+    package->icon = g_list_append(package->icon, icon);
+  }
+
+  for (auto item : handle.GetLabel()) {
+    label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
+    if (!label)
+      return nullptr;
+    label->lang = STRDUP_IF_NOT_NULL(item.Lang());
+    label->name = STRDUP_IF_NOT_NULL(item.Name());
+    label->text = STRDUP_IF_NOT_NULL(item.Text());
+    package->label = g_list_append(package->label, label);
+  }
+
+  for (auto item : handle.GetAuthor()) {
+    author_x* author = reinterpret_cast<author_x*>(calloc(1, sizeof(author_x)));
+    if (!author)
+      return nullptr;
+    author->email = STRDUP_IF_NOT_NULL(item.Email());
+    author->href = STRDUP_IF_NOT_NULL(item.Href());
+    author->text = STRDUP_IF_NOT_NULL(item.Text());
+    author->lang = STRDUP_IF_NOT_NULL(item.Lang());
+    package->author = g_list_append(package->author, author);
+  }
+
+  for (auto item : handle.GetDescription()) {
+    description_x* description =
+        reinterpret_cast<description_x*>(calloc(1, sizeof(description_x)));
+    if (!description)
+      return nullptr;
+    description->name = STRDUP_IF_NOT_NULL(item.Name());
+    description->text = STRDUP_IF_NOT_NULL(item.Text());
+    description->lang = STRDUP_IF_NOT_NULL(item.Lang());
+    package->description = g_list_append(package->description, description);
+  }
+
+  for (auto item : handle.GetPrivileges()) {
+    privilege_x* privilege =
+        reinterpret_cast<privilege_x*>(calloc(1, sizeof(privilege_x)));
+    if (!privilege)
+      return nullptr;
+    privilege->type = STRDUP_IF_NOT_NULL(item.Type());
+    privilege->value = STRDUP_IF_NOT_NULL(item.Value());
+    package->privileges = g_list_append(package->privileges, privilege);
+  }
+
+  for (auto item : handle.GetAppdefinedPrivileges()) {
+    appdefined_privilege_x* appdefined_privilege =
+        reinterpret_cast<appdefined_privilege_x*>(
+            calloc(1, sizeof(appdefined_privilege_x)));
+    if (!appdefined_privilege)
+      return nullptr;
+    appdefined_privilege->type = STRDUP_IF_NOT_NULL(item.Type());
+    appdefined_privilege->value = STRDUP_IF_NOT_NULL(item.Value());
+    appdefined_privilege->license = STRDUP_IF_NOT_NULL(item.License());
+    package->appdefined_privileges =
+        g_list_append(package->appdefined_privileges, appdefined_privilege);
+  }
+
+  for (auto item : handle.GetProvidesAppDefinedPrivileges()) {
+    appdefined_privilege_x* provides_appdefined_privileges =
+        reinterpret_cast<appdefined_privilege_x*>(
+            calloc(1, sizeof(appdefined_privilege_x)));
+    if (!provides_appdefined_privileges)
+      return nullptr;
+    provides_appdefined_privileges->type = STRDUP_IF_NOT_NULL(item.Type());
+    provides_appdefined_privileges->value = STRDUP_IF_NOT_NULL(item.Value());
+    provides_appdefined_privileges->license = STRDUP_IF_NOT_NULL(item.License());
+    package->provides_appdefined_privileges =
+        g_list_append(package->provides_appdefined_privileges,
+            provides_appdefined_privileges);
+  }
+
+  for (auto item : handle.GetDependencies()) {
+    dependency_x* dependency =
+        reinterpret_cast<dependency_x*>(
+            calloc(1, sizeof(dependency_x)));
+    if (!dependency)
+      return nullptr;
+    dependency->pkgid = STRDUP_IF_NOT_NULL(item.Pkgid());
+    dependency->depends_on = STRDUP_IF_NOT_NULL(item.DependsOn());
+    dependency->type = STRDUP_IF_NOT_NULL(item.Type());
+    dependency->required_version = STRDUP_IF_NOT_NULL(item.RequiredVersion());
+    package->dependencies = g_list_append(package->dependencies, dependency);
+  }
+
+  for (auto item : handle.GetPlugin()) {
+    plugin_x* plugin = reinterpret_cast<plugin_x*>(calloc(1, sizeof(plugin_x)));
+    if (!plugin)
+      return nullptr;
+    plugin->pkgid = STRDUP_IF_NOT_NULL(item.Pkgid());
+    plugin->appid = STRDUP_IF_NOT_NULL(item.Appid());
+    plugin->plugin_type = STRDUP_IF_NOT_NULL(item.PluginType());
+    plugin->plugin_name = STRDUP_IF_NOT_NULL(item.PluginName());
+    package->plugin = g_list_append(package->plugin, plugin);
+  }
+
+  for (auto item : handle.GetResAllowedPackages()) {
+    res_allowed_package_x* allowed_package =
+        reinterpret_cast<res_allowed_package_x*>(calloc(1,
+            sizeof(res_allowed_package_x)));
+    if (!allowed_package)
+      return nullptr;
+    allowed_package->allowed_package = STRDUP_IF_NOT_NULL(item.AllowedPackage());
+    for (auto required_privilege : item.GetRequiredPrivileges())
+      allowed_package->required_privileges = g_list_append(
+          allowed_package->required_privileges,
+              STRDUP_IF_NOT_NULL(required_privilege));
+
+    package->res_allowed_packages =
+        g_list_append(package->res_allowed_packages, allowed_package);
+  }
+
+  return package_auto.release();
+}
+
 bool IsEqualPackagesInfo(
-    const std::vector<std::shared_ptr<package_x>>& packagesA,
+    const std::vector<pkgmgr_common::PkgInfoHandle>& packagesA,
     const std::vector<std::shared_ptr<package_x>>& packagesB) {
   if (packagesA.size() != packagesB.size())
     return false;
 
   for (unsigned int i = 0; i < packagesA.size(); ++i) {
-    if (!IsEqualPackage(packagesA[i].get(), packagesB[i].get()))
+    std::unique_ptr<package_x, decltype(pkgmgrinfo_basic_free_package)*> ptr(
+        PkgInfoHandleToPackageX(packagesA[i]), pkgmgrinfo_basic_free_package);
+    if (!IsEqualPackage(ptr.get(), packagesB[i].get()))
       return false;
   }
 
@@ -788,35 +1177,48 @@ pkgmgrinfo_filter_x* GetTestFilter() {
   pkgmgrinfo_metadata_node_x* metadata_node;
   filter = reinterpret_cast<pkgmgrinfo_filter_x*>(
       calloc(1, sizeof(pkgmgrinfo_filter_x)));
+  if (!filter)
+    return nullptr;
+  std::unique_ptr<pkgmgrinfo_filter_x,
+      decltype(pkgmgrinfo_pkginfo_filter_destroy)*> filter_auto(
+          filter, pkgmgrinfo_pkginfo_filter_destroy);
 
   filter->uid = 1234;
   node = reinterpret_cast<pkgmgrinfo_node_x*>(
       calloc(1, sizeof(pkgmgrinfo_node_x)));
+  if (!node)
+    return nullptr;
   node->prop = 4321;
-  node->key = strdup("test_key1");
-  node->value = strdup("test_value1");
+  node->key = STRDUP_IF_NOT_NULL("test_key1");
+  node->value = STRDUP_IF_NOT_NULL("test_value1");
   filter->list = g_slist_append(filter->list, node);
 
   node = reinterpret_cast<pkgmgrinfo_node_x*>(
       calloc(1, sizeof(pkgmgrinfo_node_x)));
+  if (!node)
+    return nullptr;
   node->prop = 4321;
-  node->key = strdup("test_key2");
-  node->value = strdup("test_value2");
+  node->key = STRDUP_IF_NOT_NULL("test_key2");
+  node->value = STRDUP_IF_NOT_NULL("test_value2");
   filter->list = g_slist_append(filter->list, node);
 
   metadata_node = reinterpret_cast<pkgmgrinfo_metadata_node_x*>(
       calloc(1, sizeof(pkgmgrinfo_metadata_node_x)));
-  metadata_node->key = strdup("test_metadata_key1");
-  metadata_node->value = strdup("test_metadata_value1");
+  if (!metadata_node)
+    return nullptr;
+  metadata_node->key = STRDUP_IF_NOT_NULL("test_metadata_key1");
+  metadata_node->value = STRDUP_IF_NOT_NULL("test_metadata_value1");
   filter->list_metadata = g_slist_append(filter->list_metadata, metadata_node);
 
   metadata_node = reinterpret_cast<pkgmgrinfo_metadata_node_x*>(
       calloc(1, sizeof(pkgmgrinfo_metadata_node_x)));
-  metadata_node->key = strdup("test_metadata_key2");
-  metadata_node->value = strdup("test_metadata_value2");
+  if (!metadata_node)
+    return nullptr;
+  metadata_node->key = STRDUP_IF_NOT_NULL("test_metadata_key2");
+  metadata_node->value = STRDUP_IF_NOT_NULL("test_metadata_value2");
   filter->list_metadata = g_slist_append(filter->list_metadata, metadata_node);
 
-  return filter;
+  return filter_auto.release();
 }
 
 bool IsEqualFilter(const pkgmgrinfo_filter_x* filterA,
@@ -852,20 +1254,25 @@ pkgmgr_certinfo_x* GetTestCertInfo() {
   pkgmgr_certinfo_x* cert_info;
   cert_info = reinterpret_cast<pkgmgr_certinfo_x*>(
       calloc(1, sizeof(pkgmgr_certinfo_x)));
+  if (!cert_info)
+    return nullptr;
+  std::unique_ptr<pkgmgr_certinfo_x,
+      decltype(pkgmgrinfo_pkginfo_destroy_certinfo)*> cert_info_auto(
+          cert_info, pkgmgrinfo_pkginfo_destroy_certinfo);
 
   cert_info->for_all_users = 1;
-  cert_info->pkgid = strdup("test_pkgid");
-  cert_info->cert_value = strdup("test_cert_value");
+  cert_info->pkgid = STRDUP_IF_NOT_NULL("test_pkgid");
+  cert_info->cert_value = STRDUP_IF_NOT_NULL("test_cert_value");
   for (int i = 0; i < MAX_CERT_TYPE; ++i) {
     char buf[1024] = { 0, };
     snprintf(buf, sizeof(buf), "test_cert_info_%d", i);
-    cert_info->cert_info[i] = strdup(buf);
+    cert_info->cert_info[i] = STRDUP_IF_NOT_NULL(buf);
   }
   for (int i = 0; i < MAX_CERT_TYPE; ++i) {
     cert_info->cert_id[i] = i + 1000;
   }
 
-  return cert_info;
+  return cert_info_auto.release();
 }
 
 bool IsEqualCertInfoStructure(const pkgmgr_certinfo_x* certA,
@@ -893,11 +1300,13 @@ dependency_x* GetTestDepInfo(std::string pkgid) {
   dependency_x* dependency;
   dependency = reinterpret_cast<dependency_x*>(
       calloc(1, sizeof(dependency_x)));
+  if (!dependency)
+    return nullptr;
 
-  dependency->pkgid = strdup(pkgid.c_str());
-  dependency->depends_on = strdup("depends_on_pkgid");
-  dependency->required_version = strdup("test_required_version");
-  dependency->type = strdup("test_type");
+  dependency->pkgid = STRDUP_IF_NOT_NULL(pkgid.c_str());
+  dependency->depends_on = STRDUP_IF_NOT_NULL("depends_on_pkgid");
+  dependency->required_version = STRDUP_IF_NOT_NULL("test_required_version");
+  dependency->type = STRDUP_IF_NOT_NULL("test_type");
 
   return dependency;
 }
@@ -921,14 +1330,16 @@ bool IsEqualDepInfo(const std::vector<dependency_x*>& depA,
 pkgmgr_certinfo_x* GetTestCertificate() {
   pkgmgr_certinfo_x* cert_info = reinterpret_cast<pkgmgr_certinfo_x*>(
       calloc(1, sizeof(pkgmgr_certinfo_x)));
+  if (!cert_info)
+    return nullptr;
 
   cert_info->for_all_users = 1;
-  cert_info->pkgid = strdup("test_pkgid");
-  cert_info->cert_value = strdup("test_certvalue");
+  cert_info->pkgid = STRDUP_IF_NOT_NULL("test_pkgid");
+  cert_info->cert_value = STRDUP_IF_NOT_NULL("test_certvalue");
   for (int i = 0; i < MAX_CERT_TYPE; i++) {
     std::string cert_value(std::to_string(i));
     cert_value += "test_cert_value";
-    cert_info->cert_info[i] = strdup(cert_value.c_str());
+    cert_info->cert_info[i] = STRDUP_IF_NOT_NULL(cert_value.c_str());
     cert_info->cert_id[i] = i + 1;
   }
 

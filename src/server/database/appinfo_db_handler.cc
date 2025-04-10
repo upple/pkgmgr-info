@@ -26,17 +26,6 @@
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_internal.h"
 
-namespace {
-
-
-uid_t GetGlobalUID() {
-  const static uid_t globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
-  return globaluser_uid;
-}
-
-
-}  // namespace
-
 namespace pkgmgr_server {
 namespace database {
 
@@ -45,7 +34,7 @@ AppInfoDBHandler::AppInfoDBHandler(uid_t uid, int pid)
 
 AppInfoDBHandler::~AppInfoDBHandler() {}
 
-std::vector<std::shared_ptr<application_x>> AppInfoDBHandler::DetachAppHandle() {
+std::vector<pkgmgr_common::AppInfoHandle> AppInfoDBHandler::DetachAppHandle() {
   return std::move(handle_list_);
 }
 
@@ -53,14 +42,14 @@ void AppInfoDBHandler::SetFilter(pkgmgrinfo_filter_x* filter) {
   filter_ = filter;
 }
 
-int AppInfoDBHandler::GetHandleFromDB() {
+int AppInfoDBHandler::GetHandle() {
   if (!Connect()) {
     LOG(ERROR) << "Failed to connect database";
     return PMINFO_R_ERROR;
   }
 
   const auto& conn_list = GetConnection();
-  std::vector<std::shared_ptr<application_x>> list;
+  std::vector<pkgmgr_common::AppInfoHandle> list;
   int ret = PMINFO_R_OK;
   for (const auto& [db, uid] : conn_list) {
     ret = internal::GetAppInfo(db, filter_, uid, uid_, GetLocale(), list);
@@ -79,56 +68,12 @@ int AppInfoDBHandler::GetHandleFromDB() {
   return ret;
 }
 
-void AppInfoDBHandler::GetApplicationFromCache(uid_t uid,
-    const std::string& application) {
-  std::vector<std::shared_ptr<application_x>> app_list;
-  app_list = DBHandleProvider::GetInst(uid).GetApplications(GetPID(),
-      filter_, application);
-
-  handle_list_.reserve(app_list.size() + handle_list_.size());
-  std::move(std::begin(app_list), std::end(app_list),
-            std::back_inserter(handle_list_));
-}
-
-int AppInfoDBHandler::GetHandleFromCache() {
-  std::string application;
-
-  for (auto* it = filter_->list; it != nullptr; it = g_slist_next(it)) {
-    auto node = reinterpret_cast<pkgmgrinfo_node_x*>(it->data);
-    if (node->prop == E_PMINFO_APPINFO_PROP_APP_ID) {
-      application = node->value;
-      break;
-    }
-  }
-
-  if (uid_ > REGULAR_USER)
-    GetApplicationFromCache(uid_, application);
-
-  GetApplicationFromCache(GetGlobalUID(), application);
-
-  if (handle_list_.empty())
-    return PMINFO_R_ENOENT;
-
-  return PMINFO_R_OK;
-}
-
 int AppInfoDBHandler::Execute() {
   std::shared_lock<std::shared_mutex> s(lock_);
   SetOpType(pkgmgr_common::DBOperationType::OPERATION_TYPE_READ);
   SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB);
 
-  if (DBHandleProvider::IsWriter(GetPID()))
-    return GetHandleFromDB();
-
-  if (uid_ <= GetDefaultUser() &&
-      CacheFlag::GetStatus() == CacheFlag::Status::PREPARED) {
-    auto cache_lock = CacheFlag::GetReaderLock();
-    if (cache_lock.try_lock() &&
-        CacheFlag::GetStatus() == CacheFlag::Status::PREPARED)
-      return GetHandleFromCache();
-  }
-
-  return GetHandleFromDB();
+  return GetHandle();
 }
 
 }  // namespace database
