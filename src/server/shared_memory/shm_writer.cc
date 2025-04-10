@@ -208,6 +208,9 @@ std::pair<int, int> ShmWriter<T>::GetHandleInsertIndex(const char* key) const {
     }
   }
 
+  if (l == static_cast<int>(GetHandleSize())) {
+    return std::make_pair(l, key_mapper_.GetSize());
+  }
   return std::make_pair(l, ptr[l].key_index);
 }
 
