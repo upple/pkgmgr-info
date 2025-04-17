@@ -385,7 +385,8 @@
   </xs:element>
   <xs:element name="light-user">
     <xs:complexType>
-      <xs:attribute name="switch-mode" use="required" type="xs:string"/>
+      <xs:attribute name="support" use="required" type="xs:string"/>
+      <xs:attribute name="switch-mode" type="xs:string"/>
       <xs:anyAttribute namespace="##any" processContents="lax"/>
     </xs:complexType>
   </xs:element>
