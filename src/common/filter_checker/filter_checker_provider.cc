@@ -117,6 +117,8 @@ FilterCheckerProvider::FilterCheckerProvider() {
       std::make_unique<SupportModeAppFilterChecker>();
   app_checker_map_[E_PMINFO_APPINFO_PROP_APP_CHECK_STORAGE] =
       std::make_unique<CheckStorageAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_RES_CONTROL_RES_TYPE] =
+      std::make_unique<ResControlResTypeAppFilterChecker>();
 
   default_pkg_checker = std::make_unique<DefaultPkgFilterChecker>();
   default_app_checker = std::make_unique<DefaultAppFilterChecker>();

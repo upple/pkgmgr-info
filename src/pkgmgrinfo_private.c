@@ -101,7 +101,8 @@ static struct _appinfo_str_map_t appinfo_str_prop_map[] = {
 	{E_PMINFO_APPINFO_PROP_APP_SCREENREADER,	PMINFO_APPINFO_PROP_APP_SCREENREADER},
 	{E_PMINFO_APPINFO_PROP_APP_PACKAGE,	PMINFO_APPINFO_PROP_APP_PACKAGE},
 	{E_PMINFO_APPINFO_PROP_APP_INSTALLED_STORAGE,	PMINFO_APPINFO_PROP_APP_INSTALLED_STORAGE},
-	{E_PMINFO_APPINFO_PROP_PRIVILEGE,	PMINFO_APPINFO_PROP_PRIVILEGE}
+	{E_PMINFO_APPINFO_PROP_PRIVILEGE,	PMINFO_APPINFO_PROP_PRIVILEGE},
+	{E_PMINFO_APPINFO_PROP_RES_CONTROL_RES_TYPE,	PMINFO_APPINFO_PROP_RES_CONTROL_RES_TYPE}
 };
 
 struct _appinfo_int_map_t {
@@ -436,6 +437,9 @@ API int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList
 	case E_PMINFO_APPINFO_PROP_PRIVILEGE:
 		snprintf(buf, sizeof(buf), "package_privilege_info.privilege=?");
 		flag = E_PMINFO_APPINFO_JOIN_PRIVILEGE;
+		break;
+	case E_PMINFO_APPINFO_PROP_RES_CONTROL_RES_TYPE:
+		snprintf(buf, sizeof(buf), "ai.app_id IN (SELECT app_id FROM package_app_res_control WHERE res_type=? COLLATE NOCASE)");
 		break;
 	default:
 		_LOGE("Invalid Property Type\n");
