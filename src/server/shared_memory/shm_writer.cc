@@ -45,7 +45,7 @@ namespace ps = pkgmgr_common::shared_memory;
 
 template<typename T>
 bool ShmWriter<T>::Init() {
-  if (!config_handler_.Create()) {
+  if (config_handler_.Create() != ps::ShmError::NONE) {
     LOGE("Failed to create config handler");
     return false;
   }
@@ -57,12 +57,10 @@ template<typename T>
 bool ShmWriter<T>::CreateSharedMemory(const std::vector<T>& handles) {
   WriteHandles(handles);
 
-  config_handler_.SetMemSize(handle_mapper_.GetSize());
-  config_handler_.SetIndexMemSize(index_mapper_.GetSize());
-  config_handler_.SetKeyMemSize(key_mapper_.GetSize());
+  config_handler_.SetIsValid(true);
 
-  if (config_handler_.Unlock() != 0)
-    LOGE("Failed to unlock of config writer");
+  LOGW("handle(%zu) index(%zu) key(%zu)", handle_mapper_.GetMemSize(),
+      index_mapper_.GetMemSize(), key_mapper_.GetMemSize());
 
   return true;
 }
@@ -80,12 +78,12 @@ bool ShmWriter<T>::WriteHandles(const std::vector<T>& handles) {
   }
   LOGD("handle_mem_size : %zu", handle_mem_size);
 
-  if (!handle_mapper_.Init(handle_mem_size)) {
+  if (handle_mapper_.Init(handle_mem_size) != ps::ShmError::NONE) {
     LOGE("handle_mapper_ init fail");
     return false;
   }
 
-  if (!key_mapper_.Init(key_mem_size)) {
+  if (key_mapper_.Init(key_mem_size) != ps::ShmError::NONE) {
     LOGE("key_mapper_ init fail");
     return false;
   }
@@ -96,6 +94,9 @@ bool ShmWriter<T>::WriteHandles(const std::vector<T>& handles) {
   for (size_t i = 0; i < handles.size(); ++i) {
     WriteKey(handles[i].GetKey(), key_sizes[i], key_index);
     WriteHandle(handles[i], index);
+    LOGD("inserted handle (%d, %d, %u, %s, %s)", key_index, index,
+        handles[i].GetDataSize(), handles[i].GetKey(), base_name_.c_str());
+
     indexs.emplace_back(ps::HandleMappingData {
       .key_index = static_cast<uint32_t>(key_index),
       .index = static_cast<uint32_t>(index),
@@ -123,7 +124,8 @@ bool ShmWriter<T>::Erase(const std::string& key) {
     return true;
   }
 
-  LOGD("Erase key %s, index : %d, key_index : %d", key.c_str(), index, key_index);
+  LOGD("Erase key %s, handle_index : %d, key_index : %d",
+      key.c_str(), index, key_index);
 
   if (!RemoveKey(key_index)) {
     LOGE("Failed to remove key");
@@ -150,10 +152,31 @@ bool ShmWriter<T>::Insert(const T& handle) {
 }
 
 template<typename T>
+bool ShmWriter<T>::ClearSharedMemory() {
+  bool ret = true;
+
+  handle_version_ = 0;
+  index_version_ = 0;
+  key_version_ = 0;
+
+  config_handler_.SetIsValid(false);
+  if (config_handler_.Clear() != ps::ShmError::NONE)
+    ret = false;
+  if (handle_mapper_.Clear() != ps::ShmError::NONE)
+    ret = false;
+  if (index_mapper_.Clear() != ps::ShmError::NONE)
+    ret = false;
+  if (key_mapper_.Clear() != ps::ShmError::NONE)
+    ret = false;
+
+  return ret;
+}
+
+template<typename T>
 bool ShmWriter<T>::WriteIndexs(
     const std::vector<ps::HandleMappingData>& indexs) {
   size_t mem_size = sizeof(ps::HandleMappingData) * indexs.size();
-  if (!index_mapper_.Init(mem_size)) {
+  if (index_mapper_.Init(mem_size) != ps::ShmError::NONE) {
     LOGE("index_mapper_ init fail");
     return false;
   }
@@ -196,7 +219,8 @@ std::pair<int, int> ShmWriter<T>::GetHandleInsertIndex(const char* key) const {
 
   while (l < r) {
     int mid = (l + r) / 2;
-    const char* key_ptr = reinterpret_cast<const char*>(key_mapper_.GetPtr() + ptr[mid].key_index);
+    const char* key_ptr = reinterpret_cast<const char*>(
+        key_mapper_.GetPtr() + ptr[mid].key_index);
     int result = strcmp(key, key_ptr);
     if (result == 0) {
       LOGE("The package[%s] to insert already exists", key);
@@ -208,9 +232,8 @@ std::pair<int, int> ShmWriter<T>::GetHandleInsertIndex(const char* key) const {
     }
   }
 
-  if (l == static_cast<int>(GetHandleSize())) {
-    return std::make_pair(l, key_mapper_.GetSize());
-  }
+  if (l == static_cast<int>(GetHandleSize()))
+    return std::make_pair(l, key_mapper_.GetMemSize());
   return std::make_pair(l, ptr[l].key_index);
 }
 
@@ -228,8 +251,7 @@ bool ShmWriter<T>::RemoveIndex(size_t index, size_t key_size) {
     moved_num * sizeof(ps::HandleMappingData));
 
   index_mapper_.Resize(
-      index_mapper_.GetSize() - sizeof(ps::HandleMappingData));
-  config_handler_.SetIndexMemSize(index_mapper_.GetSize());
+      index_mapper_.GetMemSize() - sizeof(ps::HandleMappingData));
 
   // Resize may change real ptr
   ptr = reinterpret_cast<ps::HandleMappingData*>(index_mapper_.GetPtr());
@@ -247,19 +269,17 @@ bool ShmWriter<T>::RemoveKey(int index) {
   }
 
   const char* ptr = reinterpret_cast<const char*>(key_mapper_.GetPtr());
-  size_t handle_size = key_mapper_.GetSize();
-  LOGE("remove key : %s", ptr + index);
+  size_t handle_size = key_mapper_.GetMemSize();
 
   size_t key_size = strlen(ptr + index) + 1;
   size_t moved_num = handle_size - index - key_size;
   if (moved_num > 0)
     memmove((void*)(ptr + index), (void*)(ptr + index + key_size), moved_num);
 
-  LOGE("key_mapper size from : %zu", key_mapper_.GetSize());
+  LOGE("key_mapper size from : %zu", key_mapper_.GetMemSize());
   key_mapper_.Resize(
-      key_mapper_.GetSize() - key_size);
-  config_handler_.SetKeyMemSize(key_mapper_.GetSize());
-  LOGE("key_mapper size to : %zu", key_mapper_.GetSize());
+      key_mapper_.GetMemSize() - key_size);
+  LOGE("key_mapper size to : %zu", key_mapper_.GetMemSize());
 
   return true;
 }
@@ -271,15 +291,15 @@ bool ShmWriter<T>::InsertHandle(const T& handle, int index, int key_index) {
     return false;
   }
 
-  int insert_index = PrepareHandleSpace(handle.GetDataSize());
-  if (index < 0) {
+  int handle_insert_index = PrepareHandleSpace(handle.GetDataSize());
+  if (handle_insert_index < 0) {
     LOGE("Failed to prepare handle space");
     return false;
   }
 
   ps::HandleMappingData data {
     .key_index = static_cast<uint32_t>(key_index),
-    .index = static_cast<uint32_t>(insert_index),
+    .index = static_cast<uint32_t>(handle_insert_index),
     .len = handle.GetDataSize(),
   };
   if (!InsertIndex(data, index, strlen(handle.GetKey()) + 1)) {
@@ -287,24 +307,29 @@ bool ShmWriter<T>::InsertHandle(const T& handle, int index, int key_index) {
     return false;
   }
 
-  WriteHandle(handle, insert_index);
+  WriteHandle(handle, handle_insert_index);
+
+  LOGD("inserted handle (%d, %d, %u, %s, %s)", key_index, index,
+      handle.GetDataSize(), handle.GetKey(), base_name_.c_str());
 
   return true;
 }
 
 template<typename T>
-bool ShmWriter<T>::InsertIndex(const ps::HandleMappingData& data, size_t index, size_t key_size) {
-  LOGD("index : %zu", index);
+bool ShmWriter<T>::InsertIndex(const ps::HandleMappingData& data,
+    size_t index, size_t key_size) {
   int moved_num = GetHandleSize() - index;
-  if (!index_mapper_.Resize(index_mapper_.GetSize() + sizeof(ps::HandleMappingData))) {
+  if (index_mapper_.Resize(
+      index_mapper_.GetMemSize() + sizeof(ps::HandleMappingData)) !=
+          ps::ShmError::NONE) {
     LOGE("Failed to resize index mapper");
     return false;
   }
-  config_handler_.SetIndexMemSize(index_mapper_.GetSize());
 
   auto* ptr = (ps::HandleMappingData*)index_mapper_.GetPtr();
   if (moved_num > 0)
-    memmove((void*)&ptr[index + 1], (void*)&ptr[index], moved_num * sizeof(ps::HandleMappingData));
+    memmove((void*)&ptr[index + 1], (void*)&ptr[index],
+        moved_num * sizeof(ps::HandleMappingData));
 
   for (size_t i = index + 1; i < GetHandleSize(); ++i)
     ptr[i].key_index += key_size;
@@ -317,14 +342,12 @@ template<typename T>
 bool ShmWriter<T>::InsertKey(const char* key, int index) {
   char* ptr = reinterpret_cast<char*>(key_mapper_.GetPtr());
   size_t key_size = strlen(key) + 1;
-  LOGE("insert key %s", ptr + index);
-  LOGE("key size : %zu\n", key_size);
-  int moved_num = key_mapper_.GetSize() - index;
-  if (!key_mapper_.Resize(key_mapper_.GetSize() + key_size)) {
+  int moved_num = key_mapper_.GetMemSize() - index;
+  if (key_mapper_.Resize(key_mapper_.GetMemSize() + key_size)
+      != ps::ShmError::NONE) {
     LOGE("Failed to resize index mapper");
     return false;
   }
-  config_handler_.SetKeyMemSize(key_mapper_.GetSize());
 
   // Resize may change real ptr
   ptr = reinterpret_cast<char*>(key_mapper_.GetPtr());
@@ -374,26 +397,25 @@ int ShmWriter<T>::PrepareHandleSpace(size_t size) {
     return result;
   }
 
-  LOGD("need to resize handle");
-  int result = handle_mapper_.GetSize();
-  if (!handle_mapper_.Resize(handle_mapper_.GetSize() + size)) {
+  int result = handle_mapper_.GetMemSize();
+  if (handle_mapper_.Resize(handle_mapper_.GetMemSize() + size)
+      != ps::ShmError::NONE) {
     LOGE("Failed to resize handle mapper");
     return -1;
   }
-  config_handler_.SetMemSize(handle_mapper_.GetSize());
-  LOGD("handle size from[%d] to [%zu]", result, handle_mapper_.GetSize());
+  LOGD("handle size from[%d] to [%zu]", result, handle_mapper_.GetMemSize());
 
   return result;
 }
 
 template<typename T>
 size_t ShmWriter<T>::GetHandleSize() const {
-  return index_mapper_.GetSize() / sizeof(ps::HandleMappingData);
+  return index_mapper_.GetMemSize() / sizeof(ps::HandleMappingData);
 }
 
 template<typename T>
-LockGuard ShmWriter<T>::GetLock() {
-  return LockGuard(config_handler_);
+std::optional<ps::ShmLockGuard> ShmWriter<T>::GetLock() {
+  return config_handler_.GetWriteLock();
 }
 
 }  // namespace shared_memory

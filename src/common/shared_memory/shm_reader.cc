@@ -37,84 +37,148 @@ namespace pkgmgr_common {
 namespace shared_memory {
 
 template<typename T>
-bool ShmReader<T>::Init() {
-  if (!config_handler_.Load()) {
-    LOGE("Failed to load config handler");
-    return false;
+std::optional<ShmLockGuard> ShmReader<T>::Load(ShmError* result,
+    std::shared_lock<std::shared_mutex>& s) {
+  *result = config_handler_.Load();
+  if (*result != ShmError::NONE)
+    return std::nullopt;
+
+  if (!config_handler_.GetIsValid()) {
+    do {
+      LOGW("config is not valid, reload");
+      s.unlock();
+      std::unique_lock<std::shared_mutex> u(lock_);
+      if (config_handler_.GetIsValid()) {
+        u.unlock();
+        s.lock();
+        break;
+      }
+
+      ShmError ret = ShmError::NONE;
+      ret = config_handler_.Unload();
+      if (ret != ShmError::NONE)
+        LOGE("config_handler_.Unload() fail");
+
+      ret = handle_mapper_.Unload();
+      if (ret != ShmError::NONE)
+        LOGE("handle_mapper_.Unload() fail");
+
+      ret = index_mapper_.Unload();
+      if (ret != ShmError::NONE)
+        LOGE("index_mapper_.Unload() fail");
+
+      ret = key_mapper_.Unload();
+      if (ret != ShmError::NONE)
+        LOGE("key_mapper_.Unload() fail");
+
+      if (ret != ShmError::NONE) {
+        *result = ret;
+        return std::nullopt;
+      }
+
+      ret = config_handler_.Load();
+      if (ret != ShmError::NONE) {
+        *result = ret;
+        return std::nullopt;
+      }
+
+      u.unlock();
+      s.lock();
+
+      if (!config_handler_.GetIsValid()) {
+        LOGW("config is not valid, reload");
+        *result = ShmError::SYSTEM;
+        return std::nullopt;
+      }
+    } while (0);
   }
 
-  int ret = config_handler_.GetReadLock();
-  if (ret != 0) {
-    LOGE("Fail to get read lock, %d", ret);
-    return false;
+  auto read_lock = config_handler_.GetReadLock();
+  if (!read_lock) {
+    LOGE("Fail to get read lock");
+    *result = ShmError::READ_LOCK;
+    return std::nullopt;
   }
 
-  auto indexs = ReadIndexs();
-  if (!indexs) {
-    LOGE("Failed to get pkg indexs");
-    return false;
+  *result = handle_mapper_.LoadAll();
+  if (*result != ShmError::NONE) {
+    LOGE("Failed to load handle");
+    return std::nullopt;
   }
 
-  mapping_data_ = std::move(*indexs);
+  *result = index_mapper_.LoadAll();
+  if (*result != ShmError::NONE) {
+    LOGE("Failed to load index");
+    return std::nullopt;
+  }
 
-  return true;
+  *result = key_mapper_.LoadAll();
+  if (*result != ShmError::NONE) {
+    LOGE("Failed to load key");
+    return std::nullopt;
+  }
+
+  *result = ShmError::NONE;
+
+  return read_lock;
 }
 
 template<typename T>
-std::optional<std::vector<T>> ShmReader<T>::GetHandles(int* result) {
+std::optional<std::vector<T>> ShmReader<T>::GetHandles(ShmError* result) {
+  std::shared_lock<std::shared_mutex> s(lock_);
+  auto lock = Load(result, s);
+  if (!lock)
+    return std::nullopt;
+
   return ReadHandles(result);
 }
 
 template<typename T>
-std::optional<T> ShmReader<T>::GetHandle(const char* key, int* result) {
-  int index = FindIndex(key, result);
-  if (index < 0)
+std::optional<T> ShmReader<T>::GetHandle(const char* key, ShmError* result) {
+  std::shared_lock<std::shared_mutex> s(lock_);
+  auto lock = Load(result, s);
+  if (!lock)
     return std::nullopt;
 
-  auto handle = ReadHandle(mapping_data_[index].index, mapping_data_[index].len);
-  if (!handle) {
-    LOGE("Failed to read app");
-    *result = TIZEN_ERROR_IO_ERROR;
+  HandleMappingData* index_ptr = FindIndex(key, result);
+  if (!index_ptr) {
+    LOGD("Can't get index by key[%s]", key);
     return std::nullopt;
   }
 
-  *result = TIZEN_ERROR_NONE;
-  return std::move(*handle);
+  auto handle = ReadHandle(index_ptr->index, index_ptr->len);
+  if (!handle) {
+    LOGE("Failed to read app");
+    *result = ShmError::SYSTEM;
+    return std::nullopt;
+  }
+
+  *result = ShmError::NONE;
+  return handle;
 }
 
 template<typename T>
-std::optional<std::vector<T>> ShmReader<T>::ReadHandles(int* result) {
-  if (!result)
-    return std::nullopt;
-  *result = TIZEN_ERROR_NONE;
-
-  auto indexs = ReadIndexs();
-  if (!indexs) {
-    LOGE("Failed to get app indexs");
-    *result = TIZEN_ERROR_IO_ERROR;
+std::optional<std::vector<T>> ShmReader<T>::ReadHandles(ShmError* result) {
+  if (!result) {
+    LOGE("Invalid parameter");
     return std::nullopt;
   }
 
-  if (indexs->empty()) {
-    LOGD("The app doesn't exist");
+  *result = ShmError::NONE;
+
+  if (index_mapper_.GetMemSize() == 0) {
+    LOGD("Empty Shm Data");
     return std::vector<T>{};
-  }
-
-  if(!handle_mapper_.Init()) {
-    *result = TIZEN_ERROR_IO_ERROR;
-    return std::nullopt;
-  }
-
-  size_t mapping_len = GetMemSize();
-  if(!handle_mapper_.LoadAll(mapping_len)) {
-    *result = TIZEN_ERROR_IO_ERROR;
-    return std::nullopt;
   }
 
   std::vector<T> handles;
   uint8_t* ptr = handle_mapper_.GetPtr();
-  for (const auto& mapping : *indexs)
-    handles.emplace_back(std::make_unique<tizen_base::Parcel>(ptr + mapping.index, mapping.len, true));
+  auto index_ptr = (HandleMappingData*)index_mapper_.GetPtr();
+  auto end_ptr =
+      (HandleMappingData*)(index_mapper_.GetPtr() + index_mapper_.GetMemSize());
+  for (; index_ptr != end_ptr; index_ptr++)
+    handles.emplace_back(std::make_unique<tizen_base::Parcel>(
+        ptr + index_ptr->index, index_ptr->len, true));
 
   return handles;
 }
@@ -122,117 +186,33 @@ std::optional<std::vector<T>> ShmReader<T>::ReadHandles(int* result) {
 template<typename T>
 std::optional<T> ShmReader<T>::ReadHandle(
     uint32_t index, uint32_t len) {
-  if (mapping_data_.empty()) {
-    LOGD("The handle doesn't exist");
-    return std::nullopt;
-  }
-
-  if(!handle_mapper_.Init()) {
-    return std::nullopt;
-  }
-
-  uint8_t* ptr = handle_mapper_.CopyPartial(index, len);
-  if (ptr == nullptr) {
-    return std::nullopt;
-  }
-
-  return T(std::make_unique<tizen_base::Parcel>(ptr, len, false));
+  return T(std::make_unique<tizen_base::Parcel>(
+      handle_mapper_.GetPtr() + index, len, true));
 }
 
 template<typename T>
-std::optional<std::vector<HandleMappingData>> ShmReader<T>::ReadIndexs() {
-  size_t indexs_len = GetIndexMemSize();
-  if (indexs_len == 0) {
-    LOGD("Empty index");
-    return std::vector<HandleMappingData>{};
-  }
-
-  if (indexs_len % sizeof(HandleMappingData) != 0) {
-    LOGE("Invalid app indexs size : %zu", indexs_len);
-    return std::nullopt;
-  }
-  int index_count = indexs_len / sizeof(HandleMappingData);
-
-  if(!index_mapper_.Init()) {
-    return std::nullopt;
-  }
-
-  if(!index_mapper_.LoadAll(indexs_len)) {
-    return std::nullopt;
-  }
-
-  std::vector<HandleMappingData> result;
-  auto ptr = (HandleMappingData*)index_mapper_.GetPtr();
-  while(index_count--) {
-    result.emplace_back(HandleMappingData {
-      .key_index = ptr->key_index,
-      .index = ptr->index,
-      .len = ptr->len
-    });
-    ptr++;
-  }
-
-  return result;
-}
-
-template<typename T>
-int ShmReader<T>::FindIndex(const char* key, int* result) {
-  if (mapping_data_.empty()) {
-    LOGD("The pkg doesn't exist");
-    *result = TIZEN_ERROR_NO_DATA;
-    return -1;
-  }
-
-  if(!key_mapper_.Init()) {
-    *result = TIZEN_ERROR_IO_ERROR;
-    return -1;
-  }
-
-  size_t mapping_len = GetKeyMemSize();
-  if(!key_mapper_.LoadAll(mapping_len)) {
-    *result = TIZEN_ERROR_IO_ERROR;
-    return -1;
-  }
-
-  std::vector<const char*> keys;
-  const char* ptr = reinterpret_cast<const char*>(key_mapper_.GetPtr());
-  for (const auto& mapping : mapping_data_)
-    keys.emplace_back(ptr + mapping.key_index);
+HandleMappingData* ShmReader<T>::FindIndex(const char* key, ShmError* result) {
+  const char* key_ptr = reinterpret_cast<const char*>(key_mapper_.GetPtr());
+  auto index_ptr = reinterpret_cast<HandleMappingData*>(index_mapper_.GetPtr());
 
   int l = 0;
-  int r = keys.size();
-  int index = -1;
-
+  int r = index_mapper_.GetMemSize() / sizeof(HandleMappingData);
+  HandleMappingData* result_ptr = nullptr;
   while (l < r) {
     int mid = (l + r) / 2;
-    int result = strcmp(key, keys[mid]);
-    if (result == 0) {
-      index = mid;
+    int cmp_result = strcmp(key, key_ptr + (index_ptr[mid].key_index));
+    if (cmp_result == 0) {
+      result_ptr = index_ptr + mid;
       break;
-    } else if (result < 0) {
+    } else if (cmp_result < 0) {
       r = mid;
     } else {
       l = mid+1;
     }
   }
 
-  *result = TIZEN_ERROR_NONE;
-  return index;
-}
-
-template<typename T>
-size_t ShmReader<T>::GetMemSize() const {
-  return config_handler_.GetMemSize();
-}
-
-template<typename T>
-size_t ShmReader<T>::GetIndexMemSize() const {
-  return config_handler_.GetIndexMemSize();
-}
-
-template<typename T>
-size_t ShmReader<T>::GetKeyMemSize() const {
-  return config_handler_.GetKeyMemSize();
+  *result = ShmError::NONE;
+  return result_ptr;
 }
 
 }  // namespace shared_memory

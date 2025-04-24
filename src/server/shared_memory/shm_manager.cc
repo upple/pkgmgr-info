@@ -60,24 +60,17 @@ uid_t ConvertUID(uid_t uid) {
 namespace pkgmgr_server {
 namespace shared_memory {
 
+static const std::string PKG_SHM_PREFIX = ".pkgmgr_info_pkg_";
+static const std::string APP_SHM_PREFIX = ".pkgmgr_info_app_";
+
 std::unordered_map<uid_t, std::unique_ptr<ShmManager>>
     ShmManager::shm_manager_map_;
 std::unordered_set<pid_t> ShmManager::writer_pid_list_;
 std::shared_mutex ShmManager::pid_list_lock_;
 
 ShmManager::ShmManager(uid_t uid) : uid_(uid),
-    pkg_writer_(
-      ps::ShmNameProvider::PkgConfig(uid),
-      ps::ShmNameProvider::PkgHandle(uid),
-      ps::ShmNameProvider::PkgIndexs(uid),
-      ps::ShmNameProvider::PkgKeys(uid)
-    ),
-    app_writer_(
-      ps::ShmNameProvider::AppConfig(uid),
-      ps::ShmNameProvider::AppHandle(uid),
-      ps::ShmNameProvider::AppIndexs(uid),
-      ps::ShmNameProvider::AppKeys(uid)
-    ) {}
+    pkg_writer_(PKG_SHM_PREFIX + std::to_string((uid))),
+    app_writer_(APP_SHM_PREFIX + std::to_string((uid))) {}
 
 ShmManager& ShmManager::GetInst(uid_t uid) {
   static std::shared_mutex singleton_lock_;
@@ -113,6 +106,7 @@ std::unordered_set<pid_t> ShmManager::CrashedWriteRequestPIDs() {
       LOG(ERROR) << "Process is crashed : " << pid;
       remove_pids.emplace(pid);
     } else {
+      LOGW("close fd(%d)", fd);
       close(fd);
     }
   }
@@ -242,6 +236,7 @@ void ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
   auto a_lock = app_writer_.GetLock();
 
   for (const auto& pkgid : pkgids) {
+    LOG(WARNING) << "try to find pending package : " << pkgid;
     auto pkg_it = pending_pkg_.find(pkgid);
     if (pkg_it == pending_pkg_.end())
       continue;
@@ -281,6 +276,9 @@ void ShmManager::TrimCache() {
 void ShmManager::ReleaseCache() {
   LOGD("ReleaseCache");
   pending_pkg_.clear();
+  pkg_app_map_.clear();
+  pkg_writer_.ClearSharedMemory();
+  app_writer_.ClearSharedMemory();
 
   released_ = true;
 }

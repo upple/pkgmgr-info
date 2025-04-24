@@ -23,7 +23,6 @@ class EXPORT_API ShmAppReader {
  public:
   ShmAppReader(uid_t uid);
 
-  bool Init();
   int GetHandles(pkgmgrinfo_filter_x* filter,
       std::map<std::string, AppInfoHandle>& list);
 
@@ -43,8 +42,20 @@ class EXPORT_API ShmAppReader {
     std::vector<std::pair<IAppFilterChecker*, const char*>> filter_checker_;
   };
 
+  class EXPORT_API ShmAppReaderProvider {
+   public:
+    ShmAppReaderProvider() = delete;
+
+    static ShmReader<AppInfoHandle>* GetReader(uid_t uid);
+
+   private:
+    static inline std::unordered_map<uid_t,
+        ShmReader<AppInfoHandle>*> readers_map_;
+  };
+
+ private:
+  std::vector<ShmReader<AppInfoHandle>*> readers_;
   uid_t uid_;
-  std::vector<ShmReader<AppInfoHandle>> readers_;
 };
 
 }  // namespace shared_memory

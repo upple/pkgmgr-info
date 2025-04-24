@@ -89,12 +89,17 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
   }
 
   int ret = PMINFO_R_OK;
-  ps::ShmAppReader reader(uid);
   std::map<std::string, pc::AppInfoHandle> list;
   pkgmgr_appinfo_x *info;
 
-  if (reader.Init()) {
+  if (!_is_writer()) {
+    ps::ShmAppReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
+    if (ret != PMINFO_R_OK) {
+      ret = _appinfo_get_applications(uid,
+          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+          PMINFO_APPINFO_GET_ALL, &list);
+    }
   } else {
     ret = _appinfo_get_applications(uid,
         reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
@@ -320,14 +325,21 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
 {
   int ret;
   pkgmgr_appinfo_x info;
-  ps::ShmAppReader reader(uid);
   std::map<std::string, pc::AppInfoHandle> list;
-  if (reader.Init())
+
+  if (!_is_writer()) {
+    ps::ShmAppReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-  else
+    if (ret != PMINFO_R_OK) {
+      ret = _appinfo_get_applications(uid,
+          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+          PMINFO_APPINFO_GET_ALL, &list);
+    }
+  } else {
     ret = _appinfo_get_applications(uid,
         reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
         PMINFO_APPINFO_GET_ALL, &list);
+  }
   if (ret == PMINFO_R_ERROR)
     return ret;
 
@@ -2170,15 +2182,21 @@ API int pkgmgrinfo_appinfo_usr_filter_count(
       return PMINFO_R_ERROR;
   }
 
-  ps::ShmAppReader reader(uid);
   std::map<std::string, pc::AppInfoHandle> list;
 
-  if (reader.Init())
+  if (!_is_writer()) {
+    ps::ShmAppReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-  else
+    if (ret != PMINFO_R_OK) {
+      ret = _appinfo_get_applications(uid,
+          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+          PMINFO_APPINFO_GET_ALL, &list);
+    }
+  } else {
     ret = _appinfo_get_applications(uid,
         reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-        0, &list);
+        PMINFO_APPINFO_GET_ALL, &list);
+  }
   if (ret == PMINFO_R_ERROR)
     return ret;
 

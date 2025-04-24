@@ -22,6 +22,9 @@
 #include <fcntl.h>
 #include <unistd.h>
 
+#include <mutex>
+#include <shared_mutex>
+
 #include "utils/logging.hh"
 
 #include "pkgmgrinfo_private.h"
@@ -37,8 +40,30 @@
 #undef LOG_TAG
 #define LOG_TAG "PKGMGR_INFO"
 
+namespace {
+
+uid_t globaluser_uid = -1;
+
+uid_t GetGlobalUID() {
+  if (globaluser_uid == (uid_t)-1)
+    globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
+
+  return globaluser_uid;
+}
+
+uid_t ConvertUID(uid_t uid) {
+  if (uid < REGULAR_USER)
+    return GetGlobalUID();
+  else
+    return uid;
+}
+
+}  // namespace
+
 namespace pkgmgr_common {
 namespace shared_memory {
+
+static const std::string PKG_SHM_PREFIX = ".pkgmgr_info_pkg_";
 
 inline bool CheckMetadataFilter(const PkgInfoHandle* info,
     const std::unordered_map<std::string, std::string>& metadata_map) {
@@ -83,13 +108,13 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
   }
 
   if (filter_checker.PkgIdFilterValue()) {
-    for (auto& reader : readers_) {
-      int result;
-      auto handle = reader.GetHandle(filter_checker.PkgIdFilterValue(), &result);
+    for (auto reader : readers_) {
+      ShmError result;
+      auto handle = reader->GetHandle(filter_checker.PkgIdFilterValue(), &result);
       if (!handle) {
-        if (result == TIZEN_ERROR_NO_DATA)
+        if (result == ShmError::NO_DATA)
           continue;
-        else if (result != TIZEN_ERROR_NONE)
+        else if (result != ShmError::NONE)
           return PMINFO_R_ERROR;
       } else {
         if (filter_checker.Check(*handle))
@@ -98,10 +123,10 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
       }
     }
   } else {
-    for (auto& reader : readers_) {
-      int result;
-      auto handles = reader.GetHandles(&result);
-      if (!handles && result != TIZEN_ERROR_NONE)
+    for (auto reader : readers_) {
+      ShmError result;
+      auto handles = reader->GetHandles(&result);
+      if (!handles && result != ShmError::NONE)
         return PMINFO_R_ERROR;
 
       if (!handles)
@@ -117,13 +142,9 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
 }
 
 std::optional<PkgInfoHandle> ShmPkgReader::GetHandle(const char* pkgid) {
-  for (auto& reader : readers_) {
-    if (!reader.Init()) {
-      LOGE("reader.Init() fail");
-      continue;
-    }
-    int result;
-    auto handle = reader.GetHandle(pkgid, &result);
+  for (auto reader : readers_) {
+    ShmError result;
+    auto handle = reader->GetHandle(pkgid, &result);
     if (handle)
       return handle;
   }
@@ -133,32 +154,10 @@ std::optional<PkgInfoHandle> ShmPkgReader::GetHandle(const char* pkgid) {
 
 ShmPkgReader::ShmPkgReader(uid_t uid) {
   readers_.emplace_back(
-      ShmNameProvider::PkgConfig(uid),
-      ShmNameProvider::PkgHandle(uid),
-      ShmNameProvider::PkgIndexs(uid),
-      ShmNameProvider::PkgKeys(uid));
+      ShmPkgReader::ShmPkgReaderProvider::GetReader(uid));
   if (uid > REGULAR_USER)
     readers_.emplace_back(
-        ShmNameProvider::PkgConfig(GLOBAL_USER),
-        ShmNameProvider::PkgHandle(GLOBAL_USER),
-        ShmNameProvider::PkgIndexs(GLOBAL_USER),
-        ShmNameProvider::PkgKeys(GLOBAL_USER));
-}
-
-bool ShmPkgReader::Init() {
-  if (_is_writer()) {
-    LOGD("process(%d) is writer", getpid());
-    return false;
-  }
-
-  for (auto& reader : readers_) {
-    if (!reader.Init()) {
-      LOGE("Init reader fail");
-      return false;
-    }
-  }
-
-  return true;
+        ShmPkgReader::ShmPkgReaderProvider::GetReader(GLOBAL_USER));
 }
 
 bool ShmPkgReader::FilterChecker::Init(pkgmgrinfo_filter_x* filter) {
@@ -210,6 +209,26 @@ bool ShmPkgReader::FilterChecker::Check(const PkgInfoHandle& handle) {
 
 const char* ShmPkgReader::FilterChecker::PkgIdFilterValue() {
   return pkgid_filter_;
+}
+
+ShmReader<PkgInfoHandle>*
+    ShmPkgReader::ShmPkgReaderProvider::GetReader(uid_t uid) {
+  static std::shared_mutex lock_;
+  std::shared_lock<std::shared_mutex> s(lock_);
+
+  uid = ConvertUID(uid);
+  auto it = readers_map_.find(uid);
+  if (it != readers_map_.end())
+    return it->second;
+
+  s.unlock();
+  std::unique_lock<std::shared_mutex> u(lock_);
+  auto* prov = readers_map_[uid];
+  if (prov == nullptr)
+    readers_map_[uid] =
+        new ShmReader<PkgInfoHandle>(PKG_SHM_PREFIX + std::to_string(uid));
+
+  return readers_map_[uid];
 }
 
 }  // namespace shared_memory

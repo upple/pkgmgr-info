@@ -43,35 +43,24 @@ namespace shared_memory {
 namespace pc = pkgmgr_common;
 namespace ps = pkgmgr_common::shared_memory;
 
-class LockGuard {
- public:
-  LockGuard(ps::ShmConfigHandler& config_handler) : config_handler_(config_handler) {
-    config_handler_.GetWriteLock();
-  }
-
-  ~LockGuard() {
-    config_handler_.Unlock();
-  }
-
- private:
-  ps::ShmConfigHandler& config_handler_;
-};
-
 template <typename T>
 class ShmWriter {
  public:
-  ShmWriter(const char* config_shm_name,
-      const char* handle_shm_name, const char* index_shm_name,
-      const char* key_shm_name) :
-          config_handler_(config_shm_name),
-          handle_mapper_(handle_shm_name),
-          index_mapper_(index_shm_name),
-          key_mapper_(key_shm_name) {}
+  ShmWriter(std::string base_name) :
+          base_name_(std::move(base_name)),
+          config_handler_(base_name_ + "_config"),
+          handle_mapper_(base_name_ + "_handle"),
+          index_mapper_(base_name_ + "_indexs"),
+          key_mapper_(base_name_ + "_keys"),
+          handle_version_(0),
+          index_version_(0),
+          key_version_(0) {}
   bool Init();
   bool CreateSharedMemory(const std::vector<T>& handles);
   bool Erase(const std::string& key);
   bool Insert(const T& handle);
-  LockGuard GetLock();
+  bool ClearSharedMemory();
+  std::optional<ps::ShmLockGuard> GetLock();
 
  private:
   bool WriteHandles(const std::vector<T>& handles);
@@ -89,10 +78,15 @@ class ShmWriter {
   std::pair<int, int> GetHandleInsertIndex(const char* pkgid) const;
   size_t GetHandleSize() const;
 
+  std::string base_name_;
   ps::ShmConfigHandler config_handler_;
   ps::ShmWriteMapper handle_mapper_;
   ps::ShmWriteMapper index_mapper_;
   ps::ShmWriteMapper key_mapper_;
+
+  size_t handle_version_;
+  size_t index_version_;
+  size_t key_version_;
 
   std::set<std::pair<size_t, size_t>> free_space_;
 };

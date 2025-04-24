@@ -126,7 +126,6 @@ static int _pkginfo_get_filtered_foreach_pkginfo(uid_t uid,
     pkgmgrinfo_pkg_list_cb pkg_list_cb, void *user_data)
 {
   int ret;
-  ps::ShmPkgReader reader(uid);
   std::map<std::string, pc::PkgInfoHandle> list;
   pkgmgr_pkginfo_x info;
 
@@ -138,12 +137,20 @@ static int _pkginfo_get_filtered_foreach_pkginfo(uid_t uid,
       return PMINFO_R_ERROR;
     }
   }
-  if (reader.Init())
+
+  if (!_is_writer()) {
+    ps::ShmPkgReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-  else
+    if (ret != PMINFO_R_OK) {
+      ret = _pkginfo_get_packages(uid,
+          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+          PMINFO_PKGINFO_GET_ALL, &list);
+    }
+  } else {
     ret = _pkginfo_get_packages(uid,
         reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
         PMINFO_PKGINFO_GET_ALL, &list);
+  }
   if (ret == PMINFO_R_ERROR)
     return ret;
 
@@ -167,10 +174,15 @@ static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
   }
 
   int ret;
-  ps::ShmPkgReader reader(uid);
   std::map<std::string, pc::PkgInfoHandle> list;
-  if (reader.Init()) {
+  if (!_is_writer()) {
+    ps::ShmPkgReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
+    if (ret != PMINFO_R_OK) {
+      ret = _pkginfo_get_packages(uid,
+          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+          PMINFO_PKGINFO_GET_ALL, &list);
+    }
   } else {
     ret = _pkginfo_get_packages(uid,
         reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
@@ -1349,7 +1361,6 @@ API int pkgmgrinfo_pkginfo_filter_add_string(pkgmgrinfo_pkginfo_filter_h handle,
 API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h filter, int *count, uid_t uid)
 {
   int ret;
-  ps::ShmPkgReader reader(uid);
   std::map<std::string, pc::PkgInfoHandle> list;
 
   if (filter == NULL || count == NULL) {
@@ -1364,12 +1375,19 @@ API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h filter, 
       return PMINFO_R_ERROR;
   }
 
-  if (reader.Init())
+  if (!_is_writer()) {
+    ps::ShmPkgReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-  else
+    if (ret != PMINFO_R_OK) {
+      ret = _pkginfo_get_packages(uid,
+          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+          PMINFO_PKGINFO_GET_ALL, &list);
+    }
+  } else {
     ret = _pkginfo_get_packages(uid,
         reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
         PMINFO_PKGINFO_GET_ALL, &list);
+  }
   if (ret == PMINFO_R_ERROR)
     return ret;
   *count = list.size();

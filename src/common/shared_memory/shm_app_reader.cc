@@ -22,6 +22,8 @@
 #include <fcntl.h>
 #include <unistd.h>
 
+#include <mutex>
+#include <shared_mutex>
 #include <unordered_set>
 
 #include "utils/logging.hh"
@@ -36,8 +38,30 @@
 #undef LOG_TAG
 #define LOG_TAG "PKGMGR_INFO"
 
+namespace {
+
+uid_t globaluser_uid = -1;
+
+uid_t GetGlobalUID() {
+  if (globaluser_uid == (uid_t)-1)
+    globaluser_uid = tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
+
+  return globaluser_uid;
+}
+
+uid_t ConvertUID(uid_t uid) {
+  if (uid < REGULAR_USER)
+    return GetGlobalUID();
+  else
+    return uid;
+}
+
+}  // namespace
+
 namespace pkgmgr_common {
 namespace shared_memory {
+
+static const std::string APP_SHM_PREFIX = ".pkgmgr_info_app_";
 
 inline bool CheckPrivilegeFilters(const char* pkgid, uid_t uid,
     const std::unordered_set<std::string>& privilege_filters) {
@@ -81,12 +105,12 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
 
   if (filter_checker.AppIdFilterValue()) {
     for (auto& reader : readers_) {
-      int result;
-      auto handle = reader.GetHandle(filter_checker.AppIdFilterValue(), &result);
+      ShmError result;
+      auto handle = reader->GetHandle(filter_checker.AppIdFilterValue(), &result);
       if (!handle) {
-        if (result == TIZEN_ERROR_NO_DATA)
+        if (result == ShmError::NO_DATA)
           continue;
-        else if (result != TIZEN_ERROR_NONE)
+        else if (result != ShmError::NONE)
           return PMINFO_R_ERROR;
       } else {
         if (filter_checker.Check(*handle))
@@ -96,9 +120,9 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
     }
   } else {
     for (auto& reader : readers_) {
-      int result;
-      auto handles = reader.GetHandles(&result);
-      if (!handles && result != TIZEN_ERROR_NONE)
+      ShmError result;
+      auto handles = reader->GetHandles(&result);
+      if (!handles && result != ShmError::NONE)
         return PMINFO_R_ERROR;
 
       if (!handles)
@@ -115,32 +139,10 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
 
 ShmAppReader::ShmAppReader(uid_t uid) : uid_(uid) {
   readers_.emplace_back(
-      ShmNameProvider::AppConfig(uid),
-      ShmNameProvider::AppHandle(uid),
-      ShmNameProvider::AppIndexs(uid),
-      ShmNameProvider::AppKeys(uid));
+      ShmAppReader::ShmAppReaderProvider::GetReader(uid));
   if (uid > REGULAR_USER)
     readers_.emplace_back(
-        ShmNameProvider::AppConfig(GLOBAL_USER),
-        ShmNameProvider::AppHandle(GLOBAL_USER),
-        ShmNameProvider::AppIndexs(GLOBAL_USER),
-        ShmNameProvider::AppKeys(GLOBAL_USER));
-}
-
-bool ShmAppReader::Init() {
-  if (_is_writer()) {
-    LOGD("process(%d) is writer", getpid());
-    return false;
-  }
-
-  for (auto& reader : readers_) {
-    if (!reader.Init()) {
-      LOGE("Init reader fail");
-      return false;
-    }
-  }
-
-  return true;
+        ShmAppReader::ShmAppReaderProvider::GetReader(GLOBAL_USER));
 }
 
 ShmAppReader::FilterChecker::FilterChecker(uid_t uid)
@@ -177,6 +179,9 @@ bool ShmAppReader::FilterChecker::Init(pkgmgrinfo_filter_x* filter) {
 
   for (auto* it = filter->list; it != nullptr; it = g_slist_next(it)) {
     auto node = reinterpret_cast<pkgmgrinfo_node_x*>(it->data);
+    if (node->prop == E_PMINFO_APPINFO_PROP_PRIVILEGE)
+      continue;
+
     filter_checker_.emplace_back(std::make_pair(FilterCheckerProvider::GetInst().
         GetAppFilterChecker(node->prop), node->value));
   }
@@ -201,6 +206,26 @@ bool ShmAppReader::FilterChecker::Check(const AppInfoHandle& handle) {
 
 const char* ShmAppReader::FilterChecker::AppIdFilterValue() {
   return appid_filter_;
+}
+
+ShmReader<AppInfoHandle>*
+    ShmAppReader::ShmAppReaderProvider::GetReader(uid_t uid) {
+  static std::shared_mutex lock_;
+  std::shared_lock<std::shared_mutex> s(lock_);
+
+  uid = ConvertUID(uid);
+  auto it = readers_map_.find(uid);
+  if (it != readers_map_.end())
+    return it->second;
+
+  s.unlock();
+  std::unique_lock<std::shared_mutex> u(lock_);
+  auto* prov = readers_map_[uid];
+  if (prov == nullptr)
+    readers_map_[uid] =
+        new ShmReader<AppInfoHandle>(APP_SHM_PREFIX + std::to_string(uid));
+
+  return readers_map_[uid];
 }
 
 }  // namespace shared_memory

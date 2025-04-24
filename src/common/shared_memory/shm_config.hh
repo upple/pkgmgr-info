@@ -22,6 +22,9 @@
 #include <sys/types.h>
 
 #include <map>
+#include <mutex>
+#include <optional>
+#include <shared_mutex>
 #include <string>
 
 namespace pkgmgr_common {
@@ -31,96 +34,109 @@ namespace shared_memory {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-class EXPORT_API ShmNameProvider {
- public:
-  static const char* PkgConfig(uid_t uid);
-  static const char* PkgHandle(uid_t uid);
-  static const char* PkgIndexs(uid_t uid);
-  static const char* PkgKeys(uid_t uid);
-  static const char* AppConfig(uid_t uid);
-  static const char* AppHandle(uid_t uid);
-  static const char* AppIndexs(uid_t uid);
-  static const char* AppKeys(uid_t uid);
-
- private:
-  ShmNameProvider() = delete;
-  static inline std::map<uid_t, std::string> pkg_config_names_;
-  static inline std::map<uid_t, std::string> pkg_handle_names_;
-  static inline std::map<uid_t, std::string> pkg_indexs_names_;
-  static inline std::map<uid_t, std::string> pkg_keys_names_;
-  static inline std::map<uid_t, std::string> app_config_names_;
-  static inline std::map<uid_t, std::string> app_handle_names_;
-  static inline std::map<uid_t, std::string> app_indexs_names_;
-  static inline std::map<uid_t, std::string> app_keys_names_;
+enum class EXPORT_API ShmError {
+  READ_LOCK,
+  SHM_NOT_EXIST,
+  SYSTEM,
+  PERMISSION,
+  NO_DATA,
+  INVALID_FLAG,
+  NONE,
 };
 
 class EXPORT_API ShmMapper {
  public:
-  ShmMapper(const char* shm_name);
+  ShmMapper(std::string shm_name);
   virtual ~ShmMapper();
   uint8_t* GetPtr() const;
-  size_t GetSize() const;
+  size_t GetMemSize() const;
 
  protected:
-  const char* shm_name_;
-  size_t mem_size_;
-  uint8_t* mem_ptr_;
+  struct ShmData {
+    size_t mem_size;
+    size_t version;
+  };
+
+  size_t GetMemSizeWithData(size_t mem_size);
+  size_t GetPowerOfTwoSizeWithData(size_t mem_size);
+
+  std::string shm_name_;
+  int fd_;
+  ShmData* mapping_ptr_;
 };
 
 class EXPORT_API ShmWriteMapper : public ShmMapper {
  public:
-  ShmWriteMapper(const char* shm_name);
+  ShmWriteMapper(std::string shm_name);
   ~ShmWriteMapper();
 
-  bool Init(size_t mem_size);
-  bool Resize(size_t mem_size);
+  ShmError Init(size_t mem_size);
+  ShmError Resize(size_t mem_size);
+  ShmError Clear();
+  size_t GetVersion() const;
 
  private:
-  int fd_;
+  size_t version_;
 };
 
 class EXPORT_API ShmReadMapper : public ShmMapper {
  public:
-  ShmReadMapper(const char* shm_name);
+  ShmReadMapper(std::string shm_name);
   ~ShmReadMapper();
 
-  bool Init();
-  bool LoadAll(size_t mem_size);
-  uint8_t* CopyPartial(size_t offset, size_t size);
+  ShmError LoadAll();
+  ShmError Reload();
+  ShmError Unload();
 
  private:
-  int fd_;
+  ShmError Init();
+  ShmError MappingShm(size_t mem_size, size_t version);
+
+  size_t last_version_;
+  size_t last_mem_size_;
+  std::shared_mutex lock_;
+};
+
+class EXPORT_API ShmLockGuard {
+ public:
+  ShmLockGuard(pthread_rwlock_t* lock);
+  ~ShmLockGuard();
+  ShmLockGuard(const ShmLockGuard&) = delete;
+  ShmLockGuard(ShmLockGuard&& guard) noexcept;
+  ShmLockGuard& operator=(ShmLockGuard&& p) noexcept;
+
+  void Unlock();
+
+ private:
+  pthread_rwlock_t* lock_;
 };
 
 class EXPORT_API ShmConfigHandler {
  public:
-  ShmConfigHandler(const char* shm_name) :
-      config_data_(nullptr), has_lock_(false), shm_name_(shm_name) {}
+  ShmConfigHandler(std::string shm_name) :
+      config_data_(nullptr), shm_name_(std::move(shm_name)) {}
   ~ShmConfigHandler();
 
-  bool Create();
-  bool Load();
-  int GetWriteLock();
-  int GetReadLock();
-  int Unlock();
-  size_t GetMemSize() const;
-  size_t GetIndexMemSize() const;
-  size_t GetKeyMemSize() const;
-  void SetMemSize(size_t app_mem_size);
-  void SetIndexMemSize(size_t app_index_mem_size);
-  void SetKeyMemSize(size_t pkg_mem_size);
+  ShmError Create();
+  ShmError Load();
+  ShmError Clear();
+  ShmError Reload();
+  ShmError Unload();
+  std::optional<ShmLockGuard> GetWriteLock();
+  std::optional<ShmLockGuard> GetReadLock();
+  bool GetIsValid() const;
+  void SetIsValid(bool is_valid);
 
  private:
   struct ConfigData {
     pthread_rwlock_t lock;
-    size_t mem_size;
-    size_t index_mem_size;
-    size_t key_mem_size;
+    pthread_rwlock_t flag_lock;
+    bool is_valid;
   };
 
   ConfigData* config_data_;
-  bool has_lock_;
-  const char* shm_name_;
+  std::string shm_name_;
+  std::shared_mutex lock_;
 };
 
 struct HandleMappingData {

@@ -80,7 +80,8 @@ constexpr const char join_metadata[] =
   " LEFT OUTER JOIN package_metadata"
   "  ON pi.package=package_metadata.package";
 
-char* GetCString(int idx, const tizen_base::Database::Result::Record& rec) {
+char* GetAllocatedCString(int idx,
+    const tizen_base::Database::Result::Record& rec) {
   std::optional<std::string> str = rec.GetString(idx);
   if (!str)
     return nullptr;
@@ -88,7 +89,7 @@ char* GetCString(int idx, const tizen_base::Database::Result::Record& rec) {
   return strdup(str->c_str());
 }
 
-const char* GetCString2(int idx, const tizen_base::Database::Result::Record& rec) {
+const char* GetCString(int idx, const tizen_base::Database::Result::Record& rec) {
   return rec.GetCString(idx);
 }
 
@@ -108,10 +109,10 @@ int GetPluginExecutionInfo(const tizen_base::Database& db,
   auto& plugin_writer = writer.GetPluginListWriter();
   for (const auto& rec : r) {
     plugin_writer.AddItem()
-      .WritePkgid(GetCString2(0, rec))
-      .WriteAppid(GetCString2(1, rec))
-      .WritePluginType(GetCString2(2, rec))
-      .WritePluginName(GetCString2(3, rec));
+      .WritePkgid(GetCString(0, rec))
+      .WriteAppid(GetCString(1, rec))
+      .WritePluginType(GetCString(2, rec))
+      .WritePluginName(GetCString(3, rec));
   }
 
   return PMINFO_R_OK;
@@ -132,8 +133,8 @@ int GetPrivilege(const tizen_base::Database& db, const char* pkgid,
   auto& privilege_list_writer = writer.GetPrivilegesListWriter();
   for (const auto& rec : r) {
     privilege_list_writer.AddItem()
-        .WriteValue(GetCString2(0, rec))
-        .WriteType(GetCString2(1, rec));
+        .WriteValue(GetCString(0, rec))
+        .WriteType(GetCString(1, rec));
   }
 
   return PMINFO_R_OK;
@@ -154,9 +155,9 @@ int GetAppdefinedPrivilege(const tizen_base::Database& db,
   auto& privilege_writer = writer.GetAppdefinedPrivilegesListWriter();
   for (const auto& rec : r) {
     privilege_writer.AddItem()
-        .WriteType(GetCString2(2, rec))
-        .WriteValue(GetCString2(0, rec))
-        .WriteLicense(GetCString2(1, rec));
+        .WriteType(GetCString(2, rec))
+        .WriteValue(GetCString(0, rec))
+        .WriteLicense(GetCString(1, rec));
   }
 
   return PMINFO_R_OK;
@@ -177,9 +178,9 @@ int GetDependency(const tizen_base::Database& db, const char* pkgid,
   auto& dependency_writer = writer.GetDependenciesListWriter();
   for (const auto& rec : r) {
     dependency_writer.AddItem()
-        .WriteDependsOn(GetCString2(0, rec))
-        .WriteType(GetCString2(1, rec))
-        .WriteRequiredVersion(GetCString2(2, rec));
+        .WriteDependsOn(GetCString(0, rec))
+        .WriteType(GetCString(1, rec))
+        .WriteRequiredVersion(GetCString(2, rec));
   }
 
   return PMINFO_R_OK;
@@ -202,12 +203,12 @@ int GetResAllowedPackages(const tizen_base::Database& db, const char* pkgid,
     const char* package = nullptr;
     const char* privilege = nullptr;
 
-    package = GetCString2(0, rec);
+    package = GetCString(0, rec);
     if (!package)
       continue;
 
     auto& required_privileges = allowed_packages_map[package];
-    privilege = GetCString2(1, rec);
+    privilege = GetCString(1, rec);
     if (!privilege)
       continue;
 
@@ -245,9 +246,9 @@ int GetResInfo(const tizen_base::Database& db, const char* pkgid,
   if (GetResAllowedPackages(db, pkgid, writer) != PMINFO_R_OK)
     return PMINFO_R_ERROR;
 
-  writer.WriteResType(GetCString2(0, *rec));
-  writer.WriteResVersion(GetCString2(1, *rec));
-  writer.WriteLib(GetCString2(2, *rec));
+  writer.WriteResType(GetCString(0, *rec));
+  writer.WriteResVersion(GetCString(1, *rec));
+  writer.WriteLib(GetCString(2, *rec));
 
   return PMINFO_R_OK;
 }
@@ -268,8 +269,8 @@ int GetPackageMetadata(const tizen_base::Database& db,
   auto& metadata_writer = writer.GetMetadataListWriter();
   for (const auto& rec : r) {
     metadata_writer.AddItem()
-        .WriteKey(GetCString2(0, rec))
-        .WriteValue(GetCString2(1, rec));
+        .WriteKey(GetCString(0, rec))
+        .WriteValue(GetCString(1, rec));
   }
 
   return PMINFO_R_OK;
@@ -484,35 +485,35 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
     const char* installed_storage = nullptr;
     const char* external_path = nullptr;
     const char* is_disabled = nullptr;
-    writer.WritePackage(package = GetCString2(idx++, rec));
-    writer.WriteInstalledStorage(installed_storage = GetCString2(idx++, rec));
-    writer.WriteExternalPath(external_path = GetCString2(idx++, rec));
-    is_disabled = GetCString2(idx++, rec);
+    writer.WritePackage(package = GetCString(idx++, rec));
+    writer.WriteInstalledStorage(installed_storage = GetCString(idx++, rec));
+    writer.WriteExternalPath(external_path = GetCString(idx++, rec));
+    is_disabled = GetCString(idx++, rec);
     if (flag & PMINFO_APPINFO_GET_BASICINFO) {
       writer.WriteIsDisabled(is_disabled);
-      writer.WriteVersion(GetCString2(idx++, rec));
-      writer.WriteInstallLocation(GetCString2(idx++, rec));
-      writer.WriteRemovable(GetCString2(idx++, rec));
-      writer.WritePreload(GetCString2(idx++, rec));
-      writer.WriteReadonly(GetCString2(idx++, rec));
-      writer.WriteUpdate(GetCString2(idx++, rec));
-      writer.WriteAppSetting(GetCString2(idx++, rec));
-      writer.WriteSystem(GetCString2(idx++, rec));
-      writer.WriteType(GetCString2(idx++, rec));
-      writer.WritePackageSize(GetCString2(idx++, rec));
-      writer.WriteInstalledTime(GetCString2(idx++, rec));
-      writer.WriteStoreClientId(GetCString2(idx++, rec));
-      writer.WriteMainAppId(GetCString2(idx++, rec));
-      writer.WritePackageUrl(GetCString2(idx++, rec));
-      writer.WriteRootPath(GetCString2(idx++, rec));
-      writer.WriteCscPath(GetCString2(idx++, rec));
-      writer.WriteNoDisplaySetting(GetCString2(idx++, rec));
-      writer.WriteApiVersion(GetCString2(idx++, rec));
-      writer.WriteSupportDisable(GetCString2(idx++, rec));
-      writer.WriteTepName(GetCString2(idx++, rec));
-      writer.WriteZipMountFile(GetCString2(idx++, rec));
-      writer.WriteSupportMode(GetCString2(idx++, rec));
-      writer.WriteLightUserSwitchMode(GetCString2(idx++, rec));
+      writer.WriteVersion(GetCString(idx++, rec));
+      writer.WriteInstallLocation(GetCString(idx++, rec));
+      writer.WriteRemovable(GetCString(idx++, rec));
+      writer.WritePreload(GetCString(idx++, rec));
+      writer.WriteReadonly(GetCString(idx++, rec));
+      writer.WriteUpdate(GetCString(idx++, rec));
+      writer.WriteAppSetting(GetCString(idx++, rec));
+      writer.WriteSystem(GetCString(idx++, rec));
+      writer.WriteType(GetCString(idx++, rec));
+      writer.WritePackageSize(GetCString(idx++, rec));
+      writer.WriteInstalledTime(GetCString(idx++, rec));
+      writer.WriteStoreClientId(GetCString(idx++, rec));
+      writer.WriteMainAppId(GetCString(idx++, rec));
+      writer.WritePackageUrl(GetCString(idx++, rec));
+      writer.WriteRootPath(GetCString(idx++, rec));
+      writer.WriteCscPath(GetCString(idx++, rec));
+      writer.WriteNoDisplaySetting(GetCString(idx++, rec));
+      writer.WriteApiVersion(GetCString(idx++, rec));
+      writer.WriteSupportDisable(GetCString(idx++, rec));
+      writer.WriteTepName(GetCString(idx++, rec));
+      writer.WriteZipMountFile(GetCString(idx++, rec));
+      writer.WriteSupportMode(GetCString(idx++, rec));
+      writer.WriteLightUserSwitchMode(GetCString(idx++, rec));
     }
 
     writer.WriteForAllUsers((uid != global_user_uid) ? "false" : "true");
@@ -523,30 +524,30 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
     if (flag & PMINFO_PKGINFO_GET_AUTHOR) {
       auto& author_list_writer = writer.GetAuthorListWriter();
       author_list_writer.AddItem()
-          .WriteText(GetCString2(idx, rec))
-          .WriteEmail(GetCString2(idx + 1, rec))
-          .WriteHref(GetCString2(idx + 2, rec));
+          .WriteText(GetCString(idx, rec))
+          .WriteEmail(GetCString(idx + 1, rec))
+          .WriteHref(GetCString(idx + 2, rec));
       idx += 3;
     }
 
     if (flag & PMINFO_PKGINFO_GET_LABEL) {
       auto& label_list_writer = writer.GetLabelListWriter();
       label_list_writer.AddItem()
-          .WriteText(GetCString2(idx++, rec))
+          .WriteText(GetCString(idx++, rec))
           .WriteLang(locale.c_str());
     }
 
     if (flag & PMINFO_PKGINFO_GET_ICON) {
       auto& icon_list_writer = writer.GetIconListWriter();
       icon_list_writer.AddItem()
-          .WriteText(GetCString2(idx++, rec))
+          .WriteText(GetCString(idx++, rec))
           .WriteLang(locale.c_str());
     }
 
     if (flag & PMINFO_PKGINFO_GET_DESCRIPTION) {
       auto& description_writer = writer.GetDescriptionListWriter();
       description_writer.AddItem()
-          .WriteText(GetCString2(idx++, rec))
+          .WriteText(GetCString(idx++, rec))
           .WriteLang(locale.c_str());
     }
 
@@ -616,10 +617,10 @@ int DoGetDependsOn(const tizen_base::Database& db, const std::string& pkgid,
       return PMINFO_R_ERROR;
     }
 
-    req->pkgid = GetCString(0, rec);
-    req->depends_on = GetCString(1, rec);
-    req->type = GetCString(2, rec);
-    req->required_version = GetCString(3, rec);
+    req->pkgid = GetAllocatedCString(0, rec);
+    req->depends_on = GetAllocatedCString(1, rec);
+    req->type = GetAllocatedCString(2, rec);
+    req->required_version = GetAllocatedCString(3, rec);
 
     dep_list.push_back(req);
     queue.push(req->pkgid);

@@ -38,15 +38,7 @@
 
 namespace {
 
-char* GetCString(int idx, const tizen_base::Database::Result::Record& rec) {
-  std::optional<std::string> str = rec.GetString(idx);
-  if (!str)
-    return nullptr;
-
-  return strdup(str->c_str());
-}
-
-const char* GetCString2(int idx, const tizen_base::Database::Result::Record& rec) {
+const char* GetCString(int idx, const tizen_base::Database::Result::Record& rec) {
   return rec.GetCString(idx);
 }
 
@@ -67,12 +59,12 @@ int GetSplashScreens(const tizen_base::Database& db,
   auto& list_writer = writer.GetSplashscreensListWriter();
   for (const auto& rec : r) {
     list_writer.AddItem()
-        .WriteSrc(GetCString2(0, rec))
-        .WriteType(GetCString2(1, rec))
-        .WriteOrientation(GetCString2(2, rec))
-        .WriteIndicatordisplay(GetCString2(3, rec))
-        .WriteOperation(GetCString2(4, rec))
-        .WriteColorDepth(GetCString2(5, rec));
+        .WriteSrc(GetCString(0, rec))
+        .WriteType(GetCString(1, rec))
+        .WriteOrientation(GetCString(2, rec))
+        .WriteIndicatordisplay(GetCString(3, rec))
+        .WriteOperation(GetCString(4, rec))
+        .WriteColorDepth(GetCString(5, rec));
   }
 
   return PMINFO_R_OK;
@@ -93,7 +85,7 @@ void GetAppControlPrivileges(const tizen_base::Database& db,
     _LOGE("db.Exec() failed: %s", static_cast<const char*>(r));
 
   for (const auto& rec : r) {
-    const char* val = GetCString2(0, rec);
+    const char* val = GetCString(0, rec);
     if (val)
       writer.Write(val);
   }
@@ -115,8 +107,8 @@ int GetMetadata(const tizen_base::Database& db,
   auto& list_writer = writer.GetMetadataListWriter();
   for (const auto& rec : r) {
     list_writer.AddItem()
-        .WriteKey(GetCString2(0, rec))
-        .WriteValue(GetCString2(1, rec));
+        .WriteKey(GetCString(0, rec))
+        .WriteValue(GetCString(1, rec));
   }
 
   return PMINFO_R_OK;
@@ -174,8 +166,8 @@ int GetAppControl(const tizen_base::Database& db,
   }
 
   for (const auto& rec : r) {
-    ParseAppControl(db, writer, GetCString2(0, rec),
-        GetCString2(1, rec), GetCString2(2, rec), appid);
+    ParseAppControl(db, writer, GetCString(0, rec),
+        GetCString(1, rec), GetCString(2, rec), appid);
   }
 
   return PMINFO_R_OK;
@@ -195,7 +187,7 @@ int GetCategory(const tizen_base::Database& db,
 
   auto& list_writer = writer.GetCategoryListWriter();
   for (const auto& rec : r) {
-    const char* val = GetCString2(0, rec);
+    const char* val = GetCString(0, rec);
     if (val)
       list_writer.Write(val);
   }
@@ -220,10 +212,10 @@ int GetResControl(const tizen_base::Database& db, const char* appid,
   auto& list_writer = writer.GetResControlListWriter();
   for (const auto& rec : r) {
     list_writer.AddItem()
-        .WriteResType(GetCString2(0, rec))
-        .WriteMinResVersion(GetCString2(1, rec))
-        .WriteMaxResVersion(GetCString2(2, rec))
-        .WriteAutoClose(GetCString2(3, rec));
+        .WriteResType(GetCString(0, rec))
+        .WriteMinResVersion(GetCString(1, rec))
+        .WriteMaxResVersion(GetCString(2, rec))
+        .WriteAutoClose(GetCString(3, rec));
   }
 
   return PMINFO_R_OK;
@@ -561,55 +553,55 @@ int DoGetAppInfo(const tizen_base::Database& db, uid_t db_uid, uid_t uid,
     const char* is_disabled = nullptr;
     const char* splash_screen_display = nullptr;
 
-    writer.WriteAppId(appid = GetCString2(idx++, rec));
-    writer.WriteInstalledStorage(installed_storage = GetCString2(idx++, rec));
-    writer.WriteExternalPath(external_path = GetCString2(idx++, rec));
-    is_disabled = GetCString2(idx++, rec);
+    writer.WriteAppId(appid = GetCString(idx++, rec));
+    writer.WriteInstalledStorage(installed_storage = GetCString(idx++, rec));
+    writer.WriteExternalPath(external_path = GetCString(idx++, rec));
+    is_disabled = GetCString(idx++, rec);
     if (flag & PMINFO_APPINFO_GET_BASICINFO) {
       writer.WriteIsDisabled(is_disabled);
-      writer.WriteComponent(GetCString2(idx++, rec));
-      writer.WriteExec(GetCString2(idx++, rec));
-      writer.WriteNodisplay(GetCString2(idx++, rec));
-      writer.WriteType(GetCString2(idx++, rec));
-      writer.WriteOnboot(GetCString2(idx++, rec));
-      writer.WriteMultiple(GetCString2(idx++, rec));
-      writer.WriteAutoRestart(GetCString2(idx++, rec));
-      writer.WriteTaskManage(GetCString2(idx++, rec));
-      writer.WriteHwAcceleration(GetCString2(idx++, rec));
-      writer.WriteScreenReader(GetCString2(idx++, rec));
-      writer.WriteMainApp(GetCString2(idx++, rec));
-      writer.WriteRecentimage(GetCString2(idx++, rec));
-      writer.WriteLaunchCondition(GetCString2(idx++, rec));
-      writer.WriteIndicatorDisplay(GetCString2(idx++, rec));
-      writer.WritePortraitImg(GetCString2(idx++, rec));
-      writer.WriteLandscapeImg(GetCString2(idx++, rec));
-      writer.WriteGuestModeVisibility(GetCString2(idx++, rec));
-      writer.WritePermissionType(GetCString2(idx++, rec));
-      writer.WritePreload(GetCString2(idx++, rec));
-      writer.WriteSubmode(GetCString2(idx++, rec));
-      writer.WriteSubmodeMainId(GetCString2(idx++, rec));
-      writer.WriteLaunchMode(GetCString2(idx++, rec));
-      writer.WriteUiGadget(GetCString2(idx++, rec));
-      writer.WriteSupportDisable(GetCString2(idx++, rec));
-      writer.WriteProcessPool(GetCString2(idx++, rec));
-      __get_background_category(GetCString2(idx++, rec), writer);
-      writer.WritePackageType(GetCString2(idx++, rec));
-      writer.WriteRootPath(GetCString2(idx++, rec));
-      writer.WriteApiVersion(GetCString2(idx++, rec));
-      writer.WriteEffectiveAppId(GetCString2(idx++, rec));
-      writer.WriteSplashScreenDisplay(splash_screen_display = GetCString2(idx++, rec));
-      writer.WriteTepName(GetCString2(idx++, rec));
-      writer.WriteZipMountFile(GetCString2(idx++, rec));
-      writer.WriteComponentType(GetCString2(idx++, rec));
-      package = GetCString2(idx++, rec);
+      writer.WriteComponent(GetCString(idx++, rec));
+      writer.WriteExec(GetCString(idx++, rec));
+      writer.WriteNodisplay(GetCString(idx++, rec));
+      writer.WriteType(GetCString(idx++, rec));
+      writer.WriteOnboot(GetCString(idx++, rec));
+      writer.WriteMultiple(GetCString(idx++, rec));
+      writer.WriteAutoRestart(GetCString(idx++, rec));
+      writer.WriteTaskManage(GetCString(idx++, rec));
+      writer.WriteHwAcceleration(GetCString(idx++, rec));
+      writer.WriteScreenReader(GetCString(idx++, rec));
+      writer.WriteMainApp(GetCString(idx++, rec));
+      writer.WriteRecentimage(GetCString(idx++, rec));
+      writer.WriteLaunchCondition(GetCString(idx++, rec));
+      writer.WriteIndicatorDisplay(GetCString(idx++, rec));
+      writer.WritePortraitImg(GetCString(idx++, rec));
+      writer.WriteLandscapeImg(GetCString(idx++, rec));
+      writer.WriteGuestModeVisibility(GetCString(idx++, rec));
+      writer.WritePermissionType(GetCString(idx++, rec));
+      writer.WritePreload(GetCString(idx++, rec));
+      writer.WriteSubmode(GetCString(idx++, rec));
+      writer.WriteSubmodeMainId(GetCString(idx++, rec));
+      writer.WriteLaunchMode(GetCString(idx++, rec));
+      writer.WriteUiGadget(GetCString(idx++, rec));
+      writer.WriteSupportDisable(GetCString(idx++, rec));
+      writer.WriteProcessPool(GetCString(idx++, rec));
+      __get_background_category(GetCString(idx++, rec), writer);
+      writer.WritePackageType(GetCString(idx++, rec));
+      writer.WriteRootPath(GetCString(idx++, rec));
+      writer.WriteApiVersion(GetCString(idx++, rec));
+      writer.WriteEffectiveAppId(GetCString(idx++, rec));
+      writer.WriteSplashScreenDisplay(splash_screen_display = GetCString(idx++, rec));
+      writer.WriteTepName(GetCString(idx++, rec));
+      writer.WriteZipMountFile(GetCString(idx++, rec));
+      writer.WriteComponentType(GetCString(idx++, rec));
+      package = GetCString(idx++, rec);
       writer.WritePackage(package);
-      writer.WritePackageSystem(GetCString2(idx++, rec));
-      writer.WriteRemovable(GetCString2(idx++, rec));
-      writer.WritePackageInstalledTime(GetCString2(idx++, rec));
-      writer.WriteSupportMode(GetCString2(idx++, rec));
-      writer.WriteSupportAmbient(GetCString2(idx++, rec));
-      writer.WriteSetupAppId(GetCString2(idx++, rec));
-      writer.WriteLightUserSwitchMode(GetCString2(idx++, rec));
+      writer.WritePackageSystem(GetCString(idx++, rec));
+      writer.WriteRemovable(GetCString(idx++, rec));
+      writer.WritePackageInstalledTime(GetCString(idx++, rec));
+      writer.WriteSupportMode(GetCString(idx++, rec));
+      writer.WriteSupportAmbient(GetCString(idx++, rec));
+      writer.WriteSetupAppId(GetCString(idx++, rec));
+      writer.WriteLightUserSwitchMode(GetCString(idx++, rec));
     }
 
     writer.WriteForAllUsers((db_uid != global_user_uid) ? "false" : "true");
@@ -617,14 +609,14 @@ int DoGetAppInfo(const tizen_base::Database& db, uid_t db_uid, uid_t uid,
     if (db_uid != global_user_uid) {
       idx = idx + 2;
     } else {
-      tmp_record = GetCString2(idx++, rec);
+      tmp_record = GetCString(idx++, rec);
       if (tmp_record != nullptr) {
         if (is_disabled &&
             strcasecmp(is_disabled, "false") == 0 &&
             strcasecmp(tmp_record, "false") == 0)
           writer.WriteIsDisabled(tmp_record);
       }
-      tmp_record = GetCString2(idx++, rec);
+      tmp_record = GetCString(idx++, rec);
       if (tmp_record != nullptr) {
         if (splash_screen_display &&
             strcasecmp(splash_screen_display, "false") == 0 &&
@@ -636,17 +628,17 @@ int DoGetAppInfo(const tizen_base::Database& db, uid_t db_uid, uid_t uid,
     if (flag & PMINFO_APPINFO_GET_LABEL) {
       auto& list_writer = writer.GetLabelListWriter();
       list_writer.AddItem()
-          .WriteText(GetCString2(idx++, rec))
+          .WriteText(GetCString(idx++, rec))
           .WriteLang(locale);
     }
 
     if (flag & PMINFO_APPINFO_GET_ICON) {
       auto& list_writer = writer.GetIconListWriter();
       list_writer.AddItem()
-          .WriteText(GetCString2(idx++, rec))
+          .WriteText(GetCString(idx++, rec))
           .WriteLang(locale);
     }
-    tmp_record = GetCString2(idx++, rec);
+    tmp_record = GetCString(idx++, rec);
     if (tmp_record) {
       writer.WriteIsPackageDisabled(tmp_record);
       if (pkg_disable_filter_status != PackageDisableFilterStatus::None) {
