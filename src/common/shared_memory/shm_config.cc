@@ -428,10 +428,9 @@ int ShmConfigHandler::GetWriteLock() {
     return 0;
   }
 
-  timespec timeout {
-    .tv_sec = 5,
-    .tv_nsec = 0,
-  };
+  timespec timeout;
+  clock_gettime(CLOCK_REALTIME, &timeout);
+  timeout.tv_sec += 30;
 
   LOGD("try get write lock");
   int ret = pthread_rwlock_timedwrlock(&config_data_->lock, &timeout);
