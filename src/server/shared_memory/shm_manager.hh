@@ -52,10 +52,10 @@ class EXPORT_API ShmManager {
       package_x* info, pid_t pid, uid_t uid, const std::string& locale,
       pkgmgr_common::PkgWriteType write_type);
   void TrimCache();
-  void UpdateCrashedWriterPackageInfo(const tizen_base::Database& db,
+  bool UpdateCrashedWriterPackageInfo(const tizen_base::Database& db,
       uid_t uid, const std::string& locale,
       const std::unordered_set<pid_t>& pids);
-  void UpdatePendingPackageInfo(const tizen_base::Database& db,
+  bool UpdatePendingPackageInfo(const tizen_base::Database& db,
       uid_t uid, const std::string& locale,
       const std::vector<std::string>& pkgids);
   bool UpdatePkg(const tizen_base::Database& db, uid_t uid,
@@ -70,7 +70,7 @@ class EXPORT_API ShmManager {
   void ReleaseCache();
   void InsertWriterPID(pid_t pid);
   bool EraseWriterPID(pid_t pid);
-  void ErasePkg(const std::string& pkgid);
+  bool ErasePkg(const std::string& pkgid);
   bool AddPkg(const pkgmgr_common::PkgInfoHandle& handle);
   bool AddApp(const pkgmgr_common::AppInfoHandle& handle);
 

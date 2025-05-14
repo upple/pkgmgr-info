@@ -43,12 +43,24 @@ std::optional<ShmLockGuard> ShmReader<T>::Load(ShmError* result,
   if (*result != ShmError::NONE)
     return std::nullopt;
 
-  if (!config_handler_.GetIsValid()) {
+  ShmStatus shm_status = config_handler_.GetShmStatus();
+  if (shm_status == ShmStatus::WRITING) {
+    *result = ShmError::READ_LOCK;
+    return std::nullopt;
+  }
+
+  if (shm_status == ShmStatus::INVALID) {
     do {
       LOGW("config is not valid, reload");
       s.unlock();
       std::unique_lock<std::shared_mutex> u(lock_);
-      if (config_handler_.GetIsValid()) {
+      shm_status = config_handler_.GetShmStatus();
+      if (shm_status == ShmStatus::WRITING) {
+        *result = ShmError::READ_LOCK;
+        return std::nullopt;
+      }
+
+      if (shm_status == ShmStatus::VALID) {
         u.unlock();
         s.lock();
         break;
@@ -85,8 +97,8 @@ std::optional<ShmLockGuard> ShmReader<T>::Load(ShmError* result,
       u.unlock();
       s.lock();
 
-      if (!config_handler_.GetIsValid()) {
-        LOGW("config is not valid, reload");
+      if (config_handler_.GetShmStatus() != ShmStatus::VALID) {
+        LOGW("config is not valid, need to reload");
         *result = ShmError::SYSTEM;
         return std::nullopt;
       }

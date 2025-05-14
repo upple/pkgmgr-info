@@ -43,15 +43,28 @@ int UpdatePendingCacheHandler::Execute() {
     return PMINFO_R_OK;
 
   CacheFlag::SetStatus(CacheFlag::Status::PREPARING);
+  int ret = PMINFO_R_OK;
   for (const auto& [db, uid] : conn_list) {
     auto& shm_manager = shared_memory::ShmManager::GetInst(uid);
-    if (!args_.empty())
-      shm_manager.UpdatePendingPackageInfo(db, uid, GetLocale(), args_);
-    else
-      shm_manager.UpdateCrashedWriterPackageInfo(db, uid, GetLocale(), pids_);
+    if (!args_.empty()) {
+      if (!shm_manager.UpdatePendingPackageInfo(db, uid, GetLocale(), args_)) {
+        LOGE("UpdatePendingPackageInfo fail");
+        ret = PMINFO_R_ERROR;
+        shm_manager.TrimCache();
+      }
+    }
+    else {
+      if (!shm_manager.UpdateCrashedWriterPackageInfo(db, uid, GetLocale(), pids_)) {
+        LOGE("UpdateCrashedWriterPackageInfo fail");
+        ret = PMINFO_R_ERROR;
+        shm_manager.TrimCache();
+      }
+    }
   }
 
-  CacheFlag::SetStatus(CacheFlag::Status::PREPARED);
+  CacheFlag::SetStatus(ret == PMINFO_R_OK ?
+      CacheFlag::Status::PREPARED :
+      CacheFlag::Status::UNPREPARED);
 
   return PMINFO_R_OK;
 }

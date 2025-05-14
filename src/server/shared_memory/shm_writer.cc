@@ -55,9 +55,16 @@ bool ShmWriter<T>::Init() {
 
 template<typename T>
 bool ShmWriter<T>::CreateSharedMemory(const std::vector<T>& handles) {
-  WriteHandles(handles);
+  if (!WriteHandles(handles)) {
+    LOGE("WriteHandles fail");
+    config_handler_.SetShmStatus(ps::ShmStatus::INVALID);
+    return false;
+  }
 
-  config_handler_.SetIsValid(true);
+  if (config_handler_.SetShmStatus(ps::ShmStatus::VALID) != ps::ShmError::NONE) {
+    LOGE("SetShmStatus fail");
+    return false;
+  }
 
   LOGW("handle(%zu) index(%zu) key(%zu)", handle_mapper_.GetMemSize(),
       index_mapper_.GetMemSize(), key_mapper_.GetMemSize());
@@ -159,7 +166,7 @@ bool ShmWriter<T>::ClearSharedMemory() {
   index_version_ = 0;
   key_version_ = 0;
 
-  config_handler_.SetIsValid(false);
+  config_handler_.SetShmStatus(ps::ShmStatus::INVALID);
   if (config_handler_.Clear() != ps::ShmError::NONE)
     ret = false;
   if (handle_mapper_.Clear() != ps::ShmError::NONE)
@@ -170,6 +177,11 @@ bool ShmWriter<T>::ClearSharedMemory() {
     ret = false;
 
   return ret;
+}
+
+template<typename T>
+ps::ShmError ShmWriter<T>::SetStatus(ps::ShmStatus status) {
+  return config_handler_.SetShmStatus(status);
 }
 
 template<typename T>

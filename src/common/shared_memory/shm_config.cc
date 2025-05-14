@@ -384,7 +384,7 @@ void ShmLockGuard::Unlock() {
   LOGD("try unlock (%p)", lock_);
   int ret = pthread_rwlock_unlock(lock_);
   if (ret != 0) {
-    LOGE("Failed to unlock, %d", ret);
+    LOGE("Failed to unlock, %d (%p)", ret, lock_);
     return;
   }
 
@@ -457,6 +457,12 @@ ShmError ShmConfigHandler::Create() {
   }
 
   if (pthread_rwlock_init(&config_data_->lock, &attr)) {
+    LOGE("pthread_mutex_init fail");
+    pthread_rwlockattr_destroy(&attr);
+    return ShmError::SYSTEM;
+  }
+
+  if (pthread_rwlock_init(&config_data_->flag_lock, &attr)) {
     LOGE("pthread_mutex_init fail");
     pthread_rwlockattr_destroy(&attr);
     return ShmError::SYSTEM;
@@ -560,6 +566,7 @@ ShmError ShmConfigHandler::Reload() {
 }
 
 ShmError ShmConfigHandler::Unload() {
+  std::unique_lock<std::shared_mutex> u(lock_);
   if (!config_data_)
     return ShmError::NONE;
 
@@ -573,13 +580,19 @@ ShmError ShmConfigHandler::Unload() {
 }
 
 std::optional<ShmLockGuard> ShmConfigHandler::GetWriteLock() {
+  std::shared_lock<std::shared_mutex> s(lock_);
+  if (!config_data_) {
+    LOGE("config_data_ is null");
+    return std::nullopt;
+  }
+
   timespec timeout;
   clock_gettime(CLOCK_REALTIME, &timeout);
   timeout.tv_sec += 5;
 
   int ret = pthread_rwlock_timedwrlock(&config_data_->lock, &timeout);
   if (ret != 0) {
-    LOGE("Failed to get write lock, %d", ret);
+    LOGE("Failed to get write lock, %d (%p)", ret, &config_data_->lock);
     return std::nullopt;
   }
   LOGD("sucess to get write lock of (%s), (%p)",
@@ -589,9 +602,15 @@ std::optional<ShmLockGuard> ShmConfigHandler::GetWriteLock() {
 }
 
 std::optional<ShmLockGuard> ShmConfigHandler::GetReadLock() {
+  std::shared_lock<std::shared_mutex> s(lock_);
+  if (!config_data_) {
+    LOGE("config_data_ is null");
+    return std::nullopt;
+  }
+
   int ret = pthread_rwlock_tryrdlock(&config_data_->lock);
   if (ret != 0) {
-    LOGE("Failed to get read lock, %d", ret);
+    LOGW("Failed to get read lock, %d (%p)", ret, &config_data_->lock);
     return std::nullopt;
   }
   LOGD("sucess to get read lock of (%s), (%p)",
@@ -600,23 +619,30 @@ std::optional<ShmLockGuard> ShmConfigHandler::GetReadLock() {
   return ShmLockGuard(&config_data_->lock);
 }
 
-bool ShmConfigHandler::GetIsValid() const {
+ShmStatus ShmConfigHandler::GetShmStatus() {
+  std::shared_lock<std::shared_mutex> s(lock_);
   if (config_data_ == nullptr)
-    return false;
+    return ShmStatus::INVALID;
 
   int ret = pthread_rwlock_rdlock(&config_data_->flag_lock);
   if (ret != 0) {
-    LOGE("Failed to get flag lock, %d", ret);
-    return false;
+    LOGW("Failed to get flag lock, %d %s (%p)", ret,
+        shm_name_.c_str(), &config_data_->flag_lock);
+    return ShmStatus::INVALID;
   }
+  LOGD("sucess to get flag lock of (%s), (%p)",
+      shm_name_.c_str(), &config_data_->flag_lock);
 
   ShmLockGuard lock_guard(&config_data_->flag_lock);
-  return config_data_->is_valid;
+
+  return config_data_->shm_status;;
 }
 
-void ShmConfigHandler::SetIsValid(bool is_valid) {
+ShmError ShmConfigHandler::SetShmStatus(ShmStatus shm_status) {
+  std::unique_lock<std::shared_mutex> u(lock_);
+
   if (!config_data_)
-    return;
+    return ShmError::SYSTEM;
 
   timespec timeout;
   clock_gettime(CLOCK_REALTIME, &timeout);
@@ -624,18 +650,18 @@ void ShmConfigHandler::SetIsValid(bool is_valid) {
 
   int ret = pthread_rwlock_timedwrlock(&config_data_->flag_lock, &timeout);
   if (ret != 0) {
-    LOGE("Failed to get flag lock, %d", ret);
+    LOGE("Failed to get flag lock, %d (%s) (%p)", ret, shm_name_.c_str(), &config_data_->flag_lock);
     // There is a high possibility that reader terminated abnormaly by holding the lock
-    config_data_->is_valid = is_valid;
-    return;
+    config_data_->shm_status = ShmStatus::INVALID;
+    return ShmError::SYSTEM;
   }
-
+  ShmLockGuard lock_guard(&config_data_->flag_lock);
   LOGD("sucess to get flag lock of (%s), (%p)",
       shm_name_.c_str(), &config_data_->flag_lock);
 
-  ShmLockGuard lock_guard(&config_data_->flag_lock);
+  config_data_->shm_status = shm_status;
 
-  config_data_->is_valid = is_valid;
+  return ShmError::NONE;
 }
 
 

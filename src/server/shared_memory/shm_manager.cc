@@ -213,18 +213,26 @@ bool ShmManager::AddApp(const pkgmgr_common::AppInfoHandle& handle) {
   return app_writer_.Insert(handle);
 }
 
-void ShmManager::ErasePkg(const std::string& pkgid) {
+bool ShmManager::ErasePkg(const std::string& pkgid) {
   auto it = pkg_app_map_.find(pkgid);
   if (it != pkg_app_map_.end()) {
     for (const auto& app : it->second)
-      app_writer_.Erase(app);
+      if (!app_writer_.Erase(app)) {
+        LOGE("Erase app fail (%s)", app.c_str());
+        return false;
+      }
     pkg_app_map_.erase(it);
   }
 
-  pkg_writer_.Erase(pkgid);
+  if (!pkg_writer_.Erase(pkgid)) {
+    LOGE("Erase pkg fail (%s)", pkgid.c_str());
+    return false;
+  }
+
+  return true;
 }
 
-void ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
+bool ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
     uid_t uid, const std::string& locale,
     const std::vector<std::string>& pkgids) {
   pkgmgrinfo_filter_x tmp_filter = { 0, };
@@ -232,8 +240,22 @@ void ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
   tmp_filter.cache_flag = true;
   tmp_filter.list = g_slist_append(tmp_filter.list, (gpointer)&node);
 
+  if (pkg_writer_.SetStatus(ps::ShmStatus::WRITING) != ps::ShmError::NONE ||
+      app_writer_.SetStatus(ps::ShmStatus::WRITING) != ps::ShmError::NONE) {
+    LOGE("SetStatus fail");
+    pkg_writer_.SetStatus(ps::ShmStatus::INVALID);
+    app_writer_.SetStatus(ps::ShmStatus::INVALID);
+    return false;
+  }
   auto p_lock = pkg_writer_.GetLock();
   auto a_lock = app_writer_.GetLock();
+
+  if (!p_lock.has_value() || !a_lock.has_value()) {
+    LOGE("GetWriteLock fail");
+    pkg_writer_.SetStatus(ps::ShmStatus::INVALID);
+    app_writer_.SetStatus(ps::ShmStatus::INVALID);
+    return false;
+  }
 
   for (const auto& pkgid : pkgids) {
     LOG(WARNING) << "try to find pending package : " << pkgid;
@@ -243,7 +265,12 @@ void ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
 
     LOG(WARNING) << "Update package : " << pkgid;
 
-    ErasePkg(pkgid);
+    if (!ErasePkg(pkgid)) {
+      LOGE("ErasePkg fail (%s)", pkgid.c_str());
+      pkg_writer_.SetStatus(ps::ShmStatus::INVALID);
+      app_writer_.SetStatus(ps::ShmStatus::INVALID);
+      return false;
+    }
     std::vector<pkgmgr_common::PkgInfoHandle> pkgs;
 
     node.prop = E_PMINFO_PKGINFO_PROP_PACKAGE_ID;
@@ -254,17 +281,38 @@ void ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
       std::vector<pkgmgr_common::AppInfoHandle> apps;
       internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, apps);
 
-      for (const auto& app : apps)
-        AddApp(app);
+      for (const auto& app : apps) {
+        if (!AddApp(app)) {
+          LOGE("AddApp (%s) fail", app.GetAppId());
+          pkg_writer_.SetStatus(ps::ShmStatus::INVALID);
+          app_writer_.SetStatus(ps::ShmStatus::INVALID);
+          return false;
+        }
+      }
 
-      AddPkg(pkg);
+      if (!AddPkg(pkg)) {
+        LOGE("AddPkg (%s) fail", pkg.GetPackage());
+        pkg_writer_.SetStatus(ps::ShmStatus::INVALID);
+        app_writer_.SetStatus(ps::ShmStatus::INVALID);
+        return false;
+      }
     }
 
     EraseWriterPID(pkg_it->second);
     pending_pkg_.erase(pkg_it);
   }
 
+  if (pkg_writer_.SetStatus(ps::ShmStatus::VALID) != ps::ShmError::NONE ||
+      app_writer_.SetStatus(ps::ShmStatus::VALID) != ps::ShmError::NONE) {
+    LOGE("SetStatus fail");
+    pkg_writer_.SetStatus(ps::ShmStatus::INVALID);
+    app_writer_.SetStatus(ps::ShmStatus::INVALID);
+    return false;
+  }
+
   g_slist_free(tmp_filter.list);
+
+  return true;
 }
 
 void ShmManager::TrimCache() {
@@ -283,7 +331,7 @@ void ShmManager::ReleaseCache() {
   released_ = true;
 }
 
-void ShmManager::UpdateCrashedWriterPackageInfo(
+bool ShmManager::UpdateCrashedWriterPackageInfo(
     const tizen_base::Database& db,
     uid_t uid, const std::string& locale,
     const std::unordered_set<pid_t>& pids) {
@@ -297,7 +345,10 @@ void ShmManager::UpdateCrashedWriterPackageInfo(
     pkgids.emplace_back(pkgid);
   }
 
-  UpdatePendingPackageInfo(db, uid, locale, pkgids);
+  if (pkgids.empty())
+    return true;
+
+  return UpdatePendingPackageInfo(db, uid, locale, pkgids);
 }
 
 bool ShmManager::UpdatePkg(const tizen_base::Database& db, uid_t uid,

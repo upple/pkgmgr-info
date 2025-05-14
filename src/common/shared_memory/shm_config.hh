@@ -44,6 +44,12 @@ enum class EXPORT_API ShmError {
   NONE,
 };
 
+enum class EXPORT_API ShmStatus {
+  WRITING = 0,
+  VALID = 1,
+  INVALID = 2,
+};
+
 class EXPORT_API ShmMapper {
  public:
   ShmMapper(std::string shm_name);
@@ -124,14 +130,14 @@ class EXPORT_API ShmConfigHandler {
   ShmError Unload();
   std::optional<ShmLockGuard> GetWriteLock();
   std::optional<ShmLockGuard> GetReadLock();
-  bool GetIsValid() const;
-  void SetIsValid(bool is_valid);
+  ShmStatus GetShmStatus();
+  ShmError SetShmStatus(ShmStatus shm_status);
 
  private:
   struct ConfigData {
     pthread_rwlock_t lock;
     pthread_rwlock_t flag_lock;
-    bool is_valid;
+    ShmStatus shm_status;
   };
 
   ConfigData* config_data_;
