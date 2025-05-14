@@ -79,10 +79,6 @@ std::optional<ShmLockGuard> ShmReader<T>::Load(ShmError* result,
       if (ret != ShmError::NONE)
         LOGE("index_mapper_.Unload() fail");
 
-      ret = key_mapper_.Unload();
-      if (ret != ShmError::NONE)
-        LOGE("key_mapper_.Unload() fail");
-
       if (ret != ShmError::NONE) {
         *result = ret;
         return std::nullopt;
@@ -121,12 +117,6 @@ std::optional<ShmLockGuard> ShmReader<T>::Load(ShmError* result,
   *result = index_mapper_.LoadAll();
   if (*result != ShmError::NONE) {
     LOGE("Failed to load index");
-    return std::nullopt;
-  }
-
-  *result = key_mapper_.LoadAll();
-  if (*result != ShmError::NONE) {
-    LOGE("Failed to load key");
     return std::nullopt;
   }
 
@@ -204,15 +194,17 @@ std::optional<T> ShmReader<T>::ReadHandle(
 
 template<typename T>
 HandleMappingData* ShmReader<T>::FindIndex(const char* key, ShmError* result) {
-  const char* key_ptr = reinterpret_cast<const char*>(key_mapper_.GetPtr());
   auto index_ptr = reinterpret_cast<HandleMappingData*>(index_mapper_.GetPtr());
+  auto handle_ptr = handle_mapper_.GetPtr();
 
   int l = 0;
   int r = index_mapper_.GetMemSize() / sizeof(HandleMappingData);
   HandleMappingData* result_ptr = nullptr;
   while (l < r) {
     int mid = (l + r) / 2;
-    int cmp_result = strcmp(key, key_ptr + (index_ptr[mid].key_index));
+    T handle(std::make_unique<tizen_base::Parcel>(
+        handle_ptr + index_ptr[mid].index, index_ptr[mid].len, false, false));
+    int cmp_result = strcmp(key, handle.GetKey());
     if (cmp_result == 0) {
       result_ptr = index_ptr + mid;
       break;

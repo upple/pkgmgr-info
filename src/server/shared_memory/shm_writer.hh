@@ -51,10 +51,8 @@ class ShmWriter {
           config_handler_(base_name_ + "_config"),
           handle_mapper_(base_name_ + "_handle"),
           index_mapper_(base_name_ + "_indexs"),
-          key_mapper_(base_name_ + "_keys"),
           handle_version_(0),
-          index_version_(0),
-          key_version_(0) {}
+          index_version_(0) {}
   bool Init();
   bool CreateSharedMemory(const std::vector<T>& handles);
   bool Erase(const std::string& key);
@@ -67,27 +65,22 @@ class ShmWriter {
   bool WriteHandles(const std::vector<T>& handles);
   bool WriteIndexs(
       const std::vector<ps::HandleMappingData>& indexs);
-  bool RemoveIndex(size_t index, size_t key_size);
-  bool RemoveKey(int index);
-  bool InsertHandle(const T& pkg, int index, int key_index);
+  bool RemoveIndex(size_t index);
+  bool InsertHandle(const T& pkg, int index);
   bool InsertIndex(const ps::HandleMappingData& data, size_t index, size_t key_size);
-  bool InsertKey(const char* key, int index);
-  void WriteKey(const char* key, size_t size, int index);
   void WriteHandle(const T& pkg, int index);
   int PrepareHandleSpace(size_t size);
-  std::pair<int, int> GetHandleIndex(const char* pkgid) const;
-  std::pair<int, int> GetHandleInsertIndex(const char* pkgid) const;
+  int GetHandleIndex(const char* pkgid) const;
+  int GetHandleInsertIndex(const char* pkgid) const;
   size_t GetHandleSize() const;
 
   std::string base_name_;
   ps::ShmConfigHandler config_handler_;
   ps::ShmWriteMapper handle_mapper_;
   ps::ShmWriteMapper index_mapper_;
-  ps::ShmWriteMapper key_mapper_;
 
   size_t handle_version_;
   size_t index_version_;
-  size_t key_version_;
 
   std::set<std::pair<size_t, size_t>> free_space_;
 };
