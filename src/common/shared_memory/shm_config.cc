@@ -394,7 +394,7 @@ void ShmLockGuard::Unlock() {
 ShmConfigHandler::~ShmConfigHandler() {
   if (config_data_) {
     LOGD("try to munmap (%p, %zu)", config_data_, sizeof(ConfigData));
-    if (munmap(config_data_, sizeof(config_data_)) != 0) {
+    if (munmap(config_data_, sizeof(ConfigData)) != 0) {
       LOGE("Failed to munmap %s", shm_name_.c_str());
       return;
     }
@@ -516,7 +516,7 @@ ShmError ShmConfigHandler::Clear() {
     return ShmError::NONE;
 
   LOGD("try to munmap (%p, %zu)", config_data_, sizeof(ConfigData));
-  if (munmap(config_data_, sizeof(config_data_)) != 0) {
+  if (munmap(config_data_, sizeof(ConfigData)) != 0) {
     LOGE("Failed to munmap %s", shm_name_.c_str());
     return ShmError::SYSTEM;
   }
@@ -536,8 +536,8 @@ ShmError ShmConfigHandler::Reload() {
   std::unique_lock<std::shared_mutex> u(lock_);
 
   if (config_data_) {
-    LOGD("try to munmap (%p, %zu)", config_data_, sizeof(config_data_));
-    if (munmap(config_data_, sizeof(config_data_)) != 0)
+    LOGD("try to munmap (%p, %zu)", config_data_, sizeof(ConfigData));
+    if (munmap(config_data_, sizeof(ConfigData)) != 0)
       LOGE("Failed to munmap %s", shm_name_.c_str());
   }
 
@@ -570,8 +570,8 @@ ShmError ShmConfigHandler::Unload() {
   if (!config_data_)
     return ShmError::NONE;
 
-  LOGD("try to munmap (%p, %zu)", config_data_, sizeof(config_data_));
-  if (munmap(config_data_, sizeof(config_data_)) != 0)
+  LOGD("try to munmap (%p, %zu)", config_data_, sizeof(ConfigData));
+  if (munmap(config_data_, sizeof(ConfigData)) != 0)
     LOGE("Failed to munmap %s", shm_name_.c_str());
 
   config_data_ = nullptr;
