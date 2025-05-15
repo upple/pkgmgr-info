@@ -63,15 +63,9 @@ namespace shared_memory {
 
 static const std::string APP_SHM_PREFIX = ".pkgmgr_info_app_";
 
-inline bool CheckPrivilegeFilters(const char* pkgid, uid_t uid,
+inline bool CheckPrivilegeFilters(const PkgInfoHandle& p_handle,
     const std::unordered_set<std::string>& privilege_filters) {
-  ShmPkgReader pkg_reader(uid);
-
-  auto pkg_info = pkg_reader.GetHandle(pkgid);
-  if (!pkg_info)
-    return false;
-
-  for (const auto priv : pkg_info->GetPrivileges()) {
+  for (const auto priv : p_handle.GetPrivileges()) {
     if (priv.Value() != nullptr && privilege_filters.count(priv.Value()))
       return true;
   }
@@ -119,18 +113,73 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
       }
     }
   } else {
-    for (auto& reader : readers_) {
-      ShmError result;
-      auto handles = reader->GetHandles(&result);
-      if (!handles && result != ShmError::NONE)
-        return PMINFO_R_ERROR;
+    if (!filter_checker.HasPrivilegeFilter()) {
+      for (auto& reader : readers_) {
+        ShmError result;
+        auto handles = reader->GetHandles(&result);
+        if (!handles && result != ShmError::NONE)
+          return PMINFO_R_ERROR;
 
-      if (!handles)
-        continue;
+        if (!handles)
+          continue;
 
-      for (auto& handle : *handles)
-        if (filter_checker.Check(handle))
-          list.emplace(handle.GetAppId(), std::move(handle));
+        for (const auto& [_ , handle] : handles->GetMap())
+          if (filter_checker.Check(handle))
+            list.emplace(handle.GetAppId(), handle.Clone());
+      }
+    } else {
+      std::vector<ShmReader<PkgInfoHandle>*> pkg_readers;
+      pkg_readers.emplace_back(
+          ShmPkgReader::ShmPkgReaderProvider::GetReader(uid_));
+      if (uid_ > REGULAR_USER)
+        pkg_readers.emplace_back(
+              ShmPkgReader::ShmPkgReaderProvider::GetReader(GLOBAL_USER));
+
+      auto app_it = readers_.begin();
+      auto pkg_it = pkg_readers.begin();
+
+      while (app_it != readers_.end() && pkg_it != pkg_readers.end()) {
+        auto pkg_lock = (*pkg_it)->GetLock();
+        auto app_lock = (*app_it)->GetLock();
+
+        if (!pkg_lock || !app_lock) {
+          LOGW("Failed to get lock");
+          return PMINFO_R_ERROR;
+        }
+
+        ShmError result;
+        auto app_handles = (*app_it)->GetHandles(&result);
+        if (!app_handles && result != ShmError::NONE)
+          return PMINFO_R_ERROR;
+
+        if (!app_handles) {
+          app_it++;
+          pkg_it++;
+          continue;
+        }
+
+        auto pkg_handles = (*pkg_it)->GetHandles(&result);
+        if (!pkg_handles && result != ShmError::NONE)
+          return PMINFO_R_ERROR;
+
+        pkg_lock->Unlock();
+        app_lock->Unlock();
+
+
+        const auto& pkg_maps = pkg_handles->GetMap();
+        for (const auto& [_ , a_handle] : app_handles->GetMap()) {
+          auto pkg_it = pkg_maps.find(a_handle.GetPackage());
+          if (pkg_it == pkg_maps.end())
+            continue;
+
+          if (filter_checker.Check(a_handle) &&
+              filter_checker.CheckPrivilege(pkg_it->second))
+            list.emplace(a_handle.GetAppId(), a_handle.Clone());
+        }
+
+        app_it++;
+        pkg_it++;
+      }
     }
   }
 
@@ -193,10 +242,6 @@ bool ShmAppReader::FilterChecker::Check(const AppInfoHandle& handle) {
   if (!metadata_map_.empty() && !CheckMetadataFilter(&handle, metadata_map_))
     return false;
 
-  if (!privilege_filters_.empty() &&
-      !CheckPrivilegeFilters(handle.GetPackage(), uid_, privilege_filters_))
-    return false;
-
   for (auto [checker, value] : filter_checker_)
     if (!checker->CheckFilter(value, &handle))
       return false;
@@ -204,8 +249,20 @@ bool ShmAppReader::FilterChecker::Check(const AppInfoHandle& handle) {
   return true;
 }
 
+bool ShmAppReader::FilterChecker::CheckPrivilege(
+    const PkgInfoHandle& p_handle) {
+  if (!CheckPrivilegeFilters(p_handle, privilege_filters_))
+    return false;
+
+  return true;
+}
+
 const char* ShmAppReader::FilterChecker::AppIdFilterValue() {
   return appid_filter_;
+}
+
+bool ShmAppReader::FilterChecker::HasPrivilegeFilter() {
+  return !privilege_filters_.empty();
 }
 
 ShmReader<AppInfoHandle>*

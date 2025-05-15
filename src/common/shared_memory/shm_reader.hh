@@ -5,6 +5,7 @@
 #include <optional>
 #include <shared_mutex>
 #include <vector>
+#include <map>
 
 #include "pkgmgr_info_handle.hh"
 #include "pkgmgrinfo_private.h"
@@ -20,18 +21,34 @@ namespace shared_memory {
 template<typename T>
 class EXPORT_API ShmReader {
  public:
+  class HandleCollection {
+   public:
+    HandleCollection(std::vector<uint8_t> data,
+        std::map<std::string, T> handles)
+            : data_(std::move(data)), handles_(std::move(handles)) {}
+
+    const std::map<std::string, T>& GetMap() {
+      return handles_;
+    }
+
+   private:
+    std::vector<uint8_t> data_;
+    std::map<std::string, T> handles_;
+  };
+
   ShmReader(std::string base_name) :
       base_name_(std::move(base_name)),
       config_handler_(base_name_ + "_config"),
       handle_mapper_(base_name_ + "_handle"),
       index_mapper_(base_name_ + "_indexs") {}
-  std::optional<std::vector<T>> GetHandles(ShmError* result);
+  std::optional<HandleCollection> GetHandles(ShmError* result);
   std::optional<T> GetHandle(const char* key, ShmError* result);
+  std::optional<ShmLockGuard> GetLock();
 
  private:
   std::optional<ShmLockGuard> Load(ShmError* result,
       std::shared_lock<std::shared_mutex>& s);
-  std::optional<std::vector<T>> ReadHandles(ShmError* result);
+  std::optional<HandleCollection> ReadHandles(ShmError* result);
   std::optional<T> ReadHandle(uint32_t index, uint32_t len);
   HandleMappingData* FindIndex(const char* key, ShmError* result);
 

@@ -19,6 +19,17 @@ namespace shared_memory {
 
 class EXPORT_API ShmPkgReader {
  public:
+  class EXPORT_API ShmPkgReaderProvider {
+   public:
+    ShmPkgReaderProvider() = delete;
+
+    static ShmReader<PkgInfoHandle>* GetReader(uid_t uid);
+
+   private:
+    static inline std::unordered_map<uid_t,
+        ShmReader<PkgInfoHandle>*> readers_map_;
+  };
+
   ShmPkgReader(uid_t uid);
 
   int GetHandles(pkgmgrinfo_filter_x* filter,
@@ -36,17 +47,6 @@ class EXPORT_API ShmPkgReader {
     const char* pkgid_filter_ = nullptr;
     std::unordered_map<std::string, std::string> metadata_map_;
     std::vector<std::pair<IPkgFilterChecker*, const char*>> filter_checker_;
-  };
-
-  class EXPORT_API ShmPkgReaderProvider {
-   public:
-    ShmPkgReaderProvider() = delete;
-
-    static ShmReader<PkgInfoHandle>* GetReader(uid_t uid);
-
-   private:
-    static inline std::unordered_map<uid_t,
-        ShmReader<PkgInfoHandle>*> readers_map_;
   };
 
  private:

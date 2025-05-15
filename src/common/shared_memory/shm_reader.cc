@@ -126,7 +126,7 @@ std::optional<ShmLockGuard> ShmReader<T>::Load(ShmError* result,
 }
 
 template<typename T>
-std::optional<std::vector<T>> ShmReader<T>::GetHandles(ShmError* result) {
+std::optional<typename ShmReader<T>::HandleCollection> ShmReader<T>::GetHandles(ShmError* result) {
   std::shared_lock<std::shared_mutex> s(lock_);
   auto lock = Load(result, s);
   if (!lock)
@@ -160,7 +160,18 @@ std::optional<T> ShmReader<T>::GetHandle(const char* key, ShmError* result) {
 }
 
 template<typename T>
-std::optional<std::vector<T>> ShmReader<T>::ReadHandles(ShmError* result) {
+std::optional<ShmLockGuard> ShmReader<T>::GetLock() {
+  std::shared_lock<std::shared_mutex> s(lock_);
+  ShmError result;
+  auto lock = Load(&result, s);
+  if (!lock)
+    return std::nullopt;
+
+  return lock;
+}
+
+template<typename T>
+std::optional<typename ShmReader<T>::HandleCollection> ShmReader<T>::ReadHandles(ShmError* result) {
   if (!result) {
     LOGE("Invalid parameter");
     return std::nullopt;
@@ -170,19 +181,24 @@ std::optional<std::vector<T>> ShmReader<T>::ReadHandles(ShmError* result) {
 
   if (index_mapper_.GetMemSize() == 0) {
     LOGD("Empty Shm Data");
-    return std::vector<T>{};
+    ShmReader<T>::HandleCollection({}, {});
   }
 
-  std::vector<T> handles;
-  uint8_t* ptr = handle_mapper_.GetPtr();
+  std::map<std::string, T> handles;
+  std::vector<uint8_t> data(
+      handle_mapper_.GetPtr(),
+      handle_mapper_.GetPtr() + handle_mapper_.GetMemSize());
+  uint8_t* ptr = data.data();
   auto index_ptr = (HandleMappingData*)index_mapper_.GetPtr();
   auto end_ptr =
       (HandleMappingData*)(index_mapper_.GetPtr() + index_mapper_.GetMemSize());
-  for (; index_ptr != end_ptr; index_ptr++)
-    handles.emplace_back(std::make_unique<tizen_base::Parcel>(
-        ptr + index_ptr->index, index_ptr->len, true));
+  for (; index_ptr != end_ptr; index_ptr++) {
+    T handle(std::make_unique<tizen_base::Parcel>(
+        ptr + index_ptr->index, index_ptr->len, false, false));
+    handles.emplace(handle.GetKey(), std::move(handle));
+  }
 
-  return handles;
+  return ShmReader<T>::HandleCollection(std::move(data), std::move(handles));
 }
 
 template<typename T>

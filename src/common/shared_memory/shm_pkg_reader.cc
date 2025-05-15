@@ -132,9 +132,9 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
       if (!handles)
         continue;
 
-      for (auto& handle : *handles)
+      for (const auto& [_ , handle] : handles->GetMap())
         if (filter_checker.Check(handle))
-          list.emplace(handle.GetPackage(), std::move(handle));
+          list.emplace(handle.GetPackage(), handle.Clone());
     }
   }
 
