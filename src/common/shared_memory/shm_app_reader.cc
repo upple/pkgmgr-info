@@ -116,14 +116,20 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
     if (!filter_checker.HasPrivilegeFilter()) {
       for (auto& reader : readers_) {
         ShmError result;
-        auto handles = reader->GetHandles(&result);
+        auto app_lock = reader->GetLock();
+        if (!app_lock) {
+          LOGW("Failed to get lock");
+          return PMINFO_R_ERROR;
+        }
+
+        auto handles = reader->GetHandlesWithoutLock(&result);
         if (!handles && result != ShmError::NONE)
           return PMINFO_R_ERROR;
 
         if (!handles)
           continue;
 
-        for (const auto& [_ , handle] : handles->GetMap())
+        for (const auto& handle : handles->GetHandles())
           if (filter_checker.Check(handle))
             list.emplace(handle.GetAppId(), handle.Clone());
       }
@@ -148,7 +154,7 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
         }
 
         ShmError result;
-        auto app_handles = (*app_it)->GetHandles(&result);
+        auto app_handles = (*app_it)->GetHandlesWithoutLock(&result);
         if (!app_handles && result != ShmError::NONE)
           return PMINFO_R_ERROR;
 
@@ -158,24 +164,14 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
           continue;
         }
 
-        auto pkg_handles = (*pkg_it)->GetHandles(&result);
-        if (!pkg_handles && result != ShmError::NONE)
-          return PMINFO_R_ERROR;
+        for (const auto& a_handle : app_handles->GetHandles()) {
+          if (filter_checker.Check(a_handle) &&
+              filter_checker.CheckPrivilege(a_handle.GetPackage(), (*pkg_it)))
+            list.emplace(a_handle.GetAppId(), a_handle.Clone());
+        }
 
         pkg_lock->Unlock();
         app_lock->Unlock();
-
-
-        const auto& pkg_maps = pkg_handles->GetMap();
-        for (const auto& [_ , a_handle] : app_handles->GetMap()) {
-          auto pkg_it = pkg_maps.find(a_handle.GetPackage());
-          if (pkg_it == pkg_maps.end())
-            continue;
-
-          if (filter_checker.Check(a_handle) &&
-              filter_checker.CheckPrivilege(pkg_it->second))
-            list.emplace(a_handle.GetAppId(), a_handle.Clone());
-        }
 
         app_it++;
         pkg_it++;
@@ -250,8 +246,13 @@ bool ShmAppReader::FilterChecker::Check(const AppInfoHandle& handle) {
 }
 
 bool ShmAppReader::FilterChecker::CheckPrivilege(
-    const PkgInfoHandle& p_handle) {
-  if (!CheckPrivilegeFilters(p_handle, privilege_filters_))
+    const char* pkgid, ShmReader<PkgInfoHandle>* pkg_reader) {
+  ShmError result;
+  auto p_handle = pkg_reader->GetHandleWithoutLock(pkgid, &result);
+  if (!p_handle && result != ShmError::NONE)
+    return false;
+
+  if (!CheckPrivilegeFilters(*p_handle, privilege_filters_))
     return false;
 
   return true;

@@ -23,17 +23,14 @@ class EXPORT_API ShmReader {
  public:
   class HandleCollection {
    public:
-    HandleCollection(std::vector<uint8_t> data,
-        std::map<std::string, T> handles)
-            : data_(std::move(data)), handles_(std::move(handles)) {}
+    HandleCollection(std::vector<T> handles) : handles_(std::move(handles)) {}
 
-    const std::map<std::string, T>& GetMap() {
+    const std::vector<T>& GetHandles() {
       return handles_;
     }
 
    private:
-    std::vector<uint8_t> data_;
-    std::map<std::string, T> handles_;
+    std::vector<T> handles_;
   };
 
   ShmReader(std::string base_name) :
@@ -42,14 +39,16 @@ class EXPORT_API ShmReader {
       handle_mapper_(base_name_ + "_handle"),
       index_mapper_(base_name_ + "_indexs") {}
   std::optional<HandleCollection> GetHandles(ShmError* result);
+  std::optional<HandleCollection> GetHandlesWithoutLock(ShmError* result);
   std::optional<T> GetHandle(const char* key, ShmError* result);
+  std::optional<T> GetHandleWithoutLock(const char* key, ShmError* result);
   std::optional<ShmLockGuard> GetLock();
 
  private:
   std::optional<ShmLockGuard> Load(ShmError* result,
       std::shared_lock<std::shared_mutex>& s);
   std::optional<HandleCollection> ReadHandles(ShmError* result);
-  std::optional<T> ReadHandle(uint32_t index, uint32_t len);
+  std::optional<T> ReadHandle(uint32_t index, uint32_t len, bool copy = true);
   HandleMappingData* FindIndex(const char* key, ShmError* result);
 
  protected:
