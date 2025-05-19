@@ -153,6 +153,8 @@ bool ShmWriter<T>::ClearSharedMemory() {
   if (index_mapper_.Clear() != ps::ShmError::NONE)
     ret = false;
 
+  free_space_.clear();
+
   return ret;
 }
 
