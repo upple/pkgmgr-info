@@ -135,9 +135,8 @@ class EXPORT_API ShmConfigHandler {
 
  private:
   struct ConfigData {
-    pthread_rwlock_t lock;
-    pthread_rwlock_t flag_lock;
     ShmStatus shm_status;
+    pthread_rwlock_t lock;
   };
 
   ConfigData* config_data_;

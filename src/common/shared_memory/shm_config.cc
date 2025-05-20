@@ -462,12 +462,6 @@ ShmError ShmConfigHandler::Create() {
     return ShmError::SYSTEM;
   }
 
-  if (pthread_rwlock_init(&config_data_->flag_lock, &attr)) {
-    LOGE("pthread_mutex_init fail");
-    pthread_rwlockattr_destroy(&attr);
-    return ShmError::SYSTEM;
-  }
-
   if (pthread_rwlockattr_destroy(&attr)) {
     LOGE("pthread_rwlockattr_destroy fail");
     return ShmError::SYSTEM;
@@ -624,17 +618,6 @@ ShmStatus ShmConfigHandler::GetShmStatus() {
   if (config_data_ == nullptr)
     return ShmStatus::INVALID;
 
-  int ret = pthread_rwlock_rdlock(&config_data_->flag_lock);
-  if (ret != 0) {
-    LOGW("Failed to get flag lock, %d %s (%p)", ret,
-        shm_name_.c_str(), &config_data_->flag_lock);
-    return ShmStatus::INVALID;
-  }
-  LOGD("sucess to get flag lock of (%s), (%p)",
-      shm_name_.c_str(), &config_data_->flag_lock);
-
-  ShmLockGuard lock_guard(&config_data_->flag_lock);
-
   return config_data_->shm_status;;
 }
 
@@ -643,21 +626,6 @@ ShmError ShmConfigHandler::SetShmStatus(ShmStatus shm_status) {
 
   if (!config_data_)
     return ShmError::SYSTEM;
-
-  timespec timeout;
-  clock_gettime(CLOCK_REALTIME, &timeout);
-  timeout.tv_sec += 5;
-
-  int ret = pthread_rwlock_timedwrlock(&config_data_->flag_lock, &timeout);
-  if (ret != 0) {
-    LOGE("Failed to get flag lock, %d (%s) (%p)", ret, shm_name_.c_str(), &config_data_->flag_lock);
-    // There is a high possibility that reader terminated abnormaly by holding the lock
-    config_data_->shm_status = ShmStatus::INVALID;
-    return ShmError::SYSTEM;
-  }
-  ShmLockGuard lock_guard(&config_data_->flag_lock);
-  LOGD("sucess to get flag lock of (%s), (%p)",
-      shm_name_.c_str(), &config_data_->flag_lock);
 
   config_data_->shm_status = shm_status;
 
