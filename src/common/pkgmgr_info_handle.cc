@@ -28,12 +28,12 @@
 
 #define GET_CSTRING(CLASS_NAME, FUNC_NAME, ELEMENT_NAME)                       \
     const char* CLASS_NAME::FUNC_NAME() const {                                \
-        return GetCString(index_.ELEMENT_NAME);                                \
+        return GetCString(index_->ELEMENT_NAME);                                \
     }
 
 #define GET_LIST_ITERATOR(TYPE, FUNC_NAME, CLASS_NAME, ELEMENT_NAME)           \
     Iterable<TYPE> CLASS_NAME::FUNC_NAME() const {                             \
-        int index = index_.ELEMENT_NAME;                                       \
+        int index = index_->ELEMENT_NAME;                                       \
         if (index < 0)                                                         \
             return Iterable<TYPE>(parcel_, -1);                                \
         return Iterable<TYPE>(parcel_, index);                                 \
@@ -109,6 +109,14 @@ bool SerializedBase::GetBuf(int index, void* buf, uint32_t size) const {
   memcpy(buf, parcel_->GetData() + index, size);
 
   return true;
+}
+
+uint8_t* SerializedBase::GetRaw() const {
+  return parcel_->GetData();
+}
+
+size_t SerializedBase::GetRawSize() const {
+  return parcel_->GetDataSize();
 }
 
 GET_CSTRING(Label, Name, name)
@@ -579,7 +587,7 @@ std::string PkgInfoHandle::ToString(package_x* info) {
 }
 
 PkgInfoHandle::PkgInfoHandle(std::unique_ptr<tizen_base::Parcel> parcel)
-    : Serialized<PkgInfoIndex>(parcel.get(), parcel->GetDataSize() - sizeof(index_)),
+    : Serialized<PkgInfoIndex>(parcel.get(), parcel->GetDataSize() - sizeof(*index_)),
       base_parcel_(std::move(parcel)) {}
 
 PkgInfoHandle& PkgInfoHandle::operator=(PkgInfoHandle&& h) noexcept {
@@ -1049,7 +1057,7 @@ std::string AppInfoHandle::ToString(application_x* handle) {
 }
 
 AppInfoHandle::AppInfoHandle(std::unique_ptr<tizen_base::Parcel> parcel)
-    : Serialized<AppInfoIndex>(parcel.get(), parcel->GetDataSize() - sizeof(index_)),
+    : Serialized<AppInfoIndex>(parcel.get(), parcel->GetDataSize() - sizeof(*index_)),
       base_parcel_(std::move(parcel)) {}
 
 AppInfoHandle& AppInfoHandle::operator=(AppInfoHandle&& h) noexcept {

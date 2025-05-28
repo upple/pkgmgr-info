@@ -28,6 +28,8 @@ class EXPORT_API SerializedBase {
   const char* GetCString(int index) const;
   bool GetInt(int index, int* result) const;
   bool GetBuf(int index, void* buf, uint32_t size) const;
+  uint8_t* GetRaw() const;
+  size_t GetRawSize() const;
 
  protected:
   const tizen_base::Parcel* parcel_;
@@ -36,14 +38,14 @@ class EXPORT_API SerializedBase {
 template<typename T>
 class EXPORT_API Serialized : public SerializedBase {
  public:
-  Serialized(const tizen_base::Parcel* parcel, int data_index) : SerializedBase(parcel) {
-    if (data_index < 0) {
-      memset(&index_, -1, sizeof(index_));
+  Serialized(const tizen_base::Parcel* parcel, int data_index) : SerializedBase(parcel), index_(nullptr) {
+    if (size_t(data_index + sizeof(T)) > GetRawSize())
       return;
-    }
 
-    if (!GetBuf(data_index, &index_, sizeof(index_)))
-      memset(&index_, -1, sizeof(index_));
+    if (data_index < 0)
+      return;
+
+    index_ = (T*)(GetRaw() + data_index);
   }
 
   Serialized(const Serialized& h) = delete;
@@ -53,13 +55,13 @@ class EXPORT_API Serialized : public SerializedBase {
     if (this != &h) {
       SerializedBase::operator=(std::move(h));
       index_ = h.index_;
-      memset(&h.index_, -1, sizeof(h.index_));
+      h.index_ = nullptr;
     }
     return *this;
   }
 
  protected:
-  T index_;
+  T* index_;
 };
 
 template<typename T>
