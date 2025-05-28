@@ -66,7 +66,7 @@ namespace shared_memory {
 static const std::string PKG_SHM_PREFIX = ".pkgmgr_info_pkg_";
 
 inline bool CheckMetadataFilter(const PkgInfoHandle* info,
-    const std::unordered_map<std::string, std::string>& metadata_map) {
+    const std::unordered_map<std::string_view, std::string_view>& metadata_map) {
   for (auto node : info->GetMetadata()) {
     if (node.Key() != nullptr) {
       auto metadata = metadata_map.find(node.Key());
@@ -74,7 +74,7 @@ inline bool CheckMetadataFilter(const PkgInfoHandle* info,
         continue;
 
       if (metadata->second.empty() ||
-          strcmp(node.Value() ? node.Value() : "", metadata->second.c_str()) == 0)
+          std::string_view(node.Value() ? node.Value() : "") == metadata->second)
         return true;
     }
   }
@@ -83,7 +83,7 @@ inline bool CheckMetadataFilter(const PkgInfoHandle* info,
 
 inline bool CheckPkgFilters(pkgmgrinfo_filter_x* filter,
     const PkgInfoHandle* info,
-    const std::unordered_map<std::string, std::string>& metadata_map) {
+    const std::unordered_map<std::string_view, std::string_view>& metadata_map) {
   for (auto* it = filter->list; it != nullptr; it = g_slist_next(it)) {
     auto node = reinterpret_cast<pkgmgrinfo_node_x*>(it->data);
     auto* checker = FilterCheckerProvider::GetInst().
@@ -100,7 +100,7 @@ inline bool CheckPkgFilters(pkgmgrinfo_filter_x* filter,
 }
 
 int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
-    std::map<std::string, PkgInfoHandle>& list) {
+    std::list<PkgInfoHandle>& list) {
   FilterChecker filter_checker;
   if (!filter_checker.Init(filter)) {
     LOG(ERROR) << "Failted to initialize filter checker";
@@ -111,6 +111,7 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
     for (auto reader : readers_) {
       ShmError result;
       auto handle = reader->GetHandle(filter_checker.PkgIdFilterValue(), &result);
+
       if (!handle) {
         if (result == ShmError::NO_DATA)
           continue;
@@ -118,7 +119,7 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
           return PMINFO_R_ERROR;
       } else {
         if (filter_checker.Check(*handle))
-          list.emplace(handle->GetPackage(), std::move(*handle));
+          list.emplace_back(std::move(*handle));
         break;
       }
     }
@@ -134,7 +135,7 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
 
       for (const auto& handle : handles->GetHandles())
         if (filter_checker.Check(handle))
-          list.emplace(handle.GetPackage(), handle.Clone());
+          list.emplace_back(handle.Clone());
     }
   }
 

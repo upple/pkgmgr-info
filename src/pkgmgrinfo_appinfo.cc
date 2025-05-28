@@ -89,7 +89,7 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
   }
 
   int ret = PMINFO_R_OK;
-  std::map<std::string, pc::AppInfoHandle> list;
+  std::list<pc::AppInfoHandle> list;
   pkgmgr_appinfo_x *info;
 
   if (!_is_writer()) {
@@ -108,8 +108,7 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
   if (ret != PMINFO_R_OK)
     return ret;
 
-  auto it = list.find(appid);
-  if (it == list.end()) {
+  if (list.empty()) {
     _LOGD("appinfo for [%s] is not existed for user [%d]", appid, uid);
     return PMINFO_R_ENOENT;
   }
@@ -121,7 +120,7 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
     return PMINFO_R_ERROR;
   }
 
-  info->app_info = new pc::AppInfoHandle(std::move(it->second));
+  info->app_info = new pc::AppInfoHandle(std::move(list.front()));
   info->locale = info->app_info->GetLocale();
   info->package = info->app_info->GetPackage();
 
@@ -325,7 +324,7 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
 {
   int ret;
   pkgmgr_appinfo_x info;
-  std::map<std::string, pc::AppInfoHandle> list;
+  std::list<pc::AppInfoHandle> list;
 
   if (!_is_writer()) {
     ps::ShmAppReader reader(uid);
@@ -344,7 +343,7 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
     return ret;
 
   for (const auto& app : list) {
-    info.app_info = &app.second;
+    info.app_info = &app;
     info.locale = info.app_info->GetLocale();
     info.package = info.app_info->GetPackage();
     if (app_list_cb(&info, user_data) < 0)
@@ -2182,7 +2181,7 @@ API int pkgmgrinfo_appinfo_usr_filter_count(
       return PMINFO_R_ERROR;
   }
 
-  std::map<std::string, pc::AppInfoHandle> list;
+  std::list<pc::AppInfoHandle> list;
 
   if (!_is_writer()) {
     ps::ShmAppReader reader(uid);

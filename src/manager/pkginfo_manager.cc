@@ -92,7 +92,7 @@ int ValidateParcelable(
 
 extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
     pkgmgrinfo_filter_x* filter, int flag, void *packages) {
-  auto list = reinterpret_cast<std::map<std::string, pc::PkgInfoHandle>*>(packages);
+  auto list = reinterpret_cast<std::list<pc::PkgInfoHandle>*>(packages);
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
       new pcp::FilterParcelable(uid,
           static_cast<pkgmgrinfo_filter_x*>(filter), flag, false));
@@ -129,7 +129,7 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
     return PMINFO_R_ENOENT;
   }
   for (auto& pkginfo : result_list)
-    list->emplace(pkginfo.GetPackage(), std::move(pkginfo));
+    list->emplace_back(std::move(pkginfo));
 
   return PMINFO_R_OK;
 }
@@ -160,7 +160,7 @@ extern "C" EXPORT_API int _pkginfo_get_depends_on(uid_t uid,
 
 int _appinfo_get_applications(uid_t uid,
     pkgmgrinfo_filter_x *filter, int flag, void *applications) {
-  auto list = reinterpret_cast<std::map<std::string, pc::AppInfoHandle>*>(applications);
+  auto list = reinterpret_cast<std::list<pc::AppInfoHandle>*>(applications);
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
       new pcp::FilterParcelable(uid,
           static_cast<pkgmgrinfo_filter_x*>(filter), flag, false));
@@ -195,7 +195,7 @@ int _appinfo_get_applications(uid_t uid,
 
   auto result_list = return_parcel->ExtractAppInfo();
   for (auto& app : result_list)
-    list->emplace(app.GetAppId(), std::move(app));
+    list->emplace_back(std::move(app));
 
   return PMINFO_R_OK;
 }

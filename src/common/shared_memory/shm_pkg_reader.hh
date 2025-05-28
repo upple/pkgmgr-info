@@ -33,7 +33,7 @@ class EXPORT_API ShmPkgReader {
   ShmPkgReader(uid_t uid);
 
   int GetHandles(pkgmgrinfo_filter_x* filter,
-      std::map<std::string, PkgInfoHandle>& list);
+      std::list<PkgInfoHandle>& list);
   std::optional<PkgInfoHandle> GetHandle(const char* pkgid);
 
  private:
@@ -45,7 +45,7 @@ class EXPORT_API ShmPkgReader {
 
    private:
     const char* pkgid_filter_ = nullptr;
-    std::unordered_map<std::string, std::string> metadata_map_;
+    std::unordered_map<std::string_view, std::string_view> metadata_map_;
     std::vector<std::pair<IPkgFilterChecker*, const char*>> filter_checker_;
   };
 

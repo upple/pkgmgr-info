@@ -126,7 +126,7 @@ static int _pkginfo_get_filtered_foreach_pkginfo(uid_t uid,
     pkgmgrinfo_pkg_list_cb pkg_list_cb, void *user_data)
 {
   int ret;
-  std::map<std::string, pc::PkgInfoHandle> list;
+  std::list<pc::PkgInfoHandle> list;
   pkgmgr_pkginfo_x info;
 
   if (__check_disable_filter_exist(filter) == false) {
@@ -156,8 +156,8 @@ static int _pkginfo_get_filtered_foreach_pkginfo(uid_t uid,
 
   for (const auto& pkg : list) {
     info.uid = uid;
-    info.pkg_info = &pkg.second;
-    info.locale = const_cast<char*>(pkg.second.GetLocale());
+    info.pkg_info = &pkg;
+    info.locale = const_cast<char*>(pkg.GetLocale());
     if (pkg_list_cb(&info, user_data) < 0)
       break;
   }
@@ -174,7 +174,7 @@ static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
   }
 
   int ret;
-  std::map<std::string, pc::PkgInfoHandle> list;
+  std::list<pc::PkgInfoHandle> list;
   if (!_is_writer()) {
     ps::ShmPkgReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
@@ -191,8 +191,7 @@ static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
   if (ret != PMINFO_R_OK)
     return ret;
 
-  auto it = list.find(pkgid);
-  if (it == list.end()) {
+  if (list.empty()) {
     _LOGD("pkginfo for [%s] is not existed for user [%d]", pkgid, uid);
     return PMINFO_R_ENOENT;
   }
@@ -205,7 +204,7 @@ static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
   }
 
   info->uid = uid;
-  info->pkg_info = new pc::PkgInfoHandle(std::move(it->second));
+  info->pkg_info = new pc::PkgInfoHandle(std::move(list.front()));
   info->locale = const_cast<char*>(info->pkg_info->GetLocale());
 
   *handle = info;
@@ -1361,7 +1360,7 @@ API int pkgmgrinfo_pkginfo_filter_add_string(pkgmgrinfo_pkginfo_filter_h handle,
 API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h filter, int *count, uid_t uid)
 {
   int ret;
-  std::map<std::string, pc::PkgInfoHandle> list;
+  std::list<pc::PkgInfoHandle> list;
 
   if (filter == NULL || count == NULL) {
     _LOGE("invalid parameter");
@@ -1390,6 +1389,7 @@ API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h filter, 
   }
   if (ret == PMINFO_R_ERROR)
     return ret;
+
   *count = list.size();
   return PMINFO_R_OK;
 }

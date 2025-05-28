@@ -24,7 +24,7 @@ class EXPORT_API ShmAppReader {
   ShmAppReader(uid_t uid);
 
   int GetHandles(pkgmgrinfo_filter_x* filter,
-      std::map<std::string, AppInfoHandle>& list);
+      std::list<AppInfoHandle>& list);
 
  private:
   class EXPORT_API FilterChecker {
@@ -40,8 +40,8 @@ class EXPORT_API ShmAppReader {
    private:
     uid_t uid_;
     const char* appid_filter_ = nullptr;
-    std::unordered_map<std::string, std::string> metadata_map_;
-    std::unordered_set<std::string> privilege_filters_;
+    std::unordered_map<std::string_view, std::string_view> metadata_map_;
+    std::unordered_set<std::string_view> privilege_filters_;
     std::vector<std::pair<IAppFilterChecker*, const char*>> filter_checker_;
   };
 
