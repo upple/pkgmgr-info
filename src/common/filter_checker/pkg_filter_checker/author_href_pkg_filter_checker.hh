@@ -28,7 +28,7 @@ class AuthorHrefPkgFilterChecker : public IPkgFilterChecker {
  public:
   AuthorHrefPkgFilterChecker() = default;
   ~AuthorHrefPkgFilterChecker() = default;
-  bool CheckFilter(const char* value, const PkgInfoHandle* info) override;
+  bool CheckFilter(const char* value, const PkgInfoHandleView* info) override;
 };
 
 }  // namespace pkgmgr_common

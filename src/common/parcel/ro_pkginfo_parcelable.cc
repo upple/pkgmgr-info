@@ -63,7 +63,7 @@ void ROPkgInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
     if (!ReadBuffer(parcel, &buf, &size))
       continue;
 
-    pkg_list_.emplace_back(std::make_unique<tizen_base::Parcel>(reinterpret_cast<uint8_t*>(buf), size, false));
+    pkg_list_.emplace_back(reinterpret_cast<uint8_t*>(buf), size);
   }
 }
 

@@ -24,7 +24,7 @@
 namespace pkgmgr_common {
 
 bool CategoryAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandle* app_info) {
+    const AppInfoHandleView* app_info) {
   for (const char* category : app_info->GetCategory()) {
     if (value != nullptr && category != nullptr && strcmp(value, category) == 0) return true;
   }

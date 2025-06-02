@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool AuthorNamePkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandle* info) {
+    const PkgInfoHandleView* info) {
   auto iter = info->GetAuthor();
   if (iter.begin() == iter.end())
     return false;

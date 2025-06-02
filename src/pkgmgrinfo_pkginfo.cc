@@ -2070,7 +2070,7 @@ API int pkgmgrinfo_pkginfo_from_parcel(parcel_h parcel, pkgmgrinfo_pkginfo_h* ha
     return PMINFO_R_ERROR;
   }
 
-  result->pkg_info = new (std::nothrow) pc::PkgInfoHandle(std::make_unique<tizen_base::Parcel>(data, data_size, false));
+  result->pkg_info = new (std::nothrow) pc::PkgInfoHandle(data, data_size);
   if(result->pkg_info == NULL) {
     _LOGE("Out of memory");
     free(data);

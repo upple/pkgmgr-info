@@ -28,7 +28,7 @@ class PkgTypePkgFilterChecker : public IPkgFilterChecker {
  public:
   PkgTypePkgFilterChecker() = default;
   ~PkgTypePkgFilterChecker() = default;
-  bool CheckFilter(const char* value, const PkgInfoHandle* info) override;
+  bool CheckFilter(const char* value, const PkgInfoHandleView* info) override;
 };
 
 }  // namespace pkgmgr_common

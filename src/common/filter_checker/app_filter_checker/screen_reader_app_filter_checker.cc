@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool ScreenReaderAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandle* app_info) {
+    const AppInfoHandleView* app_info) {
   return (value != nullptr && app_info->GetScreenReader() != nullptr &&
           strcmp(value, app_info->GetScreenReader()) == 0);
 }

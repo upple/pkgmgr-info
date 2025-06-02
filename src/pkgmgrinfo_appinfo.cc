@@ -2640,7 +2640,7 @@ API int pkgmgrinfo_appinfo_from_parcel(parcel_h parcel, pkgmgrinfo_appinfo_h* ha
     return PMINFO_R_ERROR;
   }
 
-  result->app_info = new (std::nothrow) pc::AppInfoHandle(std::make_unique<tizen_base::Parcel>(data, data_size, false));
+  result->app_info = new (std::nothrow) pc::AppInfoHandle(data, data_size);
   if(result->app_info == NULL) {
     _LOGE("Out of memory");
     free(data);

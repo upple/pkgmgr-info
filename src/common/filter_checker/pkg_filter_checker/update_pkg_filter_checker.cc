@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool UpdatePkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandle* info) {
+    const PkgInfoHandleView* info) {
   return (value != nullptr && info->GetUpdate() != nullptr &&
       strcasecmp(value, info->GetUpdate()) == 0);
 }

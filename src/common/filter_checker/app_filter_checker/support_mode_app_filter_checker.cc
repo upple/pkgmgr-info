@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool SupportModeAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandle* app_info) {
+    const AppInfoHandleView* app_info) {
   return (value != nullptr && app_info->GetSupportMode() != nullptr &&
           strcmp(value, app_info->GetSupportMode()) == 0);
 }

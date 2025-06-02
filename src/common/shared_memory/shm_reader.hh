@@ -48,7 +48,7 @@ class EXPORT_API ShmReader {
   std::optional<ShmLockGuard> Load(ShmError* result,
       std::shared_lock<std::shared_mutex>& s);
   std::optional<HandleCollection> ReadHandles(ShmError* result);
-  std::optional<T> ReadHandle(uint32_t index, uint32_t len, bool copy = true);
+  std::optional<T> ReadHandle(uint32_t index, uint32_t len);
   HandleMappingData* FindIndex(const char* key, ShmError* result);
 
  protected:
@@ -59,8 +59,8 @@ class EXPORT_API ShmReader {
   std::shared_mutex lock_;
 };
 
-template class ShmReader<PkgInfoHandle>;
-template class ShmReader<AppInfoHandle>;
+template class ShmReader<PkgInfoHandleView>;
+template class ShmReader<AppInfoHandleView>;
 
 }  // namespace shared_memory
 }  // namespace pkgmgr_common

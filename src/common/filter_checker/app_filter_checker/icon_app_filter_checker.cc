@@ -22,7 +22,7 @@
 namespace pkgmgr_common {
 
 bool IconAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandle* app_info) {
+    const AppInfoHandleView* app_info) {
   if (value == nullptr)
     return false;
 

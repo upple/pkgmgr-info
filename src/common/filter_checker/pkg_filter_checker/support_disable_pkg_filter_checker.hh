@@ -28,7 +28,7 @@ class SupportDisablePkgFilterChecker : public IPkgFilterChecker {
  public:
   SupportDisablePkgFilterChecker() = default;
   ~SupportDisablePkgFilterChecker() = default;
-  bool CheckFilter(const char* value, const PkgInfoHandle* info) override;
+  bool CheckFilter(const char* value, const PkgInfoHandleView* info) override;
 };
 
 }  // namespace pkgmgr_common

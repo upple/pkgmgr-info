@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool LaunchConditionAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandle* app_info) {
+    const AppInfoHandleView* app_info) {
   return (value != nullptr && app_info->GetLaunchCondition() != nullptr &&
           strcmp(value, app_info->GetLaunchCondition()) == 0);
 }

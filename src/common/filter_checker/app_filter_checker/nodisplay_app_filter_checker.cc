@@ -22,7 +22,7 @@
 namespace pkgmgr_common {
 
 bool NoDisplayAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandle* app_info) {
+    const AppInfoHandleView* app_info) {
   return (value != nullptr && app_info->GetNodisplay() != nullptr &&
           strcasecmp(value, app_info->GetNodisplay()) == 0);
 }

@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool MultipleAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandle* app_info) {
+    const AppInfoHandleView* app_info) {
   return (value != nullptr && app_info->GetMultiple() != nullptr &&
           strcasecmp(value, app_info->GetMultiple()) == 0);
 }

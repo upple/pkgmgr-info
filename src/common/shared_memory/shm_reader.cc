@@ -139,6 +139,7 @@ std::optional<typename ShmReader<T>::HandleCollection>
 template<typename T>
 std::optional<typename ShmReader<T>::HandleCollection>
     ShmReader<T>::GetHandlesWithoutLock(ShmError* result) {
+  std::shared_lock<std::shared_mutex> s(lock_);
   return ReadHandles(result);
 }
 
@@ -169,13 +170,14 @@ std::optional<T> ShmReader<T>::GetHandle(const char* key, ShmError* result) {
 template<typename T>
 std::optional<T> ShmReader<T>::GetHandleWithoutLock(
     const char* key, ShmError* result) {
+  std::shared_lock<std::shared_mutex> s(lock_);
   HandleMappingData* index_ptr = FindIndex(key, result);
   if (!index_ptr) {
     LOGD("Can't get index by key[%s]", key);
     return std::nullopt;
   }
 
-  auto handle = ReadHandle(index_ptr->index, index_ptr->len, false);
+  auto handle = ReadHandle(index_ptr->index, index_ptr->len);
   if (!handle) {
     LOGE("Failed to read app");
     *result = ShmError::SYSTEM;
@@ -217,8 +219,7 @@ std::optional<typename ShmReader<T>::HandleCollection> ShmReader<T>::ReadHandles
   auto end_ptr =
       (HandleMappingData*)(index_mapper_.GetPtr() + index_mapper_.GetMemSize());
   for (; index_ptr != end_ptr; index_ptr++) {
-    T handle(std::make_unique<tizen_base::Parcel>(
-        ptr + index_ptr->index, index_ptr->len, false, false));
+    T handle(ptr + index_ptr->index, index_ptr->len);
     handles.emplace_back(std::move(handle));
   }
 
@@ -226,14 +227,8 @@ std::optional<typename ShmReader<T>::HandleCollection> ShmReader<T>::ReadHandles
 }
 
 template<typename T>
-std::optional<T> ShmReader<T>::ReadHandle(
-    uint32_t index, uint32_t len, bool copy) {
-  if (copy)
-    return T(std::make_unique<tizen_base::Parcel>(
-        handle_mapper_.GetPtr() + index, len, true));
-  else
-    return T(std::make_unique<tizen_base::Parcel>(
-        handle_mapper_.GetPtr() + index, len, false, false));
+std::optional<T> ShmReader<T>::ReadHandle(uint32_t index, uint32_t len) {
+  return T(handle_mapper_.GetPtr() + index, len);
 }
 
 template<typename T>
@@ -246,8 +241,7 @@ HandleMappingData* ShmReader<T>::FindIndex(const char* key, ShmError* result) {
   HandleMappingData* result_ptr = nullptr;
   while (l < r) {
     int mid = (l + r) / 2;
-    T handle(std::make_unique<tizen_base::Parcel>(
-        handle_ptr + index_ptr[mid].index, index_ptr[mid].len, false, false));
+    T handle(handle_ptr + index_ptr[mid].index, index_ptr[mid].len);
     int cmp_result = strcmp(key, handle.GetKey());
     if (cmp_result == 0) {
       result_ptr = index_ptr + mid;

@@ -65,7 +65,7 @@ namespace shared_memory {
 
 static const std::string PKG_SHM_PREFIX = ".pkgmgr_info_pkg_";
 
-inline bool CheckMetadataFilter(const PkgInfoHandle* info,
+inline bool CheckMetadataFilter(const PkgInfoHandleView* info,
     const std::unordered_map<std::string_view, std::string_view>& metadata_map) {
   for (auto node : info->GetMetadata()) {
     if (node.Key() != nullptr) {
@@ -82,7 +82,7 @@ inline bool CheckMetadataFilter(const PkgInfoHandle* info,
 }
 
 inline bool CheckPkgFilters(pkgmgrinfo_filter_x* filter,
-    const PkgInfoHandle* info,
+    const PkgInfoHandleView* info,
     const std::unordered_map<std::string_view, std::string_view>& metadata_map) {
   for (auto* it = filter->list; it != nullptr; it = g_slist_next(it)) {
     auto node = reinterpret_cast<pkgmgrinfo_node_x*>(it->data);
@@ -119,7 +119,7 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
           return PMINFO_R_ERROR;
       } else {
         if (filter_checker.Check(*handle))
-          list.emplace_back(std::move(*handle));
+          list.emplace_back(PkgInfoHandle::FromView(*handle));
         break;
       }
     }
@@ -135,22 +135,11 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
 
       for (const auto& handle : handles->GetHandles())
         if (filter_checker.Check(handle))
-          list.emplace_back(handle.Clone());
+          list.emplace_back(PkgInfoHandle::FromView(handle));
     }
   }
 
   return PMINFO_R_OK;
-}
-
-std::optional<PkgInfoHandle> ShmPkgReader::GetHandle(const char* pkgid) {
-  for (auto reader : readers_) {
-    ShmError result;
-    auto handle = reader->GetHandle(pkgid, &result);
-    if (handle)
-      return handle;
-  }
-
-  return std::nullopt;
 }
 
 ShmPkgReader::ShmPkgReader(uid_t uid) {
@@ -197,7 +186,7 @@ bool ShmPkgReader::FilterChecker::Init(pkgmgrinfo_filter_x* filter) {
   return true;
 }
 
-bool ShmPkgReader::FilterChecker::Check(const PkgInfoHandle& handle) {
+bool ShmPkgReader::FilterChecker::Check(const PkgInfoHandleView& handle) {
   if (!metadata_map_.empty() && !CheckMetadataFilter(&handle, metadata_map_))
     return false;
 
@@ -212,7 +201,7 @@ const char* ShmPkgReader::FilterChecker::PkgIdFilterValue() {
   return pkgid_filter_;
 }
 
-ShmReader<PkgInfoHandle>*
+ShmReader<PkgInfoHandleView>*
     ShmPkgReader::ShmPkgReaderProvider::GetReader(uid_t uid) {
   static std::shared_mutex lock_;
   std::shared_lock<std::shared_mutex> s(lock_);
@@ -227,7 +216,7 @@ ShmReader<PkgInfoHandle>*
   auto* prov = readers_map_[uid];
   if (prov == nullptr)
     readers_map_[uid] =
-        new ShmReader<PkgInfoHandle>(PKG_SHM_PREFIX + std::to_string(uid));
+        new ShmReader<PkgInfoHandleView>(PKG_SHM_PREFIX + std::to_string(uid));
 
   return readers_map_[uid];
 }

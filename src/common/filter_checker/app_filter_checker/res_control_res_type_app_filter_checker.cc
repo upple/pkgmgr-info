@@ -22,7 +22,7 @@
 namespace pkgmgr_common {
 
 bool ResControlResTypeAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandle* app_info) {
+    const AppInfoHandleView* app_info) {
   for (auto res_control : app_info->GetResControl()) {
     if (value != nullptr && res_control.ResType() != nullptr &&
         strcmp(value, res_control.ResType()) == 0) return true;

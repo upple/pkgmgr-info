@@ -21,7 +21,7 @@
 namespace pkgmgr_common {
 
 bool URIAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandle* app_info) {
+    const AppInfoHandleView* app_info) {
   if (value == nullptr)
     return false;
 

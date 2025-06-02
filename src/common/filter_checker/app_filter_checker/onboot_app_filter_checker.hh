@@ -29,7 +29,7 @@ class OnBootAppFilterChecker: public IAppFilterChecker {
   OnBootAppFilterChecker() = default;
   ~OnBootAppFilterChecker() = default;
   bool CheckFilter(const char* value,
-      const AppInfoHandle* app_info) override;
+      const AppInfoHandleView* app_info) override;
 };
 
 }  // namespace pkgmgr_common

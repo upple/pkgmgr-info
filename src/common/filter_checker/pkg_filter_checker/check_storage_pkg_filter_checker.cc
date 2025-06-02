@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool CheckStoragePkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandle* info) {
+    const PkgInfoHandleView* info) {
   return (value == nullptr || strcasecmp(value, "true") != 0 ||
       __pkginfo_check_installed_storage(info->GetPackage(),
           info->GetInstalledStorage(), info->GetExternalPath()) == PMINFO_R_OK);

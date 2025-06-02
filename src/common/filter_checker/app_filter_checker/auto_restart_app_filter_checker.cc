@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool AutoRestartAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandle* app_info) {
+    const AppInfoHandleView* app_info) {
   return (value != nullptr && app_info->GetAutoRestart() != nullptr &&
           strcasecmp(value, app_info->GetAutoRestart()) == 0);
 }

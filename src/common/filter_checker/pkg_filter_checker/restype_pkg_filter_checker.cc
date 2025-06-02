@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool ResTypePkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandle* info) {
+    const PkgInfoHandleView* info) {
   if (!info->GetResType())
     return false;
 

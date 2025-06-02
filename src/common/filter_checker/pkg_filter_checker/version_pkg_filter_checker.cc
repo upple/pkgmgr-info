@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool VersionPkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandle* info) {
+    const PkgInfoHandleView* info) {
   return (value != nullptr && info->GetVersion() != nullptr &&
       strcmp(value, info->GetVersion()) == 0);
 }

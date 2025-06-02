@@ -29,7 +29,7 @@ class AppDisableAppFilterChecker: public IAppFilterChecker {
   AppDisableAppFilterChecker() = default;
   ~AppDisableAppFilterChecker() = default;
   bool CheckFilter(const char* value,
-      const AppInfoHandle* app_info) override;
+      const AppInfoHandleView* app_info) override;
 };
 
 }  // namespace pkgmgr_common

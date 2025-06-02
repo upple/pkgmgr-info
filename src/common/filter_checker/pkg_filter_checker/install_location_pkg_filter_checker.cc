@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool InstallLocationPkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandle* info) {
+    const PkgInfoHandleView* info) {
   return (value != nullptr && info->GetInstallLocation() != nullptr &&
       strcmp(value, info->GetInstallLocation()) == 0);
 }

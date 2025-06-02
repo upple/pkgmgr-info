@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool NoDisplayPkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandle* info) {
+    const PkgInfoHandleView* info) {
   return (value != nullptr && info->GetNoDisplaySetting() != nullptr &&
       strcasecmp(value, info->GetNoDisplaySetting()) == 0);
 }

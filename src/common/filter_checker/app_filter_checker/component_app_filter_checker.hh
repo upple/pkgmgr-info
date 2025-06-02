@@ -29,7 +29,7 @@ class ComponentAppFilterChecker: public IAppFilterChecker {
   ComponentAppFilterChecker() = default;
   ~ComponentAppFilterChecker() = default;
   bool CheckFilter(const char* value,
-      const AppInfoHandle* app_info) override;
+      const AppInfoHandleView* app_info) override;
 };
 
 }  // namespace pkgmgr_common

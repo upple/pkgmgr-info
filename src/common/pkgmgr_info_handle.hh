@@ -8,7 +8,6 @@
 #include "pkgmgrinfo_basic.h"
 
 #include <database.hpp>
-#include <parcel.hh>
 #include "pkg_write_type.hh"
 #include "pkgmgrinfo_debug.h"
 
@@ -20,32 +19,37 @@ namespace pkgmgr_common {
 
 class EXPORT_API SerializedBase {
  public:
-  SerializedBase(const tizen_base::Parcel* parcel);
+  SerializedBase(const uint8_t* data, size_t data_size);
   SerializedBase(const SerializedBase& h) = delete;
-  SerializedBase(SerializedBase&& h) noexcept = default;
+  SerializedBase(SerializedBase&& h) noexcept;
   SerializedBase& operator=(SerializedBase&& h) noexcept;
 
   const char* GetCString(int index) const;
   bool GetInt(int index, int* result) const;
   bool GetBuf(int index, void* buf, uint32_t size) const;
-  uint8_t* GetRaw() const;
-  size_t GetRawSize() const;
+  void Reset() {
+    data_ = nullptr;
+    data_size_ = 0;
+  }
 
  protected:
-  const tizen_base::Parcel* parcel_;
+  const uint8_t* GetData() const;
+  size_t GetDataSize() const;
+
+  const uint8_t* data_;
+  size_t data_size_;
 };
 
 template<typename T>
 class EXPORT_API Serialized : public SerializedBase {
  public:
-  Serialized(const tizen_base::Parcel* parcel, int data_index) : SerializedBase(parcel), index_(nullptr) {
-    if (size_t(data_index + sizeof(T)) > GetRawSize())
-      return;
-
-    if (data_index < 0)
-      return;
-
-    index_ = (T*)(GetRaw() + data_index);
+  Serialized(const uint8_t* data, size_t data_size, int data_index)
+      : SerializedBase(data, data_size),
+        index_((const T*)(data + data_index)) {
+    if (data_size < sizeof(T)) {
+      index_ = nullptr;
+      Reset();
+    }
   }
 
   Serialized(const Serialized& h) = delete;
@@ -61,7 +65,7 @@ class EXPORT_API Serialized : public SerializedBase {
   }
 
  protected:
-  T* index_;
+  const T* index_;
 };
 
 template<typename T>
@@ -69,16 +73,16 @@ class EXPORT_API Iterable : public SerializedBase {
  public:
   class EXPORT_API Iterator : public SerializedBase {
    public:
-    explicit Iterator(const tizen_base::Parcel* parcel, std::vector<int>::const_iterator it) : SerializedBase(parcel), it_(std::move(it)) {}
+    explicit Iterator(const uint8_t* data, size_t data_size, std::vector<int>::const_iterator it) : SerializedBase(data, data_size), it_(std::move(it)) {}
 
-    T operator*() {
+    const T operator*() {
       if constexpr (std::is_same_v<T, const char*>) {
         if (*it_ < 0)
           return nullptr;
 
         return GetCString(*it_);
       } else {
-        return T(parcel_, *it_);
+        return T(data_, data_size_, *it_);
       }
     }
 
@@ -98,14 +102,14 @@ class EXPORT_API Iterable : public SerializedBase {
     std::vector<int>::const_iterator it_;
   };
 
-  explicit Iterable(const tizen_base::Parcel* parcel, int index);
+  explicit Iterable(const uint8_t* data, size_t data_size, int index);
 
   Iterator begin() const {
-    return Iterator(SerializedBase::parcel_, indexs_.begin());
+    return Iterator(data_, data_size_, indexs_.begin());
   }
 
   Iterator end() const {
-    return Iterator(SerializedBase::parcel_, indexs_.end());
+    return Iterator(data_, data_size_, indexs_.end());
   }
 
  private:
@@ -460,13 +464,13 @@ class EXPORT_API PkgInfoIndex {
   int32_t metadata;
 };
 
-class EXPORT_API PkgInfoHandle : public Serialized<PkgInfoIndex> {
+class EXPORT_API PkgInfoHandleView : public Serialized<PkgInfoIndex> {
  public:
-  PkgInfoHandle(std::unique_ptr<tizen_base::Parcel> parcel);
-  PkgInfoHandle(const PkgInfoHandle& h) = delete;
-  PkgInfoHandle(PkgInfoHandle&& h) noexcept = default;
-  PkgInfoHandle& operator=(PkgInfoHandle&& h) noexcept;
-  bool operator<(const PkgInfoHandle& h);
+  PkgInfoHandleView(uint8_t* data, size_t data_size);
+  PkgInfoHandleView(const PkgInfoHandleView& h) = delete;
+  PkgInfoHandleView(PkgInfoHandleView&& h) noexcept = default;
+  PkgInfoHandleView& operator=(PkgInfoHandleView&& h) noexcept;
+  bool operator<(const PkgInfoHandleView& h);
 
   const char* GetKey() const;
   const char* GetForAllUsers() const;
@@ -504,26 +508,36 @@ class EXPORT_API PkgInfoHandle : public Serialized<PkgInfoIndex> {
   const char* GetLib() const;
   const char* GetIsDisabled() const;
   const char* GetLightUserSwitchMode() const;
-  Iterable<Icon> GetIcon() const;
-  Iterable<Label> GetLabel() const;
-  Iterable<Author> GetAuthor() const;
-  Iterable<Description> GetDescription() const;
-  Iterable<Privilege> GetPrivileges() const;
-  Iterable<AppdefinedPrivilege> GetAppdefinedPrivileges() const;
-  Iterable<AppdefinedPrivilege> GetProvidesAppDefinedPrivileges() const;
-  Iterable<Dependency> GetDependencies() const;
-  Iterable<Plugin> GetPlugin() const;
-  Iterable<ResAllowedPackage> GetResAllowedPackages() const;
-  Iterable<Metadata> GetMetadata() const;
-  uint8_t* GetData() const;
+  Iterable<const Icon> GetIcon() const;
+  Iterable<const Label> GetLabel() const;
+  Iterable<const Author> GetAuthor() const;
+  Iterable<const Description> GetDescription() const;
+  Iterable<const Privilege> GetPrivileges() const;
+  Iterable<const AppdefinedPrivilege> GetAppdefinedPrivileges() const;
+  Iterable<const AppdefinedPrivilege> GetProvidesAppDefinedPrivileges() const;
+  Iterable<const Dependency> GetDependencies() const;
+  Iterable<const Plugin> GetPlugin() const;
+  Iterable<const ResAllowedPackage> GetResAllowedPackages() const;
+  Iterable<const Metadata> GetMetadata() const;
+  const uint8_t* GetData() const;
   uint32_t GetDataSize() const;
-  PkgInfoHandle Clone() const;
+};
 
-  std::string ToString() const;
-  static std::string ToString(package_x* info);
+class EXPORT_API PkgInfoHandle : public PkgInfoHandleView {
+ public:
+   using ViewType = PkgInfoHandleView;
+
+  PkgInfoHandle(uint8_t* data, size_t data_size);
+  PkgInfoHandle(const PkgInfoHandle& h) = delete;
+  PkgInfoHandle(PkgInfoHandle&& h) noexcept = default;
+  PkgInfoHandle& operator=(PkgInfoHandle&& h) noexcept;
+  bool operator<(const PkgInfoHandle& h);
+
+  PkgInfoHandle Clone() const;
+  static PkgInfoHandle FromView(const PkgInfoHandleView& view);
 
  private:
-  std::unique_ptr<tizen_base::Parcel> base_parcel_;
+  std::unique_ptr<uint8_t, decltype(&free)> ptr_;
 };
 
 class EXPORT_API AppInfoIndex {
@@ -597,86 +611,96 @@ class EXPORT_API AppInfoIndex {
   int32_t privileges;
 };
 
-class EXPORT_API AppInfoHandle : public Serialized<AppInfoIndex> {
+class EXPORT_API AppInfoHandleView : public Serialized<AppInfoIndex> {
+  public:
+   AppInfoHandleView(uint8_t* data, size_t data_size);
+   AppInfoHandleView(const AppInfoHandleView& h) = delete;
+   AppInfoHandleView(AppInfoHandleView&& h) noexcept = default;
+   AppInfoHandleView& operator=(AppInfoHandleView&& h) noexcept;
+   bool operator<(const AppInfoHandleView& h);
+
+   const char* GetKey() const;
+   const char* GetAppId() const;
+   const char* GetExec() const;
+   const char* GetNodisplay() const;
+   const char* GetMultiple() const;
+   const char* GetTaskManage() const;
+   const char* GetType() const;
+   const char* GetCategories() const;
+   const char* GetExtraid() const;
+   const char* GetHwAcceleration() const;
+   const char* GetScreenReader() const;
+   const char* GetMainApp() const;
+   const char* GetPackage() const;
+   const char* GetRecentimage() const;
+   const char* GetLaunchCondition() const;
+   const char* GetIndicatorDisplay() const;
+   const char* GetPortraitImg() const;
+   const char* GetLandscapeImg() const;
+   const char* GetEffectImageType() const;
+   const char* GetGuestModeVisibility() const;
+   const char* GetComponent() const;
+   const char* GetPermissionType() const;
+   const char* GetComponentType() const;
+   const char* GetPreload() const;
+   const char* GetSubmode() const;
+   const char* GetSubmodeMainId() const;
+   const char* GetProcessPool() const;
+   const char* GetInstalledStorage() const;
+   const char* GetAutoRestart() const;
+   const char* GetOnboot() const;
+   const char* GetSupportDisable() const;
+   const char* GetUiGadget() const;
+   const char* GetLaunchMode() const;
+   const char* GetSupportAmbient() const;
+   const char* GetSetupAppId() const;
+   const char* GetAliasAppid() const;
+   const char* GetEffectiveAppId() const;
+   const char* GetPackageType() const;
+   const char* GetTepName() const;
+   const char* GetZipMountFile() const;
+   const char* GetRootPath() const;
+   const char* GetApiVersion() const;
+   const char* GetForAllUsers() const;
+   const char* GetIsDisabled() const;
+   const char* GetSplashScreenDisplay() const;
+   const char* GetExternalPath() const;
+   const char* GetPackageSystem() const;
+   const char* GetRemovable() const;
+   const char* GetPackageInstalledTime() const;
+   const char* GetSupportMode() const;
+   const char* GetLocale() const;
+   const char* GetLightUserSwitchMode() const;
+   const char* GetIsPackageDisabled() const;
+   Iterable<const Label> GetLabel() const;
+   Iterable<const Icon> GetIcon() const;
+   Iterable<const Image> GetImage() const;
+   Iterable<const char*> GetCategory() const;
+   Iterable<const Metadata> GetMetadata() const;
+   Iterable<const char*> GetBackgroundCategory() const;
+   Iterable<const Appcontrol> GetAppcontrol() const;
+   Iterable<const SplashScreen> GetSplashscreens() const;
+   Iterable<const ResControl> GetResControl() const;
+
+   const uint8_t* GetData() const;
+   uint32_t GetDataSize() const;
+};
+
+class EXPORT_API AppInfoHandle : public AppInfoHandleView {
  public:
-  AppInfoHandle(std::unique_ptr<tizen_base::Parcel> parcel);
+  using ViewType = AppInfoHandleView;
+
+  AppInfoHandle(uint8_t* data, size_t data_size);
   AppInfoHandle(const AppInfoHandle& h) = delete;
   AppInfoHandle(AppInfoHandle&& h) noexcept = default;
   AppInfoHandle& operator=(AppInfoHandle&& h) noexcept;
   bool operator<(const AppInfoHandle& h);
 
-  const char* GetKey() const;
-  const char* GetAppId() const;
-  const char* GetExec() const;
-  const char* GetNodisplay() const;
-  const char* GetMultiple() const;
-  const char* GetTaskManage() const;
-  const char* GetType() const;
-  const char* GetCategories() const;
-  const char* GetExtraid() const;
-  const char* GetHwAcceleration() const;
-  const char* GetScreenReader() const;
-  const char* GetMainApp() const;
-  const char* GetPackage() const;
-  const char* GetRecentimage() const;
-  const char* GetLaunchCondition() const;
-  const char* GetIndicatorDisplay() const;
-  const char* GetPortraitImg() const;
-  const char* GetLandscapeImg() const;
-  const char* GetEffectImageType() const;
-  const char* GetGuestModeVisibility() const;
-  const char* GetComponent() const;
-  const char* GetPermissionType() const;
-  const char* GetComponentType() const;
-  const char* GetPreload() const;
-  const char* GetSubmode() const;
-  const char* GetSubmodeMainId() const;
-  const char* GetProcessPool() const;
-  const char* GetInstalledStorage() const;
-  const char* GetAutoRestart() const;
-  const char* GetOnboot() const;
-  const char* GetSupportDisable() const;
-  const char* GetUiGadget() const;
-  const char* GetLaunchMode() const;
-  const char* GetSupportAmbient() const;
-  const char* GetSetupAppId() const;
-  const char* GetAliasAppid() const;
-  const char* GetEffectiveAppId() const;
-  const char* GetPackageType() const;
-  const char* GetTepName() const;
-  const char* GetZipMountFile() const;
-  const char* GetRootPath() const;
-  const char* GetApiVersion() const;
-  const char* GetForAllUsers() const;
-  const char* GetIsDisabled() const;
-  const char* GetSplashScreenDisplay() const;
-  const char* GetExternalPath() const;
-  const char* GetPackageSystem() const;
-  const char* GetRemovable() const;
-  const char* GetPackageInstalledTime() const;
-  const char* GetSupportMode() const;
-  const char* GetLocale() const;
-  const char* GetLightUserSwitchMode() const;
-  const char* GetIsPackageDisabled() const;
-  Iterable<Label> GetLabel() const;
-  Iterable<Icon> GetIcon() const;
-  Iterable<Image> GetImage() const;
-  Iterable<const char*> GetCategory() const;
-  Iterable<Metadata> GetMetadata() const;
-  Iterable<const char*> GetBackgroundCategory() const;
-  Iterable<Appcontrol> GetAppcontrol() const;
-  Iterable<SplashScreen> GetSplashscreens() const;
-  Iterable<ResControl> GetResControl() const;
-
-  uint8_t* GetData() const;
-  uint32_t GetDataSize() const;
   AppInfoHandle Clone() const;
-
-  std::string ToString() const;
-  static std::string ToString(application_x* info);
+  static AppInfoHandle FromView(const AppInfoHandleView& view);
 
  private:
-  std::unique_ptr<tizen_base::Parcel> base_parcel_;
+  std::unique_ptr<uint8_t, decltype(&free)> ptr_;
 };
 
 }  // namespace pkgmgr_common

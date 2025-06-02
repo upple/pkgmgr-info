@@ -190,7 +190,7 @@ int ShmWriter<T>::GetHandleIndex(const char* key) const {
 
   while (l < r) {
     int mid = (l + r) / 2;
-    T handle(std::make_unique<tizen_base::Parcel>(handle_ptr + ptr[mid].index, ptr[mid].len, false, false));
+    typename T::ViewType handle(handle_ptr + ptr[mid].index, ptr[mid].len);
     int result = strcmp(key, handle.GetKey());
     if (result == 0)
       return mid;
@@ -212,7 +212,7 @@ int ShmWriter<T>::GetHandleInsertIndex(const char* key) const {
 
   while (l < r) {
     int mid = (l + r) / 2;
-    T handle(std::make_unique<tizen_base::Parcel>(handle_ptr + ptr[mid].index, ptr[mid].len, false, false));
+    typename T::ViewType handle(handle_ptr + ptr[mid].index, ptr[mid].len);
     int result = strcmp(key, handle.GetKey());
     if (result == 0) {
       LOGE("The package[%s] to insert already exists", key);

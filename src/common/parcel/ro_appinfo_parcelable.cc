@@ -61,7 +61,7 @@ void ROAppInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
     if (!ReadBuffer(parcel, &buf, &size))
       continue;
 
-    app_list_.emplace_back(std::make_unique<tizen_base::Parcel>(reinterpret_cast<uint8_t*>(buf), size, false));
+    app_list_.emplace_back(reinterpret_cast<uint8_t*>(buf), size);
   }
 }
 

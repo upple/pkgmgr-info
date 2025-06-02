@@ -28,7 +28,7 @@ class ResTypePkgFilterChecker: public IPkgFilterChecker {
  public:
   ResTypePkgFilterChecker() = default;
   ~ResTypePkgFilterChecker() = default;
-  bool CheckFilter(const char* value, const PkgInfoHandle* info) override;
+  bool CheckFilter(const char* value, const PkgInfoHandleView* info) override;
 };
 
 }  // namespace pkgmgr_common

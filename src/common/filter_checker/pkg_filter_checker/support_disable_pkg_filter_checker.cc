@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool SupportDisablePkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandle* info) {
+    const PkgInfoHandleView* info) {
   return (value != nullptr && info->GetSupportDisable() != nullptr &&
       strcasecmp(value, info->GetSupportDisable()) == 0);
 }

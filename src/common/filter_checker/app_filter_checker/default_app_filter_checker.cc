@@ -22,7 +22,7 @@
 namespace pkgmgr_common {
 
 bool DefaultAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandle* app_info) {
+    const AppInfoHandleView* app_info) {
   return true;
 }
 

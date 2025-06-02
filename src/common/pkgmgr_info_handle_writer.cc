@@ -747,9 +747,11 @@ PkgInfoHandle PkgInfoHandleWriter::ExtractPkgInfo() {
   index_.metadata = metadata_list_writer_.Commit();
 
   parcel_.Write(&index_, sizeof(index_));
-  parcel_.Pin();
 
-  return PkgInfoHandle(std::make_unique<tizen_base::Parcel>(std::move(parcel_)));
+  size_t size;
+  uint8_t* raw = parcel_.Detach(&size);
+
+  return PkgInfoHandle(raw, size);
 }
 
 AppInfoHandleWriter::AppInfoHandleWriter() :
@@ -1085,9 +1087,11 @@ AppInfoHandle AppInfoHandleWriter::ExtractAppInfo() {
   index_.res_control = res_control_writer_.Commit();
 
   parcel_.Write(&index_, sizeof(index_));
-  parcel_.Pin();
 
-  return AppInfoHandle(std::make_unique<tizen_base::Parcel>(std::move(parcel_)));
+  size_t size;
+  uint8_t* raw = parcel_.Detach(&size);
+
+  return AppInfoHandle(raw, size);
 }
 
 }  // namespace pkgmgr_common

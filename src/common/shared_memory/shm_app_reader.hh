@@ -31,9 +31,9 @@ class EXPORT_API ShmAppReader {
    public:
     FilterChecker(uid_t uid);
     bool Init(pkgmgrinfo_filter_x* filter);
-    bool Check(const AppInfoHandle& handle);
+    bool Check(const AppInfoHandleView& handle);
     bool CheckPrivilege(const char* pkgid,
-        ShmReader<PkgInfoHandle>* pkg_reader);
+        ShmReader<PkgInfoHandleView>* pkg_reader);
     const char* AppIdFilterValue();
     bool HasPrivilegeFilter();
 
@@ -49,15 +49,15 @@ class EXPORT_API ShmAppReader {
    public:
     ShmAppReaderProvider() = delete;
 
-    static ShmReader<AppInfoHandle>* GetReader(uid_t uid);
+    static ShmReader<AppInfoHandleView>* GetReader(uid_t uid);
 
    private:
     static inline std::unordered_map<uid_t,
-        ShmReader<AppInfoHandle>*> readers_map_;
+        ShmReader<AppInfoHandleView>*> readers_map_;
   };
 
  private:
-  std::vector<ShmReader<AppInfoHandle>*> readers_;
+  std::vector<ShmReader<AppInfoHandleView>*> readers_;
   uid_t uid_;
 };
 

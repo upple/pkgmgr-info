@@ -22,7 +22,7 @@
 namespace pkgmgr_common {
 
 bool StorageAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandle* app_info) {
+    const AppInfoHandleView* app_info) {
   return (value != nullptr && app_info->GetInstalledStorage() != nullptr &&
           strcasecmp(value, app_info->GetInstalledStorage()) == 0);
 }

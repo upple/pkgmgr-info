@@ -24,7 +24,7 @@
 namespace pkgmgr_common {
 
 bool AppDisableAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandle* app_info) {
+    const AppInfoHandleView* app_info) {
   if (value == nullptr || app_info->GetIsDisabled() == nullptr)
     return false;
 

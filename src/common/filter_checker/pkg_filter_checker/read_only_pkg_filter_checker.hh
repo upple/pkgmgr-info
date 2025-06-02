@@ -28,7 +28,7 @@ class ReadOnlyPkgFilterChecker : public IPkgFilterChecker {
  public:
   ReadOnlyPkgFilterChecker() = default;
   ~ReadOnlyPkgFilterChecker() = default;
-  bool CheckFilter(const char* value, const PkgInfoHandle* info) override;
+  bool CheckFilter(const char* value, const PkgInfoHandleView* info) override;
 };
 
 }  // namespace pkgmgr_common

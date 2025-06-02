@@ -21,7 +21,7 @@
 namespace pkgmgr_common {
 
 bool DisablePkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandle* info) {
+    const PkgInfoHandleView* info) {
   if (value == nullptr || info->GetIsDisabled() == nullptr)
     return false;
 

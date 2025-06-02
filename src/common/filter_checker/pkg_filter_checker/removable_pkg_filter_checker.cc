@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool RemovablePkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandle* info) {
+    const PkgInfoHandleView* info) {
   return (value != nullptr && info->GetRemovable() != nullptr &&
           strcasecmp(value, info->GetRemovable()) == 0);
 }
