@@ -54,19 +54,19 @@ class ShmWriter {
           handle_version_(0),
           index_version_(0) {}
   bool Init();
-  bool CreateSharedMemory(const std::vector<T>& handles);
+  std::optional<std::vector<ps::HandleMappingData>> CreateSharedMemory(const std::vector<T>& handles);
   bool Erase(const std::string& key);
-  bool Insert(const T& handle);
+  std::optional<ps::HandleMappingData> Insert(const T& handle);
   bool ClearSharedMemory();
   ps::ShmError SetStatus(ps::ShmStatus status);
   std::optional<ps::ShmLockGuard> GetLock();
 
  private:
-  bool WriteHandles(const std::vector<T>& handles);
+  std::optional<std::vector<ps::HandleMappingData>> WriteHandles(const std::vector<T>& handles);
   bool WriteIndexs(
       const std::vector<ps::HandleMappingData>& indexs);
   bool RemoveIndex(size_t index);
-  bool InsertHandle(const T& pkg, int index);
+  std::optional<ps::HandleMappingData> InsertHandle(const T& pkg, int index);
   bool InsertIndex(const ps::HandleMappingData& data, size_t index, size_t key_size);
   void WriteHandle(const T& pkg, int index);
   int PrepareHandleSpace(size_t size);

@@ -444,7 +444,8 @@ bool CheckAppDisableFilter(const pkgmgrinfo_filter_x* filter,
 
 int DoGetAppInfo(const tizen_base::Database& db, uid_t db_uid, uid_t uid,
     const char* locale, pkgmgrinfo_filter_x* filter, int flag,
-    std::vector<pkgmgr_common::AppInfoHandle>& appinfo_list) {
+    std::vector<pkgmgr_common::AppInfoHandle>& appinfo_list,
+    const std::map<std::string, pkgmgr_common::shared_memory::HandleMappingData>* pkg_map) {
   static const char query_raw[] =
       "SELECT DISTINCT ai.app_id, ai.app_installed_storage, "
       "ai.app_external_path";
@@ -602,6 +603,11 @@ int DoGetAppInfo(const tizen_base::Database& db, uid_t db_uid, uid_t uid,
       writer.WriteSupportAmbient(GetCString(idx++, rec));
       writer.WriteSetupAppId(GetCString(idx++, rec));
       writer.WriteLightUserSwitchMode(GetCString(idx++, rec));
+      if (pkg_map) {
+        auto pkg_iter = pkg_map->find(package);
+        if (pkg_iter != pkg_map->end())
+          writer.WritePkgMappingData(&pkg_iter->second);
+      }
     }
 
     writer.WriteForAllUsers((db_uid != global_user_uid) ? "false" : "true");
@@ -702,7 +708,8 @@ API bool CheckAppStorageStatus(pkgmgrinfo_filter_x* tmp_filter) {
 API int GetAppInfo(const tizen_base::Database& db,
     pkgmgrinfo_appinfo_filter_h filter, uid_t db_uid, uid_t uid,
     const std::string& locale,
-    std::vector<pkgmgr_common::AppInfoHandle>& appinfo_list) {
+    std::vector<pkgmgr_common::AppInfoHandle>& appinfo_list,
+    const std::map<std::string, pkgmgr_common::shared_memory::HandleMappingData>* pkg_map) {
   if (!static_cast<bool>(db) || filter == nullptr) {
     LOGE("Invalid argument");
     return PMINFO_R_EINVAL;
@@ -710,7 +717,7 @@ API int GetAppInfo(const tizen_base::Database& db,
 
   return ::DoGetAppInfo(db, db_uid, uid, locale.c_str(),
       static_cast<pkgmgrinfo_filter_x*>(filter), PMINFO_APPINFO_GET_ALL,
-      appinfo_list);
+      appinfo_list, pkg_map);
 }
 
 }  // namesapce internal

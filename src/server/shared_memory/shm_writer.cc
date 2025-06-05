@@ -54,26 +54,29 @@ bool ShmWriter<T>::Init() {
 }
 
 template<typename T>
-bool ShmWriter<T>::CreateSharedMemory(const std::vector<T>& handles) {
-  if (!WriteHandles(handles)) {
+std::optional<std::vector<ps::HandleMappingData>>
+    ShmWriter<T>::CreateSharedMemory(const std::vector<T>& handles) {
+  auto indexs = WriteHandles(handles);
+  if (!indexs) {
     LOGE("WriteHandles fail");
     config_handler_.SetShmStatus(ps::ShmStatus::INVALID);
-    return false;
+    return std::nullopt;
   }
 
   if (config_handler_.SetShmStatus(ps::ShmStatus::VALID) != ps::ShmError::NONE) {
     LOGE("SetShmStatus fail");
-    return false;
+    return std::nullopt;
   }
 
   LOGW("handle(%zu) index(%zu)", handle_mapper_.GetMemSize(),
       index_mapper_.GetMemSize());
 
-  return true;
+  return indexs;
 }
 
 template<typename T>
-bool ShmWriter<T>::WriteHandles(const std::vector<T>& handles) {
+std::optional<std::vector<ps::HandleMappingData>>
+    ShmWriter<T>::WriteHandles(const std::vector<T>& handles) {
   size_t handle_mem_size = 0;
   for (const auto& it : handles)
     handle_mem_size += it.GetDataSize();
@@ -82,7 +85,7 @@ bool ShmWriter<T>::WriteHandles(const std::vector<T>& handles) {
 
   if (handle_mapper_.Init(handle_mem_size) != ps::ShmError::NONE) {
     LOGE("handle_mapper_ init fail");
-    return false;
+    return std::nullopt;
   }
 
   int index = 0;
@@ -101,12 +104,12 @@ bool ShmWriter<T>::WriteHandles(const std::vector<T>& handles) {
 
   if (!WriteIndexs(indexs)) {
     LOGE("WriteIndexs fail");
-    return false;
+    return std::nullopt;
   }
 
   LOGW("Success to write handles size : %zu", handles.size());
 
-  return true;
+  return indexs;
 }
 
 template<typename T>
@@ -128,11 +131,11 @@ bool ShmWriter<T>::Erase(const std::string& key) {
 }
 
 template<typename T>
-bool ShmWriter<T>::Insert(const T& handle) {
+std::optional<ps::HandleMappingData> ShmWriter<T>::Insert(const T& handle) {
   int index = GetHandleInsertIndex(handle.GetKey());
   if (index == -1) {
     LOGE("GetHandleInsertIndex fail");
-    return false;
+    return std::nullopt;
   }
 
   return InsertHandle(handle, index);
@@ -247,11 +250,12 @@ bool ShmWriter<T>::RemoveIndex(size_t index) {
 }
 
 template<typename T>
-bool ShmWriter<T>::InsertHandle(const T& handle, int index) {
+std::optional<ps::HandleMappingData>
+    ShmWriter<T>::InsertHandle(const T& handle, int index) {
   int handle_insert_index = PrepareHandleSpace(handle.GetDataSize());
   if (handle_insert_index < 0) {
     LOGE("Failed to prepare handle space");
-    return false;
+    return std::nullopt;
   }
 
   ps::HandleMappingData data {
@@ -260,7 +264,7 @@ bool ShmWriter<T>::InsertHandle(const T& handle, int index) {
   };
   if (!InsertIndex(data, index, strlen(handle.GetKey()) + 1)) {
     LOGE("Failed to insert index");
-    return false;
+    return std::nullopt;
   }
 
   WriteHandle(handle, handle_insert_index);
@@ -268,7 +272,7 @@ bool ShmWriter<T>::InsertHandle(const T& handle, int index) {
   LOGD("inserted handle (%d, %u, %s, %s)", index,
       handle.GetDataSize(), handle.GetKey(), base_name_.c_str());
 
-  return true;
+  return data;
 }
 
 template<typename T>

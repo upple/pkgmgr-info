@@ -95,6 +95,16 @@ const char* SerializedBase::GetCString(int index) const {
   return reinterpret_cast<const char*>(data_ + index);
 }
 
+const void* SerializedBase::GetPtr(int index) const {
+  if (index < -1)
+    return nullptr;
+
+  if ((size_t)index >= data_size_)
+    return nullptr;
+
+  return reinterpret_cast<const void*>(data_ + index);
+}
+
 bool SerializedBase::GetInt(int index, int* result) const {
   if (index < 0 || result == nullptr)
     return false;
@@ -394,6 +404,11 @@ GET_CSTRING(AppInfoHandleView, GetSupportMode, support_mode)
 GET_CSTRING(AppInfoHandleView, GetLocale, locale)
 GET_CSTRING(AppInfoHandleView, GetLightUserSwitchMode, light_user_switch_mode)
 GET_CSTRING(AppInfoHandleView, GetIsPackageDisabled, is_package_disabled)
+
+const shared_memory::HandleMappingData* AppInfoHandleView::GetPkgMappingData() const {
+  return reinterpret_cast<const shared_memory::HandleMappingData*>(
+      GetPtr(index_->pkg_index));
+}
 
 GET_LIST_ITERATOR(const Label, GetLabel, AppInfoHandleView, label)
 GET_LIST_ITERATOR(const Icon, GetIcon, AppInfoHandleView, icon)

@@ -32,8 +32,7 @@ class EXPORT_API ShmAppReader {
     FilterChecker(uid_t uid);
     bool Init(pkgmgrinfo_filter_x* filter);
     bool Check(const AppInfoHandleView& handle);
-    bool CheckPrivilege(const char* pkgid,
-        ShmReader<PkgInfoHandleView>* pkg_reader);
+    bool CheckPrivilege(const PkgInfoHandleView& p_handle);
     const char* AppIdFilterValue();
     bool HasPrivilegeFilter();
 

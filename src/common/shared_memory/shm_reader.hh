@@ -42,6 +42,7 @@ class EXPORT_API ShmReader {
   std::optional<HandleCollection> GetHandlesWithoutLock(ShmError* result);
   std::optional<T> GetHandle(const char* key, ShmError* result);
   std::optional<T> GetHandleWithoutLock(const char* key, ShmError* result);
+  std::optional<T> GetHandleWithoutLock(uint32_t index, uint32_t len, ShmError* result);
   std::optional<ShmLockGuard> GetLock();
 
  private:

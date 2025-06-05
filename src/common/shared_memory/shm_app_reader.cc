@@ -165,9 +165,19 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
         }
 
         for (const auto& a_handle : app_handles->GetHandles()) {
-          if (filter_checker.Check(a_handle) &&
-              filter_checker.CheckPrivilege(a_handle.GetPackage(), (*pkg_it)))
-            list.emplace_back(AppInfoHandle::FromView(a_handle));
+          auto* pkg_mapping_data = a_handle.GetPkgMappingData();
+          if (!pkg_mapping_data)
+            continue;
+
+          if (filter_checker.Check(a_handle)) {
+            ShmError result;
+            auto p_handle = (*pkg_it)->GetHandleWithoutLock(pkg_mapping_data->index, pkg_mapping_data->len, &result);
+            if (!p_handle)
+              continue;
+
+            if (filter_checker.CheckPrivilege(*p_handle))
+              list.emplace_back(AppInfoHandle::FromView(a_handle));
+          }
         }
 
         pkg_lock->Unlock();
@@ -246,13 +256,8 @@ bool ShmAppReader::FilterChecker::Check(const AppInfoHandleView& handle) {
 }
 
 bool ShmAppReader::FilterChecker::CheckPrivilege(
-    const char* pkgid, ShmReader<PkgInfoHandleView>* pkg_reader) {
-  ShmError result;
-  auto p_handle = pkg_reader->GetHandleWithoutLock(pkgid, &result);
-  if (!p_handle && result != ShmError::NONE)
-    return false;
-
-  if (!CheckPrivilegeFilters(*p_handle, privilege_filters_))
+    const PkgInfoHandleView& p_handle) {
+  if (!CheckPrivilegeFilters(p_handle, privilege_filters_))
     return false;
 
   return true;

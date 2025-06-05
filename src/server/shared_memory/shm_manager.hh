@@ -71,6 +71,7 @@ class EXPORT_API ShmManager {
   void InsertWriterPID(pid_t pid);
   bool EraseWriterPID(pid_t pid);
   bool ErasePkg(const std::string& pkgid);
+  bool EraseApp(const std::string& appid);
   bool AddPkg(const pkgmgr_common::PkgInfoHandle& handle);
   bool AddApp(const pkgmgr_common::AppInfoHandle& handle);
 
@@ -86,6 +87,7 @@ class EXPORT_API ShmManager {
 
   std::unordered_map<std::string, std::unordered_set<std::string>> pkg_app_map_;
   std::unordered_map<std::string, pid_t> pending_pkg_;
+  std::map<std::string, ps::HandleMappingData> pkg_mappings_;
 };
 
 }  // namespace shared_memory

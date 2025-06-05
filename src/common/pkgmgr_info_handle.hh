@@ -10,6 +10,7 @@
 #include <database.hpp>
 #include "pkg_write_type.hh"
 #include "pkgmgrinfo_debug.h"
+#include "shm_config.hh"
 
 namespace pkgmgr_common {
 
@@ -25,6 +26,7 @@ class EXPORT_API SerializedBase {
   SerializedBase& operator=(SerializedBase&& h) noexcept;
 
   const char* GetCString(int index) const;
+  const void* GetPtr(int index) const;
   bool GetInt(int index, int* result) const;
   bool GetBuf(int index, void* buf, uint32_t size) const;
   void Reset() {
@@ -594,6 +596,7 @@ class EXPORT_API AppInfoIndex {
   int32_t locale;
   int32_t light_user_switch_mode;
   int32_t is_package_disabled;
+  int32_t pkg_index;
   int32_t label;
   int32_t icon;
   int32_t image;
@@ -672,6 +675,7 @@ class EXPORT_API AppInfoHandleView : public Serialized<AppInfoIndex> {
    const char* GetLocale() const;
    const char* GetLightUserSwitchMode() const;
    const char* GetIsPackageDisabled() const;
+   const shared_memory::HandleMappingData* GetPkgMappingData() const;
    Iterable<const Label> GetLabel() const;
    Iterable<const Icon> GetIcon() const;
    Iterable<const Image> GetImage() const;

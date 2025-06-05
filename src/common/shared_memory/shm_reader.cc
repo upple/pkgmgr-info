@@ -189,6 +189,22 @@ std::optional<T> ShmReader<T>::GetHandleWithoutLock(
 }
 
 template<typename T>
+std::optional<T> ShmReader<T>::GetHandleWithoutLock(
+    uint32_t index, uint32_t len, ShmError* result) {
+  std::shared_lock<std::shared_mutex> s(lock_);
+
+  auto handle = ReadHandle(index, len);
+  if (!handle) {
+    LOGE("Failed to read app");
+    *result = ShmError::SYSTEM;
+    return std::nullopt;
+  }
+
+  *result = ShmError::NONE;
+  return handle;
+}
+
+template<typename T>
 std::optional<ShmLockGuard> ShmReader<T>::GetLock() {
   std::shared_lock<std::shared_mutex> s(lock_);
   ShmError result;

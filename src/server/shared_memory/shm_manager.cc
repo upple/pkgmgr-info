@@ -130,15 +130,7 @@ int ShmManager::CreateSharedMemory(const tizen_base::Database& db,
     LOG(ERROR) << "Failed to get pkg info, " << ret;
     return ret;
   }
-  std::vector<pkgmgr_common::AppInfoHandle> apps;
-  ret = internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, apps);
-  if (ret != PMINFO_R_OK) {
-    LOG(ERROR) << "Failed to get app info, " << ret;
-    return ret;
-  }
-
   std::sort(pkgs.begin(), pkgs.end());
-  std::sort(apps.begin(), apps.end());
 
   if (!pkg_writer_.Init()) {
     LOG(ERROR) << "pkg_writer init fail";
@@ -153,13 +145,28 @@ int ShmManager::CreateSharedMemory(const tizen_base::Database& db,
   auto p_lock = pkg_writer_.GetLock();
   auto a_lock = app_writer_.GetLock();
 
-  if (!pkg_writer_.CreateSharedMemory(pkgs)) {
+  auto pkg_indexs = pkg_writer_.CreateSharedMemory(pkgs);
+  if (!pkg_indexs) {
     LOG(ERROR) << "Failed to create pkg shared memory";
     return PMINFO_R_ERROR;
   }
 
+  pkg_mappings_.clear();
+  for (size_t i = 0; i < pkgs.size(); ++i)
+    pkg_mappings_.emplace(pkgs[i].GetPackage(), (*pkg_indexs)[i]);
+
+  std::vector<pkgmgr_common::AppInfoHandle> apps;
+  ret = internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, apps, &pkg_mappings_);
+  if (ret != PMINFO_R_OK) {
+    LOG(ERROR) << "Failed to get app info, " << ret;
+    ReleaseCache();
+    return ret;
+  }
+  std::sort(apps.begin(), apps.end());
+
   if (!app_writer_.CreateSharedMemory(apps)) {
     LOG(ERROR) << "Failed to create app shared memory";
+    ReleaseCache();
     return PMINFO_R_ERROR;
   }
 
@@ -205,12 +212,19 @@ void ShmManager::RegisterPendingPackageInfo(
 }
 
 bool ShmManager::AddPkg(const pkgmgr_common::PkgInfoHandle& handle) {
-  return pkg_writer_.Insert(handle);
+  auto data = pkg_writer_.Insert(handle);
+  if (!data)
+    return false;
+
+  pkg_app_map_[handle.GetPackage()];
+  pkg_mappings_.emplace(handle.GetPackage(), *data);
+
+  return true;
 }
 
 bool ShmManager::AddApp(const pkgmgr_common::AppInfoHandle& handle) {
   pkg_app_map_[handle.GetPackage()].emplace(handle.GetAppId());
-  return app_writer_.Insert(handle);
+  return app_writer_.Insert(handle).has_value();
 }
 
 bool ShmManager::ErasePkg(const std::string& pkgid) {
@@ -229,6 +243,8 @@ bool ShmManager::ErasePkg(const std::string& pkgid) {
     return false;
   }
 
+  pkg_mappings_.erase(pkgid);
+
   return true;
 }
 
@@ -239,6 +255,7 @@ bool ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
   pkgmgrinfo_node_x node = { 0, };
   tmp_filter.cache_flag = true;
   tmp_filter.list = g_slist_append(tmp_filter.list, (gpointer)&node);
+  std::unique_ptr<GSList, decltype(g_slist_free)*> auto_ptr(tmp_filter.list, g_slist_free);
 
   if (pkg_writer_.SetStatus(ps::ShmStatus::WRITING) != ps::ShmError::NONE ||
       app_writer_.SetStatus(ps::ShmStatus::WRITING) != ps::ShmError::NONE) {
@@ -278,8 +295,15 @@ bool ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
     internal::GetPkgInfo(db, &tmp_filter, uid_, locale, pkgs);
     node.prop = E_PMINFO_APPINFO_PROP_APP_PACKAGE;
     for (const auto& pkg : pkgs) {
+      if (!AddPkg(pkg)) {
+        LOGE("AddPkg (%s) fail", pkg.GetPackage());
+        pkg_writer_.SetStatus(ps::ShmStatus::INVALID);
+        app_writer_.SetStatus(ps::ShmStatus::INVALID);
+        return false;
+      }
+
       std::vector<pkgmgr_common::AppInfoHandle> apps;
-      internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, apps);
+      internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, apps, &pkg_mappings_);
 
       for (const auto& app : apps) {
         if (!AddApp(app)) {
@@ -288,13 +312,6 @@ bool ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
           app_writer_.SetStatus(ps::ShmStatus::INVALID);
           return false;
         }
-      }
-
-      if (!AddPkg(pkg)) {
-        LOGE("AddPkg (%s) fail", pkg.GetPackage());
-        pkg_writer_.SetStatus(ps::ShmStatus::INVALID);
-        app_writer_.SetStatus(ps::ShmStatus::INVALID);
-        return false;
       }
     }
 
@@ -310,8 +327,6 @@ bool ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
     return false;
   }
 
-  g_slist_free(tmp_filter.list);
-
   return true;
 }
 
@@ -325,6 +340,7 @@ void ShmManager::ReleaseCache() {
   LOGD("ReleaseCache");
   pending_pkg_.clear();
   pkg_app_map_.clear();
+  pkg_mappings_.clear();
   pkg_writer_.ClearSharedMemory();
   app_writer_.ClearSharedMemory();
 
@@ -360,26 +376,23 @@ bool ShmManager::UpdatePkg(const tizen_base::Database& db, uid_t uid,
   };
   tmp_filter.cache_flag = true;
   tmp_filter.list = g_slist_append(tmp_filter.list, (gpointer)&node);
+  std::unique_ptr<GSList, decltype(g_slist_free)*> auto_ptr(tmp_filter.list, g_slist_free);
+
   std::vector<pkgmgr_common::PkgInfoHandle> pkgs;
   internal::GetPkgInfo(db, &tmp_filter, uid_, locale, pkgs);
   auto p_lock = pkg_writer_.GetLock();
   auto a_lock = app_writer_.GetLock();
   for (const auto& pkg : pkgs) {
-    std::string pkgid = pkg.GetPackage();
-    if (!pkg_writer_.Erase(pkgid))
+    if (!ErasePkg(pkg.GetPackage()))
       return false;
+
     if (!AddPkg(pkg))
       return false;
-    for (auto& appid : pkg_app_map_[pkgid]) {
-      if (!app_writer_.Erase(appid))
-        return false;
-    }
 
-    pkg_app_map_.erase(pkgid);
     std::vector<pkgmgr_common::AppInfoHandle> app_list;
     node.prop = E_PMINFO_APPINFO_PROP_APP_PACKAGE;
     node.value = const_cast<char*>(pkgid.c_str());
-    internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list);
+    internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list, &pkg_mappings_);
     for (const auto& app : app_list) {
       if (!AddApp(app))
         return false;
@@ -398,10 +411,10 @@ bool ShmManager::UpdateApp(const tizen_base::Database& db, uid_t uid,
   };
   tmp_filter.cache_flag = true;
   tmp_filter.list = g_slist_append(tmp_filter.list, (gpointer)&node);
+  std::unique_ptr<GSList, decltype(g_slist_free)*> auto_ptr(tmp_filter.list, g_slist_free);
 
   std::vector<pkgmgr_common::AppInfoHandle> app_list;
-  internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list);
-  g_slist_free(tmp_filter.list);
+  internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list, &pkg_mappings_);
 
   auto a_lock = app_writer_.GetLock();
   if (!app_writer_.Erase(appid))
@@ -424,9 +437,10 @@ bool ShmManager::UpdateAppByPkgid(const tizen_base::Database& db,
 
   tmp_filter.cache_flag = true;
   tmp_filter.list = g_slist_append(tmp_filter.list, (gpointer)&node);
+  std::unique_ptr<GSList, decltype(g_slist_free)*> auto_ptr(tmp_filter.list, g_slist_free);
 
   std::vector<pkgmgr_common::AppInfoHandle> app_list;
-  internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list);
+  internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list, &pkg_mappings_);
 
   auto a_lock = app_writer_.GetLock();
   for (const auto& appid : pkg_app_map_[pkgid])
@@ -438,7 +452,6 @@ bool ShmManager::UpdateAppByPkgid(const tizen_base::Database& db,
     if (!AddApp(app))
       return false;
 
-  g_slist_free(tmp_filter.list);
   return true;
 }
 

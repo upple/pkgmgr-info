@@ -45,7 +45,7 @@ int WriteCString(tizen_base::Parcel& parcel, const char* str) {
   return index;
 }
 
-int Write(tizen_base::Parcel& parcel, void* ptr, size_t len) {
+int Write(tizen_base::Parcel& parcel, const void* ptr, size_t len) {
   if (!ptr)
     return -1;
 
@@ -974,6 +974,11 @@ void AppInfoHandleWriter::WriteLightUserSwitchMode(const char* light_user_switch
 
 void AppInfoHandleWriter::WriteIsPackageDisabled(const char* is_package_disabled) {
   index_.is_package_disabled = WriteCString(parcel_, is_package_disabled);
+}
+
+void AppInfoHandleWriter::WritePkgMappingData(
+    const shared_memory::HandleMappingData* mapping_data) {
+  index_.pkg_index = Write(parcel_, mapping_data, sizeof(*mapping_data));
 }
 
 ListWriter<LabelWriter>& AppInfoHandleWriter::GetLabelListWriter() {

@@ -381,7 +381,6 @@ void ShmLockGuard::Unlock() {
   if (!lock_)
     return;
 
-  LOGD("try unlock (%p)", lock_);
   int ret = pthread_rwlock_unlock(lock_);
   if (ret != 0) {
     LOGE("Failed to unlock, %d (%p)", ret, lock_);
@@ -607,8 +606,6 @@ std::optional<ShmLockGuard> ShmConfigHandler::GetReadLock() {
     LOGW("Failed to get read lock, %d (%p)", ret, &config_data_->lock);
     return std::nullopt;
   }
-  LOGD("sucess to get read lock of (%s), (%p)",
-      shm_name_.c_str(), &config_data_->lock);
 
   return ShmLockGuard(&config_data_->lock);
 }

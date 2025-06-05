@@ -11,6 +11,7 @@
 #include <database.hpp>
 #include <parcel.hh>
 #include "pkgmgr_info_handle.hh"
+#include "shm_config.hh"
 
 namespace pkgmgr_common {
 
@@ -531,6 +532,7 @@ class EXPORT_API AppInfoHandleWriter {
   void WriteLocale(const char* locale);
   void WriteLightUserSwitchMode(const char* light_user_switch_mode);
   void WriteIsPackageDisabled(const char* is_package_disabled);
+  void WritePkgMappingData(const shared_memory::HandleMappingData* mapping_data);
   ListWriter<LabelWriter>& GetLabelListWriter();
   ListWriter<IconWriter>& GetIconListWriter();
   ListWriter<ImageWriter>& GetImageListWriter();
