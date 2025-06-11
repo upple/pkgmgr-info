@@ -535,8 +535,8 @@ class EXPORT_API PkgInfoHandle : public PkgInfoHandleView {
   PkgInfoHandle& operator=(PkgInfoHandle&& h) noexcept;
   bool operator<(const PkgInfoHandle& h);
 
-  PkgInfoHandle Clone() const;
-  static PkgInfoHandle FromView(const PkgInfoHandleView& view);
+  std::optional<PkgInfoHandle> Clone() const;
+  static std::optional<PkgInfoHandle> FromView(const PkgInfoHandleView& view);
 
  private:
   std::unique_ptr<uint8_t, decltype(&free)> ptr_;
@@ -700,8 +700,8 @@ class EXPORT_API AppInfoHandle : public AppInfoHandleView {
   AppInfoHandle& operator=(AppInfoHandle&& h) noexcept;
   bool operator<(const AppInfoHandle& h);
 
-  AppInfoHandle Clone() const;
-  static AppInfoHandle FromView(const AppInfoHandleView& view);
+  std::optional<AppInfoHandle> Clone() const;
+  static std::optional<AppInfoHandle> FromView(const AppInfoHandleView& view);
 
  private:
   std::unique_ptr<uint8_t, decltype(&free)> ptr_;

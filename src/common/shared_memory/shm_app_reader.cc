@@ -107,8 +107,14 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
         else if (result != ShmError::NONE)
           return PMINFO_R_ERROR;
       } else {
-        if (filter_checker.Check(*handle))
-          list.emplace_back(AppInfoHandle::FromView(*handle));
+        if (filter_checker.Check(*handle)) {
+          auto own_handle = AppInfoHandle::FromView(*handle);
+          if (!own_handle) {
+            LOGE("out of memory");
+            return PMINFO_R_ERROR;
+          }
+          list.emplace_back(std::move(*own_handle));
+        }
         break;
       }
     }
@@ -130,8 +136,14 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
           continue;
 
         for (const auto& handle : handles->GetHandles())
-          if (filter_checker.Check(handle))
-            list.emplace_back(AppInfoHandle::FromView(handle));
+          if (filter_checker.Check(handle)) {
+            auto own_handle = AppInfoHandle::FromView(handle);
+            if (!own_handle) {
+              LOGE("out of memory");
+              return PMINFO_R_ERROR;
+            }
+            list.emplace_back(std::move(*own_handle));
+          }
       }
     } else {
       std::vector<ShmReader<PkgInfoHandleView>*> pkg_readers;
@@ -175,8 +187,14 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
             if (!p_handle)
               continue;
 
-            if (filter_checker.CheckPrivilege(*p_handle))
-              list.emplace_back(AppInfoHandle::FromView(a_handle));
+            if (filter_checker.CheckPrivilege(*p_handle)) {
+              auto own_handle = AppInfoHandle::FromView(a_handle);
+              if (!own_handle) {
+                LOGE("out of memory");
+                return PMINFO_R_ERROR;
+              }
+              list.emplace_back(std::move(*own_handle));
+            }
           }
         }
 

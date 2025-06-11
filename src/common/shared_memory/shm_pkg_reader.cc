@@ -118,8 +118,14 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
         else if (result != ShmError::NONE)
           return PMINFO_R_ERROR;
       } else {
-        if (filter_checker.Check(*handle))
-          list.emplace_back(PkgInfoHandle::FromView(*handle));
+        if (filter_checker.Check(*handle)) {
+          auto own_handle = PkgInfoHandle::FromView(*handle);
+          if (!own_handle) {
+            LOGE("out of memory");
+            return PMINFO_R_ERROR;
+          }
+          list.emplace_back(std::move(*own_handle));
+        }
         break;
       }
     }
@@ -133,9 +139,16 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
       if (!handles)
         continue;
 
-      for (const auto& handle : handles->GetHandles())
-        if (filter_checker.Check(handle))
-          list.emplace_back(PkgInfoHandle::FromView(handle));
+      for (const auto& handle : handles->GetHandles()) {
+        if (filter_checker.Check(handle)) {
+          auto own_handle = PkgInfoHandle::FromView(handle);
+          if (!own_handle) {
+            LOGE("out of memory");
+            return PMINFO_R_ERROR;
+          }
+          list.emplace_back(std::move(*own_handle));
+        }
+      }
     }
   }
 

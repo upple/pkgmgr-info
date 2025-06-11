@@ -300,6 +300,12 @@ API int pkgmgrinfo_appinfo_clone_appinfo(pkgmgrinfo_appinfo_h handle,
   if (handle == NULL)
     return PMINFO_R_EINVAL;
 
+  auto clone_handle = temp->app_info->Clone();
+  if (!clone_handle) {
+    LOGE("memory alloc failed");
+    return PMINFO_R_ERROR;
+  }
+
   info = reinterpret_cast<pkgmgr_appinfo_x*>(
       calloc(1, sizeof(pkgmgr_appinfo_x)));
   if (info == NULL) {
@@ -308,7 +314,7 @@ API int pkgmgrinfo_appinfo_clone_appinfo(pkgmgrinfo_appinfo_h handle,
   }
 
   info->app_component = temp->app_component;
-  info->app_info = new pc::AppInfoHandle(temp->app_info->Clone());
+  info->app_info = new pc::AppInfoHandle(std::move(*clone_handle));
   info->locale = info->app_info->GetLocale();
   info->package = info->app_info->GetPackage();
 
