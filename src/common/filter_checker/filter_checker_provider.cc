@@ -66,6 +66,8 @@ FilterCheckerProvider::FilterCheckerProvider() {
       std::make_unique<SupportDisablePkgFilterChecker>();
   pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_SYSTEM] =
       std::make_unique<SystemPkgFilterChecker>();
+  pkg_checker_map_[E_PMINFO_PKGINFO_PROP_PACKAGE_SUPPORT_LIGHT_USER] =
+      std::make_unique<SupportLightUserPkgFilterChecker>();
 
   app_checker_map_[E_PMINFO_APPINFO_PROP_APP_ID] =
       std::make_unique<AppIdAppFilterChecker>();
@@ -119,6 +121,8 @@ FilterCheckerProvider::FilterCheckerProvider() {
       std::make_unique<CheckStorageAppFilterChecker>();
   app_checker_map_[E_PMINFO_APPINFO_PROP_RES_CONTROL_RES_TYPE] =
       std::make_unique<ResControlResTypeAppFilterChecker>();
+  app_checker_map_[E_PMINFO_APPINFO_PROP_APP_SUPPORT_LIGHT_USER] =
+      std::make_unique<SupportLightUserAppFilterChecker>();
 
   default_pkg_checker = std::make_unique<DefaultPkgFilterChecker>();
   default_app_checker = std::make_unique<DefaultAppFilterChecker>();

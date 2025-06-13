@@ -2089,3 +2089,19 @@ API int pkgmgrinfo_pkginfo_from_parcel(parcel_h parcel, pkgmgrinfo_pkginfo_h* ha
   *handle = result;
   return PMINFO_R_OK;
 }
+
+API int pkgmgrinfo_pkginfo_is_light_user_supported(
+    pkgmgrinfo_pkginfo_h handle, bool *supported) {
+  pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
+
+  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
+  retvm_if(supported == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+
+  if (info->pkg_info == NULL || info->pkg_info->GetLightUserSwitchMode() == NULL)
+    return PMINFO_R_ERROR;
+
+  *supported = strcasecmp(info->pkg_info->GetLightUserSwitchMode(), "default") ?
+      true : false;
+
+  return PMINFO_R_OK;
+}

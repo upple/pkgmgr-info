@@ -115,6 +115,8 @@ extern "C" {
 #define	PMINFO_PKGINFO_PROP_PACKAGE_DISABLE		"PMINFO_PKGINFO_PROP_PACKAGE_DISABLE"
    /** Boolean property for filtering based on package info*/
 #define	PMINFO_PKGINFO_PROP_PACKAGE_CHECK_STORAGE		"PMINFO_PKGINFO_PROP_PACKAGE_CHECK_STORAGE"
+   /** Boolean property for filtering based on package info*/
+#define	PMINFO_PKGINFO_PROP_PACKAGE_SUPPORT_LIGHT_USER	"PMINFO_PKGINFO_PROP_PACKAGE_SUPPORT_LIGHT_USER"
 
  /** Integer property for filtering based on package info*/
 #define	PMINFO_PKGINFO_PROP_PACKAGE_SIZE		"PMINFO_PKGINFO_PROP_PACKAGE_SIZE"
@@ -175,6 +177,8 @@ extern "C" {
 #define	PMINFO_APPINFO_PROP_APP_CHECK_STORAGE	"PMINFO_APPINFO_PROP_APP_CHECK_STORAGE"
 /** Boolean property for filtering based on app info*/
 #define	PMINFO_APPINFO_PROP_PKG_DISABLE	"PMINFO_APPINFO_PROP_PKG_DISABLE"
+   /** Boolean property for filtering based on package info*/
+#define	PMINFO_APPINFO_PROP_APP_SUPPORT_LIGHT_USER	"PMINFO_APPINFO_PROP_APP_SUPPORT_LIGHT_USER"
 
  /** will be updated*/
  /** string property for filtering based on pkg info*/
@@ -7718,6 +7722,86 @@ int pkgmgrinfo_appinfo_appcontrol_foreach_privilege(
 		pkgmgrinfo_appinfo_app_control_h handle,
 		pkgmgrinfo_pkg_privilege_list_cb privilege_func,
 		void *user_data);
+
+/**
+ * @fn int pkgmgrinfo_pkginfo_is_light_user_supported(pkgmgrinfo_pkginfo_h handle, bool *supported)
+ * @brief	This API gets whether the package supports light user
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in]	handle		pointer to package info handle
+ * @param[out] 	supported	pointer to hold whether the package supports light user
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @retval	PMINFO_R_ERROR	internal error
+ * @pre		pkgmgrinfo_pkginfo_get_pkginfo()
+ * @post	pkgmgrinfo_pkginfo_destroy_pkginfo()
+ * @code
+static int get_pkg_support_light_user(const char *pkgid)
+{
+	int ret = 0;
+	bool supported;
+	pkgmgrinfo_pkginfo_h handle;
+	ret = pkgmgrinfo_pkginfo_get_pkginfo(pkgid, &handle);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	ret = pkgmgrinfo_pkginfo_is_light_user_supported(handle, &supported);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
+		return -1;
+	}
+	printf("package light user support : %s\n", supported ? "true" : "false");
+	pkgmgrinfo_pkginfo_destroy_pkginfo(handle);
+	return 0;
+}
+ * @endcode
+ */
+
+int pkgmgrinfo_pkginfo_is_light_user_supported(
+		pkgmgrinfo_pkginfo_h handle,
+		bool *supported);
+
+/**
+ * @fn int pkgmgrinfo_appinfo_is_light_user_supported(pkgmgrinfo_appinfo_h handle, bool *supported)
+ * @brief	This API gets whether the package supports light user
+ *
+ * @par		This API is for package-manager client application
+ * @par Sync (or) Async : Synchronous API
+ *
+ * @param[in]	handle		pointer to package info handle
+ * @param[out] 	supported	pointer to hold whether the package supports light user
+ * @return	0 if success, error code(<0) if fail
+ * @retval	PMINFO_R_OK	success
+ * @retval	PMINFO_R_EINVAL	invalid argument
+ * @retval	PMINFO_R_ERROR	internal error
+ * @pre		pkgmgrinfo_appinfo_get_appinfo()
+ * @post	pkgmgrinfo_appinfo_destroy_appinfo()
+ * @code
+static int get_app_support_light_user(const char *appid)
+{
+	int ret = 0;
+	bool supported;
+	pkgmgrinfo_appinfo_h handle;
+	ret = pkgmgrinfo_appinfo_get_appinfo(appid, &handle);
+	if (ret != PMINFO_R_OK)
+		return -1;
+	ret = pkgmgrinfo_appinfo_is_light_user_supported(handle, &supported);
+	if (ret != PMINFO_R_OK) {
+		pkgmgrinfo_appinfo_destroy_appinfo(handle);
+		return -1;
+	}
+	printf("package light user support : %s\n", supported ? "true" : "false");
+	pkgmgrinfo_appinfo_destroy_appinfo(handle);
+	return 0;
+}
+ * @endcode
+ */
+
+int pkgmgrinfo_appinfo_is_light_user_supported(
+		pkgmgrinfo_appinfo_h handle,
+		bool *supported);
 
 /**
  * @pkgmgrinfo client API end

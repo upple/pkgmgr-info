@@ -79,7 +79,8 @@ static struct _pkginfo_bool_map_t pkginfo_bool_prop_map[] = {
 	{E_PMINFO_PKGINFO_PROP_PACKAGE_SUPPORT_DISABLE,	PMINFO_PKGINFO_PROP_PACKAGE_SUPPORT_DISABLE},
 	{E_PMINFO_PKGINFO_PROP_PACKAGE_DISABLE,	PMINFO_PKGINFO_PROP_PACKAGE_DISABLE},
 	{E_PMINFO_PKGINFO_PROP_PACKAGE_CHECK_STORAGE,	PMINFO_PKGINFO_PROP_PACKAGE_CHECK_STORAGE},
-	{E_PMINFO_PKGINFO_PROP_PACKAGE_SYSTEM,		PMINFO_PKGINFO_PROP_PACKAGE_SYSTEM}
+	{E_PMINFO_PKGINFO_PROP_PACKAGE_SYSTEM,		PMINFO_PKGINFO_PROP_PACKAGE_SYSTEM},
+	{E_PMINFO_PKGINFO_PROP_PACKAGE_SUPPORT_LIGHT_USER, PMINFO_PKGINFO_PROP_PACKAGE_SUPPORT_LIGHT_USER}
 };
 
 struct _appinfo_str_map_t {
@@ -130,7 +131,8 @@ static struct _appinfo_bool_map_t appinfo_bool_prop_map[] = {
 	{E_PMINFO_APPINFO_PROP_APP_SUPPORT_DISABLE,		PMINFO_APPINFO_PROP_APP_SUPPORT_DISABLE},
 	{E_PMINFO_APPINFO_PROP_APP_DISABLE,		PMINFO_APPINFO_PROP_APP_DISABLE},
 	{E_PMINFO_APPINFO_PROP_APP_CHECK_STORAGE,		PMINFO_APPINFO_PROP_APP_CHECK_STORAGE},
-	{E_PMINFO_APPINFO_PROP_PKG_DISABLE,		PMINFO_APPINFO_PROP_PKG_DISABLE}
+	{E_PMINFO_APPINFO_PROP_PKG_DISABLE,		PMINFO_APPINFO_PROP_PKG_DISABLE},
+	{E_PMINFO_APPINFO_PROP_APP_SUPPORT_LIGHT_USER,		PMINFO_APPINFO_PROP_APP_SUPPORT_LIGHT_USER}
 };
 
 API pkgmgrinfo_pkginfo_filter_prop_str _pminfo_pkginfo_convert_to_prop_str(const char *property)
@@ -332,6 +334,11 @@ API int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList
 			flag = E_PMINFO_PKGINFO_JOIN_RES_INFO;
 			break;
 		}
+	case E_PMINFO_PKGINFO_PROP_PACKAGE_SUPPORT_LIGHT_USER:
+		snprintf(buf, sizeof(buf), "pi.light_user_switch_mode%s'default' COLLATE NOCASE",
+				(node->value && strcmp(node->value, "true")) ? "=" : "!=");
+		*condition = strdup(buf);
+		return 0;
 	case E_PMINFO_APPINFO_PROP_APP_ID:
 		_LOGD("E_PMINFO_APPINFO_PROP_APP_ID filter : %s", node->value);
 		snprintf(buf, sizeof(buf), "ai.app_id=?");
@@ -441,6 +448,11 @@ API int __get_filter_condition(gpointer data, uid_t uid, char **condition, GList
 	case E_PMINFO_APPINFO_PROP_RES_CONTROL_RES_TYPE:
 		snprintf(buf, sizeof(buf), "ai.app_id IN (SELECT app_id FROM package_app_res_control WHERE res_type=? COLLATE NOCASE)");
 		break;
+	case E_PMINFO_APPINFO_PROP_APP_SUPPORT_LIGHT_USER:
+		snprintf(buf, sizeof(buf), "ai.light_user_switch_mode%s'default' COLLATE NOCASE",
+				(node->value && strcmp(node->value, "true")) ? "=" : "!=");
+		*condition = strdup(buf);
+		return 0;
 	default:
 		_LOGE("Invalid Property Type\n");
 		*condition = NULL;
