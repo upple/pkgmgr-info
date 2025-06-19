@@ -270,6 +270,9 @@ HandleMappingData* ShmReader<T>::FindIndex(const char* key, ShmError* result) {
   }
 
   *result = ShmError::NONE;
+  if (result_ptr == nullptr) {
+    *result = ShmError::NO_DATA;
+  }
   return result_ptr;
 }
 
