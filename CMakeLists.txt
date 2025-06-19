@@ -14,7 +14,7 @@ ADD_DEFINITIONS("-DLIB_PATH=\"${LIB_INSTALL_DIR}\"")
 ### Local include directories
 INCLUDE_DIRECTORIES(
   ${CMAKE_SOURCE_DIR}/include
-  ${CMAKE_SOURCE_DIR}/parser/include
+  ${CMAKE_SOURCE_DIR}/src/parser/include
   ${CMAKE_SOURCE_DIR}/src
   ${CMAKE_SOURCE_DIR}/src/common
   ${CMAKE_SOURCE_DIR}/src/common/socket
@@ -94,7 +94,6 @@ IF(NOT ASAN_ENABLED)
 ENDIF(NOT ASAN_ENABLED)
 
 ################## ## build comm libraries
-ADD_SUBDIRECTORY(parser)
 ADD_SUBDIRECTORY(tool)
 ADD_SUBDIRECTORY(plugin_list)
 ADD_SUBDIRECTORY(src)
