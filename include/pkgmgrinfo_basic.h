@@ -246,6 +246,7 @@ typedef struct package_x {
 	char *lib;	/**< whether lib rpk or not, attr*/
 	char *is_disabled; /**< Flag that indicates if the package is disabled or not, no xml part*/
 	char *light_user_switch_mode;	/**< light_user_switch_mode flag, attr, default: "dafault"*/
+	char *first_installed_time;	/**<first installed time after finishing of installation, no xml part*/
 	GList *icon;		/**< package icon, element*/
 	GList *label;		/**< package label, element*/
 	GList *author;		/**< package author, element*/

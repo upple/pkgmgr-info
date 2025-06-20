@@ -939,6 +939,21 @@ API int pkgmgrinfo_pkginfo_get_light_user_switch_mode(pkgmgrinfo_pkginfo_h handl
   return PMINFO_R_OK;
 }
 
+API int pkgmgrinfo_pkginfo_get_first_installed_time(pkgmgrinfo_pkginfo_h handle, time_t *first_installed_time)
+{
+  pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
+
+  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
+  retvm_if(first_installed_time == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+
+  if (info->pkg_info == NULL || info->pkg_info->GetFirstInstalledTime() == NULL)
+    return PMINFO_R_ERROR;
+
+  *first_installed_time = atol(info->pkg_info->GetFirstInstalledTime());
+
+  return PMINFO_R_OK;
+}
+
 API int pkgmgrinfo_pkginfo_get_support_mode(pkgmgrinfo_pkginfo_h handle, int *support_mode)
 {
   retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");

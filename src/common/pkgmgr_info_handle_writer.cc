@@ -644,6 +644,10 @@ void PkgInfoHandleWriter::WriteLightUserSwitchMode(const char* light_user_switch
   index_.light_user_switch_mode = WriteCString(parcel_, light_user_switch_mode);
 }
 
+void PkgInfoHandleWriter::WriteFirstInstalledTime(const char* first_installed_time) {
+  index_.first_installed_time = WriteCString(parcel_, first_installed_time);
+}
+
 ListWriter<IconWriter>& PkgInfoHandleWriter::GetIconListWriter() {
   return icon_list_writer_;
 }
@@ -729,6 +733,7 @@ PkgInfoHandle PkgInfoHandleWriter::FromPackageX(package_x* package) {
   writer.WriteLib(package->lib);
   writer.WriteIsDisabled(package->is_disabled);
   writer.WriteLightUserSwitchMode(package->light_user_switch_mode);
+  writer.WriteFirstInstalledTime(package->first_installed_time);
 
   return writer.ExtractPkgInfo();
 }

@@ -402,7 +402,7 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
     "pi.csc_path, pi.package_nodisplay, pi.package_api_version, "
     "pi.package_support_disable, pi.package_tep_name, "
     "pi.package_zip_mount_file, pi.package_support_mode, "
-    "pi.light_user_switch_mode";
+    "pi.light_user_switch_mode, pi.first_installed_time";
   static const char query_author[] =
     ", pi.author_name, pi.author_email, pi.author_href";
   static const char query_label[] =
@@ -514,6 +514,7 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
       writer.WriteZipMountFile(GetCString(idx++, rec));
       writer.WriteSupportMode(GetCString(idx++, rec));
       writer.WriteLightUserSwitchMode(GetCString(idx++, rec));
+      writer.WriteFirstInstalledTime(GetCString(idx++, rec));
     }
 
     writer.WriteForAllUsers((uid != global_user_uid) ? "false" : "true");
@@ -1984,7 +1985,7 @@ int DoInsertPackageInfo(const tizen_base::Database& db, manifest_x* mfx) {
     "  installed_time, installed_storage, storeclient_id,"
     "  mainapp_id, package_url, root_path, external_path,"
     "  csc_path, package_support_mode, package_support_disable,"
-    "  light_user_switch_mode)"
+    "  light_user_switch_mode, first_installed_time)"
     "VALUES (?, ?,"
     "  ?, ?, ?,"
     "  ?, ?, ?,"
@@ -1993,7 +1994,7 @@ int DoInsertPackageInfo(const tizen_base::Database& db, manifest_x* mfx) {
     "  LOWER(?), ?, ?, ?,"
     "  ?, ?, ?,"
     "  ?, ?, ?, ?,"
-    "  ?, ?, LOWER(?), ?)")
+    "  ?, ?, LOWER(?), ?, ?)")
     .Bind(mfx->package)
     .Bind(mfx->type)
     .Bind(mfx->version)
@@ -2022,7 +2023,8 @@ int DoInsertPackageInfo(const tizen_base::Database& db, manifest_x* mfx) {
     .Bind(mfx->csc_path)
     .Bind(mfx->support_mode ? mfx->support_mode : "0")
     .Bind(__get_bool(mfx->support_disable, false))
-    .Bind(mfx->light_user_switch_mode));
+    .Bind(mfx->light_user_switch_mode)
+    .Bind(mfx->first_installed_time));
 
   auto r = db.Exec(q);
   if (!r) {

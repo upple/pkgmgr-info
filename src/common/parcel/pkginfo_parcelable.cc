@@ -235,6 +235,7 @@ void PkgInfoParcelable::WritePackage(tizen_base::Parcel* parcel,
   WriteString(parcel, package->lib);
   WriteString(parcel, package->is_disabled);
   WriteString(parcel, package->light_user_switch_mode);
+  WriteString(parcel, package->first_installed_time);
   WriteIcon(parcel, package->icon);
   WriteLabel(parcel, package->label);
   WriteAuthor(parcel, package->author);
@@ -553,6 +554,7 @@ package_x* PkgInfoParcelable::ReadPackage(tizen_base::Parcel* parcel) {
   ReadString(parcel, &package->lib);
   ReadString(parcel, &package->is_disabled);
   ReadString(parcel, &package->light_user_switch_mode);
+  ReadString(parcel, &package->first_installed_time);
   ReadIcon(parcel, &package->icon);
   ReadLabel(parcel, &package->label);
   ReadAuthor(parcel, &package->author);

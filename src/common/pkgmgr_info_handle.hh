@@ -449,6 +449,7 @@ class EXPORT_API PkgInfoIndex {
   int32_t lib;
   int32_t is_disabled;
   int32_t light_user_switch_mode;
+  int32_t first_installed_time;
   int32_t icon;
   int32_t label;
   int32_t author;
@@ -510,6 +511,7 @@ class EXPORT_API PkgInfoHandleView : public Serialized<PkgInfoIndex> {
   const char* GetLib() const;
   const char* GetIsDisabled() const;
   const char* GetLightUserSwitchMode() const;
+  const char* GetFirstInstalledTime() const;
   Iterable<const Icon> GetIcon() const;
   Iterable<const Label> GetLabel() const;
   Iterable<const Author> GetAuthor() const;

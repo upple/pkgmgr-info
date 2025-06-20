@@ -285,6 +285,7 @@ GET_CSTRING(PkgInfoHandleView, GetResVersion, res_version)
 GET_CSTRING(PkgInfoHandleView, GetLib, lib)
 GET_CSTRING(PkgInfoHandleView, GetIsDisabled, is_disabled)
 GET_CSTRING(PkgInfoHandleView, GetLightUserSwitchMode, light_user_switch_mode)
+GET_CSTRING(PkgInfoHandleView, GetFirstInstalledTime, first_installed_time)
 
 GET_LIST_ITERATOR(const Icon, GetIcon, PkgInfoHandleView, icon)
 GET_LIST_ITERATOR(const Label, GetLabel, PkgInfoHandleView, label)

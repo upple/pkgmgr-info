@@ -443,6 +443,7 @@ class EXPORT_API PkgInfoHandleWriter {
   void WriteLib(const char* lib);
   void WriteIsDisabled(const char* is_disabled);
   void WriteLightUserSwitchMode(const char* light_user_switch_mode);
+  void WriteFirstInstalledTime(const char* first_installed_time);
   ListWriter<IconWriter>& GetIconListWriter();
   ListWriter<LabelWriter>& GetLabelListWriter();
   ListWriter<AuthorWriter>& GetAuthorListWriter();

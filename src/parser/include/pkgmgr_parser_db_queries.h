@@ -49,7 +49,8 @@
 	"  package_support_mode TEXT,\n" \
 	"  package_support_disable TEXT NOT NULL DEFAULT 'false',\n" \
 	"  package_disable TEXT NOT NULL DEFAULT 'false',\n" \
-	"  light_user_switch_mode TEXT NOT NULL DEFAULT 'default')"
+	"  light_user_switch_mode TEXT NOT NULL DEFAULT 'default',\n" \
+	"  first_installed_time TEXT)"
 
 #define QUERY_CREATE_TABLE_PACKAGE_LOCALIZED_INFO \
 	"CREATE TABLE IF NOT EXISTS package_localized_info (\n" \
