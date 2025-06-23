@@ -675,7 +675,7 @@ class EXPORT_API AppInfoHandleView : public Serialized<AppInfoIndex> {
    const char* GetLocale() const;
    const char* GetLightUserSwitchMode() const;
    const char* GetIsPackageDisabled() const;
-   const shared_memory::HandleMappingData* GetPkgMappingData() const;
+   std::optional<shared_memory::HandleMappingData> GetPkgMappingData() const;
    Iterable<const Label> GetLabel() const;
    Iterable<const Icon> GetIcon() const;
    Iterable<const Image> GetImage() const;

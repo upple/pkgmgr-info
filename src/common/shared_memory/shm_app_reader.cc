@@ -177,7 +177,7 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
         }
 
         for (const auto& a_handle : app_handles->GetHandles()) {
-          auto* pkg_mapping_data = a_handle.GetPkgMappingData();
+          auto pkg_mapping_data = a_handle.GetPkgMappingData();
           if (!pkg_mapping_data)
             continue;
 

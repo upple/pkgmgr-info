@@ -411,9 +411,15 @@ GET_CSTRING(AppInfoHandleView, GetLocale, locale)
 GET_CSTRING(AppInfoHandleView, GetLightUserSwitchMode, light_user_switch_mode)
 GET_CSTRING(AppInfoHandleView, GetIsPackageDisabled, is_package_disabled)
 
-const shared_memory::HandleMappingData* AppInfoHandleView::GetPkgMappingData() const {
-  return reinterpret_cast<const shared_memory::HandleMappingData*>(
-      GetPtr(index_->pkg_index));
+std::optional<shared_memory::HandleMappingData> AppInfoHandleView::GetPkgMappingData() const {
+  const void* ptr = GetPtr(index_->pkg_index);
+  if (ptr == nullptr)
+    return std::nullopt;
+
+  shared_memory::HandleMappingData result;
+  memcpy(&result, ptr, sizeof(result));
+
+  return result;
 }
 
 GET_LIST_ITERATOR(const Label, GetLabel, AppInfoHandleView, label)
