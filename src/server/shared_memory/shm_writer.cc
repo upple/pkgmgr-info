@@ -63,7 +63,8 @@ std::optional<std::vector<ps::HandleMappingData>>
     return std::nullopt;
   }
 
-  if (config_handler_.SetShmStatus(ps::ShmStatus::VALID) != ps::ShmError::NONE) {
+  auto err = config_handler_.SetShmStatus(ps::ShmStatus::VALID);
+  if (err != ps::ShmError::NONE) {
     LOGE("SetShmStatus fail");
     return std::nullopt;
   }
@@ -72,6 +73,45 @@ std::optional<std::vector<ps::HandleMappingData>>
       index_mapper_.GetMemSize());
 
   return indexs;
+}
+
+
+template <typename T>
+bool ShmWriter<T>::RegenerateSharedMemory() {
+  auto ret = config_handler_.SetShmStatus(ps::ShmStatus::INVALID);
+  if (ret != ps::ShmError::NONE) {
+    LOGE("Cannot Change Shm Status");
+    return false;
+  }
+
+  if (handle_mapper_.Regenerate() != ps::ShmError::NONE) {
+    LOGE("Cannot Regenerate SharedMemory Handle");
+    return false;
+  }
+
+  if (index_mapper_.Regenerate() != ps::ShmError::NONE) {
+    LOGE("Cannot Regenerate SharedMemory Handle");
+    return false;
+  }
+
+  if (config_handler_.Clear() != ps::ShmError::NONE) {
+    LOGE("Cannot Clear Config Handle");
+    return false;
+  }
+
+  if (config_handler_.Create() != ps::ShmError::NONE) {
+    LOGE("Cannot Create Config Handle");
+    return false;
+  }
+
+  ret = config_handler_.SetShmStatus(ps::ShmStatus::WRITING);
+  if (ret != ps::ShmError::NONE) {
+    LOGE("SetShmStatus fail");
+    return false;
+  }
+
+  LOGD("RegenerateSharedMemory Done");
+  return true;
 }
 
 template<typename T>
@@ -346,7 +386,31 @@ size_t ShmWriter<T>::GetHandleSize() const {
 
 template<typename T>
 std::optional<ps::ShmLockGuard> ShmWriter<T>::GetLock() {
-  return config_handler_.GetWriteLock();
+  auto lock = config_handler_.GetWriteLock();
+  if (lock) {
+    return lock;
+  }
+
+  LOGE("Writer lock fail! (timeout:5)");
+  if (!RegenerateSharedMemory()) {
+    LOGE("Writer regenerate fail");
+    return std::nullopt;
+  }
+  LOGI("Writer regenerate shm done");
+
+  lock = config_handler_.GetWriteLock();
+  if (!lock) {
+    LOGE("Writer lock fail twice");
+    return std::nullopt;
+  }
+
+  auto result = config_handler_.SetShmStatus(ps::ShmStatus::VALID);
+  if (result != ps::ShmError::NONE) {
+    LOGE("Writer cannot set status");
+    return std::nullopt;
+  }
+
+  return lock;
 }
 
 }  // namespace shared_memory

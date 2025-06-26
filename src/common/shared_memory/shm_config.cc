@@ -216,6 +216,66 @@ ShmError ShmWriteMapper::Clear() {
   return ShmError::NONE;
 }
 
+ShmError ShmWriteMapper::Regenerate() {
+  LOGD("shm_unlink (%s)", shm_name_.c_str());
+  if (shm_unlink(shm_name_.c_str()) != 0) {
+    LOGD("failed to unlink(%s) %d", shm_name_.c_str(), errno);
+    return ShmError::SYSTEM;
+  }
+
+  size_t new_size = GetMemSize();
+  size_t new_capacity = GetPowerOfTwoSizeWithData(new_size);
+  int new_fd = shm_open(shm_name_.c_str(), O_CREAT | O_RDWR, 0664);
+
+  if (new_fd == -1) {
+    LOGE("failed to open(%s). errno(%d)", shm_name_.c_str(), errno);
+    return ShmError::SYSTEM;
+  }
+  LOGD("shm_open success fd(%d)", new_fd);
+
+  if (ftruncate(new_fd, new_capacity) != 0) {
+    LOGE("failed to ftruncate (%zu), close fd(%d)", new_capacity, new_fd);
+    close(new_fd);
+    return ShmError::SYSTEM;
+  }
+  LOGD("ftruncate success fd(%d), size(%zu), name(%s)",
+      new_fd, new_capacity, shm_name_.c_str());
+
+  uint8_t* new_mem_ptr = (uint8_t*)mmap(NULL, new_capacity,
+      PROT_READ | PROT_WRITE, MAP_SHARED, new_fd, 0);
+  if (new_mem_ptr == MAP_FAILED) {
+    LOGE("failed to mmap(%s), size(%zu). errno(%d)",
+        shm_name_.c_str(), new_capacity, errno);
+
+    if (ftruncate(new_fd, 0) != 0)
+      LOGE("failed to truncate (%d:0)", new_fd);
+
+    LOGD("shm_unlink (%s)", shm_name_.c_str());
+    shm_unlink(shm_name_.c_str());
+
+    LOGW("close fd(%d)", new_fd);
+    close(new_fd);
+    return ShmError::SYSTEM;
+  }
+
+  close(fd_);
+  fd_ = new_fd;
+
+  if (mapping_ptr_) {
+    LOGD("try to munmap (%p, %zu)", mapping_ptr_, new_capacity);
+    if (munmap(mapping_ptr_, new_capacity) != 0) {
+      LOGE("Failed to munmap %s", shm_name_.c_str());
+      return ShmError::SYSTEM;
+    }
+    mapping_ptr_ = nullptr;
+  }
+  mapping_ptr_ = (ShmData*)new_mem_ptr;
+
+  mapping_ptr_->mem_size = new_size;
+  mapping_ptr_->version = (mapping_ptr_->version) + 1;
+  return ShmError::NONE;
+}
+
 size_t ShmWriteMapper::GetVersion() const {
   return version_;
 }

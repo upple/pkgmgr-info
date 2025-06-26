@@ -58,6 +58,7 @@ class ShmWriter {
   bool Erase(const std::string& key);
   std::optional<ps::HandleMappingData> Insert(const T& handle);
   bool ClearSharedMemory();
+  bool RegenerateSharedMemory();
   ps::ShmError SetStatus(ps::ShmStatus status);
   std::optional<ps::ShmLockGuard> GetLock();
 

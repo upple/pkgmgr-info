@@ -145,6 +145,13 @@ int ShmManager::CreateSharedMemory(const tizen_base::Database& db,
   auto p_lock = pkg_writer_.GetLock();
   auto a_lock = app_writer_.GetLock();
 
+  if (!p_lock.has_value() || !a_lock.has_value()) {
+    LOGE("GetWriteLock fail");
+    pkg_writer_.SetStatus(ps::ShmStatus::INVALID);
+    app_writer_.SetStatus(ps::ShmStatus::INVALID);
+    return PMINFO_R_ERROR;
+  }
+
   auto pkg_indexs = pkg_writer_.CreateSharedMemory(pkgs);
   if (!pkg_indexs) {
     LOG(ERROR) << "Failed to create pkg shared memory";
@@ -382,6 +389,14 @@ bool ShmManager::UpdatePkg(const tizen_base::Database& db, uid_t uid,
   internal::GetPkgInfo(db, &tmp_filter, uid_, locale, pkgs);
   auto p_lock = pkg_writer_.GetLock();
   auto a_lock = app_writer_.GetLock();
+
+  if (!p_lock.has_value() || !a_lock.has_value()) {
+    LOGE("GetWriteLock fail");
+    pkg_writer_.SetStatus(ps::ShmStatus::INVALID);
+    app_writer_.SetStatus(ps::ShmStatus::INVALID);
+    return false;
+  }
+
   for (const auto& pkg : pkgs) {
     if (!ErasePkg(pkg.GetPackage()))
       return false;
@@ -417,6 +432,12 @@ bool ShmManager::UpdateApp(const tizen_base::Database& db, uid_t uid,
   internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list, &pkg_mappings_);
 
   auto a_lock = app_writer_.GetLock();
+  if (!a_lock.has_value()) {
+    LOGE("GetWriteLock fail");
+    app_writer_.SetStatus(ps::ShmStatus::INVALID);
+    return false;
+  }
+
   if (!app_writer_.Erase(appid))
     return false;
 
@@ -443,6 +464,12 @@ bool ShmManager::UpdateAppByPkgid(const tizen_base::Database& db,
   internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list, &pkg_mappings_);
 
   auto a_lock = app_writer_.GetLock();
+  if (!a_lock.has_value()) {
+    LOGE("GetWriteLock fail");
+    app_writer_.SetStatus(ps::ShmStatus::INVALID);
+    return false;
+  }
+
   for (const auto& appid : pkg_app_map_[pkgid])
     if (!app_writer_.Erase(appid))
       return false;

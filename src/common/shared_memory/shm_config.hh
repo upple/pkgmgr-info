@@ -79,6 +79,7 @@ class EXPORT_API ShmWriteMapper : public ShmMapper {
   ShmError Init(size_t mem_size);
   ShmError Resize(size_t mem_size);
   ShmError Clear();
+  ShmError Regenerate();
   size_t GetVersion() const;
 
  private:
