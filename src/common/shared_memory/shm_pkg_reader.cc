@@ -131,8 +131,14 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
     }
   } else {
     for (auto reader : readers_) {
+      auto lock = reader->GetLock();
+      if (!lock) {
+        LOGW("Failed to get lock");
+        return PMINFO_R_ERROR;
+      }
+
       ShmError result;
-      auto handles = reader->GetHandles(&result);
+      auto handles = reader->GetHandlesWithoutLock(&result);
       if (!handles && result != ShmError::NONE)
         return PMINFO_R_ERROR;
 
