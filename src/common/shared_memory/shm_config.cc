@@ -257,17 +257,22 @@ ShmError ShmWriteMapper::Regenerate() {
     close(new_fd);
     return ShmError::SYSTEM;
   }
+  LOGD("mmap success fd(%d), size(%zu), name(%s)",
+      new_fd, new_capacity, shm_name_.c_str());
 
-  close(fd_);
+  if (fd_)
+    close(fd_);
   fd_ = new_fd;
 
   if (mapping_ptr_) {
+    LOGD("copy data for new %s. size(%zu)", shm_name_.c_str(), new_size);
+    memcpy(new_mem_ptr, mapping_ptr_, new_size);
+
     LOGD("try to munmap (%p, %zu)", mapping_ptr_, new_capacity);
     if (munmap(mapping_ptr_, new_capacity) != 0) {
       LOGE("Failed to munmap %s", shm_name_.c_str());
       return ShmError::SYSTEM;
     }
-    mapping_ptr_ = nullptr;
   }
   mapping_ptr_ = (ShmData*)new_mem_ptr;
 
