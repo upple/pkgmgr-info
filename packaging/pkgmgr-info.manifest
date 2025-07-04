@@ -5,5 +5,6 @@
  <assign>
     <filesystem path="/usr/bin/pkg-db-recovery" label="System" exec_label="none" />
     <filesystem path="/usr/bin/pkg-db-creator" label="System" exec_label="User::Home" />
+    <filesystem path="/usr/bin/pkginfo-server" label="System" exec_label="System" />
  </assign>
 </manifest>

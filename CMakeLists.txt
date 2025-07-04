@@ -73,6 +73,7 @@ pkg_check_modules(libpkgs_server REQUIRED
   cynara-creds-socket
   capi-system-resource
   tizen-database
+  libcap
 )
 
 FOREACH(flag ${libpkgs_server_CFLAGS})

@@ -26,6 +26,7 @@
 #include <glib.h>
 #include <dlog.h>
 
+#include "daemonizer.hh"
 #include "runner.hh"
 #include "pkgmgrinfo_debug.h"
 
@@ -33,6 +34,12 @@
 #undef LOG_TAG
 #endif
 #define LOG_TAG "PKGMGR_INFO"
+
+namespace {
+
+const uid_t ROOT_UID = 0;
+
+}  // namespace
 
 static GMainLoop *main_loop;
 static GIOChannel *channel;
@@ -116,6 +123,11 @@ static void __finish(void) {
 }
 
 static void __pkgmgr_init() {
+  if (getuid() == ROOT_UID) {
+    pkgmgr_server::Daemonizer daemonizer;
+    daemonizer.Daemonize();
+  }
+
   runner = new pkgmgr_server::Runner(5);
   sd_notify(0, "READY=1");
 }
