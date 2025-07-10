@@ -226,7 +226,7 @@ std::optional<typename ShmReader<T>::HandleCollection> ShmReader<T>::ReadHandles
 
   if (index_mapper_.GetMemSize() == 0) {
     LOGD("Empty Shm Data");
-    ShmReader<T>::HandleCollection({});
+    return ShmReader<T>::HandleCollection({});
   }
 
   std::vector<T> handles;
