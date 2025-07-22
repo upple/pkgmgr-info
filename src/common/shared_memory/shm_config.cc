@@ -546,14 +546,28 @@ ShmError ShmConfigHandler::Load() {
     return ShmError::NONE;
 
   int fd = shm_open(shm_name_.c_str(), O_RDWR, 0664);
-  if(fd == -1) {
+  if (fd == -1) {
     LOGE("failed to open(%s). errno(%d)", shm_name_.c_str(), errno);
     return (errno == ENOENT) ? ShmError::SHM_NOT_EXIST : ShmError::SYSTEM;
   }
+
+  struct stat shm_info;
+  if (fstat(fd, &shm_info) < 0) {
+    LOGE("failed to fstat(%s). errno(%d)", shm_name_.c_str(), errno);
+    close(fd);
+    return ShmError::SYSTEM;
+  }
+
+  if (shm_info.st_size == 0) {
+    LOGE("Not yet initalized(%s)", shm_name_.c_str());
+    close(fd);
+    return ShmError::SHM_NOT_EXIST;
+  }
+
   LOGD("shm_open success fd(%d)", fd);
 
   ConfigData* map_ptr = (ConfigData*)mmap(NULL, sizeof(ConfigData), PROT_READ|PROT_WRITE, MAP_SHARED, fd, 0);
-  if(map_ptr == MAP_FAILED) {
+  if (map_ptr == MAP_FAILED) {
     LOGE("failed to mmap(%s). errno(%d), close fd(%d)", shm_name_.c_str(), errno, fd);
     close(fd);
     return ShmError::SYSTEM;
