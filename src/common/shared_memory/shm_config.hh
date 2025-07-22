@@ -92,7 +92,6 @@ class EXPORT_API ShmReadMapper : public ShmMapper {
   ~ShmReadMapper();
 
   ShmError LoadAll();
-  ShmError Reload();
   ShmError Unload();
 
  private:
@@ -127,7 +126,6 @@ class EXPORT_API ShmConfigHandler {
   ShmError Create();
   ShmError Load();
   ShmError Clear();
-  ShmError Reload();
   ShmError Unload();
   std::optional<ShmLockGuard> GetWriteLock();
   std::optional<ShmLockGuard> GetReadLock();

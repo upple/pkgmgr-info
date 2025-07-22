@@ -379,21 +379,6 @@ ShmError ShmReadMapper::LoadAll() {
   }
 }
 
-ShmError ShmReadMapper::Reload() {
-  std::unique_lock<std::shared_mutex> u(lock_);
-  size_t mapping_size = GetPowerOfTwoSizeWithData(last_mem_size_);
-
-  if (mapping_ptr_) {
-    LOGD("try to munmap (%p, %zu)", mapping_ptr_, mapping_size);
-    if (munmap(mapping_ptr_, mapping_size) != 0)
-      LOGE("Failed to munmap %s", shm_name_.c_str());
-  }
-  mapping_ptr_ = nullptr;
-  fd_ = -1;
-
-  return Init();
-}
-
 ShmError ShmReadMapper::Unload() {
   std::unique_lock<std::shared_mutex> u(lock_);
   if (!mapping_ptr_ && fd_ == -1)
@@ -600,39 +585,6 @@ ShmError ShmConfigHandler::Clear() {
   }
 
   config_data_ = nullptr;
-
-  return ShmError::NONE;
-}
-
-ShmError ShmConfigHandler::Reload() {
-  std::unique_lock<std::shared_mutex> u(lock_);
-
-  if (config_data_) {
-    LOGD("try to munmap (%p, %zu)", config_data_, sizeof(ConfigData));
-    if (munmap(config_data_, sizeof(ConfigData)) != 0)
-      LOGE("Failed to munmap %s", shm_name_.c_str());
-  }
-
-  config_data_ = nullptr;
-
-  int fd = shm_open(shm_name_.c_str(), O_RDWR, 0664);
-  if(fd == -1) {
-    LOGE("failed to open(%s). errno(%d)", shm_name_.c_str(), errno);
-    return (errno == ENOENT) ? ShmError::SHM_NOT_EXIST : ShmError::SYSTEM;
-  }
-  LOGD("shm_open success fd(%d)", fd);
-
-  ConfigData* map_ptr = (ConfigData*)mmap(NULL, sizeof(ConfigData), PROT_READ|PROT_WRITE, MAP_SHARED, fd, 0);
-  if(map_ptr == MAP_FAILED) {
-    LOGE("failed to mmap(%s). errno(%d), close fd(%d)", shm_name_.c_str(), errno, fd);
-    close(fd);
-    return ShmError::SYSTEM;
-  }
-  LOGD("mmap success (%p, %zu)", map_ptr, sizeof(ConfigData));
-  LOGW("close fd(%d)", fd);
-  close(fd);
-
-  config_data_ = map_ptr;
 
   return ShmError::NONE;
 }
