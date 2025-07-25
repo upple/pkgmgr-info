@@ -646,7 +646,7 @@ ShmStatus ShmConfigHandler::GetShmStatus() {
   if (config_data_ == nullptr)
     return ShmStatus::INVALID;
 
-  return config_data_->shm_status;;
+  return config_data_->shm_status;
 }
 
 ShmError ShmConfigHandler::SetShmStatus(ShmStatus shm_status) {
