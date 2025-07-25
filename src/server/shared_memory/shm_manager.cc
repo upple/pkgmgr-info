@@ -35,6 +35,7 @@
 #include "pkgmgrinfo_internal.h"
 #include "pkgmgrinfo_private.h"
 #include "pkgmgr_info_handle.hh"
+#include "db_change_observer.hh"
 
 #ifdef LOG_TAG
 #undef LOG_TAG
@@ -166,6 +167,8 @@ int ShmManager::CreateSharedMemory(const tizen_base::Database& db,
   ret = internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, apps, &pkg_mappings_);
   if (ret != PMINFO_R_OK) {
     LOG(ERROR) << "Failed to get app info, " << ret;
+    a_lock->Unlock();
+    p_lock->Unlock();
     ReleaseCache();
     return ret;
   }
@@ -173,6 +176,8 @@ int ShmManager::CreateSharedMemory(const tizen_base::Database& db,
 
   if (!app_writer_.CreateSharedMemory(apps)) {
     LOG(ERROR) << "Failed to create app shared memory";
+    a_lock->Unlock();
+    p_lock->Unlock();
     ReleaseCache();
     return PMINFO_R_ERROR;
   }
@@ -184,8 +189,24 @@ int ShmManager::CreateSharedMemory(const tizen_base::Database& db,
   for (const auto& app : apps)
     pkg_app_map_[app.GetPackage()].emplace(app.GetAppId());
 
-  released_ = false;
+  if (pkgmgr_common::DbChangeObserver::GetInst().IsChanged()) {
+    LOG(WARNING) << "DB changed during shared memory creation";
+    a_lock->Unlock();
+    p_lock->Unlock();
+    ReleaseCache();
+    return PMINFO_R_ERROR;
+  }
 
+  if ((pkg_writer_.SetStatus(ps::ShmStatus::VALID) != ps::ShmError::NONE) ||
+      (app_writer_.SetStatus(ps::ShmStatus::VALID) != ps::ShmError::NONE)) {
+    LOG(ERROR) << "SetShmStatus fail";
+    a_lock->Unlock();
+    p_lock->Unlock();
+    ReleaseCache();
+    return PMINFO_R_ERROR;
+  }
+
+  released_ = false;
   return PMINFO_R_OK;
 }
 

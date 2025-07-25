@@ -63,12 +63,6 @@ std::optional<std::vector<ps::HandleMappingData>>
     return std::nullopt;
   }
 
-  auto err = config_handler_.SetShmStatus(ps::ShmStatus::VALID);
-  if (err != ps::ShmError::NONE) {
-    LOGE("SetShmStatus fail");
-    return std::nullopt;
-  }
-
   LOGW("handle(%zu) index(%zu)", handle_mapper_.GetMemSize(),
       index_mapper_.GetMemSize());
 
