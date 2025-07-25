@@ -203,6 +203,7 @@ ShmError ShmWriteMapper::Clear() {
   }
 
   if (mapping_ptr_) {
+    LOGI("Purge previous shm");
     size_t target_size = GetPowerOfTwoSizeWithData(mapping_ptr_->mem_size);
     LOGD("try to munmap (%p, %zu)", mapping_ptr_, target_size);
     if (munmap(mapping_ptr_, target_size) != 0) {
@@ -223,8 +224,10 @@ ShmError ShmWriteMapper::Regenerate() {
     return ShmError::SYSTEM;
   }
 
-  size_t new_size = GetMemSize();
-  size_t new_capacity = GetPowerOfTwoSizeWithData(new_size);
+  size_t new_version = mapping_ptr_->version + 1;
+  size_t new_memsize = GetMemSize();
+  size_t new_capacity = GetPowerOfTwoSizeWithData(new_memsize);
+
   int new_fd = shm_open(shm_name_.c_str(), O_CREAT | O_RDWR, 0664);
 
   if (new_fd == -1) {
@@ -265,8 +268,8 @@ ShmError ShmWriteMapper::Regenerate() {
   fd_ = new_fd;
 
   if (mapping_ptr_) {
-    LOGD("copy data for new %s. size(%zu)", shm_name_.c_str(), new_size);
-    memcpy(new_mem_ptr, mapping_ptr_, new_size);
+    LOGD("copy map data for new %s. size(%zu)", shm_name_.c_str(), new_memsize);
+    memcpy(new_mem_ptr + sizeof(ShmData), GetPtr(), new_memsize);
 
     LOGD("try to munmap (%p, %zu)", mapping_ptr_, new_capacity);
     if (munmap(mapping_ptr_, new_capacity) != 0) {
@@ -274,10 +277,10 @@ ShmError ShmWriteMapper::Regenerate() {
       return ShmError::SYSTEM;
     }
   }
-  mapping_ptr_ = (ShmData*)new_mem_ptr;
 
-  mapping_ptr_->mem_size = new_size;
-  mapping_ptr_->version = (mapping_ptr_->version) + 1;
+  mapping_ptr_ = (ShmData*)new_mem_ptr;
+  mapping_ptr_->mem_size = new_memsize;
+  mapping_ptr_->version = new_version;
   return ShmError::NONE;
 }
 
