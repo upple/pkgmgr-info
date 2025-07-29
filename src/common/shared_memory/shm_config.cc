@@ -224,9 +224,11 @@ ShmError ShmWriteMapper::Regenerate() {
     return ShmError::SYSTEM;
   }
 
-  size_t new_version = mapping_ptr_->version + 1;
+  size_t new_version = 1;
   size_t new_memsize = GetMemSize();
   size_t new_capacity = GetPowerOfTwoSizeWithData(new_memsize);
+  if (mapping_ptr_)
+    new_version = mapping_ptr_->version + 1;
 
   int new_fd = shm_open(shm_name_.c_str(), O_CREAT | O_RDWR, 0664);
 

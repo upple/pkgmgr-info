@@ -963,7 +963,7 @@ API int pkgmgrinfo_pkginfo_get_support_mode(pkgmgrinfo_pkginfo_h handle, int *su
   retvm_if(support_mode == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
-  if (info->pkg_info->GetSupportMode())
+  if (info->pkg_info != nullptr && info->pkg_info->GetSupportMode() != nullptr)
     *support_mode = atoi(info->pkg_info->GetSupportMode());
   else
     *support_mode = 0;
@@ -1981,6 +1981,11 @@ API int pkgmgrinfo_pkginfo_to_parcel(pkgmgrinfo_pkginfo_h handle, parcel_h* parc
   uint32_t metadata[metadata_size];
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
+  if (info == nullptr || info->pkg_info == nullptr || parcel == nullptr) {
+    _LOGE("invalid parameter");
+    return PMINFO_R_ERROR;
+  }
+
   // ad-hoc, to handle architecture issue (32 vs 64, BE vs LE)
   // we should send all integers in parcel API (not burst)
   metadata[0] = sizeof(void *);
@@ -2032,6 +2037,11 @@ API int pkgmgrinfo_pkginfo_from_parcel(parcel_h parcel, pkgmgrinfo_pkginfo_h* ha
   pkgmgr_pkginfo_x *result;
   constexpr uint32_t metadata_size = 4;
   uint32_t metadata[metadata_size];
+
+  if (handle == nullptr) {
+    _LOGE("invalid parameter");
+    return PMINFO_R_ERROR;
+  }
 
   for(uint32_t i = 0; i<metadata_size; i++) {
     ret = parcel_read_uint32(parcel, &metadata[i]);
