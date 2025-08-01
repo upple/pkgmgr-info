@@ -18,6 +18,8 @@
 #include "ready_checker.hh"
 #include "utils/logging.hh"
 
+#include "common/ready_checker.hh"
+
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
 
@@ -92,7 +94,7 @@ bool PkgInfoClient::SendRequest() {
     return RequestHandlerDirectAccess(&p);
   }
 
-  if (!PkgInfoClient::IsServerReady()) {
+  if (!pkgmgr_common::ReadyChecker::IsServerReady()) {
     LOG(WARNING) << "Server is not ready, try to direct access"
         ", Request type: " << pkgmgr_common::ReqTypeToString(req_type_);
     is_offline_ = true;
@@ -169,12 +171,6 @@ PkgInfoClient::GetResultParcel() {
 
   return pkgmgr_common::parcel::ParcelableFactory::GetInst().CreateParcel(
       raw, len);
-}
-
-bool PkgInfoClient::IsServerReady() {
-  static pkgmgr_common::ReadyChecker ready_checker(SERVER_READY);
-
-  return ready_checker.IsReady() || ready_checker.Check();
 }
 
 bool PkgInfoClient::RequestHandlerDirectAccess(tizen_base::Parcel* parcel) {

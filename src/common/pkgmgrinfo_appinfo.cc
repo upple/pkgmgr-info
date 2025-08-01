@@ -19,6 +19,7 @@
 #include "shared_memory/shm_app_reader.hh"
 
 #include "utils/logging.hh"
+#include "socket/socket_activator.hh"
 
 #include <chrono>
 
@@ -92,6 +93,7 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
   std::list<pc::AppInfoHandle> list;
   pkgmgr_appinfo_x *info;
 
+  pc::socket::SocketActivator::ActivateServer();
   if (!_is_writer()) {
     ps::ShmAppReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
@@ -332,6 +334,7 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
   pkgmgr_appinfo_x info;
   std::list<pc::AppInfoHandle> list;
 
+  pc::socket::SocketActivator::ActivateServer();
   if (!_is_writer()) {
     ps::ShmAppReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
@@ -2189,6 +2192,7 @@ API int pkgmgrinfo_appinfo_usr_filter_count(
 
   std::list<pc::AppInfoHandle> list;
 
+  pc::socket::SocketActivator::ActivateServer();
   if (!_is_writer()) {
     ps::ShmAppReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);

@@ -34,6 +34,8 @@ class EXPORT_API ReadyChecker {
   bool IsReady() const;
   bool Check();
 
+  static bool IsServerReady();
+
  private:
   std::string ready_path_;
   std::atomic<bool> ready_ = false;

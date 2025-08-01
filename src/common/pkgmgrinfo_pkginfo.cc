@@ -46,6 +46,7 @@
 #include "common/shared_memory/shm_pkg_reader.hh"
 
 #include "utils/logging.hh"
+#include "socket/socket_activator.hh"
 
 #include <chrono>
 
@@ -138,6 +139,7 @@ static int _pkginfo_get_filtered_foreach_pkginfo(uid_t uid,
     }
   }
 
+  pc::socket::SocketActivator::ActivateServer();
   if (!_is_writer()) {
     ps::ShmPkgReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
@@ -175,6 +177,7 @@ static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
 
   int ret;
   std::list<pc::PkgInfoHandle> list;
+  pc::socket::SocketActivator::ActivateServer();
   if (!_is_writer()) {
     ps::ShmPkgReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
@@ -1389,6 +1392,7 @@ API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h filter, 
       return PMINFO_R_ERROR;
   }
 
+  pc::socket::SocketActivator::ActivateServer();
   if (!_is_writer()) {
     ps::ShmPkgReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);

@@ -25,6 +25,8 @@
 
 namespace pkgmgr_common {
 
+constexpr const char SERVER_READY[] = "/run/.pkginfo_server_ready";
+
 ReadyChecker::ReadyChecker(const std::string& ready_path)
     : ready_path_(ready_path) {
   Check();
@@ -41,6 +43,11 @@ bool ReadyChecker::Check() {
   }
 
   return false;
+}
+
+bool ReadyChecker::IsServerReady() {
+  static ReadyChecker ready_checker(SERVER_READY);
+  return ready_checker.IsReady() || ready_checker.Check();
 }
 
 }  // namespace pkgmgr_common
