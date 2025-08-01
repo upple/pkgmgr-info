@@ -382,6 +382,36 @@ ShmError ShmReadMapper::LoadAll() {
   }
 }
 
+ShmError ShmReadMapper::InitWithoutMapping() {
+  fd_ = shm_open(shm_name_.c_str(), O_RDONLY, 0664);
+  if (fd_ == -1) {
+    LOGE("failed to open(%s). errno(%d)", shm_name_.c_str(), errno);
+    return (errno == ENOENT) ? ShmError::SHM_NOT_EXIST : ShmError::SYSTEM;
+  }
+  LOGD("shm_open success fd(%d)", fd_);
+
+  return ShmError::NONE;
+}
+
+uint8_t* ShmReadMapper::CopyPartial(size_t offset, size_t size) {
+  uint8_t* ptr = reinterpret_cast<uint8_t*>(malloc(size));
+  if (ptr == nullptr) {
+    LOGE("Out of memory, len(%zu)", size);
+    return nullptr;
+  }
+
+  size_t offset_with_data = offset + sizeof(ShmData);
+
+  ssize_t read_num = pread(fd_, ptr, size, offset_with_data);
+  if (read_num == -1) {
+    LOGE("Failed to read %zu bytes, read_num(%zd)", size, read_num);
+    free(ptr);
+    return nullptr;
+  }
+
+  return ptr;
+}
+
 ShmError ShmReadMapper::Unload() {
   std::unique_lock<std::shared_mutex> u(lock_);
   if (!mapping_ptr_ && fd_ == -1)

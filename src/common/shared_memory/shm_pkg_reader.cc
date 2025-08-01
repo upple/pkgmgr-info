@@ -118,14 +118,8 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
         else if (result != ShmError::NONE)
           return PMINFO_R_ERROR;
       } else {
-        if (filter_checker.Check(*handle)) {
-          auto own_handle = PkgInfoHandle::FromView(*handle);
-          if (!own_handle) {
-            LOGE("out of memory");
-            return PMINFO_R_ERROR;
-          }
-          list.emplace_back(std::move(*own_handle));
-        }
+        if (filter_checker.Check(*handle))
+          list.emplace_back(std::move(*handle));
         break;
       }
     }

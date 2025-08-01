@@ -38,16 +38,20 @@ class EXPORT_API ShmReader {
       config_handler_(base_name_ + "_config"),
       handle_mapper_(base_name_ + "_handle"),
       index_mapper_(base_name_ + "_indexs"),
-      key_mapper_(base_name_ + "_keys") {}
+      key_mapper_(base_name_ + "_keys"),
+      has_mapping_(false) {}
   std::optional<HandleCollection> GetHandles(ShmError* result);
   std::optional<HandleCollection> GetHandlesWithoutLock(ShmError* result);
-  std::optional<T> GetHandle(const char* key, ShmError* result);
+  std::optional<typename T::OwnType> GetHandle(const char* key,
+                                               ShmError* result);
   std::optional<T> GetHandleWithoutLock(const char* key, ShmError* result);
   std::optional<T> GetHandleWithoutLock(uint32_t index, uint32_t len, ShmError* result);
   std::optional<ShmLockGuard> GetLock();
 
  private:
   std::optional<ShmLockGuard> Load(ShmError* result,
+      std::shared_lock<std::shared_mutex>& s);
+  std::optional<ShmLockGuard> LoadWithoutHandleMapping(ShmError* result,
       std::shared_lock<std::shared_mutex>& s);
   std::optional<HandleCollection> ReadHandles(ShmError* result);
   std::optional<T> ReadHandle(uint32_t index, uint32_t len);
@@ -60,6 +64,7 @@ class EXPORT_API ShmReader {
   ShmReadMapper index_mapper_;
   ShmReadMapper key_mapper_;
   std::shared_mutex lock_;
+  bool has_mapping_;
 };
 
 template class ShmReader<PkgInfoHandleView>;

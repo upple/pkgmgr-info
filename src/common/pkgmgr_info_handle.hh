@@ -18,6 +18,11 @@ namespace pkgmgr_common {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
+class PkgInfoHandle;
+class PkgInfoHandleView;
+class AppInfoHandle;
+class AppInfoHandleView;
+
 class EXPORT_API SerializedBase {
  public:
   SerializedBase(const uint8_t* data, size_t data_size);
@@ -469,6 +474,8 @@ class EXPORT_API PkgInfoIndex {
 
 class EXPORT_API PkgInfoHandleView : public Serialized<PkgInfoIndex> {
  public:
+  using OwnType = PkgInfoHandle;
+
   PkgInfoHandleView(uint8_t* data, size_t data_size);
   PkgInfoHandleView(const PkgInfoHandleView& h) = delete;
   PkgInfoHandleView(PkgInfoHandleView&& h) noexcept = default;
@@ -618,6 +625,8 @@ class EXPORT_API AppInfoIndex {
 
 class EXPORT_API AppInfoHandleView : public Serialized<AppInfoIndex> {
   public:
+   using OwnType = AppInfoHandle;
+
    AppInfoHandleView(uint8_t* data, size_t data_size);
    AppInfoHandleView(const AppInfoHandleView& h) = delete;
    AppInfoHandleView(AppInfoHandleView&& h) noexcept = default;

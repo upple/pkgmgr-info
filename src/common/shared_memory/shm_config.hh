@@ -93,6 +93,8 @@ class EXPORT_API ShmReadMapper : public ShmMapper {
 
   ShmError LoadAll();
   ShmError Unload();
+  ShmError InitWithoutMapping();
+  uint8_t* CopyPartial(size_t offset, size_t size);
 
  private:
   ShmError Init();

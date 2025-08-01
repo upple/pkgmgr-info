@@ -130,7 +130,90 @@ std::optional<ShmLockGuard> ShmReader<T>::Load(ShmError* result,
     return std::nullopt;
   }
 
-  *result = ShmError::NONE;
+  has_mapping_ = true;
+
+  return read_lock;
+}
+
+template<typename T>
+std::optional<ShmLockGuard> ShmReader<T>::LoadWithoutHandleMapping(
+    ShmError* result, std::shared_lock<std::shared_mutex>& s) {
+  *result = config_handler_.Load();
+  if (*result != ShmError::NONE)
+    return std::nullopt;
+
+  ShmStatus shm_status = config_handler_.GetShmStatus();
+  if (shm_status == ShmStatus::WRITING) {
+    *result = ShmError::READ_LOCK;
+    return std::nullopt;
+  }
+
+  if (shm_status == ShmStatus::INVALID) {
+    do {
+      LOGW("config is not valid, reload");
+      s.unlock();
+      std::unique_lock<std::shared_mutex> u(lock_);
+      shm_status = config_handler_.GetShmStatus();
+      if (shm_status == ShmStatus::WRITING) {
+        *result = ShmError::READ_LOCK;
+        return std::nullopt;
+      }
+
+      if (shm_status == ShmStatus::VALID) {
+        u.unlock();
+        s.lock();
+        break;
+      }
+
+      ShmError ret = ShmError::NONE;
+      ret = config_handler_.Unload();
+      if (ret != ShmError::NONE)
+        LOGE("config_handler_.Unload() fail");
+
+      ret = index_mapper_.Unload();
+      if (ret != ShmError::NONE)
+        LOGE("index_mapper_.Unload() fail");
+
+      if (ret != ShmError::NONE) {
+        *result = ret;
+        return std::nullopt;
+      }
+
+      ret = config_handler_.Load();
+      if (ret != ShmError::NONE) {
+        *result = ret;
+        return std::nullopt;
+      }
+
+      u.unlock();
+      s.lock();
+
+      if (config_handler_.GetShmStatus() != ShmStatus::VALID) {
+        LOGW("config is not valid, need to reload");
+        *result = ShmError::SYSTEM;
+        return std::nullopt;
+      }
+    } while (0);
+  }
+
+  auto read_lock = config_handler_.GetReadLock();
+  if (!read_lock) {
+    LOGE("Fail to get read lock");
+    *result = ShmError::READ_LOCK;
+    return std::nullopt;
+  }
+
+  *result = index_mapper_.LoadAll();
+  if (*result != ShmError::NONE) {
+    LOGE("Failed to load index");
+    return std::nullopt;
+  }
+
+  *result = key_mapper_.LoadAll();
+  if (*result != ShmError::NONE) {
+    LOGE("Failed to load key");
+    return std::nullopt;
+  }
 
   return read_lock;
 }
@@ -154,27 +237,52 @@ std::optional<typename ShmReader<T>::HandleCollection>
 }
 
 template<typename T>
-std::optional<T> ShmReader<T>::GetHandle(const char* key, ShmError* result) {
+std::optional<typename T::OwnType> ShmReader<T>::GetHandle(const char* key, ShmError* result) {
   std::shared_lock<std::shared_mutex> s(lock_);
-  auto lock = Load(result, s);
-  if (!lock)
-    return std::nullopt;
+  if (has_mapping_) {
+    auto lock = Load(result, s);
+    if (!lock)
+      return std::nullopt;
 
-  HandleMappingData* index_ptr = FindIndex(key, result);
-  if (!index_ptr) {
-    LOGD("Can't get index by key[%s]", key);
-    return std::nullopt;
+    HandleMappingData* index_ptr = FindIndex(key, result);
+    if (!index_ptr) {
+      LOGD("Can't get index by key[%s]", key);
+      return std::nullopt;
+    }
+
+    auto handle = ReadHandle(index_ptr->index, index_ptr->len);
+    if (!handle) {
+      LOGE("Failed to read app");
+      *result = ShmError::SYSTEM;
+      return std::nullopt;
+    }
+
+    *result = ShmError::NONE;
+    return T::OwnType::FromView(*handle);
+  } else {
+    auto lock = LoadWithoutHandleMapping(result, s);
+
+    HandleMappingData* index_ptr = FindIndex(key, result);
+    if (!index_ptr) {
+      LOGD("Can't get index by key[%s]", key);
+      return std::nullopt;
+    }
+
+    ShmReadMapper handle_mapper(base_name_ + "_handle");
+    *result = handle_mapper.InitWithoutMapping();
+    if (*result != ShmError::NONE) {
+      LOGE("Failed to init handle");
+      return std::nullopt;
+    }
+
+    uint8_t* ptr = handle_mapper.CopyPartial(index_ptr->index, index_ptr->len);
+    if (ptr == nullptr) {
+      *result = ShmError::SYSTEM;
+      return std::nullopt;
+    }
+
+    return typename T::OwnType(ptr, index_ptr->len);
   }
-
-  auto handle = ReadHandle(index_ptr->index, index_ptr->len);
-  if (!handle) {
-    LOGE("Failed to read app");
-    *result = ShmError::SYSTEM;
-    return std::nullopt;
-  }
-
-  *result = ShmError::NONE;
-  return handle;
 }
 
 template<typename T>
