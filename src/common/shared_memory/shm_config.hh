@@ -144,6 +144,7 @@ class EXPORT_API ShmConfigHandler {
 };
 
 struct HandleMappingData {
+  uint32_t key_index;
   uint32_t index;
   uint32_t len;
 };

@@ -37,7 +37,8 @@ class EXPORT_API ShmReader {
       base_name_(std::move(base_name)),
       config_handler_(base_name_ + "_config"),
       handle_mapper_(base_name_ + "_handle"),
-      index_mapper_(base_name_ + "_indexs") {}
+      index_mapper_(base_name_ + "_indexs"),
+      key_mapper_(base_name_ + "_keys") {}
   std::optional<HandleCollection> GetHandles(ShmError* result);
   std::optional<HandleCollection> GetHandlesWithoutLock(ShmError* result);
   std::optional<T> GetHandle(const char* key, ShmError* result);
@@ -57,6 +58,7 @@ class EXPORT_API ShmReader {
   ShmConfigHandler config_handler_;
   ShmReadMapper handle_mapper_;
   ShmReadMapper index_mapper_;
+  ShmReadMapper key_mapper_;
   std::shared_mutex lock_;
 };
 
