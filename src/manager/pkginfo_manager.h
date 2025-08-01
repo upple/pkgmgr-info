@@ -98,7 +98,7 @@ int _parser_update_pending_cache(const char *pkgid);
 
 int _parser_create_and_initialize_db(uid_t uid);
 
-int _is_writer();
+int _need_db_access();
 
 #ifdef __cplusplus
 }

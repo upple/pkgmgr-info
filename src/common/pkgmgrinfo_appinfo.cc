@@ -94,7 +94,7 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
   pkgmgr_appinfo_x *info;
 
   pc::socket::SocketActivator::ActivateServer();
-  if (!_is_writer()) {
+  if (!_need_db_access()) {
     ps::ShmAppReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
     if (ret != PMINFO_R_OK) {
@@ -335,7 +335,7 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
   std::list<pc::AppInfoHandle> list;
 
   pc::socket::SocketActivator::ActivateServer();
-  if (!_is_writer()) {
+  if (!_need_db_access()) {
     ps::ShmAppReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
     if (ret != PMINFO_R_OK) {
@@ -2193,7 +2193,7 @@ API int pkgmgrinfo_appinfo_usr_filter_count(
   std::list<pc::AppInfoHandle> list;
 
   pc::socket::SocketActivator::ActivateServer();
-  if (!_is_writer()) {
+  if (!_need_db_access()) {
     ps::ShmAppReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
     if (ret != PMINFO_R_OK) {

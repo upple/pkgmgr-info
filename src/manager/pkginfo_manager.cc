@@ -44,6 +44,7 @@
 #include "common/parcel/result_parcelable.hh"
 #include "common/parcel/ro_appinfo_parcelable.hh"
 #include "common/parcel/ro_pkginfo_parcelable.hh"
+#include "common/ready_checker.hh"
 #include "common/shared_memory/shm_pkg_reader.hh"
 #include "utils/logging.hh"
 
@@ -983,6 +984,6 @@ extern "C" EXPORT_API int _parser_create_and_initialize_db(uid_t uid) {
   return PMINFO_R_OK;
 }
 
-extern "C" EXPORT_API int _is_writer() {
-  return is_writer_;
+extern "C" EXPORT_API int _need_db_access() {
+  return is_writer_ || !pc::ReadyChecker::IsServerReady();
 }
