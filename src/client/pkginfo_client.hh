@@ -32,6 +32,7 @@ class PkgInfoClient {
   ~PkgInfoClient() = default;
   bool SendRequest();
   std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> GetResultParcel();
+  static bool IsServerReady();
 
  private:
   bool RequestHandlerDirectAccess(tizen_base::Parcel* parcel);
