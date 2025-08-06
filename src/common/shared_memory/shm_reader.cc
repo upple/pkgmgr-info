@@ -261,6 +261,8 @@ std::optional<typename T::OwnType> ShmReader<T>::GetHandle(const char* key, ShmE
     return T::OwnType::FromView(*handle);
   } else {
     auto lock = LoadWithoutHandleMapping(result, s);
+    if (!lock)
+      return std::nullopt;
 
     HandleMappingData* index_ptr = FindIndex(key, result);
     if (!index_ptr) {
