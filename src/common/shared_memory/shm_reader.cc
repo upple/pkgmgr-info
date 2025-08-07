@@ -170,6 +170,10 @@ std::optional<ShmLockGuard> ShmReader<T>::LoadWithoutHandleMapping(
       if (ret != ShmError::NONE)
         LOGE("config_handler_.Unload() fail");
 
+      ret = key_mapper_.Unload();
+      if (ret != ShmError::NONE)
+        LOGE("key_mapper_.Unload() fail");
+
       ret = index_mapper_.Unload();
       if (ret != ShmError::NONE)
         LOGE("index_mapper_.Unload() fail");
