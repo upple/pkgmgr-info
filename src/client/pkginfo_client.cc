@@ -20,6 +20,7 @@
 
 #include "common/ready_checker.hh"
 
+#include "manager/pkginfo_manager.h"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
 
@@ -201,10 +202,18 @@ bool PkgInfoClient::RequestHandlerDirectAccess(tizen_base::Parcel* parcel) {
 
   size_t len = 0;
   uint8_t* raw = parcel->Detach(&len);
-  std::string locale = pkgmgr_common::SystemLocale::GetLocale();
-  result_parcel_.reset(
-      reinterpret_cast<pkgmgr_common::parcel::AbstractParcelable*>(
-          dl_func(req_type_, raw, len, locale.c_str())));
+
+  if (_need_db_access()) {
+    result_parcel_.reset(
+        reinterpret_cast<pkgmgr_common::parcel::AbstractParcelable*>(
+            dl_func(req_type_, raw, len,
+                pkgmgr_common::SystemLocale::GetInst(false).Get().c_str())));
+  } else {
+    std::string locale = pkgmgr_common::SystemLocale::GetLocale();
+    result_parcel_.reset(
+        reinterpret_cast<pkgmgr_common::parcel::AbstractParcelable*>(
+            dl_func(req_type_, raw, len, locale.c_str())));
+  }
 
   LOG(WARNING) << "Success to receive result";
 
