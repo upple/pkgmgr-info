@@ -8,6 +8,7 @@
 #include <vconf.h>
 
 #include <string>
+#include <string_view>
 
 namespace pkgmgr_common {
 
@@ -24,20 +25,21 @@ class EXPORT_API SystemLocale {
   };
 
   static SystemLocale& GetInst(bool is_online = true);
+  static std::string GetLocale();
   const std::string& Get() const;
   void RegisterEvent(IEvent* listener);
   void UnRegisterEvent();
 
  private:
-  std::string lang_;
   std::string locale_;
   bool is_online_;
   IEvent* listener_ = nullptr;
 
   SystemLocale(bool is_online);
   ~SystemLocale();
-  void SetLocale();
+  void SetLocale(std::string locale);
   static void LanChangedCb(keynode_t* node, void* user_data);
+  static std::string NormalizeLocale(std::string_view locale);
 };
 
 }  // namespace pkgmgr_common

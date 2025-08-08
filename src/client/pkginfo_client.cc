@@ -201,10 +201,10 @@ bool PkgInfoClient::RequestHandlerDirectAccess(tizen_base::Parcel* parcel) {
 
   size_t len = 0;
   uint8_t* raw = parcel->Detach(&len);
+  std::string locale = pkgmgr_common::SystemLocale::GetLocale();
   result_parcel_.reset(
       reinterpret_cast<pkgmgr_common::parcel::AbstractParcelable*>(
-          dl_func(req_type_, raw, len,
-              pkgmgr_common::SystemLocale::GetInst(false).Get().c_str())));
+          dl_func(req_type_, raw, len, locale.c_str())));
 
   LOG(WARNING) << "Success to receive result";
 
