@@ -35,6 +35,7 @@
 
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_basic.h"
+#include "pkgmgrinfo_private.h"
 #include "pkgmgr_parser.h"
 #include "pkgmgr_parser_debug.h"
 #include "pkgmgr_parser_internal.h"
@@ -92,17 +93,6 @@
 #define APP_BG_CATEGORY_SENSOR_STR             "sensor"
 #define APP_BG_CATEGORY_IOTCOMM_STR            "iot-communication"
 #define APP_BG_CATEGORY_SYSTEM                 "system"
-
-#define REGULAR_USER 5000
-static inline uid_t __getuid(void)
-{
-	uid_t uid = getuid();
-
-	if (uid < REGULAR_USER)
-		return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
-	else
-		return uid;
-}
 
 API int pkgmgr_parser_create_and_initialize_db(uid_t uid)
 {
@@ -218,7 +208,7 @@ API int pkgmgr_parser_insert_manifest_info_in_usr_db(manifest_x *mfx, uid_t uid)
 
 API int pkgmgr_parser_insert_manifest_info_in_db(manifest_x *mfx)
 {
-	return pkgmgr_parser_insert_manifest_info_in_usr_db(mfx, __getuid());
+	return pkgmgr_parser_insert_manifest_info_in_usr_db(mfx, _getuid());
 }
 
 API int pkgmgr_parser_delete_manifest_info_from_usr_db(manifest_x *mfx,
@@ -234,7 +224,7 @@ API int pkgmgr_parser_delete_manifest_info_from_usr_db(manifest_x *mfx,
 
 API int pkgmgr_parser_delete_manifest_info_from_db(manifest_x *mfx)
 {
-	return pkgmgr_parser_delete_manifest_info_from_usr_db(mfx, __getuid());
+	return pkgmgr_parser_delete_manifest_info_from_usr_db(mfx, _getuid());
 }
 
 API int pkgmgr_parser_update_manifest_info_in_usr_db(manifest_x *mfx, uid_t uid)
@@ -249,7 +239,7 @@ API int pkgmgr_parser_update_manifest_info_in_usr_db(manifest_x *mfx, uid_t uid)
 
 API int pkgmgr_parser_update_manifest_info_in_db(manifest_x *mfx)
 {
-	return pkgmgr_parser_update_manifest_info_in_usr_db(mfx, __getuid());
+	return pkgmgr_parser_update_manifest_info_in_usr_db(mfx, _getuid());
 }
 
 API int pkgmgr_parser_update_global_app_disable_for_uid_info_in_db(
@@ -296,7 +286,7 @@ API int pkgmgr_parser_update_app_disable_info_in_db(const char *appid,
 		int is_disable)
 {
 	return pkgmgr_parser_update_app_disable_info_in_usr_db(appid,
-			__getuid(), is_disable);
+			_getuid(), is_disable);
 }
 
 API int pkgmgr_parser_update_pkg_disable_info_in_usr_db(const char *pkgid,
@@ -319,7 +309,7 @@ API int pkgmgr_parser_update_pkg_disable_info_in_db(const char *pkgid,
 		int is_disable)
 {
 	return pkgmgr_parser_update_pkg_disable_info_in_usr_db(pkgid,
-			__getuid(), is_disable);
+			_getuid(), is_disable);
 }
 
 API int pkgmgr_parser_update_global_app_splash_screen_display_info_in_usr_db(
@@ -368,7 +358,7 @@ API int pkgmgr_parser_update_app_splash_screen_display_info_in_db(
 		const char *appid, int flag)
 {
 	return pkgmgr_parser_update_app_splash_screen_display_info_in_usr_db(
-			appid, __getuid(), flag);
+			appid, _getuid(), flag);
 }
 
 API int pkgmgr_parser_update_app_label_info_in_usr_db(const char *appid,
@@ -388,7 +378,7 @@ API int pkgmgr_parser_update_app_label_info_in_usr_db(const char *appid,
 API int pkgmgr_parser_update_app_label_info_in_db(const char *appid,
 		const char *label)
 {
-	return pkgmgr_parser_update_app_label_info_in_usr_db(appid, __getuid(),
+	return pkgmgr_parser_update_app_label_info_in_usr_db(appid, _getuid(),
 			label);
 }
 
@@ -409,7 +399,7 @@ API int pkgmgr_parser_update_app_icon_info_in_usr_db(const char *appid,
 API int pkgmgr_parser_update_app_icon_info_in_db(const char *appid,
 		const char *icon_path)
 {
-	return pkgmgr_parser_update_app_icon_info_in_usr_db(appid, __getuid(),
+	return pkgmgr_parser_update_app_icon_info_in_usr_db(appid, _getuid(),
 			icon_path);
 }
 
@@ -431,7 +421,7 @@ API int pkgmgr_parser_update_tep_info_in_db(const char *pkgid,
 		const char *tep_path)
 {
 	return pkgmgr_parser_update_tep_info_in_usr_db(pkgid, tep_path,
-			__getuid());
+			_getuid());
 }
 
 static int __convert_update_type(pkgmgrinfo_updateinfo_update_type type,
@@ -527,7 +517,7 @@ API int pkgmgr_parser_register_pkg_update_info_in_db(
 		pkgmgrinfo_updateinfo_h handle)
 {
 	return pkgmgr_parser_register_pkg_update_info_in_usr_db(handle,
-			__getuid());
+			_getuid());
 }
 
 static int __unregister_pkg_update_info(const char *pkgid, uid_t uid)
@@ -574,7 +564,7 @@ API int pkgmgr_parser_unregister_pkg_update_info_in_usr_db(const char *pkgid,
 API int pkgmgr_parser_unregister_pkg_update_info_in_db(const char *pkgid)
 {
 	return pkgmgr_parser_unregister_pkg_update_info_in_usr_db(pkgid,
-			__getuid());
+			_getuid());
 }
 
 API int pkgmgr_parser_unregister_all_pkg_update_info_in_usr_db(uid_t uid)
@@ -591,7 +581,7 @@ API int pkgmgr_parser_unregister_all_pkg_update_info_in_usr_db(uid_t uid)
 API int pkgmgr_parser_unregister_all_pkg_update_info_in_db(void)
 {
 	return pkgmgr_parser_unregister_all_pkg_update_info_in_usr_db(
-			__getuid());
+			_getuid());
 }
 
 API int pkgmgr_parser_register_pkg_plugin_info_in_usr_db(
@@ -602,7 +592,7 @@ API int pkgmgr_parser_register_pkg_plugin_info_in_usr_db(
 
 API int pkgmgr_parser_register_pkg_plugin_info_in_db(manifest_x *mfx)
 {
-	return pkgmgr_parser_register_pkg_plugin_info_in_usr_db(mfx, __getuid());
+	return pkgmgr_parser_register_pkg_plugin_info_in_usr_db(mfx, _getuid());
 }
 
 API int pkgmgr_parser_update_pkg_plugin_info_in_usr_db(
@@ -623,7 +613,7 @@ API int pkgmgr_parser_update_pkg_plugin_info_in_usr_db(
 
 API int pkgmgr_parser_update_pkg_plugin_info_in_db(manifest_x *mfx)
 {
-	return pkgmgr_parser_update_pkg_plugin_info_in_usr_db(mfx, __getuid());
+	return pkgmgr_parser_update_pkg_plugin_info_in_usr_db(mfx, _getuid());
 }
 
 API int pkgmgr_parser_unregister_pkg_plugin_info_in_usr_db(
@@ -634,7 +624,7 @@ API int pkgmgr_parser_unregister_pkg_plugin_info_in_usr_db(
 
 API int pkgmgr_parser_unregister_pkg_plugin_info_in_db(const char *pkgid)
 {
-	return pkgmgr_parser_unregister_pkg_plugin_info_in_usr_db(pkgid, __getuid());
+	return pkgmgr_parser_unregister_pkg_plugin_info_in_usr_db(pkgid, _getuid());
 }
 
 API int pkgmgr_parser_update_pending_cache(const char *pkgid)
@@ -657,7 +647,7 @@ API int pkgmgr_parser_update_ro_to_rw_pkg_in_usr_db(
 
 API int pkgmgr_parser_update_ro_to_rw_pkg_in_db(const char *pkgid)
 {
-	return pkgmgr_parser_update_ro_to_rw_pkg_in_usr_db(pkgid, __getuid());
+	return pkgmgr_parser_update_ro_to_rw_pkg_in_usr_db(pkgid, _getuid());
 }
 
 API int pkgmgr_parser_update_rw_to_ro_updated_pkg_in_usr_db(
@@ -676,5 +666,5 @@ API int pkgmgr_parser_update_rw_to_ro_updated_pkg_in_usr_db(
 
 API int pkgmgr_parser_update_rw_to_ro_updated_pkg_in_db(const char *pkgid)
 {
-	return pkgmgr_parser_update_rw_to_ro_updated_pkg_in_usr_db(pkgid, __getuid());
+	return pkgmgr_parser_update_rw_to_ro_updated_pkg_in_usr_db(pkgid, _getuid());
 }

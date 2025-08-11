@@ -48,6 +48,7 @@ pkg_check_modules(libpkgs REQUIRED
   cynara-session
   cynara-creds-socket
   capi-system-resource
+  security-manager
 )
 
 FOREACH(flag ${libpkgs_CFLAGS})

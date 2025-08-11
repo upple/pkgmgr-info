@@ -327,15 +327,7 @@ void __unload_library(const char *pkg_type);
 
 #define GLOBAL_USER tzplatform_getuid(TZ_SYS_GLOBALAPP_USER)
 #define REGULAR_USER 5000
-static inline uid_t _getuid(void)
-{
-	uid_t uid = getuid();
-
-	if (uid < REGULAR_USER)
-		return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
-	else
-		return uid;
-}
+uid_t _getuid(void);
 
 #ifdef __cplusplus
 }

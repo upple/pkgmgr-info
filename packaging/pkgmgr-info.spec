@@ -30,6 +30,7 @@ BuildRequires: pkgconfig(cynara-creds-socket)
 BuildRequires: pkgconfig(capi-system-resource)
 BuildRequires: pkgconfig(tizen-database)
 BuildRequires: pkgconfig(libcap)
+BuildRequires: pkgconfig(security-manager)
 
 %if 0%{?gcov:1}
 BuildRequires:  lcov

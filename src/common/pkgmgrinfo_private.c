@@ -26,6 +26,7 @@
 #include <ctype.h>
 #include <dlfcn.h>
 
+#include <app-runtime.h>
 #include <vconf.h>
 #include <glib.h>
 #include <unzip.h>
@@ -712,4 +713,17 @@ API void __unload_library(const char *pkg_type)
 	plugin_set->plugin_on_unload();
 	dlclose(plugin_set->plugin_handle);
 	g_hash_table_remove(plugin_set_list, (gconstpointer)pkg_type);
+}
+
+API uid_t _getuid(void)
+{
+	uid_t uid;
+	if (security_manager_get_app_owner_uid(getpid(), &uid) !=
+			SECURITY_MANAGER_SUCCESS)
+		uid = getuid();
+
+	if (uid < REGULAR_USER)
+		return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
+	else
+		return uid;
 }
