@@ -48,7 +48,7 @@ pkg_check_modules(libpkgs REQUIRED
   cynara-session
   cynara-creds-socket
   capi-system-resource
-  security-manager
+  tizen-libopener
 )
 
 FOREACH(flag ${libpkgs_CFLAGS})

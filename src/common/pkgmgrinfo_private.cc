@@ -23,7 +23,6 @@
 
 #include "pkgmgrinfo_private.h"
 
-#include <app-runtime.h>
 #include <ctype.h>
 #include <dlfcn.h>
 #include <glib.h>
@@ -36,6 +35,7 @@
 #include "pkgmgr-info.h"
 #include "pkgmgr_parser.h"
 #include "pkgmgrinfo_debug.h"
+#include "pkgmgrinfo_extension.h"
 
 static GHashTable* plugin_set_list;
 
@@ -734,11 +734,7 @@ API void __unload_library(const char* pkg_type) {
 }
 
 API uid_t _getuid(void) {
-  uid_t uid;
-  if (security_manager_get_app_owner_uid(getpid(), &uid) !=
-      SECURITY_MANAGER_SUCCESS)
-    uid = getuid();
-
+  uid_t uid = pkgmgrinfo_get_app_owner_uid();
   if (uid < REGULAR_USER)
     return tzplatform_getuid(TZ_SYS_GLOBALAPP_USER);
   else
