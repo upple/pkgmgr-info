@@ -77,7 +77,7 @@ int SetDbPermission(const char* path, uid_t uid) {
 
   if (uid == OWNER_ROOT || uid == GLOBAL_USER) {
     ret = getpwnam_r(APPFW_USER, &pwd, buf, sizeof(buf), &result);
-    if (result == NULL) {
+    if (result == nullptr) {
       if (ret == 0)
         _LOGE("no such user: %d", uid);
       else
@@ -92,7 +92,7 @@ int SetDbPermission(const char* path, uid_t uid) {
   files[1] = journal_file;
 
   ret = getpwuid_r(uid, &pwd, buf, sizeof(buf), &result);
-  if (result == NULL) {
+  if (result == nullptr) {
     if (ret == 0)
       _LOGE("no such user: %d", uid);
     else

@@ -54,7 +54,7 @@ static void CheckDbLock(const std::string& dbpath) {
   }
 
   FILE* fp = fopen("/proc/locks", "r");
-  if (fp == NULL) {
+  if (fp == nullptr) {
     LOG(ERROR) << "Failed to open lock info: " << errno;
     return;
   }

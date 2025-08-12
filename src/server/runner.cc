@@ -150,7 +150,7 @@ void Runner::SetCreateCacheTimer() {
     g_source_remove(timer_);
 
   timer_ = g_timeout_add_seconds_full(G_PRIORITY_LOW, 10,
-      RetryCreateCache, this, NULL);
+      RetryCreateCache, this, nullptr);
 }
 
 gboolean Runner::RetryCreateCache(void* data) {

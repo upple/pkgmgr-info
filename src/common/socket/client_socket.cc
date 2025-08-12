@@ -140,7 +140,7 @@ int ClientSocket::TryConnection() {
   FD_SET(fd_, &readfds);
   fd_set writefds = readfds;
   struct timeval timeout = {0, 100 * 1000};
-  ret = select(fd_ + 1, &readfds, &writefds, NULL, &timeout);
+  ret = select(fd_ + 1, &readfds, &writefds, nullptr, &timeout);
   if (ret == 0) {
     errno = ETIMEDOUT;
     return -1;

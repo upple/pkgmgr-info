@@ -658,7 +658,7 @@ int DoExecuteQuery(const tizen_base::Database& db, const std::string& query,
 }
 
 int __check_dpi(const char *dpi_char, int dpi_int) {
-  if (dpi_char == NULL)
+  if (dpi_char == nullptr)
     return -1;
 
   if (strcasecmp(dpi_char, LDPI) == 0) {
@@ -697,7 +697,7 @@ void __find_appcontrol_splashscreen_with_dpi(gpointer data,
   int dpi = -1;
   int ret;
 
-  if (ss->operation == NULL || ss->dpi == NULL)
+  if (ss->operation == nullptr || ss->dpi == nullptr)
     return;
 
   ret = system_info_get_platform_int(
@@ -717,7 +717,7 @@ void __find_appcontrol_splashscreen(gpointer data, gpointer user_data) {
   splashscreen_x *ss_tmp;
   GList *tmp;
 
-  if (ss->operation == NULL || ss->dpi)
+  if (ss->operation == nullptr || ss->dpi)
     return;
 
   for (tmp = *list; tmp; tmp = tmp->next) {
@@ -738,7 +738,7 @@ gint __compare_splashscreen_with_orientation_dpi(gconstpointer a,
   int dpi = -1;
   int ret;
 
-  if (ss->operation || ss->dpi == NULL)
+  if (ss->operation || ss->dpi == nullptr)
     return -1;
 
   ret = system_info_get_platform_int(
@@ -782,15 +782,15 @@ splashscreen_x *__find_default_splashscreen(GList *splashscreens,
   if (tmp)
     return (splashscreen_x *)tmp->data;
 
-  return NULL;
+  return nullptr;
 }
 
 GList *__find_splashscreens(GList *splashscreens) {
-  GList *list = NULL;
+  GList *list = nullptr;
   splashscreen_x *ss;
 
-  if (splashscreens == NULL)
-    return NULL;
+  if (splashscreens == nullptr)
+    return nullptr;
 
   g_list_foreach(splashscreens,
       __find_appcontrol_splashscreen_with_dpi, &list);
@@ -848,7 +848,7 @@ int InsertSplashscreenInfo(const tizen_base::Database& db,
 
 void __trimfunc(GList *trim_list) {
   char *trim_data;
-  char *prev = NULL;
+  char *prev = nullptr;
   GList *list = g_list_first(trim_list);
 
   while (list) {
@@ -859,7 +859,7 @@ void __trimfunc(GList *trim_list) {
           trim_list = g_list_remove(trim_list,
               trim_data);
           list = g_list_first(trim_list);
-          prev = NULL;
+          prev = nullptr;
           continue;
         } else
           prev = trim_data;
@@ -977,7 +977,7 @@ int InsertMainappLocalizedInfo(const tizen_base::Database& db,
 }
 
 gint __comparefunc(gconstpointer a, gconstpointer b, gpointer userdata) {
-  if (a == NULL || b == NULL)
+  if (a == nullptr || b == nullptr)
     return 0;
   if (strcmp((char *)a, (char *)b) == 0)
     return 0;
@@ -990,7 +990,7 @@ gint __comparefunc(gconstpointer a, gconstpointer b, gpointer userdata) {
 
 GList *__create_locale_list(GList *lbls, GList *lcns, GList *icns,
     GList *dcns, GList *aths) {
-  GList *locale = NULL;
+  GList *locale = nullptr;
   GList *tmp;
   label_x *lbl;
   license_x *lcn;
@@ -1000,48 +1000,48 @@ GList *__create_locale_list(GList *lbls, GList *lcns, GList *icns,
 
   for (tmp = lbls; tmp; tmp = tmp->next) {
     lbl = (label_x *)tmp->data;
-    if (lbl == NULL)
+    if (lbl == nullptr)
       continue;
     if (lbl->lang)
       locale = g_list_insert_sorted_with_data(
           locale, (gpointer)lbl->lang,
-          __comparefunc, NULL);
+          __comparefunc, nullptr);
   }
   for (tmp = lcns; tmp; tmp = tmp->next) {
     lcn = (license_x *)tmp->data;
-    if (lcn == NULL)
+    if (lcn == nullptr)
       continue;
     if (lcn->lang)
       locale = g_list_insert_sorted_with_data(
           locale, (gpointer)lcn->lang,
-          __comparefunc, NULL);
+          __comparefunc, nullptr);
   }
   for (tmp = icns; tmp; tmp = tmp->next) {
     icn = (icon_x *)tmp->data;
-    if (icn == NULL)
+    if (icn == nullptr)
       continue;
     if (icn->lang)
       locale = g_list_insert_sorted_with_data(
           locale, (gpointer)icn->lang,
-          __comparefunc, NULL);
+          __comparefunc, nullptr);
   }
   for (tmp = dcns; tmp; tmp = tmp->next) {
     dcn = (description_x *)tmp->data;
-    if (dcn == NULL)
+    if (dcn == nullptr)
       continue;
     if (dcn->lang)
       locale = g_list_insert_sorted_with_data(
           locale, (gpointer)dcn->lang,
-          __comparefunc, NULL);
+          __comparefunc, nullptr);
   }
   for (tmp = aths; tmp; tmp = tmp->next) {
     ath = (author_x *)tmp->data;
-    if (ath == NULL)
+    if (ath == nullptr)
       continue;
     if (ath->lang)
       locale = g_list_insert_sorted_with_data(
           locale, (gpointer)ath->lang,
-          __comparefunc, NULL);
+          __comparefunc, nullptr);
   }
   __trimfunc(locale);
   return locale;
@@ -1101,10 +1101,10 @@ gint __compare_icon(gconstpointer a, gconstpointer b) {
   icon_x *icon = (icon_x *)a;
   char *icon_path;
 
-  if (icon->lang != NULL && strcasecmp(icon->lang, DEFAULT_LOCALE) != 0)
+  if (icon->lang != nullptr && strcasecmp(icon->lang, DEFAULT_LOCALE) != 0)
     return -1;
 
-  if (icon->dpi != NULL)
+  if (icon->dpi != nullptr)
     return -1;
 
   if (__check_icon_resolution(icon->text, &icon_path) == 0) {
@@ -1120,7 +1120,7 @@ gint __compare_icon_with_lang(gconstpointer a, gconstpointer b) {
   char *lang = (char *)b;
   char *icon_path;
 
-  if (icon->dpi != NULL)
+  if (icon->dpi != nullptr)
     return -1;
 
   if (strcasecmp(icon->lang, lang) == 0) {
@@ -1144,10 +1144,10 @@ gint __compare_icon_with_dpi(gconstpointer a, gconstpointer b) {
   icon_x *icon = (icon_x *)a;
   int dpi = GPOINTER_TO_INT(b);
 
-  if (icon->lang != NULL && strcasecmp(icon->lang, DEFAULT_LOCALE) != 0)
+  if (icon->lang != nullptr && strcasecmp(icon->lang, DEFAULT_LOCALE) != 0)
     return -1;
 
-  if (icon->dpi == NULL)
+  if (icon->dpi == nullptr)
     return -1;
 
   if (__check_dpi(icon->dpi, dpi) == 0)
@@ -1185,7 +1185,7 @@ char *__find_icon(GList *icons, const char *lang) {
   */
   tmp = g_list_find_custom(icons, lang,
       (GCompareFunc)__compare_icon_with_lang_dpi);
-  if (tmp != NULL) {
+  if (tmp != nullptr) {
     icon = (icon_x *)tmp->data;
     return (char *)icon->text;
   }
@@ -1193,7 +1193,7 @@ char *__find_icon(GList *icons, const char *lang) {
   /* if first has failed, find icon whose locale has matched */
   tmp = g_list_find_custom(icons, lang,
       (GCompareFunc)__compare_icon_with_lang);
-  if (tmp != NULL) {
+  if (tmp != nullptr) {
     icon = (icon_x *)tmp->data;
     return (char *)icon->text;
   }
@@ -1206,20 +1206,20 @@ char *__find_icon(GList *icons, const char *lang) {
   if (ret == SYSTEM_INFO_ERROR_NONE) {
     tmp = g_list_find_custom(icons, GINT_TO_POINTER(dpi),
         (GCompareFunc)__compare_icon_with_dpi);
-    if (tmp != NULL) {
+    if (tmp != nullptr) {
       icon = (icon_x *)tmp->data;
       return (char *)icon->text;
     }
   }
 
   /* last, find default icon marked as "No Locale" */
-  tmp = g_list_find_custom(icons, NULL, (GCompareFunc)__compare_icon);
-  if (tmp != NULL) {
+  tmp = g_list_find_custom(icons, nullptr, (GCompareFunc)__compare_icon);
+  if (tmp != nullptr) {
     icon = (icon_x *)tmp->data;
     return (char *)icon->text;
   }
 
-  return NULL;
+  return nullptr;
 }
 
 void __extract_data(const char *locale, GList *lbls, GList *lcns,
@@ -1233,7 +1233,7 @@ void __extract_data(const char *locale, GList *lbls, GList *lcns,
 
   for (tmp = lbls; tmp; tmp = tmp->next) {
     lbl = (label_x *)tmp->data;
-    if (lbl == NULL)
+    if (lbl == nullptr)
       continue;
     if (lbl->lang) {
       if (strcmp(lbl->lang, locale) == 0) {
@@ -1244,7 +1244,7 @@ void __extract_data(const char *locale, GList *lbls, GList *lcns,
   }
   for (tmp = lcns; tmp; tmp = tmp->next) {
     lcn = (license_x *)tmp->data;
-    if (lcn == NULL)
+    if (lcn == nullptr)
       continue;
     if (lcn->lang) {
       if (strcmp(lcn->lang, locale) == 0) {
@@ -1258,7 +1258,7 @@ void __extract_data(const char *locale, GList *lbls, GList *lcns,
 
   for (tmp = dcns; tmp; tmp = tmp->next) {
     dcn = (description_x *)tmp->data;
-    if (dcn == NULL)
+    if (dcn == nullptr)
       continue;
     if (dcn->lang) {
       if (strcmp(dcn->lang, locale) == 0) {
@@ -1269,7 +1269,7 @@ void __extract_data(const char *locale, GList *lbls, GList *lcns,
   }
   for (tmp = aths; tmp; tmp = tmp->next) {
     ath = (author_x *)tmp->data;
-    if (ath == NULL)
+    if (ath == nullptr)
       continue;
     if (ath->lang) {
       if (strcmp(ath->lang, locale) == 0) {
@@ -1601,7 +1601,7 @@ int InsertAppcontrolInfo(const tizen_base::Database& db, application_x* app) {
 }
 
 const char *__get_bool(char *value, bool is_true) {
-  if (value != NULL) {
+  if (value != nullptr) {
     if (!strcmp(value, ""))
       return (is_true) ? "true" : "false";
     return value;
@@ -1619,7 +1619,7 @@ const char *__find_effective_appid(GList *metadata_list) {
 
   for (tmp = metadata_list; tmp; tmp = tmp->next) {
     md = (metadata_x *)tmp->data;
-    if (md == NULL || md->key == NULL)
+    if (md == nullptr || md->key == nullptr)
       continue;
 
     if (strcmp(md->key, EFFECTIVE_APPID_KEY) == 0) {
@@ -1628,7 +1628,7 @@ const char *__find_effective_appid(GList *metadata_list) {
     }
   }
 
-  return NULL;
+  return nullptr;
 }
 
 int __convert_background_category(GList *category_list) {
@@ -1636,12 +1636,12 @@ int __convert_background_category(GList *category_list) {
   GList *tmp;
   char *category_data;
 
-  if (category_list == NULL)
+  if (category_list == nullptr)
     return 0;
 
   for (tmp = category_list; tmp; tmp = tmp->next) {
     category_data = (char *)tmp->data;
-    if (category_data == NULL)
+    if (category_data == nullptr)
       continue;
     if (!strcmp(category_data, APP_BG_CATEGORY_MEDIA_STR))
       ret |= APP_BG_CATEGORY_MEDIA_VAL;

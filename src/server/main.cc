@@ -87,7 +87,7 @@ static int __init_signal_handler(void) {
     return -1;
   }
 
-  ret = sigprocmask(SIG_BLOCK, &mask, NULL);
+  ret = sigprocmask(SIG_BLOCK, &mask, nullptr);
   if (ret < 0) {
     _LOGE("sigprocmask: %d", errno);
     return -1;
@@ -101,10 +101,10 @@ static int __init_signal_handler(void) {
 
   channel = g_io_channel_unix_new(sfd);
   g_io_channel_set_close_on_unref(channel, TRUE);
-  g_io_channel_set_encoding(channel, NULL, NULL);
+  g_io_channel_set_encoding(channel, nullptr, nullptr);
   g_io_channel_set_buffered(channel, FALSE);
 
-  sig_source = g_io_add_watch(channel, G_IO_IN, __signal_handler, NULL);
+  sig_source = g_io_add_watch(channel, G_IO_IN, __signal_handler, nullptr);
 
   _LOGI("source[%u]", sig_source);
 
@@ -133,7 +133,7 @@ static void __pkgmgr_init() {
 }
 
 int main() {
-  main_loop = g_main_loop_new(NULL, FALSE);
+  main_loop = g_main_loop_new(nullptr, FALSE);
   if (!main_loop)
     return -1;
 

@@ -101,7 +101,7 @@ static void __destroy_metadata_node(gpointer data)
 
 static void __cleanup_pkginfo(pkgmgr_pkginfo_x *data)
 {
-  ret_if(data == NULL);
+  ret_if(data == nullptr);
 
   if (data->pkg_info)
     delete data->pkg_info;
@@ -112,10 +112,10 @@ static bool __check_disable_filter_exist(pkgmgrinfo_filter_x *filter)
 {
   GSList *link;
 
-  if (filter == NULL)
+  if (filter == nullptr)
     return false;
 
-  link = g_slist_find_custom(filter->list, NULL, __pkg_disable_chk_func);
+  link = g_slist_find_custom(filter->list, nullptr, __pkg_disable_chk_func);
   if (link)
     return true;
 
@@ -170,7 +170,7 @@ static int _pkginfo_get_filtered_foreach_pkginfo(uid_t uid,
 static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
   pkgmgrinfo_pkginfo_filter_h filter, pkgmgrinfo_pkginfo_h *handle)
 {
-  if (pkgid == NULL || filter == NULL || handle == NULL) {
+  if (pkgid == nullptr || filter == nullptr || handle == nullptr) {
       LOGE("invalid parameter");
       return PMINFO_R_EINVAL;
   }
@@ -201,7 +201,7 @@ static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
 
   pkgmgr_pkginfo_x *info = reinterpret_cast<pkgmgr_pkginfo_x*>(
       calloc(1, sizeof(pkgmgr_pkginfo_x)));
-  if (info == NULL) {
+  if (info == nullptr) {
     _LOGE("out of memory");
     return PMINFO_R_ERROR;
   }
@@ -221,7 +221,7 @@ API int pkgmgrinfo_pkginfo_get_usr_pkginfo(const char *pkgid, uid_t uid,
   int ret;
   pkgmgrinfo_pkginfo_filter_h filter;
 
-  if (pkgid == NULL || handle == NULL) {
+  if (pkgid == nullptr || handle == nullptr) {
     LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
@@ -261,7 +261,7 @@ API int pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(const char *pkgid,
   int ret;
   pkgmgrinfo_pkginfo_filter_h filter;
 
-  if (pkgid == NULL || handle == NULL) {
+  if (pkgid == nullptr || handle == nullptr) {
     LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
@@ -299,7 +299,7 @@ API int pkgmgrinfo_pkginfo_get_usr_all_pkginfo(const char *pkgid, uid_t uid,
   int ret;
   pkgmgrinfo_pkginfo_filter_h filter;
 
-  if (pkgid == NULL || handle == NULL) {
+  if (pkgid == nullptr || handle == nullptr) {
     LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
@@ -347,7 +347,7 @@ API int pkgmgrinfo_pkginfo_get_usr_list_full(pkgmgrinfo_pkg_list_cb pkg_list_cb,
   int ret;
   pkgmgrinfo_pkginfo_filter_h filter;
 
-  if (pkg_list_cb == NULL) {
+  if (pkg_list_cb == nullptr) {
     LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
@@ -379,7 +379,7 @@ API int pkgmgrinfo_pkginfo_get_usr_list(pkgmgrinfo_pkg_list_cb pkg_list_cb,
   int ret;
   pkgmgrinfo_pkginfo_filter_h filter;
 
-  if (pkg_list_cb == NULL) {
+  if (pkg_list_cb == nullptr) {
     LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
@@ -411,7 +411,7 @@ API int pkgmgrinfo_pkginfo_get_usr_disabled_list(
   int ret;
   pkgmgrinfo_pkginfo_filter_h filter;
 
-  if (pkg_list_cb == NULL) {
+  if (pkg_list_cb == nullptr) {
     LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
@@ -447,10 +447,10 @@ API int pkgmgrinfo_pkginfo_get_pkgname(pkgmgrinfo_pkginfo_h handle, char **pkg_n
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(pkg_name == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(pkg_name == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetPackage() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetPackage() == nullptr)
     return PMINFO_R_ERROR;
 
   *pkg_name = const_cast<char*>(info->pkg_info->GetPackage());
@@ -462,10 +462,10 @@ API int pkgmgrinfo_pkginfo_get_pkgid(pkgmgrinfo_pkginfo_h handle, char **pkgid)
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(pkgid == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(pkgid == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetPackage() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetPackage() == nullptr)
     return PMINFO_R_ERROR;
 
   *pkgid = const_cast<char*>(info->pkg_info->GetPackage());
@@ -477,13 +477,13 @@ API int pkgmgrinfo_pkginfo_get_type(pkgmgrinfo_pkginfo_h handle, char **type)
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(type == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(type == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetType() == NULL)
+  if (info->pkg_info->GetType() == nullptr)
     *type = const_cast<char*>("");
   else
     *type = const_cast<char*>(info->pkg_info->GetType());
@@ -495,13 +495,13 @@ API int pkgmgrinfo_pkginfo_get_version(pkgmgrinfo_pkginfo_h handle, char **versi
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(version == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(version == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetVersion() == NULL)
+  if (info->pkg_info->GetVersion() == nullptr)
     *version = const_cast<char*>("");
   else
     *version = const_cast<char*>(info->pkg_info->GetVersion());
@@ -513,13 +513,13 @@ API int pkgmgrinfo_pkginfo_get_api_version(pkgmgrinfo_pkginfo_h handle, char **a
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(api_version == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(api_version == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetApiVersion() == NULL)
+  if (info->pkg_info->GetApiVersion() == nullptr)
     *api_version = const_cast<char*>("");
   else
     *api_version = const_cast<char*>(info->pkg_info->GetApiVersion());
@@ -531,10 +531,10 @@ API int pkgmgrinfo_pkginfo_get_tep_name(pkgmgrinfo_pkginfo_h handle, char **tep_
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(tep_name == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(tep_name == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetTepName() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetTepName() == nullptr)
     return PMINFO_R_ERROR;
 
   *tep_name = const_cast<char*>(info->pkg_info->GetTepName());
@@ -546,13 +546,13 @@ API int pkgmgrinfo_pkginfo_get_zip_mount_file(pkgmgrinfo_pkginfo_h handle, char 
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(zip_mount_file == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(zip_mount_file == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetZipMountFile() == NULL)
+  if (info->pkg_info->GetZipMountFile() == nullptr)
     *zip_mount_file = const_cast<char*>("");
   else
     *zip_mount_file = const_cast<char*>(info->pkg_info->GetZipMountFile());
@@ -564,13 +564,13 @@ API int pkgmgrinfo_pkginfo_get_external_image_path(pkgmgrinfo_pkginfo_h handle, 
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(ext_image_path == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(ext_image_path == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetExternalPath() == NULL)
+  if (info->pkg_info->GetExternalPath() == nullptr)
     return PMINFO_R_ENOENT;
 
   *ext_image_path = const_cast<char*>(info->pkg_info->GetExternalPath());
@@ -583,10 +583,10 @@ API int pkgmgrinfo_pkginfo_get_install_location(pkgmgrinfo_pkginfo_h handle, pkg
   const char *val;
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(location == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(location == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetInstallLocation() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetInstallLocation() == nullptr)
     return PMINFO_R_ERROR;
 
   val = info->pkg_info->GetInstallLocation();
@@ -604,13 +604,13 @@ API int pkgmgrinfo_pkginfo_get_package_size(pkgmgrinfo_pkginfo_h handle, int *si
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(size == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(size == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetPackageSize() == NULL) {
+  if (info->pkg_info->GetPackageSize() == nullptr) {
     *size = 0;
     return PMINFO_R_OK;
   }
@@ -624,10 +624,10 @@ API int pkgmgrinfo_pkginfo_get_icon(pkgmgrinfo_pkginfo_h handle, char **icon)
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL");
-  retvm_if(icon == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr");
+  retvm_if(icon == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetIcon();
@@ -636,7 +636,7 @@ API int pkgmgrinfo_pkginfo_get_icon(pkgmgrinfo_pkginfo_h handle, char **icon)
 
   pc::Icon result(*iter.begin());
   /* TODO : should we return empty string if there was no icon? */
-  if (result.Text() == NULL)
+  if (result.Text() == nullptr)
     *icon = const_cast<char*>("");
   else
     *icon = const_cast<char*>(result.Text());
@@ -648,10 +648,10 @@ API int pkgmgrinfo_pkginfo_get_label(pkgmgrinfo_pkginfo_h handle, char **label)
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL");
-  retvm_if(label == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr");
+  retvm_if(label == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetLabel();
@@ -660,7 +660,7 @@ API int pkgmgrinfo_pkginfo_get_label(pkgmgrinfo_pkginfo_h handle, char **label)
 
   pc::Label result(*iter.begin());
   /* TODO : should we return empty string if there was no label? */
-  if (result.Text() == NULL)
+  if (result.Text() == nullptr)
     *label = const_cast<char*>("");
   else
     *label = const_cast<char*>(result.Text());
@@ -672,10 +672,10 @@ API int pkgmgrinfo_pkginfo_get_description(pkgmgrinfo_pkginfo_h handle, char **d
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(description == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(description == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetDescription();
@@ -683,7 +683,7 @@ API int pkgmgrinfo_pkginfo_get_description(pkgmgrinfo_pkginfo_h handle, char **d
     return PMINFO_R_ERROR;
 
   pc::Description result(*iter.begin());
-  if (result.Text() == NULL)
+  if (result.Text() == nullptr)
     *description = const_cast<char*>("");
   else
     *description = const_cast<char*>(result.Text());
@@ -695,10 +695,10 @@ API int pkgmgrinfo_pkginfo_get_author_name(pkgmgrinfo_pkginfo_h handle, char **a
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(author_name == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(author_name == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetAuthor();
@@ -706,7 +706,7 @@ API int pkgmgrinfo_pkginfo_get_author_name(pkgmgrinfo_pkginfo_h handle, char **a
     return PMINFO_R_ERROR;
 
   pc::Author result(*iter.begin());
-  if (result.Text() == NULL)
+  if (result.Text() == nullptr)
     *author_name = const_cast<char*>("");
   else
     *author_name = const_cast<char*>(result.Text());
@@ -718,10 +718,10 @@ API int pkgmgrinfo_pkginfo_get_author_email(pkgmgrinfo_pkginfo_h handle, char **
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(author_email == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(author_email == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetAuthor();
@@ -729,7 +729,7 @@ API int pkgmgrinfo_pkginfo_get_author_email(pkgmgrinfo_pkginfo_h handle, char **
     return PMINFO_R_ERROR;
 
   pc::Author result(*iter.begin());
-  if (result.Email() == NULL)
+  if (result.Email() == nullptr)
     *author_email = const_cast<char*>("");
   else
     *author_email = const_cast<char*>(result.Email());
@@ -741,10 +741,10 @@ API int pkgmgrinfo_pkginfo_get_author_href(pkgmgrinfo_pkginfo_h handle, char **a
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(author_href == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(author_href == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetAuthor();
@@ -752,7 +752,7 @@ API int pkgmgrinfo_pkginfo_get_author_href(pkgmgrinfo_pkginfo_h handle, char **a
     return PMINFO_R_ERROR;
 
   pc::Author result(*iter.begin());
-  if (result.Href() == NULL)
+  if (result.Href() == nullptr)
     *author_href = const_cast<char*>("");
   else
     *author_href = const_cast<char*>(result.Href());
@@ -764,12 +764,12 @@ API int pkgmgrinfo_pkginfo_get_installed_storage(pkgmgrinfo_pkginfo_h handle, pk
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(storage == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(storage == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
   const char* installed_storage = nullptr;
-  if (info->pkg_info == NULL ||
-      (installed_storage = info->pkg_info->GetInstalledStorage()) == NULL)
+  if (info->pkg_info == nullptr ||
+      (installed_storage = info->pkg_info->GetInstalledStorage()) == nullptr)
     return PMINFO_R_ERROR;
 
   if (strcmp(installed_storage, "installed_internal") == 0)
@@ -788,10 +788,10 @@ API int pkgmgrinfo_pkginfo_get_installed_time(pkgmgrinfo_pkginfo_h handle, int *
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(installed_time == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(installed_time == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetInstalledTime() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetInstalledTime() == nullptr)
     return PMINFO_R_ERROR;
 
   *installed_time = atoi(info->pkg_info->GetInstalledTime());
@@ -803,13 +803,13 @@ API int pkgmgrinfo_pkginfo_get_storeclientid(pkgmgrinfo_pkginfo_h handle, char *
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(storeclientid == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(storeclientid == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetStoreClientId() == NULL)
+  if (info->pkg_info->GetStoreClientId() == nullptr)
     *storeclientid = const_cast<char*>("");
   else
     *storeclientid = const_cast<char*>(info->pkg_info->GetStoreClientId());
@@ -821,10 +821,10 @@ API int pkgmgrinfo_pkginfo_get_mainappid(pkgmgrinfo_pkginfo_h handle, char **mai
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(mainappid == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(mainappid == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetMainAppId() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetMainAppId() == nullptr)
     return PMINFO_R_ERROR;
 
   *mainappid = const_cast<char*>(info->pkg_info->GetMainAppId());
@@ -836,13 +836,13 @@ API int pkgmgrinfo_pkginfo_get_url(pkgmgrinfo_pkginfo_h handle, char **url)
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(url == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(url == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetPackageUrl() == NULL)
+  if (info->pkg_info->GetPackageUrl() == nullptr)
     *url = const_cast<char*>("");
   else
     *url = const_cast<char*>(info->pkg_info->GetPackageUrl());
@@ -854,10 +854,10 @@ API int pkgmgrinfo_pkginfo_get_root_path(pkgmgrinfo_pkginfo_h handle, char **pat
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(path == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(path == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetRootPath() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetRootPath() == nullptr)
     return PMINFO_R_ERROR;
 
   *path = const_cast<char*>(info->pkg_info->GetRootPath());
@@ -869,13 +869,13 @@ API int pkgmgrinfo_pkginfo_get_csc_path(pkgmgrinfo_pkginfo_h handle, char **path
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(path == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(path == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetCscPath() == NULL)
+  if (info->pkg_info->GetCscPath() == nullptr)
     *path = const_cast<char*>("");
   else
     *path = const_cast<char*>(info->pkg_info->GetCscPath());
@@ -888,14 +888,14 @@ API int pkgmgrinfo_pkginfo_get_res_type(pkgmgrinfo_pkginfo_h handle,
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(res_type == NULL, PMINFO_R_EINVAL,
-      "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(res_type == nullptr, PMINFO_R_EINVAL,
+      "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetResType() == NULL)
+  if (info->pkg_info->GetResType() == nullptr)
     return PMINFO_R_ENOENT;
 
   *res_type = const_cast<char*>(info->pkg_info->GetResType());
@@ -908,14 +908,14 @@ API int pkgmgrinfo_pkginfo_get_res_version(pkgmgrinfo_pkginfo_h handle,
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(res_version == NULL, PMINFO_R_EINVAL,
-      "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(res_version == nullptr, PMINFO_R_EINVAL,
+      "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetResVersion() == NULL)
+  if (info->pkg_info->GetResVersion() == nullptr)
     return PMINFO_R_ENOENT;
 
   *res_version = const_cast<char*>(info->pkg_info->GetResVersion());
@@ -927,14 +927,14 @@ API int pkgmgrinfo_pkginfo_get_light_user_switch_mode(pkgmgrinfo_pkginfo_h handl
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(mode == NULL, PMINFO_R_EINVAL,
-      "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(mode == nullptr, PMINFO_R_EINVAL,
+      "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetLightUserSwitchMode() == NULL)
+  if (info->pkg_info->GetLightUserSwitchMode() == nullptr)
     return PMINFO_R_ERROR;
 
   *mode = const_cast<char*>(info->pkg_info->GetLightUserSwitchMode());
@@ -946,10 +946,10 @@ API int pkgmgrinfo_pkginfo_get_first_installed_time(pkgmgrinfo_pkginfo_h handle,
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(first_installed_time == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(first_installed_time == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetFirstInstalledTime() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetFirstInstalledTime() == nullptr)
     return PMINFO_R_ERROR;
 
   *first_installed_time = atol(info->pkg_info->GetFirstInstalledTime());
@@ -959,8 +959,8 @@ API int pkgmgrinfo_pkginfo_get_first_installed_time(pkgmgrinfo_pkginfo_h handle,
 
 API int pkgmgrinfo_pkginfo_get_support_mode(pkgmgrinfo_pkginfo_h handle, int *support_mode)
 {
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(support_mode == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(support_mode == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
   if (info->pkg_info->GetSupportMode())
@@ -973,19 +973,19 @@ API int pkgmgrinfo_pkginfo_get_support_mode(pkgmgrinfo_pkginfo_h handle, int *su
 
 API int pkgmgrinfo_pkginfo_is_accessible(pkgmgrinfo_pkginfo_h handle, bool *accessible)
 {
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(accessible == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(accessible == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
 #if 0 /* smack issue occured, check later */
-  char *pkgid = NULL;
+  char *pkgid = nullptr;
   pkgmgrinfo_pkginfo_get_pkgid(handle, &pkgid);
-  if (pkgid == NULL) {
+  if (pkgid == nullptr) {
      _LOGD("invalid func parameters\n");
      return PMINFO_R_ERROR;
   }
    _LOGD("pkgmgr_get_pkg_external_validation() called\n");
 
-  FILE *fp = NULL;
+  FILE *fp = nullptr;
   char app_mmc_path[FILENAME_MAX] = { 0, };
   char app_dir_path[FILENAME_MAX] = { 0, };
   char app_mmc_internal_path[FILENAME_MAX] = { 0, };
@@ -995,18 +995,18 @@ API int pkgmgrinfo_pkginfo_is_accessible(pkgmgrinfo_pkginfo_h handle, bool *acce
 
   /*check whether application is in external memory or not */
   fp = fopen(app_mmc_path, "r");
-  if (fp == NULL) {
+  if (fp == nullptr) {
     _LOGD(" app path in external memory not accesible\n");
   } else {
     fclose(fp);
-    fp = NULL;
+    fp = nullptr;
     *accessible = 1;
     _LOGD("pkgmgr_get_pkg_external_validation() : SD_CARD \n");
     return PMINFO_R_OK;
   }
 
   /*check whether application is in internal or not */
-  if (fp == NULL) {
+  if (fp == nullptr) {
     _LOGD(" app path in internal memory not accesible\n");
     *accessible = 0;
     return PMINFO_R_ERROR;
@@ -1015,7 +1015,7 @@ API int pkgmgrinfo_pkginfo_is_accessible(pkgmgrinfo_pkginfo_h handle, bool *acce
     /*check whether the application is installed in SD card
     but SD card is not present*/
     fp = fopen(app_mmc_internal_path, "r");
-    if (fp == NULL) {
+    if (fp == nullptr) {
       *accessible = 1;
       _LOGD("pkgmgr_get_pkg_external_validation() : INTERNAL_MEM \n");
       return PMINFO_R_OK;
@@ -1037,10 +1037,10 @@ API int pkgmgrinfo_pkginfo_is_removable(pkgmgrinfo_pkginfo_h handle, bool *remov
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(removable == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(removable == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetRemovable() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetRemovable() == nullptr)
     return PMINFO_R_ERROR;
 
   *removable = _get_bool_value(info->pkg_info->GetRemovable());
@@ -1053,10 +1053,10 @@ API int pkgmgrinfo_pkginfo_is_movable(pkgmgrinfo_pkginfo_h handle, bool *movable
   char *val;
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(movable == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(movable == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetInstallLocation() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetInstallLocation() == nullptr)
     return PMINFO_R_ERROR;
 
   val = const_cast<char*>(info->pkg_info->GetInstallLocation());
@@ -1072,10 +1072,10 @@ API int pkgmgrinfo_pkginfo_is_preload(pkgmgrinfo_pkginfo_h handle, bool *preload
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(preload == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(preload == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetPreload() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetPreload() == nullptr)
     return PMINFO_R_ERROR;
 
   *preload = _get_bool_value(info->pkg_info->GetPreload());
@@ -1087,10 +1087,10 @@ API int pkgmgrinfo_pkginfo_is_system(pkgmgrinfo_pkginfo_h handle, bool *system)
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(system == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(system == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetSystem() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetSystem() == nullptr)
     return PMINFO_R_ERROR;
 
   *system = _get_bool_value(info->pkg_info->GetSystem());
@@ -1102,10 +1102,10 @@ API int pkgmgrinfo_pkginfo_is_readonly(pkgmgrinfo_pkginfo_h handle, bool *readon
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(readonly == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(readonly == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetReadonly() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetReadonly() == nullptr)
     return PMINFO_R_ERROR;
 
   *readonly = _get_bool_value(info->pkg_info->GetReadonly());
@@ -1117,10 +1117,10 @@ API int pkgmgrinfo_pkginfo_is_update(pkgmgrinfo_pkginfo_h handle, bool *update)
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(update == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(update == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetUpdate() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetUpdate() == nullptr)
     return PMINFO_R_ERROR;
 
   *update = _get_bool_value(info->pkg_info->GetUpdate());
@@ -1132,10 +1132,10 @@ API int pkgmgrinfo_pkginfo_is_support_disable(pkgmgrinfo_pkginfo_h handle, bool 
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(support_disable == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(support_disable == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetSupportDisable() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetSupportDisable() == nullptr)
     return PMINFO_R_ERROR;
 
   *support_disable = _get_bool_value(info->pkg_info->GetSupportDisable());
@@ -1147,10 +1147,10 @@ API int pkgmgrinfo_pkginfo_is_global(pkgmgrinfo_pkginfo_h handle, bool *global)
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(global == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(global == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetForAllUsers() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetForAllUsers() == nullptr)
     return PMINFO_R_ERROR;
 
   *global = _get_bool_value(info->pkg_info->GetForAllUsers());
@@ -1167,11 +1167,11 @@ API int pkgmgrinfo_pkginfo_is_lib(pkgmgrinfo_pkginfo_h handle, bool *lib)
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(lib == NULL, PMINFO_R_EINVAL,
-      "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(lib == nullptr, PMINFO_R_EINVAL,
+      "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetLib() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetLib() == nullptr)
     return PMINFO_R_ERROR;
 
   *lib = _get_bool_value(info->pkg_info->GetLib());
@@ -1183,7 +1183,7 @@ API int pkgmgrinfo_pkginfo_destroy_pkginfo(pkgmgrinfo_pkginfo_h handle)
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
 
   __cleanup_pkginfo(info);
 
@@ -1194,10 +1194,10 @@ API int pkgmgrinfo_pkginfo_filter_create(pkgmgrinfo_pkginfo_filter_h *handle)
 {
   pkgmgrinfo_filter_x *filter;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "Filter handle output parameter is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "Filter handle output parameter is nullptr\n");
 
   filter = (pkgmgrinfo_filter_x *)calloc(1, sizeof(pkgmgrinfo_filter_x));
-  if (filter == NULL) {
+  if (filter == nullptr) {
     _LOGE("Out of Memory!!!");
     return PMINFO_R_ERROR;
   }
@@ -1211,7 +1211,7 @@ API int pkgmgrinfo_pkginfo_filter_destroy(pkgmgrinfo_pkginfo_filter_h handle)
 {
   pkgmgrinfo_filter_x *filter = (pkgmgrinfo_filter_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "Filter handle input parameter is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "Filter handle input parameter is nullptr\n");
 
   if (filter->list)
     g_slist_free_full(filter->list,
@@ -1239,8 +1239,8 @@ API int pkgmgrinfo_pkginfo_filter_add_int(pkgmgrinfo_pkginfo_filter_h handle,
   pkgmgrinfo_filter_x *filter = (pkgmgrinfo_filter_x *)handle;
   pkgmgrinfo_node_x *node;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "Filter handle input parameter is NULL\n");
-  retvm_if(property == NULL, PMINFO_R_EINVAL, "Filter handle input parameter is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "Filter handle input parameter is nullptr\n");
+  retvm_if(property == nullptr, PMINFO_R_EINVAL, "Filter handle input parameter is nullptr\n");
 
   prop = _pminfo_pkginfo_convert_to_prop_int(property);
   if (prop < E_PMINFO_PKGINFO_PROP_PACKAGE_MIN_INT ||
@@ -1249,13 +1249,13 @@ API int pkgmgrinfo_pkginfo_filter_add_int(pkgmgrinfo_pkginfo_filter_h handle,
     return PMINFO_R_EINVAL;
   }
   node = (pkgmgrinfo_node_x *)calloc(1, sizeof(pkgmgrinfo_node_x));
-  if (node == NULL) {
+  if (node == nullptr) {
     _LOGE("Out of Memory!!!\n");
     return PMINFO_R_ERROR;
   }
   snprintf(buf, PKG_VALUE_STRING_LEN_MAX - 1, "%d", value);
   val = strndup(buf, PKG_VALUE_STRING_LEN_MAX - 1);
-  if (val == NULL) {
+  if (val == nullptr) {
     _LOGE("Out of Memory\n");
     free(node);
     return PMINFO_R_ERROR;
@@ -1283,8 +1283,8 @@ API int pkgmgrinfo_pkginfo_filter_add_bool(pkgmgrinfo_pkginfo_filter_h handle,
   pkgmgrinfo_filter_x *filter = (pkgmgrinfo_filter_x *)handle;
   pkgmgrinfo_node_x *node;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "Filter handle input parameter is NULL\n");
-  retvm_if(property == NULL, PMINFO_R_EINVAL, "Filter handle input parameter is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "Filter handle input parameter is nullptr\n");
+  retvm_if(property == nullptr, PMINFO_R_EINVAL, "Filter handle input parameter is nullptr\n");
 
   prop = _pminfo_pkginfo_convert_to_prop_bool(property);
   if (prop < E_PMINFO_PKGINFO_PROP_PACKAGE_MIN_BOOL ||
@@ -1293,7 +1293,7 @@ API int pkgmgrinfo_pkginfo_filter_add_bool(pkgmgrinfo_pkginfo_filter_h handle,
     return PMINFO_R_EINVAL;
   }
   node = (pkgmgrinfo_node_x *)calloc(1, sizeof(pkgmgrinfo_node_x));
-  if (node == NULL) {
+  if (node == nullptr) {
     _LOGE("Out of Memory!!!\n");
     return PMINFO_R_ERROR;
   }
@@ -1301,7 +1301,7 @@ API int pkgmgrinfo_pkginfo_filter_add_bool(pkgmgrinfo_pkginfo_filter_h handle,
     val = strndup("true", 4);
   else
     val = strndup("false", 5);
-  if (val == NULL) {
+  if (val == nullptr) {
     _LOGE("Out of Memory\n");
     free(node);
     return PMINFO_R_ERROR;
@@ -1329,9 +1329,9 @@ API int pkgmgrinfo_pkginfo_filter_add_string(pkgmgrinfo_pkginfo_filter_h handle,
   pkgmgrinfo_filter_x *filter = (pkgmgrinfo_filter_x *)handle;
   pkgmgrinfo_node_x *node;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "Filter handle input parameter is NULL\n");
-  retvm_if(property == NULL, PMINFO_R_EINVAL, "Filter handle input parameter is NULL\n");
-  retvm_if(value == NULL, PMINFO_R_EINVAL, "Filter handle input parameter is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "Filter handle input parameter is nullptr\n");
+  retvm_if(property == nullptr, PMINFO_R_EINVAL, "Filter handle input parameter is nullptr\n");
+  retvm_if(value == nullptr, PMINFO_R_EINVAL, "Filter handle input parameter is nullptr\n");
 
   prop = _pminfo_pkginfo_convert_to_prop_str(property);
   if (prop < E_PMINFO_PKGINFO_PROP_PACKAGE_MIN_STR ||
@@ -1340,7 +1340,7 @@ API int pkgmgrinfo_pkginfo_filter_add_string(pkgmgrinfo_pkginfo_filter_h handle,
     return PMINFO_R_EINVAL;
   }
   node = (pkgmgrinfo_node_x *)calloc(1, sizeof(pkgmgrinfo_node_x));
-  if (node == NULL) {
+  if (node == nullptr) {
     _LOGE("Out of Memory!!!\n");
     return PMINFO_R_ERROR;
   }
@@ -1356,7 +1356,7 @@ API int pkgmgrinfo_pkginfo_filter_add_string(pkgmgrinfo_pkginfo_filter_h handle,
     val = strndup("installed_external", PKG_STRING_LEN_MAX - 1);
   else
     val = strndup(value, PKG_STRING_LEN_MAX - 1);
-  if (val == NULL) {
+  if (val == nullptr) {
     _LOGE("Out of Memory\n");
     free(node);
     return PMINFO_R_ERROR;
@@ -1380,7 +1380,7 @@ API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h filter, 
   int ret;
   std::list<pc::PkgInfoHandle> list;
 
-  if (filter == NULL || count == NULL) {
+  if (filter == nullptr || count == nullptr) {
     _LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
@@ -1422,7 +1422,7 @@ API int pkgmgrinfo_pkginfo_usr_filter_foreach_pkginfo(
     pkgmgrinfo_pkginfo_filter_h handle,
     pkgmgrinfo_pkg_list_cb pkg_cb, void *user_data, uid_t uid)
 {
-  if (handle == NULL || pkg_cb == NULL) {
+  if (handle == nullptr || pkg_cb == nullptr) {
     LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
@@ -1441,12 +1441,12 @@ API int pkgmgrinfo_pkginfo_filter_foreach_pkginfo(pkgmgrinfo_pkginfo_filter_h ha
 API int pkgmgrinfo_pkginfo_foreach_privilege(pkgmgrinfo_pkginfo_h handle,
       pkgmgrinfo_pkg_privilege_list_cb privilege_func, void *user_data)
 {
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL");
-  retvm_if(privilege_func == NULL, PMINFO_R_EINVAL, "Callback function is NULL");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr");
+  retvm_if(privilege_func == nullptr, PMINFO_R_EINVAL, "Callback function is nullptr");
 
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
   for (auto priv : info->pkg_info->GetPrivileges()) {
@@ -1465,13 +1465,13 @@ API int pkgmgrinfo_pkginfo_foreach_privilege_v2(pkgmgrinfo_pkginfo_h handle,
     pkgmgrinfo_pkg_privilege_list_cb_v2 privilege_func,
     void *user_data)
 {
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL");
-  retvm_if(privilege_func == NULL, PMINFO_R_EINVAL, "Callback function is NULL");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr");
+  retvm_if(privilege_func == nullptr, PMINFO_R_EINVAL, "Callback function is nullptr");
   int ret;
   pkgmgrinfo_privilege_x privilege_handle;
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
   for (auto priv : info->pkg_info->GetPrivileges()) {
@@ -1499,9 +1499,9 @@ API int pkgmgrinfo_pkginfo_foreach_privilege_v2(pkgmgrinfo_pkginfo_h handle,
 
 API int pkgmgrinfo_get_privilege_category(pkgmgrinfo_pkginfo_privilege_h handle, pkgmgrinfo_privilege_category *category)
 {
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "privilege handle is NULL");
-  retvm_if(category == NULL, PMINFO_R_EINVAL,
-      "Argument supplied to hold return value is NULL");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "privilege handle is nullptr");
+  retvm_if(category == nullptr, PMINFO_R_EINVAL,
+      "Argument supplied to hold return value is nullptr");
 
   *category = reinterpret_cast<pkgmgrinfo_privilege_x*>(handle)->category;
 
@@ -1510,9 +1510,9 @@ API int pkgmgrinfo_get_privilege_category(pkgmgrinfo_pkginfo_privilege_h handle,
 
 API int pkgmgrinfo_get_privilege_name(pkgmgrinfo_pkginfo_privilege_h handle, char **name)
 {
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "privilege handle is NULL");
-  retvm_if(name == NULL, PMINFO_R_EINVAL,
-      "Argument supplied to hold return value is NULL");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "privilege handle is nullptr");
+  retvm_if(name == nullptr, PMINFO_R_EINVAL,
+      "Argument supplied to hold return value is nullptr");
 
   int ret = PMINFO_R_OK;
   pkgmgrinfo_privilege_x *privilege_handle =
@@ -1537,9 +1537,9 @@ API int pkgmgrinfo_get_privilege_name(pkgmgrinfo_pkginfo_privilege_h handle, cha
 
 API int pkgmgrinfo_get_privilege_type(pkgmgrinfo_pkginfo_privilege_h handle, char **type)
 {
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "privilege handle is NULL");
-  retvm_if(type == NULL, PMINFO_R_EINVAL,
-      "Argument supplied to hold return value is NULL");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "privilege handle is nullptr");
+  retvm_if(type == nullptr, PMINFO_R_EINVAL,
+      "Argument supplied to hold return value is nullptr");
 
   int ret = PMINFO_R_OK;
   pkgmgrinfo_privilege_x *privilege_handle = (pkgmgrinfo_privilege_x *)handle;
@@ -1564,12 +1564,12 @@ API int pkgmgrinfo_get_privilege_type(pkgmgrinfo_pkginfo_privilege_h handle, cha
 API int pkgmgrinfo_pkginfo_foreach_plugin(pkgmgrinfo_pkginfo_h handle,
       pkgmgrinfo_plugin_list_cb plugin_func, void *user_data)
 {
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL");
-  retvm_if(plugin_func == NULL, PMINFO_R_EINVAL,
-      "Callback function is NULL");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr");
+  retvm_if(plugin_func == nullptr, PMINFO_R_EINVAL,
+      "Callback function is nullptr");
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
   for (auto plugin : info->pkg_info->GetPlugin()) {
@@ -1586,12 +1586,12 @@ API int pkgmgrinfo_pkginfo_foreach_appdefined_privilege(
     pkgmgrinfo_pkg_appdefined_privilege_list_cb privilege_func,
     void *user_data)
 {
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL");
-  retvm_if(privilege_func == NULL, PMINFO_R_EINVAL,
-      "Callback function is NULL");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr");
+  retvm_if(privilege_func == nullptr, PMINFO_R_EINVAL,
+      "Callback function is nullptr");
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
   for (auto priv : info->pkg_info->GetAppdefinedPrivileges()) {
@@ -1606,12 +1606,12 @@ API int pkgmgrinfo_pkginfo_foreach_dependency(pkgmgrinfo_pkginfo_h handle,
     void *user_data)
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
-  if (handle == NULL || dependency_cb == NULL) {
+  if (handle == nullptr || dependency_cb == nullptr) {
     LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
   for (auto dep : info->pkg_info->GetDependencies()) {
@@ -1637,11 +1637,11 @@ API int pkgmgrinfo_pkginfo_foreach_depends_on_by_pkgid(const char *pkgid,
     void *user_data, uid_t uid)
 {
   int ret;
-  GList *pkg_list = NULL;
+  GList *pkg_list = nullptr;
   GList *l;
   dependency_x *dep;
 
-  if (pkgid == NULL || dependency_cb == NULL) {
+  if (pkgid == nullptr || dependency_cb == nullptr) {
     LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
@@ -1650,7 +1650,7 @@ API int pkgmgrinfo_pkginfo_foreach_depends_on_by_pkgid(const char *pkgid,
   if (ret != PMINFO_R_OK)
     return PMINFO_R_ERROR;
 
-  for (l = pkg_list; l != NULL; l = g_list_next(l)) {
+  for (l = pkg_list; l != nullptr; l = g_list_next(l)) {
     dep = (dependency_x *)l->data;
     ret = dependency_cb(dep->pkgid, dep->depends_on,
         dep->type, dep->required_version, user_data);
@@ -1670,7 +1670,7 @@ API int pkgmgrinfo_pkginfo_foreach_depends_on(pkgmgrinfo_pkginfo_h handle,
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  if (handle == NULL || dependency_cb == NULL || info->pkg_info == NULL) {
+  if (handle == nullptr || dependency_cb == nullptr || info->pkg_info == nullptr) {
     LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
@@ -1687,12 +1687,12 @@ API int pkgmgrinfo_pkginfo_foreach_res_allowed_package(
 {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  if (handle == NULL || res_allowed_package_cb == NULL) {
+  if (handle == nullptr || res_allowed_package_cb == nullptr) {
     LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
   for (auto res_allowed_package :
@@ -1716,7 +1716,7 @@ API int pkgmgrinfo_pkginfo_foreach_required_privilege(
 {
   auto* privs = reinterpret_cast<pc::Iterable<const char*>*>(handle);
 
-  if (privilege_func == NULL || privs == NULL) {
+  if (privilege_func == nullptr || privs == nullptr) {
     LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
@@ -1731,34 +1731,34 @@ API int pkgmgrinfo_pkginfo_foreach_required_privilege(
 int __compare_package_version(const char *version, int *major,
     int *minor, int *macro, int *nano)
 {
-  char *version_temp = NULL;
-  char *major_str = NULL;
-  char *minor_str = NULL;
-  char *macro_str = NULL;
-  char *nano_str = NULL;
-  char *save_str = NULL;
+  char *version_temp = nullptr;
+  char *major_str = nullptr;
+  char *minor_str = nullptr;
+  char *macro_str = nullptr;
+  char *nano_str = nullptr;
+  char *save_str = nullptr;
 
-  if (version == NULL || major == NULL || minor == NULL ||
-    macro == NULL || nano == NULL) {
+  if (version == nullptr || major == nullptr || minor == nullptr ||
+    macro == nullptr || nano == nullptr) {
     return PMINFO_R_EINVAL;
   }
 
   version_temp = strdup(version);
-  if (version_temp == NULL) {
+  if (version_temp == nullptr) {
     LOGE("Out of memory");
     return PMINFO_R_ERROR;
   }
 
   major_str = strtok_r(version_temp, ".", &save_str);
-  if (major_str == NULL) {
-    _LOGE("major version is NULL");
+  if (major_str == nullptr) {
+    _LOGE("major version is nullptr");
     free(version_temp);
     return PMINFO_R_ERROR;
   }
 
-  minor_str = strtok_r(NULL, ".", &save_str);
-  if (minor_str == NULL) {
-    _LOGE("minor version is NULL");
+  minor_str = strtok_r(nullptr, ".", &save_str);
+  if (minor_str == nullptr) {
+    _LOGE("minor version is nullptr");
     free(version_temp);
     return PMINFO_R_ERROR;
   }
@@ -1767,12 +1767,12 @@ int __compare_package_version(const char *version, int *major,
   *minor = atoi(minor_str);
   *macro = 0;
   *nano = 0;
-  macro_str = strtok_r(NULL, ".", &save_str);
-  if (macro_str == NULL) {
-    _LOGD("macro version is NULL");
+  macro_str = strtok_r(nullptr, ".", &save_str);
+  if (macro_str == nullptr) {
+    _LOGD("macro version is nullptr");
   } else {
     *macro = atoi(macro_str);
-    nano_str = strtok_r(NULL, ".", &save_str);
+    nano_str = strtok_r(nullptr, ".", &save_str);
     if (nano_str) {
       *nano = atoi(nano_str);
       _LOGD("nano version exists");
@@ -1801,8 +1801,8 @@ API int pkgmgrinfo_compare_package_version(const char *current_version,
   int target_version_macro = 0;
   int target_version_nano = 0;
 
-  if (current_version == NULL || target_version == NULL ||
-    res == NULL) {
+  if (current_version == nullptr || target_version == nullptr ||
+    res == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
   }
@@ -1854,13 +1854,13 @@ API int pkgmgrinfo_compare_package_version(const char *current_version,
 API int pkgmgrinfo_pkginfo_foreach_metadata(pkgmgrinfo_pkginfo_h handle,
     pkgmgrinfo_pkg_metadata_list_cb metadata_func, void *user_data)
 {
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL");
-  retvm_if(metadata_func == NULL, PMINFO_R_EINVAL,
-      "Callback function is NULL");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr");
+  retvm_if(metadata_func == nullptr, PMINFO_R_EINVAL,
+      "Callback function is nullptr");
   int ret = -1;
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  if (info->pkg_info == NULL)
+  if (info->pkg_info == nullptr)
     return PMINFO_R_ERROR;
 
   for (auto metadata : info->pkg_info->GetMetadata()) {
@@ -1893,17 +1893,17 @@ API int pkgmgrinfo_pkginfo_metadata_filter_add(
   pkgmgrinfo_filter_x *filter = (pkgmgrinfo_filter_x *)handle;
   pkgmgrinfo_metadata_node_x *node;
 
-  /* value can be NULL.
+  /* value can be nullptr.
    * In that case all pkgs with specified key should be displayed
    */
-  if (handle == NULL || key == NULL) {
+  if (handle == nullptr || key == nullptr) {
     LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
 
   node = reinterpret_cast<pkgmgrinfo_metadata_node_x*>(
       calloc(1, sizeof(pkgmgrinfo_metadata_node_x)));
-  if (node == NULL) {
+  if (node == nullptr) {
     LOGE("out of memory");
     return PMINFO_R_ERROR;
   }
@@ -1922,7 +1922,7 @@ API int pkgmgrinfo_pkginfo_usr_metadata_filter_foreach(
     pkgmgrinfo_pkginfo_metadata_filter_h handle,
     pkgmgrinfo_pkg_list_cb pkg_cb, void *user_data, uid_t uid)
 {
-  if (handle == NULL || pkg_cb == NULL) {
+  if (handle == nullptr || pkg_cb == nullptr) {
     LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
   }
@@ -1950,10 +1950,10 @@ API int pkgmgrinfo_pkginfo_get_metadata_value(
     pkgmgrinfo_pkginfo_h handle, const char *metadata_key,
     char **metadata_value)
 {
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL %d", 1);
-  retvm_if(metadata_key == NULL, PMINFO_R_EINVAL, "metadata_key is NULL");
-  retvm_if(metadata_value == NULL, PMINFO_R_EINVAL,
-      "metadata_value is NULL");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr %d", 1);
+  retvm_if(metadata_key == nullptr, PMINFO_R_EINVAL, "metadata_key is nullptr");
+  retvm_if(metadata_value == nullptr, PMINFO_R_EINVAL,
+      "metadata_value is nullptr");
 
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
@@ -1962,7 +1962,7 @@ API int pkgmgrinfo_pkginfo_get_metadata_value(
       continue;
 
     if (strcasecmp(metadata.Key(), metadata_key) == 0) {
-      if (metadata.Value() == NULL)
+      if (metadata.Value() == nullptr)
         *metadata_value = const_cast<char*>("");
       else
         *metadata_value = const_cast<char*>(metadata.Value());
@@ -2050,7 +2050,7 @@ API int pkgmgrinfo_pkginfo_from_parcel(parcel_h parcel, pkgmgrinfo_pkginfo_h* ha
   uint32_t pure_data_size = metadata[3] - metadata[1];
 
   uint8_t* data = (uint8_t*)calloc(data_size, sizeof(uint8_t));
-  if(data == NULL) {
+  if(data == nullptr) {
     _LOGE("out of memory");
     return PMINFO_R_ERROR;
   }
@@ -2083,14 +2083,14 @@ API int pkgmgrinfo_pkginfo_from_parcel(parcel_h parcel, pkgmgrinfo_pkginfo_h* ha
   }
 
   result = (pkgmgr_pkginfo_x*)calloc(1, sizeof(pkgmgr_pkginfo_x));
-  if(result == NULL) {
+  if(result == nullptr) {
     _LOGE("out of memory");
     free(data);
     return PMINFO_R_ERROR;
   }
 
   result->pkg_info = new (std::nothrow) pc::PkgInfoHandle(data, data_size);
-  if(result->pkg_info == NULL) {
+  if(result->pkg_info == nullptr) {
     _LOGE("Out of memory");
     free(data);
     __cleanup_pkginfo(result);
@@ -2099,7 +2099,7 @@ API int pkgmgrinfo_pkginfo_from_parcel(parcel_h parcel, pkgmgrinfo_pkginfo_h* ha
 
   result->uid = metadata[2];
   result->locale = strdup(result->pkg_info->GetLocale());
-  if(result->locale == NULL) {
+  if(result->locale == nullptr) {
     _LOGE("Out of memory");
     __cleanup_pkginfo(result);
     return PMINFO_R_ERROR;
@@ -2113,10 +2113,10 @@ API int pkgmgrinfo_pkginfo_is_light_user_supported(
     pkgmgrinfo_pkginfo_h handle, bool *supported) {
   pkgmgr_pkginfo_x *info = (pkgmgr_pkginfo_x *)handle;
 
-  retvm_if(handle == NULL, PMINFO_R_EINVAL, "pkginfo handle is NULL\n");
-  retvm_if(supported == NULL, PMINFO_R_EINVAL, "Argument supplied to hold return value is NULL\n");
+  retvm_if(handle == nullptr, PMINFO_R_EINVAL, "pkginfo handle is nullptr\n");
+  retvm_if(supported == nullptr, PMINFO_R_EINVAL, "Argument supplied to hold return value is nullptr\n");
 
-  if (info->pkg_info == NULL || info->pkg_info->GetLightUserSwitchMode() == NULL)
+  if (info->pkg_info == nullptr || info->pkg_info->GetLightUserSwitchMode() == nullptr)
     return PMINFO_R_ERROR;
 
   *supported = strcasecmp(info->pkg_info->GetLightUserSwitchMode(), "default") ?

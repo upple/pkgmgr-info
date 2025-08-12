@@ -174,7 +174,7 @@ void WorkerThread::SetMemoryTrimTimer() {
     g_source_remove(timer_);
 
   timer_ = g_timeout_add_seconds_full(G_PRIORITY_LOW, 10,
-      TrimMemory, this, NULL);
+      TrimMemory, this, nullptr);
 }
 
 gboolean WorkerThread::TrimMemory(void* data) {
