@@ -98,13 +98,15 @@ extern "C" EXPORT_API void* _request_handler_direct_access(int req_type,
     LOG(ERROR) << "Failed to handle request";
     return nullptr;
   }
-  tizen_base::Parcel parcel = handler->ExtractResult();
-  if (parcel.GetDataSize() == 0) {
+
+  size_t len = 0;
+  uint8_t* raw = handler->ExtractResult().Detach(&len);
+  if (len == 0) {
     LOG(ERROR) << "Fail to extract result";
     return nullptr;
   }
 
   return pkgmgr_common::parcel::ParcelableFactory::GetInst()
-      .CreateParcel(parcel.GetData(), parcel.GetDataSize(), true)
+      .CreateParcel(raw, len)
       .release();
 }
