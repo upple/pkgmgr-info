@@ -88,7 +88,7 @@ size_t ShmMapper::GetPowerOfTwoSizeWithData(size_t mem_size) {
 }
 
 ShmWriteMapper::ShmWriteMapper(std::string shm_name) :
-    ShmMapper(std::move(shm_name)), version_(1) {}
+    ShmMapper(std::move(shm_name)) {}
 
 ShmWriteMapper::~ShmWriteMapper() {}
 
@@ -131,7 +131,7 @@ ShmError ShmWriteMapper::Init(size_t mem_size) {
   fd_ = fd;
   mapping_ptr_ = (ShmData*)mem_ptr;
   mapping_ptr_->mem_size = mem_size;
-  mapping_ptr_->version = version_++;
+  mapping_ptr_->version = 1;
 
   LOGD("[%s], memsize : %zu, version : %zu", shm_name_.c_str(), mapping_ptr_->mem_size, mapping_ptr_->version);
 
@@ -145,6 +145,7 @@ ShmError ShmWriteMapper::Resize(size_t mem_size) {
   }
 
   size_t origin_size = GetPowerOfTwoSizeWithData(mapping_ptr_->mem_size);
+  size_t origin_version = mapping_ptr_->version;
   size_t new_size = GetPowerOfTwoSizeWithData(mem_size);
 
   if (origin_size == new_size) {
@@ -181,21 +182,18 @@ ShmError ShmWriteMapper::Resize(size_t mem_size) {
     close(fd_);
     fd_ = -1;
     mapping_ptr_ = nullptr;
-    version_ = 0;
     return ShmError::SYSTEM;
   }
   LOGD("mmap success (%p, %zu)", mem_ptr, new_size);
 
   mapping_ptr_ = (ShmData*)mem_ptr;
   mapping_ptr_->mem_size = mem_size;
-  mapping_ptr_->version = version_++;
+  mapping_ptr_->version = origin_version + 1;
 
   return ShmError::NONE;
 }
 
 ShmError ShmWriteMapper::Clear() {
-  version_ = 1;
-
   if (fd_ != -1) {
     LOGW("close shm(%s), fd(%d)", shm_name_.c_str(), fd_);
     close(fd_);
