@@ -26,6 +26,7 @@
 #include "utils/logging.hh"
 
 #include "pkgmgrinfo_debug.h"
+#include "pkgmgrinfo_extension.h"
 
 namespace pkgmgr_common {
 namespace socket {
@@ -175,7 +176,7 @@ void AbstractSocket::GetFdInfo() {
   }
 
   pid_ = cred.pid;
-  uid_ = cred.uid;
+  uid_ = pkgmgrinfo_get_app_owner_uid_by_pid(cred.pid, cred.uid);
 }
 
 void AbstractSocket::Disconnect() {
