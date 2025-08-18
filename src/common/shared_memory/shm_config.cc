@@ -286,10 +286,6 @@ ShmError ShmWriteMapper::Regenerate() {
   return ShmError::NONE;
 }
 
-size_t ShmWriteMapper::GetVersion() const {
-  return version_;
-}
-
 ShmReadMapper::ShmReadMapper(std::string shm_name) :
     ShmMapper(std::move(shm_name)), last_version_(0), last_mem_size_(0) {}
 
