@@ -50,11 +50,15 @@ static SecurityManagerLibOpener security_manager_lib_opener;
 }  // namespace
 
 API uid_t pkgmgrinfo_get_app_owner_uid() {
+  return pkgmgrinfo_get_app_owner_uid_by_pid(getpid(), getuid());
+}
+
+API uid_t pkgmgrinfo_get_app_owner_uid_by_pid(pid_t pid, uid_t alt_uid) {
   uid_t uid;
   if (!security_manager_get_app_owner_uid ||
-      security_manager_get_app_owner_uid(getpid(), &uid) !=
+      security_manager_get_app_owner_uid(pid, &uid) !=
           kSecurityManagerSuccess)
-    uid = getuid();
+    return alt_uid;
 
   return uid;
 }
