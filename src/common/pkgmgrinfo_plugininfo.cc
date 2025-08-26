@@ -1,10 +1,5 @@
 /*
- * pkgmgr-info
- *
  * Copyright (c) 2000 - 2025 Samsung Electronics Co., Ltd. All rights reserved.
- *
- * Contact: Junghyun Yeon <jungh.yeon@samsung.com>,
- * Sangyoon Jang <jeremy.jang@samsung.com>
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,10 +12,7 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
  */
-
-#define _GNU_SOURCE
 
 #include <stdbool.h>
 #include <stdlib.h>
