@@ -32,23 +32,24 @@ INCLUDE_DIRECTORIES(
 INCLUDE(FindPkgConfig)
 
 pkg_check_modules(libpkgs REQUIRED
-  glib-2.0
-  gio-2.0
-  gio-unix-2.0
-  dlog
-  vconf
-  libtzplatform-config
-  libsmack
   bundle
   capi-system-info
-  minizip
-  libsystemd
-  parcel
-  cynara-client-async
-  cynara-session
-  cynara-creds-socket
   capi-system-resource
+  cynara-client-async
+  cynara-creds-socket
+  cynara-session
+  cynara-uid
+  dlog
+  gio-2.0
+  gio-unix-2.0
+  glib-2.0
+  libsmack
+  libsystemd
+  libtzplatform-config
+  minizip
+  parcel
   tizen-libopener
+  vconf
 )
 
 FOREACH(flag ${libpkgs_CFLAGS})

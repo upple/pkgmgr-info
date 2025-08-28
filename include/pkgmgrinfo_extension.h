@@ -28,8 +28,8 @@ int pkgmgrinfo_pkginfo_to_parcel(pkgmgrinfo_pkginfo_h handle, parcel_h* parcel);
 int pkgmgrinfo_appinfo_to_parcel(pkgmgrinfo_appinfo_h handle, parcel_h* parcel);
 int pkgmgrinfo_pkginfo_from_parcel(parcel_h parcel, pkgmgrinfo_pkginfo_h* handle);
 int pkgmgrinfo_appinfo_from_parcel(parcel_h parcel, pkgmgrinfo_appinfo_h* handle);
-uid_t pkgmgrinfo_get_app_owner_uid(void);
-uid_t pkgmgrinfo_get_app_owner_uid_by_pid(pid_t pid, uid_t alt_uid);
+uid_t pkgmgrinfo_getuid(void);
+uid_t pkgmgrinfo_get_owner_uid(uid_t uid);
 
 #ifdef __cplusplus
 }

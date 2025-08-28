@@ -176,7 +176,7 @@ void AbstractSocket::GetFdInfo() {
   }
 
   pid_ = cred.pid;
-  uid_ = pkgmgrinfo_get_app_owner_uid_by_pid(cred.pid, cred.uid);
+  uid_ = pkgmgrinfo_get_owner_uid(cred.uid);
 }
 
 void AbstractSocket::Disconnect() {
