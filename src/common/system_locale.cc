@@ -4,8 +4,12 @@
 
 #include "system_locale.hh"
 
+#include <unistd.h>
+
 #include <cstring>
 #include <memory>
+
+#include "pkgmgrinfo_debug.h"
 
 namespace {
 
@@ -32,15 +36,46 @@ std::string SystemLocale::GetLocale() {
 }
 
 SystemLocale::SystemLocale(bool is_online) : is_online_(is_online) {
-  if (is_online_)
-    vconf_notify_key_changed(VCONFKEY_LANGSET, LanChangedCb, this);
+  std::string locale = SystemLocale::GetLocale();
+  SetLocale(locale);
 
-  SetLocale(SystemLocale::GetLocale());
+  if (!is_online_)
+    return;
+
+  sub_thread_ = std::make_unique<std::thread>([this, locale]() -> void {
+    std::string origin_locale = locale;
+    int try_count = 0;
+    while (vconf_notify_key_changed(VCONFKEY_LANGSET,
+        LanChangedCb, this) != 0) {
+      if (this->stop_)
+        return;
+
+      LOGW("vconf_notify_key_changed(%s) fail, try_count(%d)",
+          VCONFKEY_LANGSET, ++try_count);
+      usleep(1000 * 500);
+
+      std::string new_locale = SystemLocale::GetLocale();
+      if (origin_locale == new_locale)
+        continue;
+
+      origin_locale = std::move(new_locale);
+      if (listener_)
+        listener_->OnChanged(origin_locale);
+    }
+
+    LOGI("vconf_notify_key_changed(%s) success", VCONFKEY_LANGSET);
+  });
 }
 
 SystemLocale::~SystemLocale() {
-  if (is_online_)
-    vconf_ignore_key_changed(VCONFKEY_LANGSET, LanChangedCb);
+  if (!is_online_)
+    return;
+
+  if (sub_thread_) {
+    stop_ = true;
+    sub_thread_->join();
+  }
+  vconf_ignore_key_changed(VCONFKEY_LANGSET, LanChangedCb);
 }
 
 void SystemLocale::RegisterEvent(IEvent* listener) {

@@ -7,8 +7,11 @@
 
 #include <vconf.h>
 
+#include <atomic>
+#include <memory>
 #include <string>
 #include <string_view>
+#include <thread>
 
 namespace pkgmgr_common {
 
@@ -34,6 +37,8 @@ class EXPORT_API SystemLocale {
   std::string locale_;
   bool is_online_;
   IEvent* listener_ = nullptr;
+  std::unique_ptr<std::thread> sub_thread_;
+  std::atomic<bool> stop_ = false;
 
   SystemLocale(bool is_online);
   ~SystemLocale();
