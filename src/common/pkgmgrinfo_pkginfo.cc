@@ -141,8 +141,10 @@ static int _pkginfo_get_filtered_foreach_pkginfo(uid_t uid,
 
   pc::socket::SocketActivator::ActivateServer();
   if (!_need_db_access()) {
+    LOGI("Read from ShmPkgReader start");
     ps::ShmPkgReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
+    LOGI("Read from ShmPkgReader end, list size(%zu)", list.size());
     if (ret != PMINFO_R_OK) {
       ret = _pkginfo_get_packages(uid,
           reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
@@ -179,8 +181,10 @@ static int _pkgmgrinfo_get_pkginfo(const char *pkgid, uid_t uid,
   std::list<pc::PkgInfoHandle> list;
   pc::socket::SocketActivator::ActivateServer();
   if (!_need_db_access()) {
+    LOGI("Read from ShmPkgReader start");
     ps::ShmPkgReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
+    LOGI("Read from ShmPkgReader end, list size(%zu)", list.size());
     if (ret != PMINFO_R_OK) {
       ret = _pkginfo_get_packages(uid,
           reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
@@ -1394,8 +1398,10 @@ API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h filter, 
 
   pc::socket::SocketActivator::ActivateServer();
   if (!_need_db_access()) {
+    LOGI("Read from ShmPkgReader start");
     ps::ShmPkgReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
+    LOGI("Read from ShmPkgReader end, list size(%zu)", list.size());
     if (ret != PMINFO_R_OK) {
       ret = _pkginfo_get_packages(uid,
           reinterpret_cast<pkgmgrinfo_filter_x*>(filter),

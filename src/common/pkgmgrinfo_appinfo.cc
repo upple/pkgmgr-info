@@ -95,8 +95,10 @@ static int _pkgmgrinfo_get_appinfo(const char *appid, uid_t uid,
 
   pc::socket::SocketActivator::ActivateServer();
   if (!_need_db_access()) {
+    LOGI("Read from ShmAppReader start");
     ps::ShmAppReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
+    LOGI("Read from ShmAppReader end, list size(%zu)", list.size());
     if (ret != PMINFO_R_OK) {
       ret = _appinfo_get_applications(uid,
           reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
@@ -336,8 +338,10 @@ static int _appinfo_get_filtered_foreach_appinfo(uid_t uid,
 
   pc::socket::SocketActivator::ActivateServer();
   if (!_need_db_access()) {
+    LOGI("Read from ShmAppReader start");
     ps::ShmAppReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
+    LOGI("Read from ShmAppReader end, list size(%zu)", list.size());
     if (ret != PMINFO_R_OK) {
       ret = _appinfo_get_applications(uid,
           reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
@@ -2194,8 +2198,10 @@ API int pkgmgrinfo_appinfo_usr_filter_count(
 
   pc::socket::SocketActivator::ActivateServer();
   if (!_need_db_access()) {
+    LOGI("Read from ShmAppReader start");
     ps::ShmAppReader reader(uid);
     ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
+    LOGI("Read from ShmAppReader end, list size(%zu)", list.size());
     if (ret != PMINFO_R_OK) {
       ret = _appinfo_get_applications(uid,
           reinterpret_cast<pkgmgrinfo_filter_x*>(filter),

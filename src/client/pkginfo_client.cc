@@ -91,6 +91,8 @@ bool PkgInfoClient::SendRequest() {
   if (req_type_ == pkgmgr_common::ReqType::CREATE_DB ||
       req_type_ == pkgmgr_common::ReqType::GET_PKG_INFO ||
       req_type_ == pkgmgr_common::ReqType::GET_APP_INFO) {
+    LOG(INFO) << "Request type not supported by server, try to direct access"
+        ", Request type: " << pkgmgr_common::ReqTypeToString(req_type_);
     is_offline_ = true;
     return RequestHandlerDirectAccess(&p);
   }
