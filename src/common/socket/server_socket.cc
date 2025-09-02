@@ -24,9 +24,8 @@
 #include <sys/un.h>
 #include <unistd.h>
 
+#include "exception.hh"
 #include "utils/logging.hh"
-
-#include "pkgmgrinfo_debug.h"
 
 namespace pkgmgr_common {
 namespace socket {
@@ -49,7 +48,7 @@ ServerSocket::ServerSocket(std::string path) : AbstractSocket(std::move(path)) {
     LOG(WARNING) << "Failed to find socket from systemd.";
     if (Create() < 0) {
       LOG(ERROR) << "Fail to create server socket. errno: " << errno;
-      return;
+      THROW(errno);
     }
 
     addr_.sun_family = AF_UNIX;
@@ -62,12 +61,12 @@ ServerSocket::ServerSocket(std::string path) : AbstractSocket(std::move(path)) {
 
     if (Bind() < 0) {
       LOG(ERROR) << "Fail to Bind server socket. errno: " <<  errno;
-      return;
+      THROW(errno);
     }
 
     if (Listen() < 0) {
       LOG(ERROR) << "Fail to Listen server socket. errno: " <<  errno;
-      return;
+      THROW(errno);
     }
   }
 

@@ -27,6 +27,7 @@
 #include <dlog.h>
 
 #include "daemonizer.hh"
+#include "exception.hh"
 #include "runner.hh"
 #include "pkgmgrinfo_debug.h"
 
@@ -122,14 +123,21 @@ static void __finish(void) {
     delete runner;
 }
 
-static void __pkgmgr_init() {
+static bool __pkgmgr_init() {
   if (getuid() == ROOT_UID) {
     pkgmgr_server::Daemonizer daemonizer;
     daemonizer.Daemonize();
   }
+  try {
+    runner = new pkgmgr_server::Runner(5);
+  } catch (const pkgmgr_common::Exception& e) {
+    _LOGE("Exception occurs. error=%s", e.what());
+    return false;
+  }
 
-  runner = new pkgmgr_server::Runner(5);
   sd_notify(0, "READY=1");
+
+  return true;
 }
 
 int main() {
@@ -137,7 +145,10 @@ int main() {
   if (!main_loop)
     return -1;
 
-  __pkgmgr_init();
+  if (!__pkgmgr_init()) {
+    _LOGE("Failed to init pkgmgr");
+    return -1;
+  }
 
   if (__init_signal_handler() < 0)
     _LOGE("Failed to init signal handler");
