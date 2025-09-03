@@ -8,6 +8,7 @@
 
 #include <cstring>
 #include <memory>
+#include <system_error>
 
 #include "pkgmgrinfo_debug.h"
 
@@ -73,7 +74,12 @@ SystemLocale::~SystemLocale() {
 
   if (sub_thread_) {
     stop_ = true;
-    sub_thread_->join();
+
+    try {
+      sub_thread_->join();
+    } catch (const std::system_error& e) {
+      LOGE("Cannot join sub thread. error(%s)", e.what());
+    }
   }
   vconf_ignore_key_changed(VCONFKEY_LANGSET, LanChangedCb);
 }
