@@ -1242,9 +1242,7 @@ API int pkgmgrinfo_appinfo_usr_foreach_datacontrol_privileges(
     return ret;
   }
 
-  int count;
   for (GList* tmp = list; tmp != nullptr; tmp = g_list_next(tmp)) {
-    count++;
     if (privilege_func((char*)tmp->data, user_data) < 0)
       break;
   }
