@@ -93,7 +93,7 @@ std::vector<cap_value_t> GetCapabilities(const char* executable_file) {
 
     if (effective_state == CAP_SET) {
       char* name = cap_to_name(cap);
-      _LOGE("Capability %s is needed", name);
+      _LOGI("Capability %s is needed", name);
       cap_free(name);
       capabilities.push_back(cap);
     }
