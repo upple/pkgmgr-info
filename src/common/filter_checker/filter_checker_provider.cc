@@ -129,8 +129,8 @@ FilterCheckerProvider::FilterCheckerProvider() {
 }
 
 FilterCheckerProvider& FilterCheckerProvider::GetInst() {
-  static FilterCheckerProvider inst;
-  return inst;
+  static FilterCheckerProvider* inst = new FilterCheckerProvider();
+  return *inst;
 }
 
 IPkgFilterChecker* FilterCheckerProvider::GetPkgFilterChecker(int id) {
