@@ -651,6 +651,7 @@ package_x* GetTestPackage(std::string pkgid) {
   package->res_version = STRDUP_IF_NOT_NULL("test_res_version");
   package->lib = STRDUP_IF_NOT_NULL("false");
   package->light_user_switch_mode = STRDUP_IF_NOT_NULL("default");
+  package->first_installed_time = STRDUP_IF_NOT_NULL("test_first_installed_time");
 
   icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
   if (!icon)
@@ -882,6 +883,7 @@ bool IsEqualPackage(package_x* packageA, package_x* packageB) {
   STR_EQ(packageA->zip_mount_file, packageB->zip_mount_file);
   STR_EQ(packageA->external_path, packageB->external_path);
   STR_EQ(packageA->light_user_switch_mode, packageB->light_user_switch_mode);
+  STR_EQ(packageA->first_installed_time, packageB->first_installed_time);
 
   INT_EQ(g_list_length(packageA->icon), g_list_length(packageB->icon));
   for (GList* a = packageA->icon, *b = packageB->icon;
@@ -1029,6 +1031,7 @@ package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
   package->res_version = STRDUP_IF_NOT_NULL(handle.GetResVersion());
   package->lib = STRDUP_IF_NOT_NULL(handle.GetLib());
   package->light_user_switch_mode = STRDUP_IF_NOT_NULL(handle.GetLightUserSwitchMode());
+  package->first_installed_time = STRDUP_IF_NOT_NULL(handle.GetFirstInstalledTime());
 
   for (auto item : handle.GetIcon()) {
     icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
