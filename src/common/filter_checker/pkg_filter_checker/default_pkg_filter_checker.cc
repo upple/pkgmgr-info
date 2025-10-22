@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool DefaultPkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandleView* info) {
+                                          const PkgInfoHandleView* info) {
   return true;
 }
 

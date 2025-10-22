@@ -17,6 +17,8 @@
 #ifndef SHM_WRITER_HH_
 #define SHM_WRITER_HH_
 
+#include <sys/types.h>
+
 #include <map>
 #include <optional>
 #include <set>
@@ -24,13 +26,11 @@
 #include <utility>
 #include <vector>
 
-#include <sys/types.h>
-
 #include "abstract_db_handler.hh"
 #include "db_type.hh"
+#include "pkgmgr_info_handle.hh"
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
-#include "pkgmgr_info_handle.hh"
 #include "shm_config.hh"
 
 namespace pkgmgr_server {
@@ -46,17 +46,18 @@ namespace ps = pkgmgr_common::shared_memory;
 template <typename T>
 class ShmWriter {
  public:
-  ShmWriter(std::string base_name) :
-          base_name_(std::move(base_name)),
-          config_handler_(base_name_ + "_config"),
-          handle_mapper_(base_name_ + "_handle"),
-          index_mapper_(base_name_ + "_indexs"),
-          key_mapper_(base_name_ + "_keys"),
-          handle_version_(0),
-          index_version_(0),
-          key_version_(0) {}
+  ShmWriter(std::string base_name)
+      : base_name_(std::move(base_name)),
+        config_handler_(base_name_ + "_config"),
+        handle_mapper_(base_name_ + "_handle"),
+        index_mapper_(base_name_ + "_indexs"),
+        key_mapper_(base_name_ + "_keys"),
+        handle_version_(0),
+        index_version_(0),
+        key_version_(0) {}
   bool Init();
-  std::optional<std::vector<ps::HandleMappingData>> CreateSharedMemory(const std::vector<T>& handles);
+  std::optional<std::vector<ps::HandleMappingData>> CreateSharedMemory(
+      const std::vector<T>& handles);
   bool Erase(const std::string& key);
   std::optional<ps::HandleMappingData> Insert(const T& handle);
   bool ClearSharedMemory();
@@ -65,13 +66,15 @@ class ShmWriter {
   std::optional<ps::ShmLockGuard> GetLock();
 
  private:
-  std::optional<std::vector<ps::HandleMappingData>> WriteHandles(const std::vector<T>& handles);
-  bool WriteIndexs(
-      const std::vector<ps::HandleMappingData>& indexs);
+  std::optional<std::vector<ps::HandleMappingData>> WriteHandles(
+      const std::vector<T>& handles);
+  bool WriteIndexs(const std::vector<ps::HandleMappingData>& indexs);
   bool RemoveIndex(size_t index, size_t key_size);
   bool RemoveKey(int index);
-  std::optional<ps::HandleMappingData> InsertHandle(const T& pkg, int index, int key_index);
-  bool InsertIndex(const ps::HandleMappingData& data, size_t index, size_t key_size);
+  std::optional<ps::HandleMappingData> InsertHandle(const T& pkg, int index,
+                                                    int key_index);
+  bool InsertIndex(const ps::HandleMappingData& data, size_t index,
+                   size_t key_size);
   bool InsertKey(const char* key, int index);
   void WriteKey(const char* key, size_t size, int index);
   void WriteHandle(const T& pkg, int index);
@@ -100,4 +103,3 @@ template class ShmWriter<pc::AppInfoHandle>;
 }  // namespace pkgmgr_server
 
 #endif  // SHM_WRITER_HH_
-

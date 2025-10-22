@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 
-#include <glib.h>
-
 #include "category_app_filter_checker.hh"
+
+#include <glib.h>
 
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
@@ -24,9 +24,10 @@
 namespace pkgmgr_common {
 
 bool CategoryAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandleView* app_info) {
+                                           const AppInfoHandleView* app_info) {
   for (const char* category : app_info->GetCategory()) {
-    if (value != nullptr && category != nullptr && strcmp(value, category) == 0) return true;
+    if (value != nullptr && category != nullptr && strcmp(value, category) == 0)
+      return true;
   }
 
   return false;

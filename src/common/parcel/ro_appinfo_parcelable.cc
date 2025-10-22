@@ -26,10 +26,10 @@ namespace parcel {
 ROAppInfoParcelable::ROAppInfoParcelable()
     : AbstractParcelable(0, ParcelableType::ROAppInfo) {}
 
-ROAppInfoParcelable::ROAppInfoParcelable(
-    int ret, std::vector<AppInfoHandle> app_list)
+ROAppInfoParcelable::ROAppInfoParcelable(int ret,
+                                         std::vector<AppInfoHandle> app_list)
     : AbstractParcelable(0, ParcelableType::ROAppInfo, ret),
-    app_list_(std::move(app_list)) {}
+      app_list_(std::move(app_list)) {}
 
 const std::vector<AppInfoHandle>& ROAppInfoParcelable::GetAppInfo() {
   return app_list_;
@@ -55,11 +55,10 @@ void ROAppInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
 
   ReadInt(parcel, &len);
 
-  for (int i = 0; i < len ; ++i) {
+  for (int i = 0; i < len; ++i) {
     uint32_t size;
     void* buf;
-    if (!ReadBuffer(parcel, &buf, &size))
-      continue;
+    if (!ReadBuffer(parcel, &buf, &size)) continue;
 
     app_list_.emplace_back(reinterpret_cast<uint8_t*>(buf), size);
   }

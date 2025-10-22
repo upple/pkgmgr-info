@@ -25,9 +25,8 @@
 #include <memory>
 #include <mutex>
 
-#include "utils/logging.hh"
-
 #include "pkgmgrinfo_private.h"
+#include "utils/logging.hh"
 
 namespace pkgmgr_server {
 
@@ -36,11 +35,9 @@ void CynaraChecker::Init() {
 }
 
 void CynaraChecker::Fini() {
-  if (cynara_sid_)
-    g_source_remove(cynara_sid_);
+  if (cynara_sid_) g_source_remove(cynara_sid_);
 
-  if (cynara_ != nullptr)
-    cynara_async_finish(cynara_);
+  if (cynara_ != nullptr) cynara_async_finish(cynara_);
 }
 
 CynaraChecker& CynaraChecker::GetInst() {
@@ -49,33 +46,32 @@ CynaraChecker& CynaraChecker::GetInst() {
 }
 
 void CynaraChecker::ReplyCb(cynara_check_id id, cynara_async_call_cause cause,
-    int resp, void* data) {
+                            int resp, void* data) {
   auto worker_thread = static_cast<WorkerThread*>(data);
   auto& inst = CynaraChecker::GetInst();
   switch (cause) {
-  case CYNARA_CALL_CAUSE_ANSWER: {
-    if (resp != CYNARA_API_ACCESS_ALLOWED)
-      break;
+    case CYNARA_CALL_CAUSE_ANSWER: {
+      if (resp != CYNARA_API_ACCESS_ALLOWED) break;
 
-    auto it = inst.cynara_id_map_.find(id);
-    if (it == inst.cynara_id_map_.end()) {
-      LOG(ERROR) << "Invalid request";
+      auto it = inst.cynara_id_map_.find(id);
+      if (it == inst.cynara_id_map_.end()) {
+        LOG(ERROR) << "Invalid request";
+        break;
+      }
+
+      LOG(DEBUG) << "Allowed request";
+      it->second->SetPrivilegeChecked(true);
+      worker_thread->PushQueue(it->second);
+      inst.cynara_id_map_.erase(it);
+
       break;
     }
-
-    LOG(DEBUG) << "Allowed request";
-    it->second->SetPrivilegeChecked(true);
-    worker_thread->PushQueue(it->second);
-    inst.cynara_id_map_.erase(it);
-
-    break;
-  }
-  case CYNARA_CALL_CAUSE_CANCEL:
-  case CYNARA_CALL_CAUSE_FINISH:
-  case CYNARA_CALL_CAUSE_SERVICE_NOT_AVAILABLE:
-  default:
-    LOG(ERROR) << "Cynara: resp: not answer";
-    break;
+    case CYNARA_CALL_CAUSE_CANCEL:
+    case CYNARA_CALL_CAUSE_FINISH:
+    case CYNARA_CALL_CAUSE_SERVICE_NOT_AVAILABLE:
+    default:
+      LOG(ERROR) << "Cynara: resp: not answer";
+      break;
   }
 }
 
@@ -87,14 +83,13 @@ gboolean CynaraChecker::ProcessCb(gint fd, GIOCondition cond, gpointer data) {
   }
 
   int ret = cynara_async_process(inst.cynara_);
-  if (ret != CYNARA_API_SUCCESS)
-    LOG(ERROR) << "process error " << ret;
+  if (ret != CYNARA_API_SUCCESS) LOG(ERROR) << "process error " << ret;
 
   return G_SOURCE_CONTINUE;
 }
 
-void CynaraChecker::StatusCb(int old_fd, int new_fd,
-    cynara_async_status status, void* data) {
+void CynaraChecker::StatusCb(int old_fd, int new_fd, cynara_async_status status,
+                             void* data) {
   auto& inst = CynaraChecker::GetInst();
   if (old_fd != -1) {
     if (inst.cynara_sid_) {
@@ -105,17 +100,16 @@ void CynaraChecker::StatusCb(int old_fd, int new_fd,
 
   if (new_fd != -1) {
     auto cond = G_IO_IN | G_IO_ERR | G_IO_HUP | G_IO_NVAL;
-    if (status == CYNARA_STATUS_FOR_RW)
-      cond |= G_IO_OUT;
+    if (status == CYNARA_STATUS_FOR_RW) cond |= G_IO_OUT;
 
-    inst.cynara_sid_ = g_unix_fd_add(new_fd, static_cast<GIOCondition>(cond),
-        ProcessCb, data);
+    inst.cynara_sid_ =
+        g_unix_fd_add(new_fd, static_cast<GIOCondition>(cond), ProcessCb, data);
   }
 }
 
 bool CynaraChecker::CheckPrivilege(WorkerThread* worker_thread,
-    const std::shared_ptr<PkgRequest>& req,
-    const std::vector<std::string>& privileges) {
+                                   const std::shared_ptr<PkgRequest>& req,
+                                   const std::vector<std::string>& privileges) {
   if (privileges.empty() || req->GetSenderUID() < REGULAR_USER) {
     LOG(DEBUG) << "Allowed request";
     return true;
@@ -133,7 +127,7 @@ bool CynaraChecker::CheckPrivilege(WorkerThread* worker_thread,
 
   char* smack_label;
   ret = cynara_creds_socket_get_client(req->GetFd(), CLIENT_METHOD_SMACK,
-      &smack_label);
+                                       &smack_label);
   if (ret != CYNARA_API_SUCCESS) {
     LOG(ERROR) << "Failed to get smack label";
     return false;
@@ -143,7 +137,7 @@ bool CynaraChecker::CheckPrivilege(WorkerThread* worker_thread,
   char* session = cynara_session_from_pid(req->GetSenderPID());
   if (session == nullptr) {
     LOG(ERROR) << "Failed to get client session for pid:"
-        << req->GetSenderPID();
+               << req->GetSenderPID();
     return false;
   }
 
@@ -151,9 +145,10 @@ bool CynaraChecker::CheckPrivilege(WorkerThread* worker_thread,
   cynara_check_id id;
   bool check = false;
   for (auto& priv : privileges) {
-    ret = cynara_async_create_request(cynara_, smack_label, session,
-        std::to_string(req->GetSenderUID()).c_str(), priv.c_str(),
-        &id, ReplyCb, worker_thread);
+    ret =
+        cynara_async_create_request(cynara_, smack_label, session,
+                                    std::to_string(req->GetSenderUID()).c_str(),
+                                    priv.c_str(), &id, ReplyCb, worker_thread);
     if (check == false) {
       cynara_id_map_[id] = req;
       check = true;

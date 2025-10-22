@@ -27,7 +27,8 @@ class IPkgFilterChecker {
  public:
   IPkgFilterChecker() = default;
   virtual ~IPkgFilterChecker() = default;
-  virtual bool CheckFilter(const char* value, const PkgInfoHandleView* info) = 0;
+  virtual bool CheckFilter(const char* value,
+                           const PkgInfoHandleView* info) = 0;
 };
 
 }  // namespace pkgmgr_common

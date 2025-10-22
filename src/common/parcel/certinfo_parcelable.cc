@@ -18,8 +18,8 @@
 
 #include <vector>
 
-#include "pkgmgrinfo_private.h"
 #include "pkgmgr-info.h"
+#include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
 namespace parcel {
@@ -30,15 +30,15 @@ CertInfoParcelable::CertInfoParcelable()
       pkgid_(""),
       auto_release_(true) {}
 
-CertInfoParcelable::CertInfoParcelable(
-    uid_t uid, pkgmgr_certinfo_x* cert_info, bool auto_release)
+CertInfoParcelable::CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x* cert_info,
+                                       bool auto_release)
     : AbstractParcelable(uid, ParcelableType::CertInfo),
       cert_info_(cert_info),
       pkgid_(""),
       auto_release_(auto_release) {}
 
-CertInfoParcelable::CertInfoParcelable(
-    int ret, pkgmgr_certinfo_x* cert_info, bool auto_release)
+CertInfoParcelable::CertInfoParcelable(int ret, pkgmgr_certinfo_x* cert_info,
+                                       bool auto_release)
     : AbstractParcelable(0, ParcelableType::CertInfo, ret),
       cert_info_(cert_info),
       pkgid_(""),
@@ -58,11 +58,9 @@ CertInfoParcelable::CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x* cert_info,
       auto_release_(auto_release) {}
 
 CertInfoParcelable::~CertInfoParcelable() {
-  if (!auto_release_)
-    return;
+  if (!auto_release_) return;
 
-  if (cert_info_ != nullptr)
-    pkgmgrinfo_pkginfo_destroy_certinfo(cert_info_);
+  if (cert_info_ != nullptr) pkgmgrinfo_pkginfo_destroy_certinfo(cert_info_);
 }
 
 const pkgmgr_certinfo_x* CertInfoParcelable::GetCertInfo() {
@@ -76,9 +74,7 @@ pkgmgr_certinfo_x* CertInfoParcelable::ExtractCertInfo() {
   return cert;
 }
 
-const std::string& CertInfoParcelable::GetPkgId() {
-  return pkgid_;
-}
+const std::string& CertInfoParcelable::GetPkgId() { return pkgid_; }
 
 void CertInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
@@ -114,8 +110,7 @@ bool CertInfoParcelable::WriteCertInfo(tizen_base::Parcel* parcel) const {
 void CertInfoParcelable::ReadCertInfo(tizen_base::Parcel* parcel) {
   bool is_null = false;
 
-  if (parcel->ReadBool(&is_null) != TIZEN_ERROR_NONE || is_null)
-    return;
+  if (parcel->ReadBool(&is_null) != TIZEN_ERROR_NONE || is_null) return;
 
   cert_info_ = reinterpret_cast<pkgmgr_certinfo_x*>(
       calloc(1, sizeof(pkgmgr_certinfo_x)));

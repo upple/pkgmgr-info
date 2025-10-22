@@ -17,9 +17,9 @@
 #ifndef CACHE_DB_HANDLER_HH_
 #define CACHE_DB_HANDLER_HH_
 
-#include <vector>
-
 #include <sys/types.h>
+
+#include <vector>
 
 #include "abstract_db_handler.hh"
 #include "pkgmgrinfo_basic.h"

@@ -20,10 +20,9 @@
 
 #include <utility>
 
-#include "utils/logging.hh"
-
-#include "pkgmgrinfo_debug.h"
 #include "pkgmgr-info.h"
+#include "pkgmgrinfo_debug.h"
+#include "utils/logging.hh"
 
 #undef LOG_TAG
 #define LOG_TAG "PKGMGR_INFO"
@@ -45,20 +44,21 @@ DbChangeObserver& DbChangeObserver::GetInst() {
   return inst;
 }
 
-gboolean DbChangeObserver::OnReceiveEvent(GIOChannel* channel, GIOCondition cond,
-    gpointer user_data) {
+gboolean DbChangeObserver::OnReceiveEvent(GIOChannel* channel,
+                                          GIOCondition cond,
+                                          gpointer user_data) {
   LOG(WARNING) << "db changed event occured";
   char buf[4096] __attribute__((aligned(__alignof__(struct inotify_event))));
   auto db_change = reinterpret_cast<DbChangeObserver*>(user_data);
   int fd = g_io_channel_unix_get_fd(channel);
 
-  while(read(fd, buf, sizeof(buf)) > 0);
+  while (read(fd, buf, sizeof(buf)) > 0)
+    ;
 
   std::unique_lock<std::shared_mutex> u(db_change->lock_);
   if (!db_change->changed_) {
     db_change->changed_ = true;
-    if (db_change->listener_)
-      db_change->listener_->OnDbChanged();
+    if (db_change->listener_) db_change->listener_->OnDbChanged();
   }
 
   return G_SOURCE_CONTINUE;
@@ -77,8 +77,7 @@ DbChangeObserver::~DbChangeObserver() {
 bool DbChangeObserver::Listen() {
   std::unique_lock<std::shared_mutex> u(lock_);
 
-  if (!disposed_)
-    return true;
+  if (!disposed_) return true;
 
   if (global_parser_db_path_.empty()) {
     if (!SetGlobalParserDbPath()) {
@@ -110,7 +109,8 @@ bool DbChangeObserver::Listen() {
     return false;
   }
 
-  tag_ = g_io_add_watch(channel_, (GIOCondition)(G_IO_IN), OnReceiveEvent, this);
+  tag_ =
+      g_io_add_watch(channel_, (GIOCondition)(G_IO_IN), OnReceiveEvent, this);
   if (tag_ == 0) {
     LOG(ERROR) << "Failed to add watch";
     Dispose();
@@ -135,13 +135,12 @@ bool DbChangeObserver::IsChanged() {
 }
 
 void DbChangeObserver::SetChanged(bool changed) {
-  std::unique_lock<std::shared_mutex>s (lock_);
+  std::unique_lock<std::shared_mutex> s(lock_);
   changed_ = changed;
 }
 
 void DbChangeObserver::Dispose() {
-  if (disposed_)
-    return;
+  if (disposed_) return;
 
   if (tag_) {
     g_source_remove(tag_);

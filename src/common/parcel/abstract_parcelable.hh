@@ -3,9 +3,8 @@
 
 #include <memory>
 #include <optional>
-#include <vector>
-
 #include <parcel.hh>
+#include <vector>
 
 #include "request_type.hh"
 
@@ -52,9 +51,10 @@ class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
   bool ReadBuffer(tizen_base::Parcel* parcel, void** buf, uint32_t* size);
   void WriteString(tizen_base::Parcel* parcel, const char* str) const;
   void WriteString(tizen_base::Parcel* parcel,
-      const std::optional<std::string>& str) const;
+                   const std::optional<std::string>& str) const;
   void WriteInt(tizen_base::Parcel* parcel, int i) const;
-  void WriteBuffer(tizen_base::Parcel* parcel, const void* buf, uint32_t size) const;
+  void WriteBuffer(tizen_base::Parcel* parcel, const void* buf,
+                   uint32_t size) const;
 
  private:
   uid_t uid_;

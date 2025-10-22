@@ -17,8 +17,8 @@
 #ifndef COMMON_ABSTRACT_SOCKET_HH_
 #define COMMON_ABSTRACT_SOCKET_HH_
 
-#include <sys/un.h>
 #include <sys/types.h>
+#include <sys/un.h>
 
 #include <string>
 

@@ -117,8 +117,8 @@ class EXPORT_API ShmLockGuard {
 
 class EXPORT_API ShmConfigHandler {
  public:
-  ShmConfigHandler(std::string shm_name) :
-      config_data_(nullptr), shm_name_(std::move(shm_name)) {}
+  ShmConfigHandler(std::string shm_name)
+      : config_data_(nullptr), shm_name_(std::move(shm_name)) {}
   ~ShmConfigHandler();
 
   ShmError Create();

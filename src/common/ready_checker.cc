@@ -32,9 +32,7 @@ ReadyChecker::ReadyChecker(const std::string& ready_path)
   Check();
 }
 
-bool ReadyChecker::IsReady() const {
-  return ready_.load();
-}
+bool ReadyChecker::IsReady() const { return ready_.load(); }
 
 bool ReadyChecker::Check() {
   if (access(ready_path_.c_str(), F_OK) == 0) {

@@ -16,47 +16,42 @@
 
 #include "pkgmgr_info_handle.hh"
 
-#include <vector>
 #include <queue>
+#include <vector>
 
 #include "pkgmgrinfo_private.h"
-
 #include "utils/logging.hh"
 
 #undef LOG_TAG
 #define LOG_TAG "PKGMGR_INFO"
 
-#define GET_CSTRING(CLASS_NAME, FUNC_NAME, ELEMENT_NAME)                       \
-    const char* CLASS_NAME::FUNC_NAME() const {                                \
-        return GetCString(index_->ELEMENT_NAME);                               \
-    }
+#define GET_CSTRING(CLASS_NAME, FUNC_NAME, ELEMENT_NAME) \
+  const char* CLASS_NAME::FUNC_NAME() const {            \
+    return GetCString(index_->ELEMENT_NAME);             \
+  }
 
-#define GET_LIST_ITERATOR(TYPE, FUNC_NAME, CLASS_NAME, ELEMENT_NAME)           \
-    Iterable<TYPE> CLASS_NAME::FUNC_NAME() const {                             \
-        int index = index_->ELEMENT_NAME;                                      \
-        if (index < 0)                                                         \
-            return Iterable<TYPE>(data_, data_size_, -1);                      \
-        return Iterable<TYPE>(data_, data_size_, index);                       \
-    }
+#define GET_LIST_ITERATOR(TYPE, FUNC_NAME, CLASS_NAME, ELEMENT_NAME) \
+  Iterable<TYPE> CLASS_NAME::FUNC_NAME() const {                     \
+    int index = index_->ELEMENT_NAME;                                \
+    if (index < 0) return Iterable<TYPE>(data_, data_size_, -1);     \
+    return Iterable<TYPE>(data_, data_size_, index);                 \
+  }
 
 namespace pkgmgr_common {
 
-template<typename T>
+template <typename T>
 Iterable<T>::Iterable(const uint8_t* data, size_t data_size, int index)
     : SerializedBase(data, data_size) {
-  if (index < 0 || static_cast<size_t>(index) >= data_size_)
-    return;
+  if (index < 0 || static_cast<size_t>(index) >= data_size_) return;
 
   int counts;
-  if (!GetInt(index, &counts))
-    return;
+  if (!GetInt(index, &counts)) return;
   index += sizeof(int32_t);
 
   std::vector<int> indexs;
   for (int i = 0; i < counts; ++i) {
     int ind;
-    if (!GetInt(index, &ind))
-      return;
+    if (!GetInt(index, &ind)) return;
 
     index += sizeof(int32_t);
     indexs.emplace_back(ind);
@@ -66,7 +61,7 @@ Iterable<T>::Iterable(const uint8_t* data, size_t data_size, int index)
 }
 
 SerializedBase::SerializedBase(const uint8_t* data, size_t data_size)
-    : data_(data), data_size_(data_size) {};
+    : data_(data), data_size_(data_size){};
 
 SerializedBase::SerializedBase(SerializedBase&& h) noexcept {
   data_ = h.data_;
@@ -86,33 +81,27 @@ SerializedBase& SerializedBase::operator=(SerializedBase&& h) noexcept {
 }
 
 const char* SerializedBase::GetCString(int index) const {
-  if (index < -1)
-    return nullptr;
+  if (index < -1) return nullptr;
 
-  if ((size_t)index >= data_size_)
-    return nullptr;
+  if ((size_t)index >= data_size_) return nullptr;
 
   return reinterpret_cast<const char*>(data_ + index);
 }
 
 const void* SerializedBase::GetPtr(int index) const {
-  if (index < -1)
-    return nullptr;
+  if (index < -1) return nullptr;
 
-  if ((size_t)index >= data_size_)
-    return nullptr;
+  if ((size_t)index >= data_size_) return nullptr;
 
   return reinterpret_cast<const void*>(data_ + index);
 }
 
 bool SerializedBase::GetInt(int index, int* result) const {
-  if (index < 0 || result == nullptr)
-    return false;
+  if (index < 0 || result == nullptr) return false;
 
   int32_t tmp = -1;
 
-  if (index + sizeof(tmp) > data_size_)
-    return false;
+  if (index + sizeof(tmp) > data_size_) return false;
 
   auto* p = reinterpret_cast<uint8_t*>(&tmp);
   memcpy(p, data_ + index, sizeof(tmp));
@@ -123,21 +112,16 @@ bool SerializedBase::GetInt(int index, int* result) const {
 }
 
 bool SerializedBase::GetBuf(int index, void* buf, uint32_t size) const {
-  if (index < 0 || index + size > data_size_)
-    return false;
+  if (index < 0 || index + size > data_size_) return false;
 
   memcpy(buf, data_ + index, size);
 
   return true;
 }
 
-const uint8_t* SerializedBase::GetData() const {
-  return data_;
-}
+const uint8_t* SerializedBase::GetData() const { return data_; }
 
-size_t SerializedBase::GetDataSize() const {
-  return data_size_;
-}
+size_t SerializedBase::GetDataSize() const { return data_size_; }
 
 GET_CSTRING(Label, Name, name)
 GET_CSTRING(Label, Text, text)
@@ -213,7 +197,8 @@ GET_CSTRING(Plugin, PluginType, plugin_type)
 GET_CSTRING(Plugin, PluginName, plugin_name)
 
 GET_CSTRING(ResAllowedPackage, AllowedPackage, allowed_package)
-GET_LIST_ITERATOR(const char*, GetRequiredPrivileges, ResAllowedPackage, required_privileges)
+GET_LIST_ITERATOR(const char*, GetRequiredPrivileges, ResAllowedPackage,
+                  required_privileges)
 
 GET_CSTRING(Medatata, Key, key)
 GET_CSTRING(Medatata, Value, value)
@@ -221,7 +206,8 @@ GET_CSTRING(Medatata, Value, value)
 PkgInfoHandleView::PkgInfoHandleView(uint8_t* data, size_t data_size)
     : Serialized<PkgInfoIndex>(data, data_size, data_size - sizeof(*index_)) {}
 
-PkgInfoHandleView& PkgInfoHandleView::operator=(PkgInfoHandleView&& h) noexcept {
+PkgInfoHandleView& PkgInfoHandleView::operator=(
+    PkgInfoHandleView&& h) noexcept {
   if (this != &h) {
     Serialized<PkgInfoIndex>::operator=(std::move(h));
   }
@@ -229,18 +215,14 @@ PkgInfoHandleView& PkgInfoHandleView::operator=(PkgInfoHandleView&& h) noexcept 
 }
 
 bool PkgInfoHandleView::operator<(const PkgInfoHandleView& h) {
-  if (!GetPackage())
-    return true;
+  if (!GetPackage()) return true;
 
-  if (!h.GetPackage())
-    return false;
+  if (!h.GetPackage()) return false;
 
   return strcmp(GetPackage(), h.GetPackage()) < 0;
 }
 
-const char* PkgInfoHandleView::GetKey() const {
-  return GetPackage();
-}
+const char* PkgInfoHandleView::GetKey() const { return GetPackage(); }
 
 const uint8_t* PkgInfoHandleView::GetData() const {
   return SerializedBase::GetData();
@@ -290,18 +272,22 @@ GET_CSTRING(PkgInfoHandleView, GetFirstInstalledTime, first_installed_time)
 GET_LIST_ITERATOR(const Icon, GetIcon, PkgInfoHandleView, icon)
 GET_LIST_ITERATOR(const Label, GetLabel, PkgInfoHandleView, label)
 GET_LIST_ITERATOR(const Author, GetAuthor, PkgInfoHandleView, author)
-GET_LIST_ITERATOR(const Description, GetDescription, PkgInfoHandleView, description)
+GET_LIST_ITERATOR(const Description, GetDescription, PkgInfoHandleView,
+                  description)
 GET_LIST_ITERATOR(const Privilege, GetPrivileges, PkgInfoHandleView, privileges)
-GET_LIST_ITERATOR(const AppdefinedPrivilege, GetAppdefinedPrivileges, PkgInfoHandleView, appdefined_privileges)
-GET_LIST_ITERATOR(const AppdefinedPrivilege, GetProvidesAppDefinedPrivileges, PkgInfoHandleView, provides_appdefined_privileges)
-GET_LIST_ITERATOR(const Dependency, GetDependencies, PkgInfoHandleView, dependencies)
+GET_LIST_ITERATOR(const AppdefinedPrivilege, GetAppdefinedPrivileges,
+                  PkgInfoHandleView, appdefined_privileges)
+GET_LIST_ITERATOR(const AppdefinedPrivilege, GetProvidesAppDefinedPrivileges,
+                  PkgInfoHandleView, provides_appdefined_privileges)
+GET_LIST_ITERATOR(const Dependency, GetDependencies, PkgInfoHandleView,
+                  dependencies)
 GET_LIST_ITERATOR(const Plugin, GetPlugin, PkgInfoHandleView, plugin)
-GET_LIST_ITERATOR(const ResAllowedPackage, GetResAllowedPackages, PkgInfoHandleView, res_allowed_packages)
+GET_LIST_ITERATOR(const ResAllowedPackage, GetResAllowedPackages,
+                  PkgInfoHandleView, res_allowed_packages)
 GET_LIST_ITERATOR(const Metadata, GetMetadata, PkgInfoHandleView, metadata)
 
 PkgInfoHandle::PkgInfoHandle(uint8_t* data, size_t data_size)
-    : PkgInfoHandleView(data, data_size),
-      ptr_(data, &free) {}
+    : PkgInfoHandleView(data, data_size), ptr_(data, &free) {}
 
 PkgInfoHandle& PkgInfoHandle::operator=(PkgInfoHandle&& h) noexcept {
   if (this != &h) {
@@ -312,28 +298,25 @@ PkgInfoHandle& PkgInfoHandle::operator=(PkgInfoHandle&& h) noexcept {
 }
 
 bool PkgInfoHandle::operator<(const PkgInfoHandle& h) {
-  if (!GetPackage())
-    return true;
+  if (!GetPackage()) return true;
 
-  if (!h.GetPackage())
-    return false;
+  if (!h.GetPackage()) return false;
 
   return strcmp(GetPackage(), h.GetPackage()) < 0;
 }
 
 std::optional<PkgInfoHandle> PkgInfoHandle::Clone() const {
   uint8_t* raw = (uint8_t*)malloc(data_size_);
-  if (!raw)
-    return std::nullopt;
+  if (!raw) return std::nullopt;
 
   memcpy(raw, data_, data_size_);
   return PkgInfoHandle(raw, data_size_);
 }
 
-std::optional<PkgInfoHandle> PkgInfoHandle::FromView(const PkgInfoHandleView& view) {
+std::optional<PkgInfoHandle> PkgInfoHandle::FromView(
+    const PkgInfoHandleView& view) {
   uint8_t* raw = (uint8_t*)malloc(view.GetDataSize());
-  if (!raw)
-    return std::nullopt;
+  if (!raw) return std::nullopt;
 
   memcpy(raw, view.GetData(), view.GetDataSize());
   return PkgInfoHandle(raw, view.GetDataSize());
@@ -342,7 +325,8 @@ std::optional<PkgInfoHandle> PkgInfoHandle::FromView(const PkgInfoHandleView& vi
 AppInfoHandleView::AppInfoHandleView(uint8_t* data, size_t data_size)
     : Serialized<AppInfoIndex>(data, data_size, data_size - sizeof(*index_)) {}
 
-AppInfoHandleView& AppInfoHandleView::operator=(AppInfoHandleView&& h) noexcept {
+AppInfoHandleView& AppInfoHandleView::operator=(
+    AppInfoHandleView&& h) noexcept {
   if (this != &h) {
     Serialized<AppInfoIndex>::operator=(std::move(h));
   }
@@ -350,11 +334,9 @@ AppInfoHandleView& AppInfoHandleView::operator=(AppInfoHandleView&& h) noexcept 
 }
 
 bool AppInfoHandleView::operator<(const AppInfoHandleView& h) {
-  if (!GetAppId())
-    return true;
+  if (!GetAppId()) return true;
 
-  if (!h.GetAppId())
-    return false;
+  if (!h.GetAppId()) return false;
 
   return strcmp(GetAppId(), h.GetAppId()) < 0;
 }
@@ -412,10 +394,10 @@ GET_CSTRING(AppInfoHandleView, GetLocale, locale)
 GET_CSTRING(AppInfoHandleView, GetLightUserSwitchMode, light_user_switch_mode)
 GET_CSTRING(AppInfoHandleView, GetIsPackageDisabled, is_package_disabled)
 
-std::optional<shared_memory::HandleMappingData> AppInfoHandleView::GetPkgMappingData() const {
+std::optional<shared_memory::HandleMappingData>
+AppInfoHandleView::GetPkgMappingData() const {
   const void* ptr = GetPtr(index_->pkg_index);
-  if (ptr == nullptr)
-    return std::nullopt;
+  if (ptr == nullptr) return std::nullopt;
 
   shared_memory::HandleMappingData result;
   memcpy(&result, ptr, sizeof(result));
@@ -428,14 +410,16 @@ GET_LIST_ITERATOR(const Icon, GetIcon, AppInfoHandleView, icon)
 GET_LIST_ITERATOR(const Image, GetImage, AppInfoHandleView, image)
 GET_LIST_ITERATOR(const char*, GetCategory, AppInfoHandleView, category)
 GET_LIST_ITERATOR(const Metadata, GetMetadata, AppInfoHandleView, metadata)
-GET_LIST_ITERATOR(const char*, GetBackgroundCategory, AppInfoHandleView, background_category)
-GET_LIST_ITERATOR(const Appcontrol, GetAppcontrol, AppInfoHandleView, appcontrol)
-GET_LIST_ITERATOR(const SplashScreen, GetSplashscreens, AppInfoHandleView, splashscreens)
-GET_LIST_ITERATOR(const ResControl, GetResControl, AppInfoHandleView, res_control)
+GET_LIST_ITERATOR(const char*, GetBackgroundCategory, AppInfoHandleView,
+                  background_category)
+GET_LIST_ITERATOR(const Appcontrol, GetAppcontrol, AppInfoHandleView,
+                  appcontrol)
+GET_LIST_ITERATOR(const SplashScreen, GetSplashscreens, AppInfoHandleView,
+                  splashscreens)
+GET_LIST_ITERATOR(const ResControl, GetResControl, AppInfoHandleView,
+                  res_control)
 
-const char* AppInfoHandleView::GetKey() const {
-  return GetAppId();
-}
+const char* AppInfoHandleView::GetKey() const { return GetAppId(); }
 
 const uint8_t* AppInfoHandleView::GetData() const {
   return SerializedBase::GetData();
@@ -446,8 +430,7 @@ uint32_t AppInfoHandleView::GetDataSize() const {
 }
 
 AppInfoHandle::AppInfoHandle(uint8_t* data, size_t data_size)
-    : AppInfoHandleView(data, data_size),
-      ptr_(data, &free) {}
+    : AppInfoHandleView(data, data_size), ptr_(data, &free) {}
 
 AppInfoHandle& AppInfoHandle::operator=(AppInfoHandle&& h) noexcept {
   if (this != &h) {
@@ -458,28 +441,25 @@ AppInfoHandle& AppInfoHandle::operator=(AppInfoHandle&& h) noexcept {
 }
 
 bool AppInfoHandle::operator<(const AppInfoHandle& h) {
-  if (!GetAppId())
-    return true;
+  if (!GetAppId()) return true;
 
-  if (!h.GetAppId())
-    return false;
+  if (!h.GetAppId()) return false;
 
   return strcmp(GetAppId(), h.GetAppId()) < 0;
 }
 
 std::optional<AppInfoHandle> AppInfoHandle::Clone() const {
   uint8_t* raw = (uint8_t*)malloc(data_size_);
-  if (!raw)
-    return std::nullopt;
+  if (!raw) return std::nullopt;
 
   memcpy(raw, data_, data_size_);
   return AppInfoHandle(raw, data_size_);
 }
 
-std::optional<AppInfoHandle> AppInfoHandle::FromView(const AppInfoHandleView& view) {
+std::optional<AppInfoHandle> AppInfoHandle::FromView(
+    const AppInfoHandleView& view) {
   uint8_t* raw = (uint8_t*)malloc(view.GetDataSize());
-  if (!raw)
-    return std::nullopt;
+  if (!raw) return std::nullopt;
 
   memcpy(raw, view.GetData(), view.GetDataSize());
   return AppInfoHandle(raw, view.GetDataSize());

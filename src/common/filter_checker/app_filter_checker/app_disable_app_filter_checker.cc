@@ -18,19 +18,18 @@
 
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
-
 #include "utils/logging.hh"
 
 namespace pkgmgr_common {
 
-bool AppDisableAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandleView* app_info) {
-  if (value == nullptr || app_info->GetIsDisabled() == nullptr)
-    return false;
+bool AppDisableAppFilterChecker::CheckFilter(
+    const char* value, const AppInfoHandleView* app_info) {
+  if (value == nullptr || app_info->GetIsDisabled() == nullptr) return false;
 
   if (strcasecmp(value, app_info->GetIsDisabled()) != 0) {
     if (strcasecmp(app_info->GetIsDisabled(), "true") == 0)
-      LOG(WARNING) << "The application [" << app_info->GetAppId() << "] is disabled";
+      LOG(WARNING) << "The application [" << app_info->GetAppId()
+                   << "] is disabled";
     return false;
   }
 

@@ -16,8 +16,9 @@ namespace psd = pkgmgr_server::database;
 namespace pkgmgr_server {
 namespace request_handler {
 
-bool RemoveAllCacheRequestHandler::HandleRequest(unsigned char* data, size_t size,
-    const std::string& locale) {
+bool RemoveAllCacheRequestHandler::HandleRequest(unsigned char* data,
+                                                 size_t size,
+                                                 const std::string& locale) {
   psd::RemoveAllCacheDBHandler db(GetUID(), GetPID());
   db.SetLocale(locale);
 

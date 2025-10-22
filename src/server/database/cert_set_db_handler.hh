@@ -17,9 +17,9 @@
 #ifndef CERT_SET_DB_HANDLER_HH_
 #define CERT_SET_DB_HANDLER_HH_
 
-#include <string>
-
 #include <sys/types.h>
+
+#include <string>
 
 #include "abstract_db_handler.hh"
 #include "pkgmgrinfo_basic.h"
@@ -32,11 +32,11 @@ namespace database {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-class EXPORT_API CertSetDBHandler : public AbstractDBHandler{
+class EXPORT_API CertSetDBHandler : public AbstractDBHandler {
  public:
   CertSetDBHandler(uid_t uid, int pid, bool is_offline = false);
   ~CertSetDBHandler();
-  void SetCertHandle (pkgmgr_certinfo_x* cert_info);
+  void SetCertHandle(pkgmgr_certinfo_x* cert_info);
   int Execute() override;
 
  private:
@@ -48,4 +48,3 @@ class EXPORT_API CertSetDBHandler : public AbstractDBHandler{
 }  // namespace pkgmgr_server
 
 #endif  // CERT_SET_DB_HANDLER_HH_
-

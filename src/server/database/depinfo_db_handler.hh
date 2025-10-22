@@ -17,9 +17,9 @@
 #ifndef DEPINFO_DB_HANDLER_HH_
 #define DEPINFO_DB_HANDLER_HH_
 
-#include <vector>
-
 #include <sys/types.h>
+
+#include <vector>
 
 #include "abstract_db_handler.hh"
 #include "pkgmgrinfo_basic.h"
@@ -32,7 +32,7 @@ namespace database {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-class EXPORT_API DepInfoGetDBHandler : public AbstractDBHandler{
+class EXPORT_API DepInfoGetDBHandler : public AbstractDBHandler {
  public:
   DepInfoGetDBHandler(uid_t uid, int pid);
   ~DepInfoGetDBHandler();

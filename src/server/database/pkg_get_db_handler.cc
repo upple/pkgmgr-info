@@ -21,7 +21,6 @@
 
 #include "cache_flag.hh"
 #include "db_handle_provider.hh"
-
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
 #include "utils/logging.hh"
@@ -59,8 +58,7 @@ int PkgGetDBHandler::GetHandle() {
     }
   }
 
-  if (pkgs.empty())
-    return PMINFO_R_ENOENT;
+  if (pkgs.empty()) return PMINFO_R_ENOENT;
 
   handle_list_ = std::move(pkgs);
 

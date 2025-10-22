@@ -21,8 +21,6 @@
 #include "mock_hook.h"
 #include "test_fixture.h"
 
-extern "C" int system_info_get_platform_int(const char* key,
-    int* value) {
-  return MOCK_HOOK_P2(SystemInfoMock, system_info_get_platform_int,
-      key, value);
+extern "C" int system_info_get_platform_int(const char* key, int* value) {
+  return MOCK_HOOK_P2(SystemInfoMock, system_info_get_platform_int, key, value);
 }

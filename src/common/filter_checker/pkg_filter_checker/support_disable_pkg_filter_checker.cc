@@ -18,10 +18,10 @@
 
 namespace pkgmgr_common {
 
-bool SupportDisablePkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandleView* info) {
+bool SupportDisablePkgFilterChecker::CheckFilter(
+    const char* value, const PkgInfoHandleView* info) {
   return (value != nullptr && info->GetSupportDisable() != nullptr &&
-      strcasecmp(value, info->GetSupportDisable()) == 0);
+          strcasecmp(value, info->GetSupportDisable()) == 0);
 }
 
 }  // namespace pkgmgr_common

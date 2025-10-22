@@ -35,6 +35,7 @@
 #include "app_filter_checker/operation_app_filter_checker.hh"
 #include "app_filter_checker/pkg_disable_app_filter_checker.hh"
 #include "app_filter_checker/pkgid_app_filter_checker.hh"
+#include "app_filter_checker/res_control_res_type_app_filter_checker.hh"
 #include "app_filter_checker/screen_reader_app_filter_checker.hh"
 #include "app_filter_checker/storage_app_filter_checker.hh"
 #include "app_filter_checker/support_disable_app_filter_checker.hh"
@@ -44,8 +45,6 @@
 #include "app_filter_checker/type_app_filter_checker.hh"
 #include "app_filter_checker/ui_gadget_app_filter_checker.hh"
 #include "app_filter_checker/uri_app_filter_checker.hh"
-#include "app_filter_checker/res_control_res_type_app_filter_checker.hh"
-
 #include "pkg_filter_checker/app_setting_pkg_filter_checker.hh"
 #include "pkg_filter_checker/author_email_pkg_filter_checker.hh"
 #include "pkg_filter_checker/author_href_pkg_filter_checker.hh"

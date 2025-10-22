@@ -16,19 +16,18 @@
 
 #include "shm_config.hh"
 
-#include <sys/types.h>
+#include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
-#include <fcntl.h>
+#include <sys/types.h>
 #include <time.h>
-#include <unistd.h>
 #include <tzplatform_config.h>
-
-#include "utils/logging.hh"
-
-#include "pkgmgrinfo_storage_status.h"
+#include <unistd.h>
 
 #include <fstream>
+
+#include "pkgmgrinfo_storage_status.h"
+#include "utils/logging.hh"
 
 #undef LOG_TAG
 #define LOG_TAG "PKGMGR_INFO"
@@ -54,18 +53,15 @@ ShmMapper::~ShmMapper() {
 }
 
 uint8_t* ShmMapper::GetPtr() const {
-  if (!mapping_ptr_)
-    return nullptr;
+  if (!mapping_ptr_) return nullptr;
 
-  if (mapping_ptr_->mem_size == 0)
-    return nullptr;
+  if (mapping_ptr_->mem_size == 0) return nullptr;
 
   return (uint8_t*)(mapping_ptr_ + 1);
 }
 
 size_t ShmMapper::GetMemSize() const {
-  if (!mapping_ptr_)
-    return 0;
+  if (!mapping_ptr_) return 0;
 
   return mapping_ptr_->mem_size;
 }
@@ -78,8 +74,7 @@ size_t ShmMapper::GetPowerOfTwoSizeWithData(size_t mem_size) {
   mem_size += sizeof(ShmData);
   size_t result = 1;
   for (size_t i = 0; i < sizeof(mem_size) * 8 - 1; ++i) {
-    if (result >= mem_size)
-      break;
+    if (result >= mem_size) break;
 
     result <<= 1;
   }
@@ -87,8 +82,8 @@ size_t ShmMapper::GetPowerOfTwoSizeWithData(size_t mem_size) {
   return result;
 }
 
-ShmWriteMapper::ShmWriteMapper(std::string shm_name) :
-    ShmMapper(std::move(shm_name)) {}
+ShmWriteMapper::ShmWriteMapper(std::string shm_name)
+    : ShmMapper(std::move(shm_name)) {}
 
 ShmWriteMapper::~ShmWriteMapper() {}
 
@@ -97,7 +92,7 @@ ShmError ShmWriteMapper::Init(size_t mem_size) {
   if (shm_unlink(shm_name_.c_str()) != 0)
     LOGD("failed to unlink(%s) %d", shm_name_.c_str(), errno);
 
-  int fd = shm_open(shm_name_.c_str(), O_CREAT|O_RDWR, 0664);
+  int fd = shm_open(shm_name_.c_str(), O_CREAT | O_RDWR, 0664);
   if (fd == -1) {
     LOGE("failed to open(%s). errno(%d)", shm_name_.c_str(), errno);
     return ShmError::SYSTEM;
@@ -110,15 +105,15 @@ ShmError ShmWriteMapper::Init(size_t mem_size) {
     close(fd);
     return ShmError::SYSTEM;
   }
-  LOGD("ftruncate success fd(%d), size(%zu), name(%s)",
-      fd, target_size, shm_name_.c_str());
+  LOGD("ftruncate success fd(%d), size(%zu), name(%s)", fd, target_size,
+       shm_name_.c_str());
 
-  uint8_t* mem_ptr =
-      (uint8_t*)mmap(NULL, target_size, PROT_READ|PROT_WRITE, MAP_SHARED, fd, 0);
-  if(mem_ptr == MAP_FAILED) {
-    LOGE("failed to mmap(%s), size(%zu). errno(%d)", shm_name_.c_str(), target_size, errno);
-    if(ftruncate(fd, 0) != 0)
-      LOGE("failed to truncate (%d:0)", fd);
+  uint8_t* mem_ptr = (uint8_t*)mmap(NULL, target_size, PROT_READ | PROT_WRITE,
+                                    MAP_SHARED, fd, 0);
+  if (mem_ptr == MAP_FAILED) {
+    LOGE("failed to mmap(%s), size(%zu). errno(%d)", shm_name_.c_str(),
+         target_size, errno);
+    if (ftruncate(fd, 0) != 0) LOGE("failed to truncate (%d:0)", fd);
 
     LOGD("shm_unlink (%s)", shm_name_.c_str());
     shm_unlink(shm_name_.c_str());
@@ -133,7 +128,8 @@ ShmError ShmWriteMapper::Init(size_t mem_size) {
   mapping_ptr_->mem_size = mem_size;
   mapping_ptr_->version = 1;
 
-  LOGD("[%s], memsize : %zu, version : %zu", shm_name_.c_str(), mapping_ptr_->mem_size, mapping_ptr_->version);
+  LOGD("[%s], memsize : %zu, version : %zu", shm_name_.c_str(),
+       mapping_ptr_->mem_size, mapping_ptr_->version);
 
   return ShmError::NONE;
 }
@@ -153,9 +149,8 @@ ShmError ShmWriteMapper::Resize(size_t mem_size) {
     return ShmError::NONE;
   }
 
-  LOGD("try resize %zu(%zu) to %zu(%zu)",
-      mapping_ptr_->mem_size, origin_size,
-      mem_size, new_size);
+  LOGD("try resize %zu(%zu) to %zu(%zu)", mapping_ptr_->mem_size, origin_size,
+       mem_size, new_size);
 
   LOGD("try to munmap (%p, %zu)", mapping_ptr_, origin_size);
   if (munmap(mapping_ptr_, origin_size) != 0) {
@@ -167,14 +162,14 @@ ShmError ShmWriteMapper::Resize(size_t mem_size) {
     LOGE("failed to truncate (%d:%zu), %s", fd_, new_size, shm_name_.c_str());
     return ShmError::SYSTEM;
   }
-  LOGD("ftruncate success fd(%d), size(%zu), name(%s)",
-      fd_, new_size, shm_name_.c_str());
+  LOGD("ftruncate success fd(%d), size(%zu), name(%s)", fd_, new_size,
+       shm_name_.c_str());
 
-  uint8_t* mem_ptr = (uint8_t*)mmap(NULL, new_size, PROT_READ|PROT_WRITE, MAP_SHARED, fd_, 0);
-  if(mem_ptr == MAP_FAILED) {
+  uint8_t* mem_ptr = (uint8_t*)mmap(NULL, new_size, PROT_READ | PROT_WRITE,
+                                    MAP_SHARED, fd_, 0);
+  if (mem_ptr == MAP_FAILED) {
     LOGE("failed to mmap(%s). errno(%d)", shm_name_.c_str(), errno);
-    if(ftruncate(fd_, 0) != 0)
-      LOGE("failed to truncate (%d:0)", fd_);
+    if (ftruncate(fd_, 0) != 0) LOGE("failed to truncate (%d:0)", fd_);
 
     LOGD("shm_unlink (%s)", shm_name_.c_str());
     shm_unlink(shm_name_.c_str());
@@ -225,8 +220,7 @@ ShmError ShmWriteMapper::Regenerate() {
   size_t new_version = 1;
   size_t new_memsize = GetMemSize();
   size_t new_capacity = GetPowerOfTwoSizeWithData(new_memsize);
-  if (mapping_ptr_)
-    new_version = mapping_ptr_->version + 1;
+  if (mapping_ptr_) new_version = mapping_ptr_->version + 1;
 
   int new_fd = shm_open(shm_name_.c_str(), O_CREAT | O_RDWR, 0664);
 
@@ -241,17 +235,16 @@ ShmError ShmWriteMapper::Regenerate() {
     close(new_fd);
     return ShmError::SYSTEM;
   }
-  LOGD("ftruncate success fd(%d), size(%zu), name(%s)",
-      new_fd, new_capacity, shm_name_.c_str());
+  LOGD("ftruncate success fd(%d), size(%zu), name(%s)", new_fd, new_capacity,
+       shm_name_.c_str());
 
-  uint8_t* new_mem_ptr = (uint8_t*)mmap(NULL, new_capacity,
-      PROT_READ | PROT_WRITE, MAP_SHARED, new_fd, 0);
+  uint8_t* new_mem_ptr = (uint8_t*)mmap(
+      NULL, new_capacity, PROT_READ | PROT_WRITE, MAP_SHARED, new_fd, 0);
   if (new_mem_ptr == MAP_FAILED) {
-    LOGE("failed to mmap(%s), size(%zu). errno(%d)",
-        shm_name_.c_str(), new_capacity, errno);
+    LOGE("failed to mmap(%s), size(%zu). errno(%d)", shm_name_.c_str(),
+         new_capacity, errno);
 
-    if (ftruncate(new_fd, 0) != 0)
-      LOGE("failed to truncate (%d:0)", new_fd);
+    if (ftruncate(new_fd, 0) != 0) LOGE("failed to truncate (%d:0)", new_fd);
 
     LOGD("shm_unlink (%s)", shm_name_.c_str());
     shm_unlink(shm_name_.c_str());
@@ -260,11 +253,10 @@ ShmError ShmWriteMapper::Regenerate() {
     close(new_fd);
     return ShmError::SYSTEM;
   }
-  LOGD("mmap success fd(%d), size(%zu), name(%s)",
-      new_fd, new_capacity, shm_name_.c_str());
+  LOGD("mmap success fd(%d), size(%zu), name(%s)", new_fd, new_capacity,
+       shm_name_.c_str());
 
-  if (fd_)
-    close(fd_);
+  if (fd_) close(fd_);
   fd_ = new_fd;
 
   if (mapping_ptr_) {
@@ -284,13 +276,13 @@ ShmError ShmWriteMapper::Regenerate() {
   return ShmError::NONE;
 }
 
-ShmReadMapper::ShmReadMapper(std::string shm_name) :
-    ShmMapper(std::move(shm_name)), last_version_(0), last_mem_size_(0) {}
+ShmReadMapper::ShmReadMapper(std::string shm_name)
+    : ShmMapper(std::move(shm_name)), last_version_(0), last_mem_size_(0) {}
 
 ShmReadMapper::~ShmReadMapper() {}
 
 ShmError ShmReadMapper::Init() {
-  if(fd_ > 0) return ShmError::NONE;
+  if (fd_ > 0) return ShmError::NONE;
 
   fd_ = shm_open(shm_name_.c_str(), O_RDONLY, 0664);
   if (fd_ == -1) {
@@ -329,9 +321,11 @@ ShmError ShmReadMapper::MappingShm(size_t mem_size, size_t version) {
   }
 
   size_t target_size = GetPowerOfTwoSizeWithData(mem_size);
-  uint8_t* shm = (uint8_t*)mmap(NULL, target_size, PROT_READ, MAP_SHARED, fd_, 0);
+  uint8_t* shm =
+      (uint8_t*)mmap(NULL, target_size, PROT_READ, MAP_SHARED, fd_, 0);
   if (shm == MAP_FAILED) {
-    LOGE("failed to mmap(%s). fd(%d), errno(%d)", shm_name_.c_str(), fd_, errno);
+    LOGE("failed to mmap(%s). fd(%d), errno(%d)", shm_name_.c_str(), fd_,
+         errno);
     mapping_ptr_ = nullptr;
     return ShmError::SYSTEM;
   }
@@ -350,29 +344,25 @@ ShmError ShmReadMapper::LoadAll() {
     s.unlock();
     std::unique_lock<std::shared_mutex> u(lock_);
 
-    if (fd_ != -1)
-      return ShmError::NONE;
+    if (fd_ != -1) return ShmError::NONE;
 
     return Init();
   }
 
   if (mapping_ptr_) {
-    if (last_version_ == mapping_ptr_->version)
-      return ShmError::NONE;
+    if (last_version_ == mapping_ptr_->version) return ShmError::NONE;
 
-    LOGD("last_version_ : %zu, new_version : %zu",
-        last_version_, mapping_ptr_->version);
+    LOGD("last_version_ : %zu, new_version : %zu", last_version_,
+         mapping_ptr_->version);
     s.unlock();
     std::unique_lock<std::shared_mutex> u(lock_);
-    if (last_version_ == mapping_ptr_->version)
-      return ShmError::NONE;
+    if (last_version_ == mapping_ptr_->version) return ShmError::NONE;
 
     return MappingShm(mapping_ptr_->mem_size, mapping_ptr_->version);
   } else {
     s.unlock();
     std::unique_lock<std::shared_mutex> u(lock_);
-    if (mapping_ptr_)
-      return ShmError::NONE;
+    if (mapping_ptr_) return ShmError::NONE;
 
     return Init();
   }
@@ -410,8 +400,7 @@ uint8_t* ShmReadMapper::CopyPartial(size_t offset, size_t size) {
 
 ShmError ShmReadMapper::Unload() {
   std::unique_lock<std::shared_mutex> u(lock_);
-  if (!mapping_ptr_ && fd_ == -1)
-    return ShmError::NONE;
+  if (!mapping_ptr_ && fd_ == -1) return ShmError::NONE;
 
   ShmError result = ShmError::NONE;
   if (mapping_ptr_) {
@@ -437,8 +426,7 @@ ShmError ShmReadMapper::Unload() {
 ShmLockGuard::ShmLockGuard(pthread_rwlock_t* lock) : lock_(lock) {}
 
 ShmLockGuard::~ShmLockGuard() {
-  if (!lock_)
-    return;
+  if (!lock_) return;
 
   Unlock();
 }
@@ -457,8 +445,7 @@ ShmLockGuard& ShmLockGuard::operator=(ShmLockGuard&& guard) noexcept {
 }
 
 void ShmLockGuard::Unlock() {
-  if (!lock_)
-    return;
+  if (!lock_) return;
 
   int ret = pthread_rwlock_unlock(lock_);
   if (ret != 0) {
@@ -485,8 +472,8 @@ ShmError ShmConfigHandler::Create() {
   if (shm_unlink(shm_name_.c_str()) != 0)
     LOGD("failed to unlink(%s) %d", shm_name_.c_str(), errno);
 
-  int fd = shm_open(shm_name_.c_str(), O_CREAT|O_RDWR, 0664);
-  if(fd == -1) {
+  int fd = shm_open(shm_name_.c_str(), O_CREAT | O_RDWR, 0664);
+  if (fd == -1) {
     LOGE("failed to open(%s). errno(%d)", shm_name_.c_str(), errno);
     return ShmError::SYSTEM;
   }
@@ -498,19 +485,19 @@ ShmError ShmConfigHandler::Create() {
   }
 
   size_t len = sizeof(ConfigData);
-  if(ftruncate(fd, len) != 0) {
+  if (ftruncate(fd, len) != 0) {
     LOGE("failed to truncate (%d:%zu), close fd(%d)", fd, len, fd);
     close(fd);
     return ShmError::SYSTEM;
   }
-  LOGD("ftruncate success fd(%d), size(%zu), name(%s)",
-      fd, len, shm_name_.c_str());
+  LOGD("ftruncate success fd(%d), size(%zu), name(%s)", fd, len,
+       shm_name_.c_str());
 
-  config_data_ = (ConfigData*)mmap(NULL, len, PROT_READ|PROT_WRITE, MAP_SHARED, fd, 0);
-  if(config_data_ == MAP_FAILED) {
+  config_data_ =
+      (ConfigData*)mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+  if (config_data_ == MAP_FAILED) {
     LOGE("failed to mmap(%s). errno(%d)", shm_name_.c_str(), errno);
-    if(ftruncate(fd, 0) != 0)
-      LOGE("failed to truncate (%d:0)", fd);
+    if (ftruncate(fd, 0) != 0) LOGE("failed to truncate (%d:0)", fd);
 
     LOGD("shm_unlink (%s)", shm_name_.c_str());
     shm_unlink(shm_name_.c_str());
@@ -551,13 +538,11 @@ ShmError ShmConfigHandler::Create() {
 ShmError ShmConfigHandler::Load() {
   {
     std::shared_lock<std::shared_mutex> s(lock_);
-    if (config_data_ != nullptr)
-      return ShmError::NONE;
+    if (config_data_ != nullptr) return ShmError::NONE;
   }
 
   std::unique_lock<std::shared_mutex> u(lock_);
-  if (config_data_ != nullptr)
-    return ShmError::NONE;
+  if (config_data_ != nullptr) return ShmError::NONE;
 
   int fd = shm_open(shm_name_.c_str(), O_RDWR, 0664);
   if (fd == -1) {
@@ -580,9 +565,11 @@ ShmError ShmConfigHandler::Load() {
 
   LOGD("shm_open success fd(%d)", fd);
 
-  ConfigData* map_ptr = (ConfigData*)mmap(NULL, sizeof(ConfigData), PROT_READ|PROT_WRITE, MAP_SHARED, fd, 0);
+  ConfigData* map_ptr = (ConfigData*)mmap(
+      NULL, sizeof(ConfigData), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
   if (map_ptr == MAP_FAILED) {
-    LOGE("failed to mmap(%s). errno(%d), close fd(%d)", shm_name_.c_str(), errno, fd);
+    LOGE("failed to mmap(%s). errno(%d), close fd(%d)", shm_name_.c_str(),
+         errno, fd);
     close(fd);
     return ShmError::SYSTEM;
   }
@@ -598,8 +585,7 @@ ShmError ShmConfigHandler::Load() {
 ShmError ShmConfigHandler::Clear() {
   std::unique_lock<std::shared_mutex> u(lock_);
 
-  if (!config_data_)
-    return ShmError::NONE;
+  if (!config_data_) return ShmError::NONE;
 
   LOGD("try to munmap (%p, %zu)", config_data_, sizeof(ConfigData));
   if (munmap(config_data_, sizeof(ConfigData)) != 0) {
@@ -620,8 +606,7 @@ ShmError ShmConfigHandler::Clear() {
 
 ShmError ShmConfigHandler::Unload() {
   std::unique_lock<std::shared_mutex> u(lock_);
-  if (!config_data_)
-    return ShmError::NONE;
+  if (!config_data_) return ShmError::NONE;
 
   LOGD("try to munmap (%p, %zu)", config_data_, sizeof(ConfigData));
   if (munmap(config_data_, sizeof(ConfigData)) != 0)
@@ -648,8 +633,8 @@ std::optional<ShmLockGuard> ShmConfigHandler::GetWriteLock() {
     LOGE("Failed to get write lock, %d (%p)", ret, &config_data_->lock);
     return std::nullopt;
   }
-  LOGD("sucess to get write lock of (%s), (%p)",
-      shm_name_.c_str(), &config_data_->lock);
+  LOGD("sucess to get write lock of (%s), (%p)", shm_name_.c_str(),
+       &config_data_->lock);
 
   return ShmLockGuard(&config_data_->lock);
 }
@@ -672,8 +657,7 @@ std::optional<ShmLockGuard> ShmConfigHandler::GetReadLock() {
 
 ShmStatus ShmConfigHandler::GetShmStatus() {
   std::shared_lock<std::shared_mutex> s(lock_);
-  if (config_data_ == nullptr)
-    return ShmStatus::INVALID;
+  if (config_data_ == nullptr) return ShmStatus::INVALID;
 
   return config_data_->shm_status;
 }
@@ -681,14 +665,12 @@ ShmStatus ShmConfigHandler::GetShmStatus() {
 ShmError ShmConfigHandler::SetShmStatus(ShmStatus shm_status) {
   std::unique_lock<std::shared_mutex> u(lock_);
 
-  if (!config_data_)
-    return ShmError::SYSTEM;
+  if (!config_data_) return ShmError::SYSTEM;
 
   config_data_->shm_status = shm_status;
 
   return ShmError::NONE;
 }
-
 
 }  // namespace shared_memory
 }  // namespace pkgmgr_common

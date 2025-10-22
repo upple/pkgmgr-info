@@ -16,10 +16,9 @@
 
 #include <gtest/gtest.h>
 
-#include <parcel.hh>
-
 #include <cstdio>
 #include <iostream>
+#include <parcel.hh>
 #include <tuple>
 
 #include "common/parcel/abstract_parcelable.hh"
@@ -32,16 +31,14 @@
 #include "common/parcel/pkginfo_parcelable.hh"
 #include "common/parcel/query_parcelable.hh"
 #include "common/parcel/result_parcelable.hh"
-
-#include "pkgmgrinfo_basic.h"
-
 #include "parcel_utils.hh"
+#include "pkgmgrinfo_basic.h"
 
 namespace pp = pkgmgr_common::parcel;
 
 class AbstractParcelableTest : public pp::AbstractParcelable {
  public:
-  AbstractParcelableTest(char *a, char *b, char *c)
+  AbstractParcelableTest(char* a, char* b, char* c)
       : AbstractParcelable(), a_(nullptr), b_(nullptr), c_(nullptr) {
     if (a) a_ = strdup(a);
     if (b) b_ = strdup(b);
@@ -57,28 +54,28 @@ class AbstractParcelableTest : public pp::AbstractParcelable {
     if (c_) free(c_);
   }
 
-  const char *GetA() const { return a_; }
+  const char* GetA() const { return a_; }
 
-  const char *GetB() const { return b_; }
+  const char* GetB() const { return b_; }
 
-  const char *GetC() const { return c_; }
+  const char* GetC() const { return c_; }
 
-  virtual void WriteToParcel(tizen_base::Parcel *parcel) const {
+  virtual void WriteToParcel(tizen_base::Parcel* parcel) const {
     WriteString(parcel, a_);
     WriteString(parcel, b_);
     WriteString(parcel, c_);
   }
 
-  virtual void ReadFromParcel(tizen_base::Parcel *parcel) {
+  virtual void ReadFromParcel(tizen_base::Parcel* parcel) {
     ReadString(parcel, &a_);
     ReadString(parcel, &b_);
     ReadString(parcel, &c_);
   }
 
  private:
-  char *a_;
-  char *b_;
-  char *c_;
+  char* a_;
+  char* b_;
+  char* c_;
 };
 
 class ParcelTest : public ::testing::Test {
@@ -90,9 +87,9 @@ class ParcelTest : public ::testing::Test {
 
 TEST_F(ParcelTest, AbstractParcelableTest) {
   tizen_base::Parcel parcel;
-  char *a = nullptr;
-  char *b = const_cast<char *>("");
-  char *c = const_cast<char *>("test_str");
+  char* a = nullptr;
+  char* b = const_cast<char*>("");
+  char* c = const_cast<char*>("test_str");
   AbstractParcelableTest parcelableA(a, b, c);
   AbstractParcelableTest parcelableB;
   parcel.WriteParcelable(parcelableA);
@@ -107,35 +104,39 @@ TEST_F(ParcelTest, AppInfoParcelable) {
   tizen_base::Parcel parcel;
   std::vector<std::shared_ptr<application_x>> origin_applications;
 
-  origin_applications.emplace_back(GetTestApplication("test_appid1"), pkgmgrinfo_basic_free_application);
-  origin_applications.emplace_back(GetTestApplication("test_appid2"), pkgmgrinfo_basic_free_application);
+  origin_applications.emplace_back(GetTestApplication("test_appid1"),
+                                   pkgmgrinfo_basic_free_application);
+  origin_applications.emplace_back(GetTestApplication("test_appid2"),
+                                   pkgmgrinfo_basic_free_application);
   pp::AppInfoParcelable origin_parcelable(0, std::move(origin_applications));
   pp::AppInfoParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
 
   EXPECT_TRUE(IsEqualApplicationsStructure(origin_parcelable.GetAppInfo(),
-                                  new_parcelable.GetAppInfo()));
+                                           new_parcelable.GetAppInfo()));
 }
 
 TEST_F(ParcelTest, PkgInfoParcelable) {
   tizen_base::Parcel parcel;
   std::vector<std::shared_ptr<package_x>> origin_packages;
 
-  origin_packages.emplace_back(GetTestPackage("test_pkgid1"), pkgmgrinfo_basic_free_package);
-  origin_packages.emplace_back(GetTestPackage("test_pkgid2"), pkgmgrinfo_basic_free_package);
+  origin_packages.emplace_back(GetTestPackage("test_pkgid1"),
+                               pkgmgrinfo_basic_free_package);
+  origin_packages.emplace_back(GetTestPackage("test_pkgid2"),
+                               pkgmgrinfo_basic_free_package);
   pp::PkgInfoParcelable origin_parcelable(0, std::move(origin_packages));
   pp::PkgInfoParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);
   parcel.ReadParcelable(&new_parcelable);
 
   EXPECT_TRUE(IsEqualPackagesStructure(origin_parcelable.GetPkgInfo(),
-                              new_parcelable.GetPkgInfo()));
+                                       new_parcelable.GetPkgInfo()));
 }
 
 TEST_F(ParcelTest, FilterParcelable) {
   tizen_base::Parcel parcel;
-  pkgmgrinfo_filter_x *filter = GetTestFilter();
+  pkgmgrinfo_filter_x* filter = GetTestFilter();
   int flag = 0b101010;
 
   pp::FilterParcelable origin_parcelable(0, filter, flag);
@@ -150,7 +151,7 @@ TEST_F(ParcelTest, FilterParcelable) {
 
 TEST_F(ParcelTest, CertInfoParcelable) {
   tizen_base::Parcel parcel;
-  pkgmgr_certinfo_x *certinfo = GetTestCertInfo();
+  pkgmgr_certinfo_x* certinfo = GetTestCertInfo();
   std::string test_str = "test_str";
 
   pp::CertInfoParcelable origin_parcelable(0, certinfo, test_str);
@@ -159,17 +160,14 @@ TEST_F(ParcelTest, CertInfoParcelable) {
   parcel.ReadParcelable(&new_parcelable);
 
   EXPECT_TRUE(IsEqualCertInfoStructure(origin_parcelable.GetCertInfo(),
-                              new_parcelable.GetCertInfo()));
+                                       new_parcelable.GetCertInfo()));
   EXPECT_EQ(origin_parcelable.GetPkgId(), new_parcelable.GetPkgId());
 }
 
 TEST_F(ParcelTest, ResultParcelable) {
   tizen_base::Parcel parcel;
   std::vector<std::vector<const char*>> raw_result{
-    {"a1", "a2"},
-    {"b1", "b2"},
-    {"c1", nullptr}
-  };
+      {"a1", "a2"}, {"b1", "b2"}, {"c1", nullptr}};
   EXPECT_NE(raw_result.size(), 0);
 
   std::vector<pp::StrArgs> vt(raw_result.size());
@@ -196,13 +194,10 @@ TEST_F(ParcelTest, ResultParcelable) {
 TEST_F(ParcelTest, QueryParcelable) {
   tizen_base::Parcel parcel;
   std::vector<std::pair<int, std::vector<const char*>>> query_args = {
-    { 0, { "arg1", "arg2" } },
-    { 1, { "arg1" } },
-    { 2, { nullptr, "arg2" } }
-  };
+      {0, {"arg1", "arg2"}}, {1, {"arg1"}}, {2, {nullptr, "arg2"}}};
 
-  pp::QueryParcelable origin_parcelable(0, query_args,
-      pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
+  pp::QueryParcelable origin_parcelable(
+      0, query_args, pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
       pkgmgr_common::DBOperationType::OPERATION_TYPE_READ);
   pp::QueryParcelable new_parcelable;
   parcel.WriteParcelable(origin_parcelable);
@@ -229,7 +224,7 @@ TEST_F(ParcelTest, CommandParcelable) {
 
 TEST_F(ParcelTest, DepInfoParcelable) {
   tizen_base::Parcel parcel;
-  std::vector<dependency_x *> dependencies;
+  std::vector<dependency_x*> dependencies;
   dependencies.emplace_back(GetTestDepInfo("pkg1"));
   dependencies.emplace_back(GetTestDepInfo("pkg2"));
   dependencies.emplace_back(GetTestDepInfo("pkg3"));
@@ -240,7 +235,7 @@ TEST_F(ParcelTest, DepInfoParcelable) {
   parcel.ReadParcelable(&new_parcelable);
 
   EXPECT_TRUE(IsEqualDepInfo(origin_parcelable.GetDependencyInfo(),
-      new_parcelable.GetDependencyInfo()));
+                             new_parcelable.GetDependencyInfo()));
 }
 
 TEST_F(ParcelTest, ParcelableFactory) {
@@ -256,57 +251,57 @@ TEST_F(ParcelTest, ParcelableFactory) {
   pp::DepInfoParcelable depinfo_parcelable;
 
   parcel.WriteParcelable(appinfo_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
-      parcel.GetDataSize(), true);
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(
+      parcel.GetData(), parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::AppInfo);
   parcel.Clear();
 
   parcel.WriteParcelable(certinfo_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
-      parcel.GetDataSize(), true);
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(
+      parcel.GetData(), parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::CertInfo);
   parcel.Clear();
 
   parcel.WriteParcelable(filter_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
-      parcel.GetDataSize(), true);
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(
+      parcel.GetData(), parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::Filter);
   parcel.Clear();
 
   parcel.WriteParcelable(pkginfo_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
-      parcel.GetDataSize(), true);
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(
+      parcel.GetData(), parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::PkgInfo);
   parcel.Clear();
 
   parcel.WriteParcelable(query_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
-      parcel.GetDataSize(), true);
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(
+      parcel.GetData(), parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::Query);
   parcel.Clear();
 
   parcel.WriteParcelable(result_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
-      parcel.GetDataSize(), true);
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(
+      parcel.GetData(), parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::Result);
   parcel.Clear();
 
   parcel.WriteParcelable(command_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
-      parcel.GetDataSize(), true);
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(
+      parcel.GetData(), parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::Command);
   parcel.Clear();
 
   parcel.WriteParcelable(depinfo_parcelable);
-  ptr = pp::ParcelableFactory::GetInst().CreateParcel(parcel.GetData(),
-      parcel.GetDataSize(), true);
+  ptr = pp::ParcelableFactory::GetInst().CreateParcel(
+      parcel.GetData(), parcel.GetDataSize(), true);
   EXPECT_NE(ptr, nullptr);
   EXPECT_EQ(ptr->GetType(), pp::ParcelableType::DepInfo);
   parcel.Clear();

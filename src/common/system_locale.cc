@@ -28,8 +28,7 @@ SystemLocale& SystemLocale::GetInst(bool is_online) {
 
 std::string SystemLocale::GetLocale() {
   char* lang = vconf_get_str(VCONFKEY_LANGSET);
-  if (!lang)
-    return DEFAULT_LOCALE;
+  if (!lang) return DEFAULT_LOCALE;
 
   std::unique_ptr<char, decltype(&free)> auto_ptr(lang, free);
 
@@ -40,28 +39,24 @@ SystemLocale::SystemLocale(bool is_online) : is_online_(is_online) {
   std::string locale = SystemLocale::GetLocale();
   SetLocale(locale);
 
-  if (!is_online_)
-    return;
+  if (!is_online_) return;
 
   sub_thread_ = std::make_unique<std::thread>([this, locale]() -> void {
     std::string origin_locale = locale;
     int try_count = 0;
-    while (vconf_notify_key_changed(VCONFKEY_LANGSET,
-        LanChangedCb, this) != 0) {
-      if (this->stop_)
-        return;
+    while (vconf_notify_key_changed(VCONFKEY_LANGSET, LanChangedCb, this) !=
+           0) {
+      if (this->stop_) return;
 
-      LOGW("vconf_notify_key_changed(%s) fail, try_count(%d)",
-          VCONFKEY_LANGSET, ++try_count);
+      LOGW("vconf_notify_key_changed(%s) fail, try_count(%d)", VCONFKEY_LANGSET,
+           ++try_count);
       usleep(1000 * 500);
 
       std::string new_locale = SystemLocale::GetLocale();
-      if (origin_locale == new_locale)
-        continue;
+      if (origin_locale == new_locale) continue;
 
       origin_locale = std::move(new_locale);
-      if (listener_)
-        listener_->OnChanged(origin_locale);
+      if (listener_) listener_->OnChanged(origin_locale);
     }
 
     LOGI("vconf_notify_key_changed(%s) success", VCONFKEY_LANGSET);
@@ -69,8 +64,7 @@ SystemLocale::SystemLocale(bool is_online) : is_online_(is_online) {
 }
 
 SystemLocale::~SystemLocale() {
-  if (!is_online_)
-    return;
+  if (!is_online_) return;
 
   if (sub_thread_) {
     stop_ = true;
@@ -84,30 +78,22 @@ SystemLocale::~SystemLocale() {
   vconf_ignore_key_changed(VCONFKEY_LANGSET, LanChangedCb);
 }
 
-void SystemLocale::RegisterEvent(IEvent* listener) {
-  listener_ = listener;
-}
+void SystemLocale::RegisterEvent(IEvent* listener) { listener_ = listener; }
 
-void SystemLocale::UnRegisterEvent() {
-  listener_ = nullptr;
-}
+void SystemLocale::UnRegisterEvent() { listener_ = nullptr; }
 
-const std::string& SystemLocale::Get() const {
-  return locale_;
-}
+const std::string& SystemLocale::Get() const { return locale_; }
 
 void SystemLocale::SetLocale(std::string locale) {
   locale_ = std::move(locale);
 
-  if (listener_)
-    listener_->OnChanged(locale_);
+  if (listener_) listener_->OnChanged(locale_);
 }
 
 void SystemLocale::LanChangedCb(keynode_t* node, void* user_data) {
   char* val = vconf_keynode_get_str(node);
 
-  if (val == nullptr)
-    return;
+  if (val == nullptr) return;
 
   SystemLocale* sl = reinterpret_cast<SystemLocale*>(user_data);
   sl->SetLocale(NormalizeLocale(val));

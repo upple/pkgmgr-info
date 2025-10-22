@@ -5,11 +5,10 @@
 #ifndef SERVER_QUERY_REQUEST_HANDLER_HH_
 #define SERVER_QUERY_REQUEST_HANDLER_HH_
 
+#include <string>
+
 #include "abstract_request_handler.hh"
 #include "result_parcelable.hh"
-
-
-#include <string>
 
 namespace pkgmgr_server {
 namespace request_handler {
@@ -21,8 +20,7 @@ namespace request_handler {
 class EXPORT_API QueryRequestHandler : public AbstractRequestHandler {
  public:
   bool HandleRequest(unsigned char* data, size_t size,
-      const std::string& locale) override;
-
+                     const std::string& locale) override;
 };
 
 }  // namespace request_handler

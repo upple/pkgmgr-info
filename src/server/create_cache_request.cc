@@ -21,25 +21,15 @@
 
 namespace pkgmgr_server {
 
-const unsigned char* CreateCacheRequest::GetData() {
-  return nullptr;
-}
+const unsigned char* CreateCacheRequest::GetData() { return nullptr; }
 
-size_t CreateCacheRequest::GetSize() {
-  return 0;
-}
+size_t CreateCacheRequest::GetSize() { return 0; }
 
-pid_t CreateCacheRequest::GetSenderPID() {
-  return getpid();
-}
+pid_t CreateCacheRequest::GetSenderPID() { return getpid(); }
 
-pid_t CreateCacheRequest::GetSenderTID() {
-  return gettid();
-}
+pid_t CreateCacheRequest::GetSenderTID() { return gettid(); }
 
-uid_t CreateCacheRequest::GetSenderUID() {
-  return uid_;
-}
+uid_t CreateCacheRequest::GetSenderUID() { return uid_; }
 
 pkgmgr_common::ReqType CreateCacheRequest::GetRequestType() {
   return pkgmgr_common::ReqType::CREATE_CACHE;
@@ -48,14 +38,11 @@ pkgmgr_common::ReqType CreateCacheRequest::GetRequestType() {
 bool CreateCacheRequest::SendData(const tizen_base::Parcel& parcel) {
   bool ret;
   const_cast<tizen_base::Parcel&>(parcel).ReadBool(&ret);
-  if (listener_ != nullptr)
-    listener_->OnCreateCacheDone(ret);
+  if (listener_ != nullptr) listener_->OnCreateCacheDone(ret);
 
   return true;
 }
 
-bool CreateCacheRequest::GetPrivilegeChecked() {
-  return true;
-}
+bool CreateCacheRequest::GetPrivilegeChecked() { return true; }
 
 }  // namespace pkgmgr_server

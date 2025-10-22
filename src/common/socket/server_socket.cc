@@ -18,10 +18,10 @@
 
 #include <fcntl.h>
 #include <string.h>
-#include <systemd/sd-daemon.h>
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <sys/un.h>
+#include <systemd/sd-daemon.h>
 #include <unistd.h>
 
 #include "exception.hh"
@@ -53,19 +53,20 @@ ServerSocket::ServerSocket(std::string path) : AbstractSocket(std::move(path)) {
 
     addr_.sun_family = AF_UNIX;
     addr_.sun_path[0] = '\0';
-    snprintf(addr_.sun_path + 1, sizeof(addr_.sun_path) - 1, "%s", path_.c_str());
+    snprintf(addr_.sun_path + 1, sizeof(addr_.sun_path) - 1, "%s",
+             path_.c_str());
     if (access(path_.c_str(), F_OK) == 0) {
       LOG(WARNING) << "socket is already in use : " << path_;
       unlink(path_.c_str());
     }
 
     if (Bind() < 0) {
-      LOG(ERROR) << "Fail to Bind server socket. errno: " <<  errno;
+      LOG(ERROR) << "Fail to Bind server socket. errno: " << errno;
       THROW(errno);
     }
 
     if (Listen() < 0) {
-      LOG(ERROR) << "Fail to Listen server socket. errno: " <<  errno;
+      LOG(ERROR) << "Fail to Listen server socket. errno: " << errno;
       THROW(errno);
     }
   }
@@ -82,9 +83,7 @@ int ServerSocket::Bind() {
 
 int ServerSocket::Listen() { return listen(fd_, 128); }
 
-int ServerSocket::Accept() {
-  return accept(fd_, nullptr, nullptr);
-}
+int ServerSocket::Accept() { return accept(fd_, nullptr, nullptr); }
 
 }  // namespace socket
 }  // namespace pkgmgr_common

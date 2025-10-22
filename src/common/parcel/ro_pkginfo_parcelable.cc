@@ -19,7 +19,6 @@
 #include <vector>
 
 #include "pkgmgr_info_handle_writer.hh"
-
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
@@ -28,10 +27,10 @@ namespace parcel {
 ROPkgInfoParcelable::ROPkgInfoParcelable()
     : AbstractParcelable(0, ParcelableType::ROPkgInfo) {}
 
-ROPkgInfoParcelable::ROPkgInfoParcelable(
-    int ret, std::vector<PkgInfoHandle> pkg_list)
+ROPkgInfoParcelable::ROPkgInfoParcelable(int ret,
+                                         std::vector<PkgInfoHandle> pkg_list)
     : AbstractParcelable(0, ParcelableType::ROPkgInfo, ret),
-    pkg_list_(std::move(pkg_list)) {}
+      pkg_list_(std::move(pkg_list)) {}
 
 const std::vector<PkgInfoHandle>& ROPkgInfoParcelable::GetPkgInfo() {
   return pkg_list_;
@@ -57,11 +56,10 @@ void ROPkgInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
 
   ReadInt(parcel, &len);
 
-  for (int i = 0; i < len ; ++i) {
+  for (int i = 0; i < len; ++i) {
     uint32_t size;
     void* buf;
-    if (!ReadBuffer(parcel, &buf, &size))
-      continue;
+    if (!ReadBuffer(parcel, &buf, &size)) continue;
 
     pkg_list_.emplace_back(reinterpret_cast<uint8_t*>(buf), size);
   }

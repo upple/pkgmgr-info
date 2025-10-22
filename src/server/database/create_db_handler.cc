@@ -19,10 +19,9 @@
 #include <vector>
 
 #include "db_handle_provider.hh"
-#include "utils/logging.hh"
-
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
+#include "utils/logging.hh"
 
 #ifndef OWNER_ROOT
 #define OWNER_ROOT 0
@@ -63,22 +62,19 @@ int CreateDBHandler::CreateParserDB() {
   SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB);
   ClearDBHandle();
 
-  if (!Connect())
-    return PMINFO_R_ERROR;
+  if (!Connect()) return PMINFO_R_ERROR;
 
   const auto& [db, uid] = GetConnection().front();
   return internal::InitializeDb(db, uid);
 }
 
 int CreateDBHandler::CreateCertDB() {
-  if (GetUID() != GLOBAL_USER && GetUID() != OWNER_ROOT)
-    return PMINFO_R_OK;
+  if (GetUID() != GLOBAL_USER && GetUID() != OWNER_ROOT) return PMINFO_R_OK;
 
   SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_CERTDB);
   ClearDBHandle();
 
-  if (!Connect())
-    return PMINFO_R_ERROR;
+  if (!Connect()) return PMINFO_R_ERROR;
 
   const auto& [db, uid] = GetConnection().front();
   return internal::InitializeDb(db, uid);

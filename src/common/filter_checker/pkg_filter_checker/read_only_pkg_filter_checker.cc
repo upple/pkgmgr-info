@@ -19,9 +19,9 @@
 namespace pkgmgr_common {
 
 bool ReadOnlyPkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandleView* info) {
+                                           const PkgInfoHandleView* info) {
   return (value != nullptr && info->GetReadonly() != nullptr &&
-      strcasecmp(value, info->GetReadonly()) == 0);
+          strcasecmp(value, info->GetReadonly()) == 0);
 }
 
 }  // namespace pkgmgr_common

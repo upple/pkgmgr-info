@@ -17,6 +17,7 @@
 #ifndef SHM_MANAGER_HH_
 #define SHM_MANAGER_HH_
 
+#include <database.hpp>
 #include <memory>
 #include <shared_mutex>
 #include <string>
@@ -24,12 +25,9 @@
 #include <unordered_set>
 #include <vector>
 
-#include <database.hpp>
-
 #include "pkg_write_type.hh"
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
-
 #include "shm_writer.hh"
 
 namespace pkgmgr_server {
@@ -47,23 +45,24 @@ class EXPORT_API ShmManager {
   static bool IsWriter(pid_t pid);
 
   int CreateSharedMemory(const tizen_base::Database& db, uid_t uid,
-      const std::string& locale);
+                         const std::string& locale);
   void RegisterPendingPackageInfo(const tizen_base::Database& db,
-      package_x* info, pid_t pid, uid_t uid, const std::string& locale,
-      pkgmgr_common::PkgWriteType write_type);
+                                  package_x* info, pid_t pid, uid_t uid,
+                                  const std::string& locale,
+                                  pkgmgr_common::PkgWriteType write_type);
   void TrimCache();
-  bool UpdateCrashedWriterPackageInfo(const tizen_base::Database& db,
-      uid_t uid, const std::string& locale,
-      const std::unordered_set<pid_t>& pids);
-  bool UpdatePendingPackageInfo(const tizen_base::Database& db,
-      uid_t uid, const std::string& locale,
-      const std::vector<std::string>& pkgids);
+  bool UpdateCrashedWriterPackageInfo(const tizen_base::Database& db, uid_t uid,
+                                      const std::string& locale,
+                                      const std::unordered_set<pid_t>& pids);
+  bool UpdatePendingPackageInfo(const tizen_base::Database& db, uid_t uid,
+                                const std::string& locale,
+                                const std::vector<std::string>& pkgids);
   bool UpdatePkg(const tizen_base::Database& db, uid_t uid,
-      const std::string& pkgid, const std::string& locale);
+                 const std::string& pkgid, const std::string& locale);
   bool UpdateApp(const tizen_base::Database& db, uid_t uid,
-      const std::string& appid, const std::string& locale);
+                 const std::string& appid, const std::string& locale);
   bool UpdateAppByPkgid(const tizen_base::Database& db, uid_t uid,
-      const std::string& pkgid, const std::string& locale);
+                        const std::string& pkgid, const std::string& locale);
 
  private:
   explicit ShmManager(uid_t uid);
@@ -75,8 +74,8 @@ class EXPORT_API ShmManager {
   bool AddPkg(const pkgmgr_common::PkgInfoHandle& handle);
   bool AddApp(const pkgmgr_common::AppInfoHandle& handle);
 
-  static std::unordered_map<uid_t,
-      std::unique_ptr<ShmManager>> shm_manager_map_;
+  static std::unordered_map<uid_t, std::unique_ptr<ShmManager>>
+      shm_manager_map_;
   static std::unordered_set<pid_t> writer_pid_list_;
   static std::shared_mutex pid_list_lock_;
 

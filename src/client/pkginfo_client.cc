@@ -6,23 +6,20 @@
 
 #include <cpu-boosting.h>
 #include <dlfcn.h>
-
-#include <parcel.hh>
 #include <vconf.h>
 
 #include <mutex>
+#include <parcel.hh>
 #include <string>
 
-#include "parcelable_factory.hh"
-#include "system_locale.hh"
-#include "ready_checker.hh"
-#include "utils/logging.hh"
-
 #include "common/ready_checker.hh"
-
 #include "manager/pkginfo_manager.h"
+#include "parcelable_factory.hh"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
+#include "ready_checker.hh"
+#include "system_locale.hh"
+#include "utils/logging.hh"
 
 #define LIBPKGMGR_INFO LIB_PATH "/libpkgmgr-info-server.so.0"
 #define DIRECT_ACCESS_FUNC "_request_handler_direct_access"
@@ -51,8 +48,7 @@ void PkgInfoClient::CPUInheritanceInvoker::SetCPUInheritance() {
 }
 
 void PkgInfoClient::CPUInheritanceInvoker::ClearCPUInheritance() {
-  if (!set_complete_)
-    return;
+  if (!set_complete_) return;
 
   int ret = resource_clear_cpu_inheritance(gettid(), DEST_PROCESS_NAME);
   if (ret != 0) {
@@ -72,8 +68,8 @@ PkgInfoClient::PkgInfoClient(
       req_type_(req_type),
       is_offline_(false) {
   socket_ = std::make_unique<pkgmgr_common::socket::ClientSocket>(SOCK_PATH);
-  if (req_type == pkgmgr_common::ReqType::GET_PKG_INFO
-      || req_type == pkgmgr_common::ReqType::GET_APP_INFO)
+  if (req_type == pkgmgr_common::ReqType::GET_PKG_INFO ||
+      req_type == pkgmgr_common::ReqType::GET_APP_INFO)
     is_offline_ = true;
 }
 
@@ -87,30 +83,34 @@ bool PkgInfoClient::SendRequest() {
   p.WriteParcelable(*parcel_.get());
 
   // CREATE_DB request type need to be executed directly by the caller
-  // GET_PKG_INFO, GET_APP_INFO request type directly access shared memory or database
+  // GET_PKG_INFO, GET_APP_INFO request type directly access shared memory or
+  // database
   if (req_type_ == pkgmgr_common::ReqType::CREATE_DB ||
       req_type_ == pkgmgr_common::ReqType::GET_PKG_INFO ||
       req_type_ == pkgmgr_common::ReqType::GET_APP_INFO) {
     LOG(INFO) << "Request type not supported by server, try to direct access"
-        ", Request type: " << pkgmgr_common::ReqTypeToString(req_type_);
+                 ", Request type: "
+              << pkgmgr_common::ReqTypeToString(req_type_);
     is_offline_ = true;
     return RequestHandlerDirectAccess(&p);
   }
 
   if (!pkgmgr_common::ReadyChecker::IsServerReady()) {
     LOG(WARNING) << "Server is not ready, try to direct access"
-        ", Request type: " << pkgmgr_common::ReqTypeToString(req_type_);
+                    ", Request type: "
+                 << pkgmgr_common::ReqTypeToString(req_type_);
     is_offline_ = true;
     return RequestHandlerDirectAccess(&p);
   }
 
   LOG(WARNING) << "Try to send request, Request type: "
-      << pkgmgr_common::ReqTypeToString(req_type_);
+               << pkgmgr_common::ReqTypeToString(req_type_);
 
   cpu_inheritance_invoker_.SetCPUInheritance();
   if (!socket_->Connect(req_type_)) {
     LOG(ERROR) << "Failed to connect client socket, try to direct access"
-        ", Request type: " << pkgmgr_common::ReqTypeToString(req_type_);
+                  ", Request type: "
+               << pkgmgr_common::ReqTypeToString(req_type_);
     is_offline_ = true;
     return RequestHandlerDirectAccess(&p);
   }
@@ -142,8 +142,7 @@ bool PkgInfoClient::SendRequest() {
 
 std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable>
 PkgInfoClient::GetResultParcel() {
-  if (is_offline_)
-    return result_parcel_;
+  if (is_offline_) return result_parcel_;
 
   if (socket_ == nullptr) {
     LOG(ERROR) << "Socket is not ready";
@@ -172,8 +171,8 @@ PkgInfoClient::GetResultParcel() {
 
   cpu_inheritance_invoker_.ClearCPUInheritance();
 
-  return pkgmgr_common::parcel::ParcelableFactory::GetInst().CreateParcel(
-      raw, len);
+  return pkgmgr_common::parcel::ParcelableFactory::GetInst().CreateParcel(raw,
+                                                                          len);
 }
 
 bool PkgInfoClient::RequestHandlerDirectAccess(tizen_base::Parcel* parcel) {
@@ -186,15 +185,15 @@ bool PkgInfoClient::RequestHandlerDirectAccess(tizen_base::Parcel* parcel) {
     handle = dlopen(LIBPKGMGR_INFO, RTLD_GLOBAL | RTLD_LAZY);
     if (!handle) {
       LOG(ERROR) << "Failed to open library: " << LIBPKGMGR_INFO
-          << ", : " << dlerror();
+                 << ", : " << dlerror();
       return false;
     }
-    dl_func = reinterpret_cast<void* (*)(
-        int, unsigned char*, int, const char*)>(
+    dl_func =
+        reinterpret_cast<void* (*)(int, unsigned char*, int, const char*)>(
             dlsym(handle, DIRECT_ACCESS_FUNC));
     if (dl_func == nullptr) {
       LOG(ERROR) << "cannot find " << DIRECT_ACCESS_FUNC << " symbol in "
-          << LIBPKGMGR_INFO;
+                 << LIBPKGMGR_INFO;
       dlclose(handle);
       handle = nullptr;
       return false;
@@ -207,9 +206,9 @@ bool PkgInfoClient::RequestHandlerDirectAccess(tizen_base::Parcel* parcel) {
 
   if (_need_db_access()) {
     result_parcel_.reset(
-        reinterpret_cast<pkgmgr_common::parcel::AbstractParcelable*>(
-            dl_func(req_type_, raw, len,
-                pkgmgr_common::SystemLocale::GetInst(false).Get().c_str())));
+        reinterpret_cast<pkgmgr_common::parcel::AbstractParcelable*>(dl_func(
+            req_type_, raw, len,
+            pkgmgr_common::SystemLocale::GetInst(false).Get().c_str())));
   } else {
     std::string locale = pkgmgr_common::SystemLocale::GetLocale();
     result_parcel_.reset(

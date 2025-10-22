@@ -21,10 +21,10 @@
 extern "C" {
 #endif
 
-void *_request_handler_direct_access(int req_type, unsigned char* data,
-		int size, const char *locale);
+void *_request_handler_direct_access(int req_type, unsigned char *data,
+                                     int size, const char *locale);
 
 #ifdef __cplusplus
 }
 #endif
-#endif  /* SERVER_REQUEST_HANDLER_REQUEST_HANDLER_DIRECT_ACCESS_H_ */
+#endif /* SERVER_REQUEST_HANDLER_REQUEST_HANDLER_DIRECT_ACCESS_H_ */

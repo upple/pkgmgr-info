@@ -9,9 +9,8 @@
 #include "depinfo_db_handler.hh"
 #include "depinfo_parcelable.hh"
 #include "parcelable_factory.hh"
-#include "utils/logging.hh"
-
 #include "pkgmgrinfo_debug.h"
+#include "utils/logging.hh"
 
 namespace pcp = pkgmgr_common::parcel;
 namespace psd = pkgmgr_server::database;
@@ -20,7 +19,7 @@ namespace pkgmgr_server {
 namespace request_handler {
 
 bool GetDepinfoRequestHandler::HandleRequest(unsigned char* data, size_t size,
-    const std::string& locale) {
+                                             const std::string& locale) {
   auto abstract_parcel =
       pcp::ParcelableFactory::GetInst().CreateParcel(data, size);
 
@@ -44,8 +43,8 @@ bool GetDepinfoRequestHandler::HandleRequest(unsigned char* data, size_t size,
   db.SetPkgID(parcel->GetPkgID());
   int ret = db.Execute();
 
-  result_ = std::make_shared<pcp::DepInfoParcelable>(
-      ret, db.GetDependencyList());
+  result_ =
+      std::make_shared<pcp::DepInfoParcelable>(ret, db.GetDependencyList());
   return true;
 }
 

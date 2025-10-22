@@ -21,6 +21,7 @@
 #include <stdlib.h>
 #include <sys/types.h>
 
+#include <database.hpp>
 #include <memory>
 #include <shared_mutex>
 #include <string>
@@ -28,7 +29,6 @@
 #include <unordered_set>
 #include <vector>
 
-#include <database.hpp>
 #include "pkg_write_type.hh"
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
@@ -53,8 +53,8 @@ class EXPORT_API DBHandleProvider {
   explicit DBHandleProvider(uid_t uid);
 
  private:
-  static std::unordered_map<uid_t,
-        std::unique_ptr<DBHandleProvider>> provider_map_;
+  static std::unordered_map<uid_t, std::unique_ptr<DBHandleProvider>>
+      provider_map_;
   static std::string global_parser_filedb_path_;
   static std::string cert_filedb_path_;
 

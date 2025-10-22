@@ -16,15 +16,13 @@
 
 #include "pkgmgr_info_handle_writer.hh"
 
-#include <vector>
 #include <queue>
+#include <vector>
 
-#include "pkgmgr_info_handle.hh"
 #include "appinfo_parcelable.hh"
-#include "shared_memory/shm_config.hh"
-
+#include "pkgmgr_info_handle.hh"
 #include "pkgmgrinfo_private.h"
-
+#include "shared_memory/shm_config.hh"
 #include "utils/logging.hh"
 
 #undef LOG_TAG
@@ -37,8 +35,7 @@ int GetIndex(const tizen_base::Parcel& parcel) {
 }
 
 int WriteCString(tizen_base::Parcel& parcel, const char* str) {
-  if (!str)
-    return -1;
+  if (!str) return -1;
 
   int index = GetIndex(parcel);
   parcel.Write(str, strlen(str) + 1);
@@ -46,15 +43,14 @@ int WriteCString(tizen_base::Parcel& parcel, const char* str) {
 }
 
 int Write(tizen_base::Parcel& parcel, const void* ptr, size_t len) {
-  if (!ptr)
-    return -1;
+  if (!ptr) return -1;
 
   int index = GetIndex(parcel);
   parcel.Write(ptr, len);
   return index;
 }
 
-}
+}  // namespace
 
 namespace pkgmgr_common {
 
@@ -94,9 +90,7 @@ IconWriter& IconWriter::WriteDpi(const char* dpi) {
   return *this;
 }
 
-int IconWriter::Commit() {
-  return Write(parcel_, &index_, sizeof(index_));
-}
+int IconWriter::Commit() { return Write(parcel_, &index_, sizeof(index_)); }
 
 LabelWriter::LabelWriter(tizen_base::Parcel& parcel) : parcel_(parcel) {
   memset(&index_, -1, sizeof(index_));
@@ -117,9 +111,7 @@ LabelWriter& LabelWriter::WriteLang(const char* lang) {
   return *this;
 }
 
-int LabelWriter::Commit() {
-  return Write(parcel_, &index_, sizeof(index_));
-}
+int LabelWriter::Commit() { return Write(parcel_, &index_, sizeof(index_)); }
 
 AuthorWriter::AuthorWriter(tizen_base::Parcel& parcel) : parcel_(parcel) {
   memset(&index_, -1, sizeof(index_));
@@ -144,9 +136,7 @@ AuthorWriter& AuthorWriter::WriteLang(const char* lang) {
   index_.lang = WriteCString(parcel_, lang);
   return *this;
 }
-int AuthorWriter::Commit() {
-  return Write(parcel_, &index_, sizeof(index_));
-}
+int AuthorWriter::Commit() { return Write(parcel_, &index_, sizeof(index_)); }
 
 LicenseWriter::LicenseWriter(tizen_base::Parcel& parcel) : parcel_(parcel) {
   memset(&index_, -1, sizeof(index_));
@@ -162,11 +152,10 @@ LicenseWriter& LicenseWriter::WriteLang(const char* lang) {
   return *this;
 }
 
-int LicenseWriter::Commit() {
-  return Write(parcel_, &index_, sizeof(index_));
-}
+int LicenseWriter::Commit() { return Write(parcel_, &index_, sizeof(index_)); }
 
-DescriptionWriter::DescriptionWriter(tizen_base::Parcel& parcel) : parcel_(parcel) {
+DescriptionWriter::DescriptionWriter(tizen_base::Parcel& parcel)
+    : parcel_(parcel) {
   memset(&index_, -1, sizeof(index_));
 }
 
@@ -207,21 +196,25 @@ int PrivilegeWriter::Commit() {
   return Write(parcel_, &index_, sizeof(index_));
 }
 
-AppdefinedPrivilegeWriter::AppdefinedPrivilegeWriter(tizen_base::Parcel& parcel) : parcel_(parcel) {
+AppdefinedPrivilegeWriter::AppdefinedPrivilegeWriter(tizen_base::Parcel& parcel)
+    : parcel_(parcel) {
   memset(&index_, -1, sizeof(index_));
 }
 
-AppdefinedPrivilegeWriter& AppdefinedPrivilegeWriter::WriteType(const char* type) {
+AppdefinedPrivilegeWriter& AppdefinedPrivilegeWriter::WriteType(
+    const char* type) {
   index_.type = WriteCString(parcel_, type);
   return *this;
 }
 
-AppdefinedPrivilegeWriter& AppdefinedPrivilegeWriter::WriteValue(const char* value) {
+AppdefinedPrivilegeWriter& AppdefinedPrivilegeWriter::WriteValue(
+    const char* value) {
   index_.value = WriteCString(parcel_, value);
   return *this;
 }
 
-AppdefinedPrivilegeWriter& AppdefinedPrivilegeWriter::WriteLicense(const char* license) {
+AppdefinedPrivilegeWriter& AppdefinedPrivilegeWriter::WriteLicense(
+    const char* license) {
   index_.license = WriteCString(parcel_, license);
   return *this;
 }
@@ -230,7 +223,8 @@ int AppdefinedPrivilegeWriter::Commit() {
   return Write(parcel_, &index_, sizeof(index_));
 }
 
-DependencyWriter::DependencyWriter(tizen_base::Parcel& parcel) : parcel_(parcel) {
+DependencyWriter::DependencyWriter(tizen_base::Parcel& parcel)
+    : parcel_(parcel) {
   memset(&index_, -1, sizeof(index_));
 }
 
@@ -249,7 +243,8 @@ DependencyWriter& DependencyWriter::WriteType(const char* type) {
   return *this;
 }
 
-DependencyWriter& DependencyWriter::WriteRequiredVersion(const char* required_version) {
+DependencyWriter& DependencyWriter::WriteRequiredVersion(
+    const char* required_version) {
   index_.required_version = WriteCString(parcel_, required_version);
   return *this;
 }
@@ -282,16 +277,15 @@ PluginWriter& PluginWriter::WritePluginName(const char* plugin_name) {
   return *this;
 }
 
-int PluginWriter::Commit() {
-  return Write(parcel_, &index_, sizeof(index_));
-}
+int PluginWriter::Commit() { return Write(parcel_, &index_, sizeof(index_)); }
 
-ResAllowedPackageWriter::ResAllowedPackageWriter(tizen_base::Parcel& parcel) :
-    parcel_(parcel), required_privilege_list_writer_(parcel) {
+ResAllowedPackageWriter::ResAllowedPackageWriter(tizen_base::Parcel& parcel)
+    : parcel_(parcel), required_privilege_list_writer_(parcel) {
   memset(&index_, -1, sizeof(index_));
 }
 
-ResAllowedPackageWriter& ResAllowedPackageWriter::WriteAllowedPackage(const char* allowed_package) {
+ResAllowedPackageWriter& ResAllowedPackageWriter::WriteAllowedPackage(
+    const char* allowed_package) {
   index_.allowed_package = WriteCString(parcel_, allowed_package);
   return *this;
 }
@@ -319,9 +313,7 @@ MetadataWriter& MetadataWriter::WriteValue(const char* value) {
   return *this;
 }
 
-int MetadataWriter::Commit() {
-  return Write(parcel_, &index_, sizeof(index_));
-}
+int MetadataWriter::Commit() { return Write(parcel_, &index_, sizeof(index_)); }
 
 ImageWriter::ImageWriter(tizen_base::Parcel& parcel) : parcel_(parcel) {
   memset(&index_, -1, sizeof(index_));
@@ -342,11 +334,10 @@ ImageWriter& ImageWriter::WriteSection(const char* section) {
   return *this;
 }
 
-int ImageWriter::Commit() {
-  return Write(parcel_, &index_, sizeof(index_));
-}
+int ImageWriter::Commit() { return Write(parcel_, &index_, sizeof(index_)); }
 
-DataControlWriter::DataControlWriter(tizen_base::Parcel& parcel) : parcel_(parcel), privilege_list_writer_(parcel) {
+DataControlWriter::DataControlWriter(tizen_base::Parcel& parcel)
+    : parcel_(parcel), privilege_list_writer_(parcel) {
   memset(&index_, -1, sizeof(index_));
 }
 
@@ -379,7 +370,8 @@ int DataControlWriter::Commit() {
   return Write(parcel_, &index_, sizeof(index_));
 }
 
-AppcontrolWriter::AppcontrolWriter(tizen_base::Parcel& parcel) : parcel_(parcel), privilege_list_writer_(parcel) {
+AppcontrolWriter::AppcontrolWriter(tizen_base::Parcel& parcel)
+    : parcel_(parcel), privilege_list_writer_(parcel) {
   memset(&index_, -1, sizeof(index_));
 }
 
@@ -417,7 +409,8 @@ int AppcontrolWriter::Commit() {
   return Write(parcel_, &index_, sizeof(index_));
 }
 
-SplashScreenWriter::SplashScreenWriter(tizen_base::Parcel& parcel) : parcel_(parcel) {
+SplashScreenWriter::SplashScreenWriter(tizen_base::Parcel& parcel)
+    : parcel_(parcel) {
   memset(&index_, -1, sizeof(index_));
 }
 
@@ -436,12 +429,14 @@ SplashScreenWriter& SplashScreenWriter::WriteDpi(const char* dpi) {
   return *this;
 }
 
-SplashScreenWriter& SplashScreenWriter::WriteOrientation(const char* orientation) {
+SplashScreenWriter& SplashScreenWriter::WriteOrientation(
+    const char* orientation) {
   index_.orientation = WriteCString(parcel_, orientation);
   return *this;
 }
 
-SplashScreenWriter& SplashScreenWriter::WriteIndicatordisplay(const char* indicatordisplay) {
+SplashScreenWriter& SplashScreenWriter::WriteIndicatordisplay(
+    const char* indicatordisplay) {
   index_.indicatordisplay = WriteCString(parcel_, indicatordisplay);
   return *this;
 }
@@ -451,7 +446,8 @@ SplashScreenWriter& SplashScreenWriter::WriteOperation(const char* operation) {
   return *this;
 }
 
-SplashScreenWriter& SplashScreenWriter::WriteColorDepth(const char* color_depth) {
+SplashScreenWriter& SplashScreenWriter::WriteColorDepth(
+    const char* color_depth) {
   index_.color_depth = WriteCString(parcel_, color_depth);
   return *this;
 }
@@ -460,7 +456,8 @@ int SplashScreenWriter::Commit() {
   return Write(parcel_, &index_, sizeof(index_));
 }
 
-ResControlWriter::ResControlWriter(tizen_base::Parcel& parcel) : parcel_(parcel) {
+ResControlWriter::ResControlWriter(tizen_base::Parcel& parcel)
+    : parcel_(parcel) {
   memset(&index_, -1, sizeof(index_));
 }
 
@@ -469,12 +466,14 @@ ResControlWriter& ResControlWriter::WriteResType(const char* res_type) {
   return *this;
 }
 
-ResControlWriter& ResControlWriter::WriteMinResVersion(const char* min_res_version) {
+ResControlWriter& ResControlWriter::WriteMinResVersion(
+    const char* min_res_version) {
   index_.min_res_version = WriteCString(parcel_, min_res_version);
   return *this;
 }
 
-ResControlWriter& ResControlWriter::WriteMaxResVersion(const char* max_res_version) {
+ResControlWriter& ResControlWriter::WriteMaxResVersion(
+    const char* max_res_version) {
   index_.max_res_version = WriteCString(parcel_, max_res_version);
   return *this;
 }
@@ -488,19 +487,19 @@ int ResControlWriter::Commit() {
   return Write(parcel_, &index_, sizeof(index_));
 }
 
-PkgInfoHandleWriter::PkgInfoHandleWriter() :
-    icon_list_writer_(parcel_),
-    label_list_writer_(parcel_),
-    author_list_writer_(parcel_),
-    description_list_writer_(parcel_),
-    privileges_list_writer_(parcel_),
-    appdefined_privileges_list_writer_(parcel_),
-    provides_appdefined_privileges_list_writer_(parcel_),
-    dependencies_list_writer_(parcel_),
-    plugin_list_writer_(parcel_),
-    res_allowed_packages_list_writer_(parcel_),
-    metadata_list_writer_(parcel_),
-    deviceprofile_list_writer_(parcel_) {
+PkgInfoHandleWriter::PkgInfoHandleWriter()
+    : icon_list_writer_(parcel_),
+      label_list_writer_(parcel_),
+      author_list_writer_(parcel_),
+      description_list_writer_(parcel_),
+      privileges_list_writer_(parcel_),
+      appdefined_privileges_list_writer_(parcel_),
+      provides_appdefined_privileges_list_writer_(parcel_),
+      dependencies_list_writer_(parcel_),
+      plugin_list_writer_(parcel_),
+      res_allowed_packages_list_writer_(parcel_),
+      metadata_list_writer_(parcel_),
+      deviceprofile_list_writer_(parcel_) {
   memset(&index_, -1, sizeof(index_));
 }
 
@@ -640,11 +639,13 @@ void PkgInfoHandleWriter::WriteIsDisabled(const char* is_disabled) {
   index_.is_disabled = WriteCString(parcel_, is_disabled);
 }
 
-void PkgInfoHandleWriter::WriteLightUserSwitchMode(const char* light_user_switch_mode) {
+void PkgInfoHandleWriter::WriteLightUserSwitchMode(
+    const char* light_user_switch_mode) {
   index_.light_user_switch_mode = WriteCString(parcel_, light_user_switch_mode);
 }
 
-void PkgInfoHandleWriter::WriteFirstInstalledTime(const char* first_installed_time) {
+void PkgInfoHandleWriter::WriteFirstInstalledTime(
+    const char* first_installed_time) {
   index_.first_installed_time = WriteCString(parcel_, first_installed_time);
 }
 
@@ -668,11 +669,13 @@ ListWriter<PrivilegeWriter>& PkgInfoHandleWriter::GetPrivilegesListWriter() {
   return privileges_list_writer_;
 }
 
-ListWriter<AppdefinedPrivilegeWriter>& PkgInfoHandleWriter::GetAppdefinedPrivilegesListWriter() {
+ListWriter<AppdefinedPrivilegeWriter>&
+PkgInfoHandleWriter::GetAppdefinedPrivilegesListWriter() {
   return appdefined_privileges_list_writer_;
 }
 
-ListWriter<AppdefinedPrivilegeWriter>& PkgInfoHandleWriter::GetProvidesAppDefinedPrivilegesListWriter() {
+ListWriter<AppdefinedPrivilegeWriter>&
+PkgInfoHandleWriter::GetProvidesAppDefinedPrivilegesListWriter() {
   return provides_appdefined_privileges_list_writer_;
 }
 
@@ -684,7 +687,8 @@ ListWriter<PluginWriter>& PkgInfoHandleWriter::GetPluginListWriter() {
   return plugin_list_writer_;
 }
 
-ListWriter<ResAllowedPackageWriter>& PkgInfoHandleWriter::GetResAllowedPackagesListWriter() {
+ListWriter<ResAllowedPackageWriter>&
+PkgInfoHandleWriter::GetResAllowedPackagesListWriter() {
   return res_allowed_packages_list_writer_;
 }
 
@@ -745,7 +749,8 @@ PkgInfoHandle PkgInfoHandleWriter::ExtractPkgInfo() {
   index_.description = description_list_writer_.Commit();
   index_.privileges = privileges_list_writer_.Commit();
   index_.appdefined_privileges = appdefined_privileges_list_writer_.Commit();
-  index_.provides_appdefined_privileges = provides_appdefined_privileges_list_writer_.Commit();
+  index_.provides_appdefined_privileges =
+      provides_appdefined_privileges_list_writer_.Commit();
   index_.dependencies = dependencies_list_writer_.Commit();
   index_.plugin = plugin_list_writer_.Commit();
   index_.res_allowed_packages = res_allowed_packages_list_writer_.Commit();
@@ -759,17 +764,17 @@ PkgInfoHandle PkgInfoHandleWriter::ExtractPkgInfo() {
   return PkgInfoHandle(raw, size);
 }
 
-AppInfoHandleWriter::AppInfoHandleWriter() :
-    label_writer_(parcel_),
-    icon_writer_(parcel_),
-    image_writer_(parcel_),
-    category_writer_(parcel_),
-    metadata_writer_(parcel_),
-    datacontrol_writer_(parcel_),
-    background_category_writer_(parcel_),
-    appcontrol_writer_(parcel_),
-    splash_screens_writer_(parcel_),
-    res_control_writer_(parcel_) {
+AppInfoHandleWriter::AppInfoHandleWriter()
+    : label_writer_(parcel_),
+      icon_writer_(parcel_),
+      image_writer_(parcel_),
+      category_writer_(parcel_),
+      metadata_writer_(parcel_),
+      datacontrol_writer_(parcel_),
+      background_category_writer_(parcel_),
+      appcontrol_writer_(parcel_),
+      splash_screens_writer_(parcel_),
+      res_control_writer_(parcel_) {
   memset(&index_, -1, sizeof(index_));
 }
 
@@ -845,7 +850,8 @@ void AppInfoHandleWriter::WriteEffecImageType(const char* effectimage_type) {
   index_.effectimage_type = WriteCString(parcel_, effectimage_type);
 }
 
-void AppInfoHandleWriter::WriteGuestModeVisibility(const char* guestmode_visibility) {
+void AppInfoHandleWriter::WriteGuestModeVisibility(
+    const char* guestmode_visibility) {
   index_.guestmode_visibility = WriteCString(parcel_, guestmode_visibility);
 }
 
@@ -945,7 +951,8 @@ void AppInfoHandleWriter::WriteIsDisabled(const char* is_disabled) {
   index_.is_disabled = WriteCString(parcel_, is_disabled);
 }
 
-void AppInfoHandleWriter::WriteSplashScreenDisplay(const char* splash_screen_display) {
+void AppInfoHandleWriter::WriteSplashScreenDisplay(
+    const char* splash_screen_display) {
   index_.splash_screen_display = WriteCString(parcel_, splash_screen_display);
 }
 
@@ -961,7 +968,8 @@ void AppInfoHandleWriter::WriteRemovable(const char* removable) {
   index_.removable = WriteCString(parcel_, removable);
 }
 
-void AppInfoHandleWriter::WritePackageInstalledTime(const char* package_installed_time) {
+void AppInfoHandleWriter::WritePackageInstalledTime(
+    const char* package_installed_time) {
   index_.package_installed_time = WriteCString(parcel_, package_installed_time);
 }
 
@@ -973,11 +981,13 @@ void AppInfoHandleWriter::WriteLocale(const char* locale) {
   index_.locale = WriteCString(parcel_, locale);
 }
 
-void AppInfoHandleWriter::WriteLightUserSwitchMode(const char* light_user_switch_mode) {
+void AppInfoHandleWriter::WriteLightUserSwitchMode(
+    const char* light_user_switch_mode) {
   index_.light_user_switch_mode = WriteCString(parcel_, light_user_switch_mode);
 }
 
-void AppInfoHandleWriter::WriteIsPackageDisabled(const char* is_package_disabled) {
+void AppInfoHandleWriter::WriteIsPackageDisabled(
+    const char* is_package_disabled) {
   index_.is_package_disabled = WriteCString(parcel_, is_package_disabled);
 }
 
@@ -1018,7 +1028,8 @@ ListWriter<AppcontrolWriter>& AppInfoHandleWriter::GetAppcontrolListWriter() {
   return appcontrol_writer_;
 }
 
-ListWriter<SplashScreenWriter>& AppInfoHandleWriter::GetSplashscreensListWriter() {
+ListWriter<SplashScreenWriter>&
+AppInfoHandleWriter::GetSplashscreensListWriter() {
   return splash_screens_writer_;
 }
 
@@ -1026,7 +1037,8 @@ ListWriter<ResControlWriter>& AppInfoHandleWriter::GetResControlListWriter() {
   return res_control_writer_;
 }
 
-AppInfoHandle AppInfoHandleWriter::FromApplicationX(application_x* application) {
+AppInfoHandle AppInfoHandleWriter::FromApplicationX(
+    application_x* application) {
   AppInfoHandleWriter writer;
 
   writer.WriteAppId(application->appid);

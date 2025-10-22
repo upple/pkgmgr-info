@@ -7,13 +7,11 @@
 #include <string>
 
 #include "parcelable_factory.hh"
-#include "pkginfo_parcelable.hh"
 #include "pkg_set_db_handler.hh"
-#include "utils/logging.hh"
-
+#include "pkginfo_parcelable.hh"
 #include "pkgmgr_parser.h"
-
 #include "pkgmgrinfo_debug.h"
+#include "utils/logging.hh"
 
 namespace pcp = pkgmgr_common::parcel;
 namespace psd = pkgmgr_server::database;
@@ -21,8 +19,8 @@ namespace psd = pkgmgr_server::database;
 namespace pkgmgr_server {
 namespace request_handler {
 
-bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data,
-    size_t size, const std::string& locale) {
+bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data, size_t size,
+                                             const std::string& locale) {
   auto abstract_parcel =
       pcp::ParcelableFactory::GetInst().CreateParcel(data, size);
 
@@ -57,11 +55,10 @@ bool SetPkginfoRequestHandler::HandleRequest(unsigned char* data,
     }
   }
 
-  for (auto& i : parcel->GetPkgInfo())
-    pkgmgrinfo_basic_free_package(i.get());
+  for (auto& i : parcel->GetPkgInfo()) pkgmgrinfo_basic_free_package(i.get());
 
-  result_ = std::make_shared<pcp::ResultParcelable>(
-      ret, std::vector<pcp::StrArgs>{});
+  result_ =
+      std::make_shared<pcp::ResultParcelable>(ret, std::vector<pcp::StrArgs>{});
 
   return true;
 }

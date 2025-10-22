@@ -28,11 +28,7 @@ namespace pkgmgr_server {
 
 class EXPORT_API CacheFlag {
  public:
-  enum class EXPORT_API Status {
-    UNPREPARED,
-    PREPARING,
-    PREPARED
-  };
+  enum class EXPORT_API Status { UNPREPARED, PREPARING, PREPARED };
 
   static bool SetPreparing() {
     bool ret = false;
@@ -58,17 +54,13 @@ class EXPORT_API CacheFlag {
     return std::unique_lock<std::shared_mutex>(lock_);
   }
 
-  static void WriterUnLock() {
-    lock_.unlock();
-  }
+  static void WriterUnLock() { lock_.unlock(); }
 
   static std::shared_lock<std::shared_mutex> GetReaderLock() {
     return std::shared_lock<std::shared_mutex>(lock_, std::defer_lock);
   }
 
-  static void ReaderUnLock() {
-    lock_.unlock_shared();
-  }
+  static void ReaderUnLock() { lock_.unlock_shared(); }
 
  private:
   static inline Status status_;

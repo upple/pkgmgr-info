@@ -17,10 +17,10 @@
 #ifndef QUERY_HANDLER_HH_
 #define QUERY_HANDLER_HH_
 
+#include <sys/types.h>
+
 #include <string>
 #include <vector>
-
-#include <sys/types.h>
 
 #include "abstract_db_handler.hh"
 #include "db_type.hh"
@@ -35,12 +35,7 @@ namespace database {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-enum class CacheChangeFlag {
-  NONE,
-  PKG,
-  APP,
-  APPBYPKG
-};
+enum class CacheChangeFlag { NONE, PKG, APP, APPBYPKG };
 
 class EXPORT_API QueryHandler : public AbstractDBHandler {
  public:
@@ -56,9 +51,11 @@ class EXPORT_API QueryHandler : public AbstractDBHandler {
   std::vector<pkgmgr_common::parcel::StrArgs> GetResult();
 
  private:
-  int ExecuteReadQuery(const std::vector<std::string>& queries,
+  int ExecuteReadQuery(
+      const std::vector<std::string>& queries,
       const std::vector<std::vector<std::optional<std::string>>>& args_list);
-  int ExecuteWriteQuery(const std::vector<std::string>& queries,
+  int ExecuteWriteQuery(
+      const std::vector<std::string>& queries,
       const std::vector<std::vector<std::optional<std::string>>>& args_list,
       const std::vector<std::pair<CacheChangeFlag, std::string>>& changes);
 
@@ -72,4 +69,3 @@ class EXPORT_API QueryHandler : public AbstractDBHandler {
 }  // namespace pkgmgr_server
 
 #endif  // QUERY_HANDLER_HH_
-

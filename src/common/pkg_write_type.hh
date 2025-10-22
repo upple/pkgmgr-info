@@ -19,12 +19,7 @@
 
 namespace pkgmgr_common {
 
-enum class PkgWriteType {
-  None = -1,
-  Insert,
-  Update,
-  Delete
-};
+enum class PkgWriteType { None = -1, Insert, Update, Delete };
 
 }  // namespace pkgmgr_common
 

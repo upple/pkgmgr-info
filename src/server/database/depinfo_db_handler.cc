@@ -19,10 +19,9 @@
 #include <shared_mutex>
 #include <vector>
 
-#include "utils/logging.hh"
-
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
+#include "utils/logging.hh"
 
 namespace pkgmgr_server {
 namespace database {
@@ -36,9 +35,7 @@ std::vector<dependency_x*> DepInfoGetDBHandler::GetDependencyList() {
   return std::move(dependency_list_);
 }
 
-void DepInfoGetDBHandler::SetPkgID(const std::string& pkgid) {
-  pkgid_ = pkgid;
-}
+void DepInfoGetDBHandler::SetPkgID(const std::string& pkgid) { pkgid_ = pkgid; }
 
 int DepInfoGetDBHandler::Execute() {
   std::shared_lock<std::shared_mutex> s(lock_);
@@ -55,8 +52,7 @@ int DepInfoGetDBHandler::Execute() {
   dependency_list_.clear();
   for (const auto& conn : conn_list) {
     ret = internal::GetDependsOn(conn.first, pkgid_, dependency_list_);
-    if (ret == PMINFO_R_ERROR)
-      break;
+    if (ret == PMINFO_R_ERROR) break;
   }
 
   return ret;

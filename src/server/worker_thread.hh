@@ -29,8 +29,8 @@
 #include <thread>
 #include <vector>
 
-#include "shared_object.hh"
 #include "pkg_request.hh"
+#include "shared_object.hh"
 
 namespace pkgmgr_server {
 

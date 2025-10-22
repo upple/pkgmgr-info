@@ -18,18 +18,17 @@
 #define CATEGORY_APP_FILTER_CHECKER_HH_
 
 #include "app_filter_checker_base.hh"
-
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
 
-class CategoryAppFilterChecker: public IAppFilterChecker {
+class CategoryAppFilterChecker : public IAppFilterChecker {
  public:
   CategoryAppFilterChecker() = default;
   ~CategoryAppFilterChecker() = default;
   bool CheckFilter(const char* value,
-      const AppInfoHandleView* app_info) override;
+                   const AppInfoHandleView* app_info) override;
 };
 
 }  // namespace pkgmgr_common

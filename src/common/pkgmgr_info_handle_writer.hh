@@ -1,16 +1,14 @@
 #ifndef COMMON_PKGMGR_INFO_HANDLE_WRITER_HH_
 #define COMMON_PKGMGR_INFO_HANDLE_WRITER_HH_
 
-#include "abstract_parcelable.hh"
-
+#include <database.hpp>
 #include <optional>
+#include <parcel.hh>
 #include <vector>
 
-#include "pkgmgrinfo_basic.h"
-
-#include <database.hpp>
-#include <parcel.hh>
+#include "abstract_parcelable.hh"
 #include "pkgmgr_info_handle.hh"
+#include "pkgmgrinfo_basic.h"
 #include "shm_config.hh"
 
 namespace pkgmgr_common {
@@ -19,7 +17,7 @@ namespace pkgmgr_common {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-template<typename T>
+template <typename T>
 class ListWriter {
  public:
   ListWriter(tizen_base::Parcel& parcel) : parcel_(parcel) {}
@@ -34,17 +32,14 @@ class ListWriter {
   }
 
   int Commit() {
-    if (items_.size() == 0)
-      return -1;
+    if (items_.size() == 0) return -1;
 
     std::vector<int> indexs;
-    for (auto& item : items_)
-      indexs.emplace_back(item.Commit());
+    for (auto& item : items_) indexs.emplace_back(item.Commit());
 
     int result_index = parcel_.GetDataSize();
     parcel_.WriteInt32(items_.size());
-    for (int index : indexs)
-      parcel_.WriteInt32(index);
+    for (int index : indexs) parcel_.WriteInt32(index);
 
     return result_index;
   }
@@ -54,7 +49,7 @@ class ListWriter {
   std::vector<T> items_;
 };
 
-template<>
+template <>
 class ListWriter<char*> {
  public:
   ListWriter(tizen_base::Parcel& parcel) : parcel_(parcel) {}
@@ -74,8 +69,7 @@ class ListWriter<char*> {
   int Commit() {
     int index = parcel_.GetDataSize();
     parcel_.WriteInt32(indexs_.size());
-    for (int index : indexs_)
-      parcel_.WriteInt32(index);
+    for (int index : indexs_) parcel_.WriteInt32(index);
 
     return index;
   }
@@ -205,9 +199,11 @@ class EXPORT_API AppdefinedPrivilegeWriter {
  public:
   AppdefinedPrivilegeWriter(tizen_base::Parcel& parcel);
   AppdefinedPrivilegeWriter(const AppdefinedPrivilegeWriter&) = delete;
-  AppdefinedPrivilegeWriter& operator=(const AppdefinedPrivilegeWriter&) = delete;
+  AppdefinedPrivilegeWriter& operator=(const AppdefinedPrivilegeWriter&) =
+      delete;
   AppdefinedPrivilegeWriter(AppdefinedPrivilegeWriter&&) noexcept = default;
-  AppdefinedPrivilegeWriter& operator=(AppdefinedPrivilegeWriter&&) noexcept = default;
+  AppdefinedPrivilegeWriter& operator=(AppdefinedPrivilegeWriter&&) noexcept =
+      default;
 
   AppdefinedPrivilegeWriter& WriteType(const char* type);
   AppdefinedPrivilegeWriter& WriteValue(const char* value);
@@ -266,7 +262,8 @@ class EXPORT_API ResAllowedPackageWriter {
   ResAllowedPackageWriter(const ResAllowedPackageWriter&) = delete;
   ResAllowedPackageWriter& operator=(const ResAllowedPackageWriter&) = delete;
   ResAllowedPackageWriter(ResAllowedPackageWriter&&) noexcept = default;
-  ResAllowedPackageWriter& operator=(ResAllowedPackageWriter&&) noexcept = default;
+  ResAllowedPackageWriter& operator=(ResAllowedPackageWriter&&) noexcept =
+      default;
 
   ResAllowedPackageWriter& WriteAllowedPackage(const char* allowed_package);
   ListWriter<char*>& GetRequiredPrivilegeWriter();
@@ -450,7 +447,8 @@ class EXPORT_API PkgInfoHandleWriter {
   ListWriter<DescriptionWriter>& GetDescriptionListWriter();
   ListWriter<PrivilegeWriter>& GetPrivilegesListWriter();
   ListWriter<AppdefinedPrivilegeWriter>& GetAppdefinedPrivilegesListWriter();
-  ListWriter<AppdefinedPrivilegeWriter>& GetProvidesAppDefinedPrivilegesListWriter();
+  ListWriter<AppdefinedPrivilegeWriter>&
+  GetProvidesAppDefinedPrivilegesListWriter();
   ListWriter<DependencyWriter>& GetDependenciesListWriter();
   ListWriter<PluginWriter>& GetPluginListWriter();
   ListWriter<ResAllowedPackageWriter>& GetResAllowedPackagesListWriter();
@@ -470,7 +468,8 @@ class EXPORT_API PkgInfoHandleWriter {
   ListWriter<DescriptionWriter> description_list_writer_;
   ListWriter<PrivilegeWriter> privileges_list_writer_;
   ListWriter<AppdefinedPrivilegeWriter> appdefined_privileges_list_writer_;
-  ListWriter<AppdefinedPrivilegeWriter> provides_appdefined_privileges_list_writer_;
+  ListWriter<AppdefinedPrivilegeWriter>
+      provides_appdefined_privileges_list_writer_;
   ListWriter<DependencyWriter> dependencies_list_writer_;
   ListWriter<PluginWriter> plugin_list_writer_;
   ListWriter<ResAllowedPackageWriter> res_allowed_packages_list_writer_;
@@ -533,7 +532,8 @@ class EXPORT_API AppInfoHandleWriter {
   void WriteLocale(const char* locale);
   void WriteLightUserSwitchMode(const char* light_user_switch_mode);
   void WriteIsPackageDisabled(const char* is_package_disabled);
-  void WritePkgMappingData(const shared_memory::HandleMappingData* mapping_data);
+  void WritePkgMappingData(
+      const shared_memory::HandleMappingData* mapping_data);
   ListWriter<LabelWriter>& GetLabelListWriter();
   ListWriter<IconWriter>& GetIconListWriter();
   ListWriter<ImageWriter>& GetImageListWriter();

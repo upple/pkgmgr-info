@@ -24,7 +24,7 @@
 #define EXPORT_API __attribute__((visibility("default")))
 
 #define THROW(error) \
-    throw pkgmgr_common::Exception(error, __FUNCTION__, __LINE__)
+  throw pkgmgr_common::Exception(error, __FUNCTION__, __LINE__)
 
 namespace pkgmgr_common {
 

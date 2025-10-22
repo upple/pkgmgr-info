@@ -22,7 +22,7 @@
 
 namespace utils {
 
-template<typename T>
+template <typename T>
 class SharedObject {
  public:
   T GetObject() {

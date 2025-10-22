@@ -16,24 +16,22 @@
 
 #include "shm_app_reader.hh"
 
-#include <sys/types.h>
+#include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
-#include <fcntl.h>
+#include <sys/types.h>
 #include <unistd.h>
 
+#include <fstream>
 #include <mutex>
 #include <shared_mutex>
 #include <unordered_set>
 
-#include "utils/logging.hh"
-
-#include "pkgmgrinfo_storage_status.h"
 #include "filter_checker/filter_checker_provider.hh"
 #include "manager/pkginfo_manager.h"
+#include "pkgmgrinfo_storage_status.h"
 #include "shm_pkg_reader.hh"
-
-#include <fstream>
+#include "utils/logging.hh"
 
 #undef LOG_TAG
 #define LOG_TAG "PKGMGR_INFO"
@@ -63,7 +61,8 @@ namespace shared_memory {
 
 static const std::string APP_SHM_PREFIX = ".pkgmgr_info_app_";
 
-inline bool CheckPrivilegeFilters(const PkgInfoHandleView& p_handle,
+inline bool CheckPrivilegeFilters(
+    const PkgInfoHandleView& p_handle,
     const std::unordered_set<std::string_view>& privilege_filters) {
   for (const auto priv : p_handle.GetPrivileges()) {
     if (priv.Value() != nullptr && privilege_filters.count(priv.Value()))
@@ -73,16 +72,18 @@ inline bool CheckPrivilegeFilters(const PkgInfoHandleView& p_handle,
   return false;
 }
 
-inline bool CheckMetadataFilter(const AppInfoHandleView* info,
-    const std::unordered_map<std::string_view, std::string_view>& metadata_map) {
+inline bool CheckMetadataFilter(
+    const AppInfoHandleView* info,
+    const std::unordered_map<std::string_view, std::string_view>&
+        metadata_map) {
   for (const auto& node : info->GetMetadata()) {
     if (node.Key() != nullptr) {
       auto metadata = metadata_map.find(node.Key());
-      if (metadata == metadata_map.end())
-        continue;
+      if (metadata == metadata_map.end()) continue;
 
       if (metadata->second.empty() ||
-          std::string_view(node.Value() ? node.Value() : "") == metadata->second)
+          std::string_view(node.Value() ? node.Value() : "") ==
+              metadata->second)
         return true;
     }
   }
@@ -90,7 +91,7 @@ inline bool CheckMetadataFilter(const AppInfoHandleView* info,
 }
 
 int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
-    std::list<AppInfoHandle>& list) {
+                             std::list<AppInfoHandle>& list) {
   FilterChecker filter_checker(uid_);
   if (!filter_checker.Init(filter)) {
     LOG(ERROR) << "Failted to initialize filter checker";
@@ -100,7 +101,8 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
   if (filter_checker.AppIdFilterValue()) {
     for (auto& reader : readers_) {
       ShmError result;
-      auto handle = reader->GetHandle(filter_checker.AppIdFilterValue(), &result);
+      auto handle =
+          reader->GetHandle(filter_checker.AppIdFilterValue(), &result);
       if (!handle) {
         if (result == ShmError::NO_DATA)
           continue;
@@ -123,11 +125,9 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
         }
 
         auto handles = reader->GetHandlesWithoutLock(&result);
-        if (!handles && result != ShmError::NONE)
-          return PMINFO_R_ERROR;
+        if (!handles && result != ShmError::NONE) return PMINFO_R_ERROR;
 
-        if (!handles)
-          continue;
+        if (!handles) continue;
 
         for (const auto& handle : handles->GetHandles())
           if (filter_checker.Check(handle)) {
@@ -145,7 +145,7 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
           ShmPkgReader::ShmPkgReaderProvider::GetReader(uid_));
       if (uid_ > REGULAR_USER)
         pkg_readers.emplace_back(
-              ShmPkgReader::ShmPkgReaderProvider::GetReader(GLOBAL_USER));
+            ShmPkgReader::ShmPkgReaderProvider::GetReader(GLOBAL_USER));
 
       auto app_it = readers_.begin();
       auto pkg_it = pkg_readers.begin();
@@ -161,8 +161,7 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
 
         ShmError result;
         auto app_handles = (*app_it)->GetHandlesWithoutLock(&result);
-        if (!app_handles && result != ShmError::NONE)
-          return PMINFO_R_ERROR;
+        if (!app_handles && result != ShmError::NONE) return PMINFO_R_ERROR;
 
         if (!app_handles) {
           app_it++;
@@ -172,14 +171,13 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
 
         for (const auto& a_handle : app_handles->GetHandles()) {
           auto pkg_mapping_data = a_handle.GetPkgMappingData();
-          if (!pkg_mapping_data)
-            continue;
+          if (!pkg_mapping_data) continue;
 
           if (filter_checker.Check(a_handle)) {
             ShmError result;
-            auto p_handle = (*pkg_it)->GetHandleWithoutLock(pkg_mapping_data->index, pkg_mapping_data->len, &result);
-            if (!p_handle)
-              continue;
+            auto p_handle = (*pkg_it)->GetHandleWithoutLock(
+                pkg_mapping_data->index, pkg_mapping_data->len, &result);
+            if (!p_handle) continue;
 
             if (filter_checker.CheckPrivilege(*p_handle)) {
               auto own_handle = AppInfoHandle::FromView(a_handle);
@@ -205,8 +203,7 @@ int ShmAppReader::GetHandles(pkgmgrinfo_filter_x* filter,
 }
 
 ShmAppReader::ShmAppReader(uid_t uid) : uid_(uid) {
-  readers_.emplace_back(
-      ShmAppReader::ShmAppReaderProvider::GetReader(uid));
+  readers_.emplace_back(ShmAppReader::ShmAppReaderProvider::GetReader(uid));
   if (uid > REGULAR_USER)
     readers_.emplace_back(
         ShmAppReader::ShmAppReaderProvider::GetReader(GLOBAL_USER));
@@ -218,8 +215,7 @@ ShmAppReader::FilterChecker::FilterChecker(uid_t uid)
 bool ShmAppReader::FilterChecker::Init(pkgmgrinfo_filter_x* filter) {
   for (auto* it = filter->list_metadata; it != nullptr; it = g_slist_next(it)) {
     auto node = reinterpret_cast<pkgmgrinfo_metadata_node_x*>(it->data);
-    if (node->key == nullptr)
-      continue;
+    if (node->key == nullptr) continue;
 
     metadata_map_[node->key] = (node->value ? node->value : "");
   }
@@ -237,8 +233,9 @@ bool ShmAppReader::FilterChecker::Init(pkgmgrinfo_filter_x* filter) {
   }
 
   if (CheckAppStorageStatus(filter)) {
-    if (pkgmgrinfo_appinfo_filter_add_bool(filter,
-        PMINFO_APPINFO_PROP_APP_CHECK_STORAGE, true) != PMINFO_R_OK) {
+    if (pkgmgrinfo_appinfo_filter_add_bool(
+            filter, PMINFO_APPINFO_PROP_APP_CHECK_STORAGE, true) !=
+        PMINFO_R_OK) {
       LOG(ERROR) << "Fail to add check storage value to filter";
       return false;
     }
@@ -246,11 +243,11 @@ bool ShmAppReader::FilterChecker::Init(pkgmgrinfo_filter_x* filter) {
 
   for (auto* it = filter->list; it != nullptr; it = g_slist_next(it)) {
     auto node = reinterpret_cast<pkgmgrinfo_node_x*>(it->data);
-    if (node->prop == E_PMINFO_APPINFO_PROP_PRIVILEGE)
-      continue;
+    if (node->prop == E_PMINFO_APPINFO_PROP_PRIVILEGE) continue;
 
-    filter_checker_.emplace_back(std::make_pair(FilterCheckerProvider::GetInst().
-        GetAppFilterChecker(node->prop), node->value));
+    filter_checker_.emplace_back(std::make_pair(
+        FilterCheckerProvider::GetInst().GetAppFilterChecker(node->prop),
+        node->value));
   }
 
   return true;
@@ -261,16 +258,14 @@ bool ShmAppReader::FilterChecker::Check(const AppInfoHandleView& handle) {
     return false;
 
   for (auto [checker, value] : filter_checker_)
-    if (!checker->CheckFilter(value, &handle))
-      return false;
+    if (!checker->CheckFilter(value, &handle)) return false;
 
   return true;
 }
 
 bool ShmAppReader::FilterChecker::CheckPrivilege(
     const PkgInfoHandleView& p_handle) {
-  if (!CheckPrivilegeFilters(p_handle, privilege_filters_))
-    return false;
+  if (!CheckPrivilegeFilters(p_handle, privilege_filters_)) return false;
 
   return true;
 }
@@ -283,15 +278,14 @@ bool ShmAppReader::FilterChecker::HasPrivilegeFilter() {
   return !privilege_filters_.empty();
 }
 
-ShmReader<AppInfoHandleView>*
-    ShmAppReader::ShmAppReaderProvider::GetReader(uid_t uid) {
+ShmReader<AppInfoHandleView>* ShmAppReader::ShmAppReaderProvider::GetReader(
+    uid_t uid) {
   static std::shared_mutex lock_;
   std::shared_lock<std::shared_mutex> s(lock_);
 
   uid = ConvertUID(uid);
   auto it = readers_map_.find(uid);
-  if (it != readers_map_.end())
-    return it->second;
+  if (it != readers_map_.end()) return it->second;
 
   s.unlock();
   std::unique_lock<std::shared_mutex> u(lock_);

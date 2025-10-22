@@ -23,7 +23,7 @@
 namespace pkgmgr_common {
 namespace socket {
 
-class EXPORT_API SocketActivator: public AbstractSocket {
+class EXPORT_API SocketActivator : public AbstractSocket {
  public:
   SocketActivator(std::string path);
   bool Activate();

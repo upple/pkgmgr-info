@@ -18,16 +18,14 @@
 
 namespace pkgmgr_common {
 
-bool SupportLightUserPkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandleView* info) {
-  if (!value)
-    return true;
+bool SupportLightUserPkgFilterChecker::CheckFilter(
+    const char* value, const PkgInfoHandleView* info) {
+  if (!value) return true;
 
   bool filter_value = (strcasecmp(value, "true") == 0);
-  bool is_support = (
-      info->GetLightUserSwitchMode() &&
-      strcasecmp(info->GetLightUserSwitchMode(), "default") != 0
-  );
+  bool is_support =
+      (info->GetLightUserSwitchMode() &&
+       strcasecmp(info->GetLightUserSwitchMode(), "default") != 0);
 
   return filter_value == is_support;
 }

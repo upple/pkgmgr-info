@@ -21,7 +21,7 @@
 namespace pkgmgr_common {
 
 bool OperationAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandleView* app_info) {
+                                            const AppInfoHandleView* app_info) {
   for (auto app_control : app_info->GetAppcontrol()) {
     if (app_control.Operation() != nullptr &&
         strcmp(app_control.Operation(), value) == 0)

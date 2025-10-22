@@ -28,7 +28,7 @@ class IAppFilterChecker {
   IAppFilterChecker() = default;
   virtual ~IAppFilterChecker() = default;
   virtual bool CheckFilter(const char* value,
-      const AppInfoHandleView* app_info) = 0;
+                           const AppInfoHandleView* app_info) = 0;
 };
 
 }  // namespace pkgmgr_common

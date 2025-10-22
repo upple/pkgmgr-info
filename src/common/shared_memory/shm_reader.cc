@@ -16,19 +16,18 @@
 
 #include "shm_reader.hh"
 
-#include <sys/types.h>
+#include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
-#include <fcntl.h>
+#include <sys/types.h>
 #include <unistd.h>
 
-#include "utils/logging.hh"
+#include <fstream>
 
-#include "pkgmgrinfo_storage_status.h"
 #include "filter_checker/filter_checker_provider.hh"
 #include "manager/pkginfo_manager.h"
-
-#include <fstream>
+#include "pkgmgrinfo_storage_status.h"
+#include "utils/logging.hh"
 
 #undef LOG_TAG
 #define LOG_TAG "PKGMGR_INFO"
@@ -36,12 +35,11 @@
 namespace pkgmgr_common {
 namespace shared_memory {
 
-template<typename T>
-std::optional<ShmLockGuard> ShmReader<T>::Load(ShmError* result,
-    std::shared_lock<std::shared_mutex>& s) {
+template <typename T>
+std::optional<ShmLockGuard> ShmReader<T>::Load(
+    ShmError* result, std::shared_lock<std::shared_mutex>& s) {
   *result = config_handler_.Load();
-  if (*result != ShmError::NONE)
-    return std::nullopt;
+  if (*result != ShmError::NONE) return std::nullopt;
 
   ShmStatus shm_status = config_handler_.GetShmStatus();
   if (shm_status == ShmStatus::WRITING) {
@@ -68,20 +66,16 @@ std::optional<ShmLockGuard> ShmReader<T>::Load(ShmError* result,
 
       ShmError ret = ShmError::NONE;
       ret = config_handler_.Unload();
-      if (ret != ShmError::NONE)
-        LOGE("config_handler_.Unload() fail");
+      if (ret != ShmError::NONE) LOGE("config_handler_.Unload() fail");
 
       ret = handle_mapper_.Unload();
-      if (ret != ShmError::NONE)
-        LOGE("handle_mapper_.Unload() fail");
+      if (ret != ShmError::NONE) LOGE("handle_mapper_.Unload() fail");
 
       ret = index_mapper_.Unload();
-      if (ret != ShmError::NONE)
-        LOGE("index_mapper_.Unload() fail");
+      if (ret != ShmError::NONE) LOGE("index_mapper_.Unload() fail");
 
       ret = key_mapper_.Unload();
-      if (ret != ShmError::NONE)
-        LOGE("key_mapper_.Unload() fail");
+      if (ret != ShmError::NONE) LOGE("key_mapper_.Unload() fail");
 
       if (ret != ShmError::NONE) {
         *result = ret;
@@ -135,12 +129,11 @@ std::optional<ShmLockGuard> ShmReader<T>::Load(ShmError* result,
   return read_lock;
 }
 
-template<typename T>
+template <typename T>
 std::optional<ShmLockGuard> ShmReader<T>::LoadWithoutHandleMapping(
     ShmError* result, std::shared_lock<std::shared_mutex>& s) {
   *result = config_handler_.Load();
-  if (*result != ShmError::NONE)
-    return std::nullopt;
+  if (*result != ShmError::NONE) return std::nullopt;
 
   ShmStatus shm_status = config_handler_.GetShmStatus();
   if (shm_status == ShmStatus::WRITING) {
@@ -167,16 +160,13 @@ std::optional<ShmLockGuard> ShmReader<T>::LoadWithoutHandleMapping(
 
       ShmError ret = ShmError::NONE;
       ret = config_handler_.Unload();
-      if (ret != ShmError::NONE)
-        LOGE("config_handler_.Unload() fail");
+      if (ret != ShmError::NONE) LOGE("config_handler_.Unload() fail");
 
       ret = key_mapper_.Unload();
-      if (ret != ShmError::NONE)
-        LOGE("key_mapper_.Unload() fail");
+      if (ret != ShmError::NONE) LOGE("key_mapper_.Unload() fail");
 
       ret = index_mapper_.Unload();
-      if (ret != ShmError::NONE)
-        LOGE("index_mapper_.Unload() fail");
+      if (ret != ShmError::NONE) LOGE("index_mapper_.Unload() fail");
 
       if (ret != ShmError::NONE) {
         *result = ret;
@@ -222,31 +212,30 @@ std::optional<ShmLockGuard> ShmReader<T>::LoadWithoutHandleMapping(
   return read_lock;
 }
 
-template<typename T>
-std::optional<typename ShmReader<T>::HandleCollection>
-    ShmReader<T>::GetHandles(ShmError* result) {
+template <typename T>
+std::optional<typename ShmReader<T>::HandleCollection> ShmReader<T>::GetHandles(
+    ShmError* result) {
   std::shared_lock<std::shared_mutex> s(lock_);
   auto lock = Load(result, s);
-  if (!lock)
-    return std::nullopt;
+  if (!lock) return std::nullopt;
 
   return ReadHandles(result);
 }
 
-template<typename T>
+template <typename T>
 std::optional<typename ShmReader<T>::HandleCollection>
-    ShmReader<T>::GetHandlesWithoutLock(ShmError* result) {
+ShmReader<T>::GetHandlesWithoutLock(ShmError* result) {
   std::shared_lock<std::shared_mutex> s(lock_);
   return ReadHandles(result);
 }
 
-template<typename T>
-std::optional<typename T::OwnType> ShmReader<T>::GetHandle(const char* key, ShmError* result) {
+template <typename T>
+std::optional<typename T::OwnType> ShmReader<T>::GetHandle(const char* key,
+                                                           ShmError* result) {
   std::shared_lock<std::shared_mutex> s(lock_);
   if (has_mapping_) {
     auto lock = Load(result, s);
-    if (!lock)
-      return std::nullopt;
+    if (!lock) return std::nullopt;
 
     HandleMappingData* index_ptr = FindIndex(key, result);
     if (!index_ptr) {
@@ -265,8 +254,7 @@ std::optional<typename T::OwnType> ShmReader<T>::GetHandle(const char* key, ShmE
     return T::OwnType::FromView(*handle);
   } else {
     auto lock = LoadWithoutHandleMapping(result, s);
-    if (!lock)
-      return std::nullopt;
+    if (!lock) return std::nullopt;
 
     HandleMappingData* index_ptr = FindIndex(key, result);
     if (!index_ptr) {
@@ -291,9 +279,9 @@ std::optional<typename T::OwnType> ShmReader<T>::GetHandle(const char* key, ShmE
   }
 }
 
-template<typename T>
-std::optional<T> ShmReader<T>::GetHandleWithoutLock(
-    const char* key, ShmError* result) {
+template <typename T>
+std::optional<T> ShmReader<T>::GetHandleWithoutLock(const char* key,
+                                                    ShmError* result) {
   std::shared_lock<std::shared_mutex> s(lock_);
   HandleMappingData* index_ptr = FindIndex(key, result);
   if (!index_ptr) {
@@ -312,9 +300,10 @@ std::optional<T> ShmReader<T>::GetHandleWithoutLock(
   return handle;
 }
 
-template<typename T>
-std::optional<T> ShmReader<T>::GetHandleWithoutLock(
-    uint32_t index, uint32_t len, ShmError* result) {
+template <typename T>
+std::optional<T> ShmReader<T>::GetHandleWithoutLock(uint32_t index,
+                                                    uint32_t len,
+                                                    ShmError* result) {
   std::shared_lock<std::shared_mutex> s(lock_);
 
   auto handle = ReadHandle(index, len);
@@ -328,19 +317,19 @@ std::optional<T> ShmReader<T>::GetHandleWithoutLock(
   return handle;
 }
 
-template<typename T>
+template <typename T>
 std::optional<ShmLockGuard> ShmReader<T>::GetLock() {
   std::shared_lock<std::shared_mutex> s(lock_);
   ShmError result;
   auto lock = Load(&result, s);
-  if (!lock)
-    return std::nullopt;
+  if (!lock) return std::nullopt;
 
   return lock;
 }
 
-template<typename T>
-std::optional<typename ShmReader<T>::HandleCollection> ShmReader<T>::ReadHandles(ShmError* result) {
+template <typename T>
+std::optional<typename ShmReader<T>::HandleCollection>
+ShmReader<T>::ReadHandles(ShmError* result) {
   if (!result) {
     LOGE("Invalid parameter");
     return std::nullopt;
@@ -366,12 +355,12 @@ std::optional<typename ShmReader<T>::HandleCollection> ShmReader<T>::ReadHandles
   return ShmReader<T>::HandleCollection(std::move(handles));
 }
 
-template<typename T>
+template <typename T>
 std::optional<T> ShmReader<T>::ReadHandle(uint32_t index, uint32_t len) {
   return T(handle_mapper_.GetPtr() + index, len);
 }
 
-template<typename T>
+template <typename T>
 HandleMappingData* ShmReader<T>::FindIndex(const char* key, ShmError* result) {
   const char* key_ptr = reinterpret_cast<const char*>(key_mapper_.GetPtr());
   auto index_ptr = reinterpret_cast<HandleMappingData*>(index_mapper_.GetPtr());
@@ -388,7 +377,7 @@ HandleMappingData* ShmReader<T>::FindIndex(const char* key, ShmError* result) {
     } else if (cmp_result < 0) {
       r = mid;
     } else {
-      l = mid+1;
+      l = mid + 1;
     }
   }
 

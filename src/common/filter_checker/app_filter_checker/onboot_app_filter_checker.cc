@@ -22,7 +22,7 @@
 namespace pkgmgr_common {
 
 bool OnBootAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandleView* app_info) {
+                                         const AppInfoHandleView* app_info) {
   return (value != nullptr && app_info->GetOnboot() != nullptr &&
           strcasecmp(value, app_info->GetOnboot()) == 0);
 }

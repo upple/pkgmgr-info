@@ -24,9 +24,7 @@ API int pkgmgrinfo_pkginfo_create_certinfo(pkgmgrinfo_certinfo_h* handle) {
 }
 
 API int pkgmgrinfo_pkginfo_compare_usr_pkg_cert_info(
-    const char* lhs_package_id,
-    const char* rhs_package_id,
-    uid_t uid,
+    const char* lhs_package_id, const char* rhs_package_id, uid_t uid,
     pkgmgrinfo_cert_compare_result_type_e* compare_result) {
   if (lhs_package_id == nullptr || rhs_package_id == nullptr ||
       compare_result == nullptr) {
@@ -39,17 +37,14 @@ API int pkgmgrinfo_pkginfo_compare_usr_pkg_cert_info(
 }
 
 API int pkgmgrinfo_pkginfo_compare_pkg_cert_info(
-    const char* lhs_package_id,
-    const char* rhs_package_id,
+    const char* lhs_package_id, const char* rhs_package_id,
     pkgmgrinfo_cert_compare_result_type_e* compare_result) {
   return pkgmgrinfo_pkginfo_compare_usr_pkg_cert_info(
       lhs_package_id, rhs_package_id, _getuid(), compare_result);
 }
 
 API int pkgmgrinfo_pkginfo_compare_usr_app_cert_info(
-    const char* lhs_app_id,
-    const char* rhs_app_id,
-    uid_t uid,
+    const char* lhs_app_id, const char* rhs_app_id, uid_t uid,
     pkgmgrinfo_cert_compare_result_type_e* compare_result) {
   if (lhs_app_id == nullptr || rhs_app_id == nullptr ||
       compare_result == nullptr) {
@@ -62,8 +57,7 @@ API int pkgmgrinfo_pkginfo_compare_usr_app_cert_info(
 }
 
 API int pkgmgrinfo_pkginfo_compare_app_cert_info(
-    const char* lhs_app_id,
-    const char* rhs_app_id,
+    const char* lhs_app_id, const char* rhs_app_id,
     pkgmgrinfo_cert_compare_result_type_e* compare_result) {
   return pkgmgrinfo_pkginfo_compare_usr_app_cert_info(
       lhs_app_id, rhs_app_id, _getuid(), compare_result);
@@ -79,8 +73,7 @@ API int pkgmgrinfo_pkginfo_load_certinfo(const char* pkgid,
 
   int ret = _pkginfo_get_certinfo(
       pkgid, reinterpret_cast<pkgmgr_certinfo_x*>(handle), uid);
-  if (ret != PMINFO_R_OK)
-    _LOGE("failed to get certinfo of %s ", pkgid);
+  if (ret != PMINFO_R_OK) _LOGE("failed to get certinfo of %s ", pkgid);
 
   return ret;
 }
@@ -151,15 +144,13 @@ API int pkgmgrinfo_set_cert_value(pkgmgrinfo_instcertinfo_h handle,
            "Invalid certificate type\n");
 
   auto certinfo = reinterpret_cast<pkgmgr_certinfo_x*>(handle);
-  if (certinfo->cert_info[cert_type])
-    free(certinfo->cert_info[cert_type]);
+  if (certinfo->cert_info[cert_type]) free(certinfo->cert_info[cert_type]);
   (certinfo->cert_info)[cert_type] = strdup(cert_value);
   return PMINFO_R_OK;
 }
 
 API int pkgmgrinfo_save_certinfo(const char* pkgid,
-                                 pkgmgrinfo_instcertinfo_h handle,
-                                 uid_t uid) {
+                                 pkgmgrinfo_instcertinfo_h handle, uid_t uid) {
   if (pkgid == nullptr || handle == nullptr) {
     _LOGE("invalid parameter");
     return PMINFO_R_EINVAL;

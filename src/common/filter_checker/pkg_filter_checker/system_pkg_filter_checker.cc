@@ -19,9 +19,9 @@
 namespace pkgmgr_common {
 
 bool SystemPkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandleView* info) {
+                                         const PkgInfoHandleView* info) {
   return (value != nullptr && info->GetSystem() != nullptr &&
-      strcasecmp(value, info->GetSystem()) == 0);
+          strcasecmp(value, info->GetSystem()) == 0);
 }
 
 }  // namespace pkgmgr_common

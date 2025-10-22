@@ -18,13 +18,12 @@
 #define DEFAULT_PKG_FILTER_CHECKER_HH_
 
 #include "pkg_filter_checker_base.hh"
-
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
 
-class DefaultPkgFilterChecker: public IPkgFilterChecker {
+class DefaultPkgFilterChecker : public IPkgFilterChecker {
  public:
   DefaultPkgFilterChecker() = default;
   ~DefaultPkgFilterChecker() = default;

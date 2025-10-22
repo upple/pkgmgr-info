@@ -18,10 +18,10 @@
 
 namespace pkgmgr_common {
 
-bool InstallLocationPkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandleView* info) {
+bool InstallLocationPkgFilterChecker::CheckFilter(
+    const char* value, const PkgInfoHandleView* info) {
   return (value != nullptr && info->GetInstallLocation() != nullptr &&
-      strcmp(value, info->GetInstallLocation()) == 0);
+          strcmp(value, info->GetInstallLocation()) == 0);
 }
 
 }  // namespace pkgmgr_common

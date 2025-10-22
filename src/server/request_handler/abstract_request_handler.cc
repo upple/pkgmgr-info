@@ -11,27 +11,17 @@
 namespace pkgmgr_server {
 namespace request_handler {
 
-void AbstractRequestHandler::SetPID(pid_t pid) {
-  pid_ = pid;
-}
+void AbstractRequestHandler::SetPID(pid_t pid) { pid_ = pid; }
 
-pid_t AbstractRequestHandler::GetPID() {
-  return pid_;
-}
+pid_t AbstractRequestHandler::GetPID() { return pid_; }
 
-void AbstractRequestHandler::PreExec() {
-}
+void AbstractRequestHandler::PreExec() {}
 
-void AbstractRequestHandler::PostExec() {
-}
+void AbstractRequestHandler::PostExec() {}
 
-void AbstractRequestHandler::SetUID(uid_t uid) {
-  uid_ = uid;
-}
+void AbstractRequestHandler::SetUID(uid_t uid) { uid_ = uid; }
 
-uid_t AbstractRequestHandler::GetUID() {
-  return uid_;
-}
+uid_t AbstractRequestHandler::GetUID() { return uid_; }
 
 tizen_base::Parcel AbstractRequestHandler::ExtractResult() {
   tizen_base::Parcel parcel;

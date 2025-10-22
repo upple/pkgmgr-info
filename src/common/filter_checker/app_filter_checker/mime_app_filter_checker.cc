@@ -21,9 +21,8 @@
 namespace pkgmgr_common {
 
 bool MimeAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandleView* app_info) {
-  if (value == nullptr)
-    return false;
+                                       const AppInfoHandleView* app_info) {
+  if (value == nullptr) return false;
   for (auto app_control : app_info->GetAppcontrol()) {
     if (app_control.Mime() != nullptr && strcmp(app_control.Mime(), value) == 0)
       return true;

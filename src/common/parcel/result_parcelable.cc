@@ -27,7 +27,7 @@ ResultParcelable::ResultParcelable()
 
 ResultParcelable::ResultParcelable(int ret, std::vector<StrArgs> results)
     : AbstractParcelable(0, ParcelableType::Result, ret),
-        results_(std::move(results)) {
+      results_(std::move(results)) {
   row_ = results_.size();
   if (row_ == 0) {
     col_ = 0;
@@ -51,8 +51,7 @@ void ResultParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   parcel->WriteUInt32(col_);
 
   for (const auto& cols : results_) {
-    for (const auto& str : cols)
-      WriteString(parcel, str);
+    for (const auto& str : cols) WriteString(parcel, str);
   }
 }
 
@@ -63,24 +62,17 @@ void ResultParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
 
   for (unsigned int i = 0; i < row_; ++i) {
     StrArgs vt;
-    for (unsigned int j = 0; j < col_; ++j)
-      vt.emplace_back(ReadString(parcel));
+    for (unsigned int j = 0; j < col_; ++j) vt.emplace_back(ReadString(parcel));
 
     results_.emplace_back(std::move(vt));
   }
 }
 
-const std::vector<StrArgs>& ResultParcelable::GetResult() {
-  return results_;
-}
+const std::vector<StrArgs>& ResultParcelable::GetResult() { return results_; }
 
-unsigned int ResultParcelable::GetRow() {
-  return row_;
-}
+unsigned int ResultParcelable::GetRow() { return row_; }
 
-unsigned int ResultParcelable::GetCol() {
-  return col_;
-}
+unsigned int ResultParcelable::GetCol() { return col_; }
 
 }  // namespace parcel
 }  // namespace pkgmgr_common

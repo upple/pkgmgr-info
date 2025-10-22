@@ -23,22 +23,22 @@
 #include <sys/types.h>
 #include <tzplatform_config.h>
 
+#include <database.hpp>
 #include <string>
 #include <vector>
 
-#include <database.hpp>
 #include "db_handle_provider.hh"
-#include "utils/logging.hh"
-
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
+#include "utils/logging.hh"
 
 namespace {
 
 constexpr useconds_t BUSY_WAITING_USEC = (1000000 / 10 / 2); /* 0.05 sec */
 constexpr int BUSY_WAITING_MAX = 300; /* wait for max 15 sec */
-constexpr int BUSY_LOG_INTERVAL = 1000000 / BUSY_WAITING_USEC; /* interval 1 sec */
+constexpr int BUSY_LOG_INTERVAL =
+    1000000 / BUSY_WAITING_USEC; /* interval 1 sec */
 
 static void CheckDbLock(const std::string& dbpath) {
   struct stat sb;
@@ -59,21 +59,21 @@ static void CheckDbLock(const std::string& dbpath) {
     return;
   }
 
-  while (fscanf(fp, "%*s %*s %*s %5s %d %x:%x:%llu %*s %*s",
-        type, &pid, &maj, &min, &ino) != EOF) {
+  while (fscanf(fp, "%*s %*s %*s %5s %d %x:%x:%llu %*s %*s", type, &pid, &maj,
+                &min, &ino) != EOF) {
     if (maj != major(sb.st_dev) || min != minor(sb.st_dev) ||
         ino != sb.st_ino || pid == getpid())
       continue;
 
-    LOG(WARNING) << "(" << pid << ")" << "has lock ("
-        << type << ") on pkgmgr db(" << dbpath << ")";
+    LOG(WARNING) << "(" << pid << ")"
+                 << "has lock (" << type << ") on pkgmgr db(" << dbpath << ")";
   }
 
   fclose(fp);
 }
 
 bool DbBusyHandler(int count, const std::string& path) {
-  if ((count + 1) % BUSY_LOG_INTERVAL == 0 ) {
+  if ((count + 1) % BUSY_LOG_INTERVAL == 0) {
     LOG(WARNING) << "Database is busy, waiting count : " << count;
     CheckDbLock(path);
   }
@@ -83,37 +83,33 @@ bool DbBusyHandler(int count, const std::string& path) {
     return true;
   }
 
-  LOG(ERROR) << "Try to access db[" << path << "] "
-      << BUSY_WAITING_MAX << " times, but can't access";
+  LOG(ERROR) << "Try to access db[" << path << "] " << BUSY_WAITING_MAX
+             << " times, but can't access";
   return false;
 }
 
 tizen_base::Database OpenReadDb(const std::string& path) {
-  tizen_base::Database db(path.c_str(), SQLITE_OPEN_READONLY | SQLITE_OPEN_URI,
-      [path = path] (int count) -> bool {
-        return DbBusyHandler(count, path);
-      });
+  tizen_base::Database db(
+      path.c_str(), SQLITE_OPEN_READONLY | SQLITE_OPEN_URI,
+      [path = path](int count) -> bool { return DbBusyHandler(count, path); });
 
   return db;
 }
 
 tizen_base::Database OpenWriteDb(const std::string& path) {
-  tizen_base::Database db(path.c_str(), SQLITE_OPEN_READWRITE,
-      [path = path] (int count) -> bool {
-        return DbBusyHandler(count, path);
-      });
-  db.OneStepExec({ "PRAGMA foreign_keys=ON" });
-  db.OneStepExec({ "PRAGMA recursive_triggers=ON" });
+  tizen_base::Database db(
+      path.c_str(), SQLITE_OPEN_READWRITE,
+      [path = path](int count) -> bool { return DbBusyHandler(count, path); });
+  db.OneStepExec({"PRAGMA foreign_keys=ON"});
+  db.OneStepExec({"PRAGMA recursive_triggers=ON"});
 
   return db;
 }
 
 tizen_base::Database OpenCreateDb(const std::string& path) {
-  tizen_base::Database db(path.c_str(), SQLITE_OPEN_READWRITE |
-      SQLITE_OPEN_CREATE,
-      [path = path] (int count) -> bool {
-        return DbBusyHandler(count, path);
-      });
+  tizen_base::Database db(
+      path.c_str(), SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE,
+      [path = path](int count) -> bool { return DbBusyHandler(count, path); });
 
   return db;
 }
@@ -159,14 +155,12 @@ bool AbstractDBHandler::Connect() {
     for (const auto& [path, uid] : dbpath_list) {
       if (op_type_ == pkgmgr_common::DBOperationType::OPERATION_TYPE_READ) {
         db_handle_list_.emplace_back(OpenReadDb(path), uid);
-      } else if (
-          op_type_ == pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE) {
-        if (ConvertUID(uid) != ConvertUID(uid_))
-          continue;
+      } else if (op_type_ ==
+                 pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE) {
+        if (ConvertUID(uid) != ConvertUID(uid_)) continue;
         db_handle_list_.emplace_back(OpenWriteDb(path), uid);
       } else {
-        if (ConvertUID(uid) != ConvertUID(uid_))
-          continue;
+        if (ConvertUID(uid) != ConvertUID(uid_)) continue;
 
         if (access(path.c_str(), F_OK) != -1) {
           LOG(ERROR) << "Database for user " << uid_ << " is already exists";
@@ -184,12 +178,10 @@ bool AbstractDBHandler::Connect() {
   return true;
 }
 
-void AbstractDBHandler::ClearDBHandle() {
-  db_handle_list_.clear();
-}
+void AbstractDBHandler::ClearDBHandle() { db_handle_list_.clear(); }
 
 const std::vector<std::pair<tizen_base::Database, uid_t>>&
-    AbstractDBHandler::GetConnection() {
+AbstractDBHandler::GetConnection() {
   return db_handle_list_;
 }
 
@@ -197,17 +189,11 @@ void AbstractDBHandler::SetOpType(pkgmgr_common::DBOperationType type) {
   op_type_ = type;
 }
 
-const std::string& AbstractDBHandler::GetLocale() {
-  return locale_;
-}
+const std::string& AbstractDBHandler::GetLocale() { return locale_; }
 
-int AbstractDBHandler::GetPID() {
-  return pid_;
-}
+int AbstractDBHandler::GetPID() { return pid_; }
 
-uid_t AbstractDBHandler::GetUID() {
-  return uid_;
-}
+uid_t AbstractDBHandler::GetUID() { return uid_; }
 
 void AbstractDBHandler::SetLocale(std::string locale) {
   locale_ = std::move(locale);

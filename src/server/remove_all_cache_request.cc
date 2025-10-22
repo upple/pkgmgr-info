@@ -21,25 +21,15 @@
 
 namespace pkgmgr_server {
 
-const unsigned char* RemoveAllCacheRequest::GetData() {
-  return nullptr;
-}
+const unsigned char* RemoveAllCacheRequest::GetData() { return nullptr; }
 
-size_t RemoveAllCacheRequest::GetSize() {
-  return 0;
-}
+size_t RemoveAllCacheRequest::GetSize() { return 0; }
 
-pid_t RemoveAllCacheRequest::GetSenderPID() {
-  return getpid();
-}
+pid_t RemoveAllCacheRequest::GetSenderPID() { return getpid(); }
 
-pid_t RemoveAllCacheRequest::GetSenderTID() {
-  return gettid();
-}
+pid_t RemoveAllCacheRequest::GetSenderTID() { return gettid(); }
 
-uid_t RemoveAllCacheRequest::GetSenderUID() {
-  return uid_;
-}
+uid_t RemoveAllCacheRequest::GetSenderUID() { return uid_; }
 
 pkgmgr_common::ReqType RemoveAllCacheRequest::GetRequestType() {
   return pkgmgr_common::ReqType::REMOVE_ALL_CACHE;
@@ -49,8 +39,6 @@ bool RemoveAllCacheRequest::SendData(const tizen_base::Parcel& parcel) {
   return true;
 }
 
-bool RemoveAllCacheRequest::GetPrivilegeChecked() {
-  return true;
-}
+bool RemoveAllCacheRequest::GetPrivilegeChecked() { return true; }
 
 }  // namespace pkgmgr_server

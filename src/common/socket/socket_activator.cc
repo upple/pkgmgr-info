@@ -23,10 +23,9 @@
 #include <sys/un.h>
 #include <unistd.h>
 
-#include "utils/logging.hh"
-#include "ready_checker.hh"
-
 #include "pkgmgrinfo_debug.h"
+#include "ready_checker.hh"
+#include "utils/logging.hh"
 
 namespace pkgmgr_common {
 namespace socket {
@@ -53,8 +52,8 @@ int SocketActivator::TryConnection() {
   int flags = fcntl(fd_, F_GETFL, 0);
 
   if (fcntl(fd_, F_SETFL, flags | O_NONBLOCK) != 0) {
-    LOG(ERROR) << "Failed to set flags: " << (flags | O_NONBLOCK) << " on fd: "
-        << fd_ << ", errno: " << errno;
+    LOG(ERROR) << "Failed to set flags: " << (flags | O_NONBLOCK)
+               << " on fd: " << fd_ << ", errno: " << errno;
     return -1;
   }
 
@@ -63,12 +62,11 @@ int SocketActivator::TryConnection() {
   int ret = connect(fd_, reinterpret_cast<struct sockaddr*>(&addr_), len);
   if (fcntl(fd_, F_SETFL, flags) != 0) {
     LOG(ERROR) << "Failed to set flags: " << flags << " on fd: " << fd_
-        << ", errno: " <<  errno;
+               << ", errno: " << errno;
     return -1;
   }
 
-  if (ret < 0)
-    return -1;
+  if (ret < 0) return -1;
 
   return 0;
 }
@@ -76,8 +74,7 @@ int SocketActivator::TryConnection() {
 void SocketActivator::ActivateServer() {
   constexpr static const char SOCK_PATH[] = "/run/pkgmgr-info-server";
   static bool done = false;
-  if (done)
-    return;
+  if (done) return;
 
   if (ReadyChecker::IsServerReady()) {
     done = true;

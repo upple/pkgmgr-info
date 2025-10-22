@@ -18,18 +18,17 @@
 #define ONBOOT_APP_FILTER_CHECKER_HH_
 
 #include "app_filter_checker_base.hh"
-
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
 
-class OnBootAppFilterChecker: public IAppFilterChecker {
+class OnBootAppFilterChecker : public IAppFilterChecker {
  public:
   OnBootAppFilterChecker() = default;
   ~OnBootAppFilterChecker() = default;
   bool CheckFilter(const char* value,
-      const AppInfoHandleView* app_info) override;
+                   const AppInfoHandleView* app_info) override;
 };
 
 }  // namespace pkgmgr_common

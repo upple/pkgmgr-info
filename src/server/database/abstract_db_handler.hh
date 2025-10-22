@@ -17,14 +17,14 @@
 #ifndef ABSTRACT_DB_HANDLER_HH_
 #define ABSTRACT_DB_HANDLER_HH_
 
+#include <sqlite3.h>
+#include <sys/types.h>
+
+#include <database.hpp>
 #include <shared_mutex>
 #include <string>
 #include <vector>
 
-#include <sys/types.h>
-#include <sqlite3.h>
-
-#include <database.hpp>
 #include "db_type.hh"
 #include "query_parcelable.hh"
 
@@ -40,7 +40,8 @@ class EXPORT_API AbstractDBHandler {
   AbstractDBHandler(uid_t uid, pid_t pid)
       : db_type_(pkgmgr_common::DBType::DB_TYPE_NONE),
         op_type_(pkgmgr_common::DBOperationType::OPERATION_TYPE_NONE),
-        uid_(uid), pid_(pid) {};
+        uid_(uid),
+        pid_(pid){};
   virtual ~AbstractDBHandler();
   virtual int Execute() = 0;
   void SetLocale(std::string locale);
@@ -51,7 +52,7 @@ class EXPORT_API AbstractDBHandler {
  protected:
   virtual bool Connect();
   virtual const std::vector<std::pair<tizen_base::Database, uid_t>>&
-      GetConnection();
+  GetConnection();
   int GetPID();
   uid_t GetUID();
   std::vector<std::pair<std::string, uid_t>> GetDBPath();

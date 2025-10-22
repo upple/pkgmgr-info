@@ -5,10 +5,10 @@
 #ifndef SERVER_SET_PKGINFO_REQUEST_HANDLER_HH_
 #define SERVER_SET_PKGINFO_REQUEST_HANDLER_HH_
 
+#include <string>
+
 #include "abstract_request_handler.hh"
 #include "result_parcelable.hh"
-
-#include <string>
 
 namespace pkgmgr_server {
 namespace request_handler {
@@ -19,10 +19,10 @@ namespace request_handler {
 
 class EXPORT_API SetPkginfoRequestHandler : public AbstractRequestHandler {
  public:
-  SetPkginfoRequestHandler(bool is_offline = false) :
-      AbstractRequestHandler(), is_offline_(is_offline) {}
+  SetPkginfoRequestHandler(bool is_offline = false)
+      : AbstractRequestHandler(), is_offline_(is_offline) {}
   bool HandleRequest(unsigned char* data, size_t size,
-      const std::string& locale) override;
+                     const std::string& locale) override;
 
  private:
   bool is_offline_;

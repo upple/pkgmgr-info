@@ -1,11 +1,10 @@
 #ifndef CREATE_DB_PARCELABLE_HH_
 #define CREATE_DB_PARCELABLE_HH_
 
-#include "abstract_parcelable.hh"
-
 #include <string>
 #include <vector>
 
+#include "abstract_parcelable.hh"
 #include "db_type.hh"
 
 namespace pkgmgr_common {

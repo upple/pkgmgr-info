@@ -17,14 +17,14 @@
 #ifndef PKG_GET_DB_HANDLER_HH_
 #define PKG_GET_DB_HANDLER_HH_
 
-#include <vector>
-
 #include <sys/types.h>
 
+#include <vector>
+
 #include "abstract_db_handler.hh"
+#include "pkgmgr_info_handle.hh"
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
-#include "pkgmgr_info_handle.hh"
 
 namespace pkgmgr_server {
 namespace database {

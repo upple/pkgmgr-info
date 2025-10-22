@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool AppSettingPkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandleView* info) {
+                                             const PkgInfoHandleView* info) {
   return (value != nullptr && info->GetAppSetting() != nullptr &&
           strcasecmp(value, info->GetAppSetting()) == 0);
 }

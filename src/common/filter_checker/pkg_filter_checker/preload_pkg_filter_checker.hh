@@ -18,13 +18,12 @@
 #define PRELOAD_PKG_FILTER_CHECKER_HH_
 
 #include "pkg_filter_checker_base.hh"
-
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
 
-class PreloadPkgFilterChecker: public IPkgFilterChecker {
+class PreloadPkgFilterChecker : public IPkgFilterChecker {
  public:
   PreloadPkgFilterChecker() = default;
   ~PreloadPkgFilterChecker() = default;

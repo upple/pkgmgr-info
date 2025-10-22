@@ -19,8 +19,8 @@
 #include <sys/inotify.h>
 
 #include <mutex>
-#include <string>
 #include <shared_mutex>
+#include <string>
 
 #ifndef COMMON_DB_CHANGE_OBSERVER_HH_
 #define COMMON_DB_CHANGE_OBSERVER_HH_
@@ -64,7 +64,7 @@ class EXPORT_API DbChangeObserver {
   void Dispose();
   bool SetGlobalParserDbPath();
   static gboolean OnReceiveEvent(GIOChannel* channel, GIOCondition cond,
-      gpointer user_data);
+                                 gpointer user_data);
 };
 
 }  // namespace pkgmgr_common

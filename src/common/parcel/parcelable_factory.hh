@@ -32,13 +32,13 @@ class EXPORT_API ParcelableFactory {
  public:
   static ParcelableFactory& GetInst();
   std::unique_ptr<AbstractParcelable> CreateParcel(unsigned char* data,
-      size_t size, bool copy = false);
+                                                   size_t size,
+                                                   bool copy = false);
 
  private:
   ParcelableFactory();
   ~ParcelableFactory();
 };
-
 
 }  // namespace parcel
 }  // namespace pkgmgr_common

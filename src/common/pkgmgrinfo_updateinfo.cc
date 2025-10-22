@@ -27,13 +27,10 @@
 
 static void __free_update_info(gpointer data) {
   auto update_info = reinterpret_cast<updateinfo_x*>(data);
-  if (update_info == nullptr)
-    return;
+  if (update_info == nullptr) return;
 
-  if (update_info->pkgid)
-    free(update_info->pkgid);
-  if (update_info->version)
-    free(update_info->version);
+  if (update_info->pkgid) free(update_info->pkgid);
+  if (update_info->version) free(update_info->version);
   free(update_info);
 }
 
@@ -64,15 +61,13 @@ API int pkgmgrinfo_updateinfo_destroy(
 }
 
 API int pkgmgrinfo_updateinfo_set_pkgid(
-    pkgmgrinfo_updateinfo_h updateinfo_handle,
-    const char* pkgid) {
+    pkgmgrinfo_updateinfo_h updateinfo_handle, const char* pkgid) {
   retvm_if(updateinfo_handle == nullptr, PMINFO_R_EINVAL,
            "Update info handle parameter is nullptr\n");
   retvm_if(pkgid == nullptr, PMINFO_R_EINVAL, "pkgid parameter is nullptr\n");
 
   auto updateinfo = reinterpret_cast<updateinfo_x*>(updateinfo_handle);
-  if (updateinfo->pkgid)
-    free(updateinfo->pkgid);
+  if (updateinfo->pkgid) free(updateinfo->pkgid);
 
   updateinfo->pkgid = strdup(pkgid);
   if (updateinfo->pkgid == nullptr) {
@@ -84,15 +79,13 @@ API int pkgmgrinfo_updateinfo_set_pkgid(
 }
 
 API int pkgmgrinfo_updateinfo_set_version(
-    pkgmgrinfo_updateinfo_h updateinfo_handle,
-    const char* version) {
+    pkgmgrinfo_updateinfo_h updateinfo_handle, const char* version) {
   retvm_if(updateinfo_handle == nullptr, PMINFO_R_EINVAL,
            "Update info handle parameter is nullptr\n");
   retvm_if(version == nullptr, PMINFO_R_EINVAL, "pkgid parameter is nullptr\n");
 
   auto updateinfo = reinterpret_cast<updateinfo_x*>(updateinfo_handle);
-  if (updateinfo->version)
-    free(updateinfo->version);
+  if (updateinfo->version) free(updateinfo->version);
 
   updateinfo->version = strdup(version);
   if (updateinfo->version == nullptr) {
@@ -115,28 +108,24 @@ API int pkgmgrinfo_updateinfo_set_type(
 }
 
 API int pkgmgrinfo_updateinfo_get_pkgid(
-    pkgmgrinfo_updateinfo_h updateinfo_handle,
-    char** pkgid) {
+    pkgmgrinfo_updateinfo_h updateinfo_handle, char** pkgid) {
   retvm_if(updateinfo_handle == nullptr, PMINFO_R_EINVAL,
            "Update info node parameter is nullptr\n");
 
   auto update_info = reinterpret_cast<updateinfo_x*>(updateinfo_handle);
-  if (update_info->pkgid == nullptr)
-    return PMINFO_R_ERROR;
+  if (update_info->pkgid == nullptr) return PMINFO_R_ERROR;
 
   *pkgid = update_info->pkgid;
   return PMINFO_R_OK;
 }
 
 API int pkgmgrinfo_updateinfo_get_version(
-    pkgmgrinfo_updateinfo_h updateinfo_handle,
-    char** version) {
+    pkgmgrinfo_updateinfo_h updateinfo_handle, char** version) {
   retvm_if(updateinfo_handle == nullptr, PMINFO_R_EINVAL,
            "Update info node parameter is nullptr\n");
 
   auto update_info = reinterpret_cast<updateinfo_x*>(updateinfo_handle);
-  if (update_info->version == nullptr)
-    return PMINFO_R_ERROR;
+  if (update_info->version == nullptr) return PMINFO_R_ERROR;
 
   *version = update_info->version;
   return PMINFO_R_OK;
@@ -155,16 +144,12 @@ API int pkgmgrinfo_updateinfo_get_update_type(
 }
 
 API int pkgmgrinfo_updateinfo_get_usr_updateinfo(
-    const char* pkgid,
-    pkgmgrinfo_updateinfo_h* update_handle,
-    uid_t uid) {
-  if (update_handle == nullptr || pkgid == nullptr)
-    return PMINFO_R_EINVAL;
+    const char* pkgid, pkgmgrinfo_updateinfo_h* update_handle, uid_t uid) {
+  if (update_handle == nullptr || pkgid == nullptr) return PMINFO_R_EINVAL;
 
   pkgmgrinfo_pkginfo_h pkginfo = nullptr;
   int ret = pkgmgrinfo_pkginfo_get_usr_pkginfo(pkgid, uid, &pkginfo);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   bool is_global_pkg;
   ret = pkgmgrinfo_pkginfo_is_global(pkginfo, &is_global_pkg);
@@ -189,18 +174,14 @@ API int pkgmgrinfo_updateinfo_get_usr_updateinfo(
 }
 
 API int pkgmgrinfo_updateinfo_get_updateinfo(
-    const char* pkgid,
-    pkgmgrinfo_updateinfo_h* update_handle) {
+    const char* pkgid, pkgmgrinfo_updateinfo_h* update_handle) {
   return pkgmgrinfo_updateinfo_get_usr_updateinfo(pkgid, update_handle,
                                                   _getuid());
 }
 
 API int pkgmgrinfo_updateinfo_usr_foreach_updateinfo(
-    uid_t uid,
-    pkgmgrinfo_foreach_updateinfo_cb callback,
-    void* user_data) {
-  if (callback == nullptr)
-    return PMINFO_R_EINVAL;
+    uid_t uid, pkgmgrinfo_foreach_updateinfo_cb callback, void* user_data) {
+  if (callback == nullptr) return PMINFO_R_EINVAL;
 
   GSList* info_list = nullptr;
   int ret = _get_pkg_updateinfo(nullptr, &info_list, uid);
@@ -213,8 +194,7 @@ API int pkgmgrinfo_updateinfo_usr_foreach_updateinfo(
        tmp_list = g_slist_next(tmp_list)) {
     ret = callback(reinterpret_cast<pkgmgrinfo_updateinfo_h>(tmp_list->data),
                    user_data);
-    if (ret < 0)
-      break;
+    if (ret < 0) break;
   }
 
   g_slist_free_full(info_list, __free_update_info);
@@ -222,8 +202,7 @@ API int pkgmgrinfo_updateinfo_usr_foreach_updateinfo(
 }
 
 API int pkgmgrinfo_updateinfo_foreach_updateinfo(
-    pkgmgrinfo_foreach_updateinfo_cb callback,
-    void* user_data) {
+    pkgmgrinfo_foreach_updateinfo_cb callback, void* user_data) {
   return pkgmgrinfo_updateinfo_usr_foreach_updateinfo(_getuid(), callback,
                                                       user_data);
 }

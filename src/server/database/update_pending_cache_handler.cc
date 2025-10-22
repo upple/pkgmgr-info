@@ -23,8 +23,12 @@
 namespace pkgmgr_server {
 namespace database {
 
-UpdatePendingCacheHandler::UpdatePendingCacheHandler(uid_t uid, std::unordered_set<pid_t> pids, std::vector<std::string> args)
-    : AbstractDBHandler(uid, 0), uid_(uid), pids_(std::move(pids)), args_(std::move(args)) {}
+UpdatePendingCacheHandler::UpdatePendingCacheHandler(
+    uid_t uid, std::unordered_set<pid_t> pids, std::vector<std::string> args)
+    : AbstractDBHandler(uid, 0),
+      uid_(uid),
+      pids_(std::move(pids)),
+      args_(std::move(args)) {}
 
 int UpdatePendingCacheHandler::Execute() {
   std::unique_lock<std::shared_mutex> u(lock_);
@@ -39,8 +43,7 @@ int UpdatePendingCacheHandler::Execute() {
 
   const auto& conn_list = GetConnection();
   auto lock = CacheFlag::GetWriterLock();
-  if (CacheFlag::GetStatus() != CacheFlag::Status::PREPARED)
-    return PMINFO_R_OK;
+  if (CacheFlag::GetStatus() != CacheFlag::Status::PREPARED) return PMINFO_R_OK;
 
   CacheFlag::SetStatus(CacheFlag::Status::PREPARING);
   int ret = PMINFO_R_OK;
@@ -52,9 +55,9 @@ int UpdatePendingCacheHandler::Execute() {
         ret = PMINFO_R_ERROR;
         shm_manager.TrimCache();
       }
-    }
-    else {
-      if (!shm_manager.UpdateCrashedWriterPackageInfo(db, uid, GetLocale(), pids_)) {
+    } else {
+      if (!shm_manager.UpdateCrashedWriterPackageInfo(db, uid, GetLocale(),
+                                                      pids_)) {
         LOGE("UpdateCrashedWriterPackageInfo fail");
         ret = PMINFO_R_ERROR;
         shm_manager.TrimCache();
@@ -62,9 +65,8 @@ int UpdatePendingCacheHandler::Execute() {
     }
   }
 
-  CacheFlag::SetStatus(ret == PMINFO_R_OK ?
-      CacheFlag::Status::PREPARED :
-      CacheFlag::Status::UNPREPARED);
+  CacheFlag::SetStatus(ret == PMINFO_R_OK ? CacheFlag::Status::PREPARED
+                                          : CacheFlag::Status::UNPREPARED);
 
   return PMINFO_R_OK;
 }

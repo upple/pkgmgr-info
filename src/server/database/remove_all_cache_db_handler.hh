@@ -41,4 +41,3 @@ class EXPORT_API RemoveAllCacheDBHandler : public AbstractDBHandler {
 }  // namespace pkgmgr_server
 
 #endif  // REMOVE_ALL_CACHE_DB_HANDLER_HH_
-

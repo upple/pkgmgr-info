@@ -1,14 +1,12 @@
 #ifndef RO_PKGINFO_PARCELABLE_HH_
 #define RO_PKGINFO_PARCELABLE_HH_
 
-#include "abstract_parcelable.hh"
-
 #include <vector>
 
-#include "pkgmgrinfo_basic.h"
-
+#include "abstract_parcelable.hh"
 #include "pkg_write_type.hh"
 #include "pkgmgr_info_handle.hh"
+#include "pkgmgrinfo_basic.h"
 
 namespace pkgmgr_common {
 namespace parcel {
@@ -20,8 +18,7 @@ namespace parcel {
 class EXPORT_API ROPkgInfoParcelable : public AbstractParcelable {
  public:
   ROPkgInfoParcelable();
-  ROPkgInfoParcelable(int ret,
-      std::vector<PkgInfoHandle> pkg_list);
+  ROPkgInfoParcelable(int ret, std::vector<PkgInfoHandle> pkg_list);
   const std::vector<PkgInfoHandle>& GetPkgInfo();
   std::vector<PkgInfoHandle> ExtractPkgInfo();
 

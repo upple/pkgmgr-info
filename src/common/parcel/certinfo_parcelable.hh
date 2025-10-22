@@ -1,11 +1,10 @@
 #ifndef CERTINFO_PARCELABLE_HH_
 #define CERTINFO_PARCELABLE_HH_
 
-#include "abstract_parcelable.hh"
-
 #include <string>
 #include <vector>
 
+#include "abstract_parcelable.hh"
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
@@ -20,12 +19,11 @@ class EXPORT_API CertInfoParcelable : public AbstractParcelable {
   CertInfoParcelable();
   CertInfoParcelable(uid_t uid, std::string pkgid);
   CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x* cert_info,
-      bool auto_release = true);
+                     bool auto_release = true);
   CertInfoParcelable(int ret, pkgmgr_certinfo_x* cert_info,
-      bool auto_release = true);
-  CertInfoParcelable(uid_t uid,
-      pkgmgr_certinfo_x* cert_info, std::string pkgid,
-      bool auto_release = true);
+                     bool auto_release = true);
+  CertInfoParcelable(uid_t uid, pkgmgr_certinfo_x* cert_info, std::string pkgid,
+                     bool auto_release = true);
   ~CertInfoParcelable();
   const pkgmgr_certinfo_x* GetCertInfo();
   pkgmgr_certinfo_x* ExtractCertInfo();

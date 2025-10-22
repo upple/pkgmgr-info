@@ -7,11 +7,10 @@
 #include <string>
 
 #include "parcelable_factory.hh"
+#include "pkgmgrinfo_debug.h"
 #include "query_handler.hh"
 #include "query_parcelable.hh"
 #include "utils/logging.hh"
-
-#include "pkgmgrinfo_debug.h"
 
 namespace pcp = pkgmgr_common::parcel;
 namespace psd = pkgmgr_server::database;

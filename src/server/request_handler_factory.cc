@@ -59,7 +59,7 @@ RequestHandlerFactory::RequestHandlerFactory() {
 }
 
 std::shared_ptr<request_handler::AbstractRequestHandler>
-    RequestHandlerFactory::GetRequestHandler(pkgmgr_common::ReqType type) {
+RequestHandlerFactory::GetRequestHandler(pkgmgr_common::ReqType type) {
   if (type <= pkgmgr_common::ReqType::REQ_TYPE_NONE ||
       type >= pkgmgr_common::ReqType::MAX)
     return nullptr;

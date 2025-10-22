@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+#include "runner.hh"
+
 #include <cpu-boosting.h>
 #include <fcntl.h>
 #include <glib-unix.h>
@@ -27,12 +29,10 @@
 #include "create_cache_request.hh"
 #include "cynara_checker.hh"
 #include "pkg_request.hh"
-#include "remove_all_cache_request.hh"
-#include "runner.hh"
-#include "utils/logging.hh"
-
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
+#include "remove_all_cache_request.hh"
+#include "utils/logging.hh"
 
 #ifdef LOG_TAG
 #undef LOG_TAG
@@ -72,8 +72,7 @@ Runner::Runner(unsigned int thread_num) {
 
 Runner::~Runner() {
   g_source_remove(sid_);
-  if (timer_ > 0)
-    g_source_remove(timer_);
+  if (timer_ > 0) g_source_remove(timer_);
   CynaraChecker::GetInst().Fini();
   pkgmgr_common::SystemLocale::GetInst().UnRegisterEvent();
   pkgmgr_common::DbChangeObserver::GetInst().UnRegisterEvent();
@@ -112,8 +111,7 @@ bool Runner::QueueRequest(std::shared_ptr<PkgRequest> req) {
 
 void Runner::OnCreateCacheDone(bool success) {
   static bool ready = false;
-  if (ready)
-    return;
+  if (ready) return;
 
   if (success) {
     ready = true;
@@ -122,8 +120,7 @@ void Runner::OnCreateCacheDone(bool success) {
         [](gpointer data) -> gboolean {
           int fd = creat("/run/.pkginfo_server_ready",
                          S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
-          if (fd != -1)
-            close(fd);
+          if (fd != -1) close(fd);
 
           return G_SOURCE_REMOVE;
         },
@@ -136,21 +133,22 @@ void Runner::OnCreateCacheDone(bool success) {
 
 void Runner::SetCPUInheritance() {
   int ret;
-  resource_pid_t resource_st = { 0, };
+  resource_pid_t resource_st = {
+      0,
+  };
   resource_st.pid = getpid();
 
-  ret = resource_register_cpu_inheritance_destination(
-      DEST_PROCESS_NAME, resource_st);
+  ret = resource_register_cpu_inheritance_destination(DEST_PROCESS_NAME,
+                                                      resource_st);
   if (ret != 0)
     LOG(ERROR) << "Fail to register cpu inheritance destination ret : " << ret;
 }
 
 void Runner::SetCreateCacheTimer() {
-  if (timer_ > 0)
-    g_source_remove(timer_);
+  if (timer_ > 0) g_source_remove(timer_);
 
-  timer_ = g_timeout_add_seconds_full(G_PRIORITY_LOW, 10,
-      RetryCreateCache, this, nullptr);
+  timer_ = g_timeout_add_seconds_full(G_PRIORITY_LOW, 10, RetryCreateCache,
+                                      this, nullptr);
 }
 
 gboolean Runner::RetryCreateCache(void* data) {

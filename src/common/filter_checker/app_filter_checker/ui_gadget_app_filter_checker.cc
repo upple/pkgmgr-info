@@ -19,7 +19,7 @@
 namespace pkgmgr_common {
 
 bool UIGadgetAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandleView* app_info) {
+                                           const AppInfoHandleView* app_info) {
   return (value != nullptr && app_info->GetUiGadget() != nullptr &&
           strcmp(value, app_info->GetUiGadget()) == 0);
 }

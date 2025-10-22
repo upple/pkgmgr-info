@@ -22,14 +22,14 @@
 
 #include "create_db_handler.hh"
 #include "db_type.hh"
+#include "mock/system_info_mock.h"
+#include "mock/test_fixture.h"
 #include "parcel_utils.hh"
 #include "pkg_set_db_handler.hh"
-#include "query_handler.hh"
-#include "mock/test_fixture.h"
-#include "mock/system_info_mock.h"
 #include "pkgmgr-info.h"
 #include "pkgmgr_query_index.h"
 #include "pkgmgrinfo_basic.h"
+#include "query_handler.hh"
 #include "server/pkgmgrinfo_internal.h"
 
 #define TEST_PARSER_DB "test.pkgmgr_parser.db"
@@ -44,8 +44,8 @@ class CreateParserDBHandlerMock : public psd::CreateDBHandler {
       : psd::CreateDBHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection, const std::vector<std::pair<tizen_base::Database,
-      uid_t>>&());
+  MOCK_METHOD0(GetConnection,
+               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
 };
 
 class PkgSetDBHandlerMock : public psd::PkgSetDBHandler {
@@ -53,18 +53,17 @@ class PkgSetDBHandlerMock : public psd::PkgSetDBHandler {
   PkgSetDBHandlerMock(uid_t uid, int pid) : psd::PkgSetDBHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection, const std::vector<std::pair<tizen_base::Database,
-      uid_t>>&());
+  MOCK_METHOD0(GetConnection,
+               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
 };
 
 class QueryHandlerMock : public psd::QueryHandler {
  public:
-  QueryHandlerMock(uid_t uid, int pid) :
-      psd::QueryHandler(uid, pid) {}
+  QueryHandlerMock(uid_t uid, int pid) : psd::QueryHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection, const std::vector<std::pair<tizen_base::Database,
-      uid_t>>&());
+  MOCK_METHOD0(GetConnection,
+               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
 };
 
 class Mocks : public ::testing::NiceMock<SystemInfoMock> {};
@@ -75,19 +74,21 @@ class ParserDBHandlerTest : public TestFixture {
   virtual ~ParserDBHandlerTest() {}
 
   virtual void SetUp() {
-    tizen_base::Database db(TEST_PARSER_DB, SQLITE_OPEN_READWRITE |
-        SQLITE_OPEN_CREATE);
+    tizen_base::Database db(TEST_PARSER_DB,
+                            SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
     db_handles_.emplace_back(std::move(db), 0);
     CreateParserDBHandlerMock create_db_handler(0, 0);
 
     EXPECT_CALL(create_db_handler, Connect())
-        .Times(2).WillRepeatedly(testing::Return(true));
+        .Times(2)
+        .WillRepeatedly(testing::Return(true));
     EXPECT_CALL(create_db_handler, GetConnection())
-        .Times(2).WillRepeatedly(testing::ReturnRef(db_handles_));
+        .Times(2)
+        .WillRepeatedly(testing::ReturnRef(db_handles_));
     EXPECT_CALL(GetMock<SystemInfoMock>(),
-      system_info_get_platform_int(testing::_, testing::_))
-          .WillRepeatedly(testing::DoAll(
-                  testing::SetArgPointee<1>(120), testing::Return(0)));
+                system_info_get_platform_int(testing::_, testing::_))
+        .WillRepeatedly(
+            testing::DoAll(testing::SetArgPointee<1>(120), testing::Return(0)));
     MakeVersionFile();
     pkgmgr_server::internal::SetEnableUnitTest(true);
     ASSERT_EQ(create_db_handler.Execute(), 0);
@@ -122,16 +123,14 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_PluginInfoTest) {
   QueryHandlerMock set_query_handler(0, 0);
   set_query_handler.SetQueryArgs(
       std::vector<std::pair<int, std::vector<std::optional<std::string>>>>{
-          std::make_pair(
-              QUERY_INDEX_INSERT_PACKAGE_PLUGIN_EXECUTION_INFO,
-              std::vector<std::optional<std::string>>{
-                  pkgid, appid, plugin_type, plugin_name})});
+          std::make_pair(QUERY_INDEX_INSERT_PACKAGE_PLUGIN_EXECUTION_INFO,
+                         std::vector<std::optional<std::string>>{
+                             pkgid, appid, plugin_type, plugin_name})});
   set_query_handler.SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB);
   set_query_handler.SetOpType(
       pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE);
 
-  EXPECT_CALL(set_query_handler,
-      Connect()).WillOnce(testing::Return(true));
+  EXPECT_CALL(set_query_handler, Connect()).WillOnce(testing::Return(true));
   EXPECT_CALL(set_query_handler, GetConnection())
       .WillOnce(testing::ReturnRef(db_handles_));
   ASSERT_EQ(set_query_handler.Execute(), 0);
@@ -139,16 +138,14 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_PluginInfoTest) {
   QueryHandlerMock get_query_handler(0, 0);
   get_query_handler.SetQueryArgs(
       std::vector<std::pair<int, std::vector<std::optional<std::string>>>>{
-          std::make_pair(
-              QUERY_INDEX_PLUGININFO_GET_APPIDS,
-              std::vector<std::optional<std::string>>{
-                  pkgid, plugin_type, plugin_name})});
+          std::make_pair(QUERY_INDEX_PLUGININFO_GET_APPIDS,
+                         std::vector<std::optional<std::string>>{
+                             pkgid, plugin_type, plugin_name})});
   get_query_handler.SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB);
   get_query_handler.SetOpType(
       pkgmgr_common::DBOperationType::OPERATION_TYPE_READ);
 
-  EXPECT_CALL(get_query_handler,
-      Connect()).WillOnce(testing::Return(true));
+  EXPECT_CALL(get_query_handler, Connect()).WillOnce(testing::Return(true));
   EXPECT_CALL(get_query_handler, GetConnection())
       .WillOnce(testing::ReturnRef(db_handles_));
   ASSERT_EQ(get_query_handler.Execute(), 0);
@@ -170,18 +167,18 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_GetLocaledLabelTest) {
       .WillOnce(testing::ReturnRef(db_handles_));
   ASSERT_EQ(pkg_set_db_handler.Execute(), 0);
 
-  std::vector<std::pair<int,
-      std::vector<std::optional<std::string>>>> query_args;
+  std::vector<std::pair<int, std::vector<std::optional<std::string>>>>
+      query_args;
   std::vector<std::vector<std::optional<std::string>>> expected_label;
   for (GList* app_list = ptr.get()->application; app_list;
-      app_list = app_list->next) {
+       app_list = app_list->next) {
     application_x* app = reinterpret_cast<application_x*>(app_list->data);
     ASSERT_NE(app, nullptr);
     ASSERT_NE(app->appid, nullptr);
     ASSERT_NE(app->label, nullptr);
 
     for (GList* label_list = app->label; label_list;
-        label_list = label_list->next) {
+         label_list = label_list->next) {
       label_x* label = reinterpret_cast<label_x*>(label_list->data);
       ASSERT_NE(label, nullptr);
       ASSERT_NE(label->lang, nullptr);
@@ -189,7 +186,8 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_GetLocaledLabelTest) {
       query_args.emplace_back(std::make_pair(
           QUERY_INDEX_APPINFO_GET_LOCALED_LABEL,
           std::vector<std::optional<std::string>>{app->appid, label->lang}));
-      expected_label.emplace_back(std::vector<std::optional<std::string>>{label->text});
+      expected_label.emplace_back(
+          std::vector<std::optional<std::string>>{label->text});
     }
   }
 
@@ -198,8 +196,7 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_GetLocaledLabelTest) {
   query_handler.SetDBType(pc::DBType::DB_TYPE_FILE_PKGDB);
   query_handler.SetOpType(pc::DBOperationType::OPERATION_TYPE_READ);
 
-  EXPECT_CALL(query_handler,
-      Connect()).WillOnce(testing::Return(true));
+  EXPECT_CALL(query_handler, Connect()).WillOnce(testing::Return(true));
   EXPECT_CALL(query_handler, GetConnection())
       .WillOnce(testing::ReturnRef(db_handles_));
   ASSERT_EQ(query_handler.Execute(), 0);
@@ -219,11 +216,11 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_GetDataControlTest) {
       .WillOnce(testing::ReturnRef(db_handles_));
   ASSERT_EQ(pkg_set_db_handler.Execute(), 0);
 
-  std::vector<std::pair<int,
-      std::vector<std::optional<std::string>>>> query_args;
+  std::vector<std::pair<int, std::vector<std::optional<std::string>>>>
+      query_args;
   std::vector<std::vector<std::optional<std::string>>> expected_label;
   for (GList* app_list = ptr.get()->application; app_list;
-      app_list = app_list->next) {
+       app_list = app_list->next) {
     application_x* app = reinterpret_cast<application_x*>(app_list->data);
     ASSERT_NE(app, nullptr);
     ASSERT_NE(app->appid, nullptr);
@@ -248,8 +245,7 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_GetDataControlTest) {
   query_handler.SetDBType(pc::DBType::DB_TYPE_FILE_PKGDB);
   query_handler.SetOpType(pc::DBOperationType::OPERATION_TYPE_READ);
 
-  EXPECT_CALL(query_handler,
-      Connect()).WillOnce(testing::Return(true));
+  EXPECT_CALL(query_handler, Connect()).WillOnce(testing::Return(true));
   EXPECT_CALL(query_handler, GetConnection())
       .WillOnce(testing::ReturnRef(db_handles_));
   ASSERT_EQ(query_handler.Execute(), 0);
@@ -269,12 +265,12 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_GetDataControlAppIdTest) {
       .WillOnce(testing::ReturnRef(db_handles_));
   ASSERT_EQ(pkg_set_db_handler.Execute(), 0);
 
-  std::vector<std::pair<int,
-      std::vector<std::optional<std::string>>>> query_args;
+  std::vector<std::pair<int, std::vector<std::optional<std::string>>>>
+      query_args;
   std::vector<std::vector<std::optional<std::string>>> expected_appids;
   std::map<std::string, std::vector<std::optional<std::string>>> provider_map;
   for (GList* app_list = ptr.get()->application; app_list;
-      app_list = app_list->next) {
+       app_list = app_list->next) {
     application_x* app = reinterpret_cast<application_x*>(app_list->data);
     ASSERT_NE(app, nullptr);
     ASSERT_NE(app->appid, nullptr);
@@ -291,9 +287,9 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_GetDataControlAppIdTest) {
   }
 
   for (auto& it : provider_map) {
-    query_args.emplace_back(std::make_pair(
-        QUERY_INDEX_APPINFO_GET_DATACONTROL_APPID,
-        std::vector<std::optional<std::string>>{it.first}));
+    query_args.emplace_back(
+        std::make_pair(QUERY_INDEX_APPINFO_GET_DATACONTROL_APPID,
+                       std::vector<std::optional<std::string>>{it.first}));
     expected_appids.emplace_back(it.second);
   }
 
@@ -302,16 +298,13 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_GetDataControlAppIdTest) {
   query_handler.SetDBType(pc::DBType::DB_TYPE_FILE_PKGDB);
   query_handler.SetOpType(pc::DBOperationType::OPERATION_TYPE_READ);
 
-  EXPECT_CALL(query_handler,
-      Connect()).WillOnce(testing::Return(true));
+  EXPECT_CALL(query_handler, Connect()).WillOnce(testing::Return(true));
   EXPECT_CALL(query_handler, GetConnection())
       .WillOnce(testing::ReturnRef(db_handles_));
   ASSERT_EQ(query_handler.Execute(), 0);
   auto result = query_handler.GetResult();
   ASSERT_NE(result.size(), 0);
-  for (auto& it : result)
-    std::sort(it.begin(), it.end());
-  for (auto& it : expected_appids)
-    std::sort(it.begin(), it.end());
+  for (auto& it : result) std::sort(it.begin(), it.end());
+  for (auto& it : expected_appids) std::sort(it.begin(), it.end());
   ASSERT_EQ(result, expected_appids);
 }

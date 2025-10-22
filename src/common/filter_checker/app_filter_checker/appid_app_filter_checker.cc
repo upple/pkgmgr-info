@@ -22,7 +22,7 @@
 namespace pkgmgr_common {
 
 bool AppIdAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandleView* app_info) {
+                                        const AppInfoHandleView* app_info) {
   return (value != nullptr && app_info->GetAppId() != nullptr &&
           strcmp(value, app_info->GetAppId()) == 0);
 }

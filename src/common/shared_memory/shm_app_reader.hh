@@ -18,13 +18,11 @@ namespace shared_memory {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-
 class EXPORT_API ShmAppReader {
  public:
   ShmAppReader(uid_t uid);
 
-  int GetHandles(pkgmgrinfo_filter_x* filter,
-      std::list<AppInfoHandle>& list);
+  int GetHandles(pkgmgrinfo_filter_x* filter, std::list<AppInfoHandle>& list);
 
  private:
   class EXPORT_API FilterChecker {
@@ -51,8 +49,8 @@ class EXPORT_API ShmAppReader {
     static ShmReader<AppInfoHandleView>* GetReader(uid_t uid);
 
    private:
-    static inline std::unordered_map<uid_t,
-        ShmReader<AppInfoHandleView>*> readers_map_;
+    static inline std::unordered_map<uid_t, ShmReader<AppInfoHandleView>*>
+        readers_map_;
   };
 
  private:

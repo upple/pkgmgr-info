@@ -31,9 +31,7 @@ class TestFixture : public ::testing::Test {
   explicit TestFixture(std::unique_ptr<ModuleMock>&& mock) {
     mock_ = std::move(mock);
   }
-  virtual ~TestFixture() {
-    mock_.reset();
-  }
+  virtual ~TestFixture() { mock_.reset(); }
 
   virtual void SetUp() {}
   virtual void TearDown() {}
@@ -43,7 +41,7 @@ class TestFixture : public ::testing::Test {
     auto ptr = dynamic_cast<T*>(mock_.get());
     if (!ptr)
       throw std::invalid_argument("The test does not provide mock of \"" +
-          std::string(typeid(T).name()) + "\"");
+                                  std::string(typeid(T).name()) + "\"");
     return *ptr;
   }
 

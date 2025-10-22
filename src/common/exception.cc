@@ -21,17 +21,13 @@ namespace pkgmgr_common {
 Exception::Exception(int error_code, std::string file, int line)
     : error_code_(error_code) {
   message_ = file.substr(file.find_last_of("/") + 1) + ":" +
-      std::to_string(line) + " code:" + std::to_string(error_code_);
+             std::to_string(line) + " code:" + std::to_string(error_code_);
 }
 
 Exception::~Exception() {}
 
-const char* Exception::what(void) const noexcept {
-  return message_.c_str();
-}
+const char* Exception::what(void) const noexcept { return message_.c_str(); }
 
-int Exception::GetErrorCode() const {
-  return error_code_;
-}
+int Exception::GetErrorCode() const { return error_code_; }
 
 }  // namespace pkgmgr_common

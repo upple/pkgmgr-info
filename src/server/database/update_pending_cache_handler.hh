@@ -34,7 +34,7 @@ namespace database {
 class EXPORT_API UpdatePendingCacheHandler : public AbstractDBHandler {
  public:
   UpdatePendingCacheHandler(uid_t uid, std::unordered_set<pid_t> pids,
-      std::vector<std::string> args);
+                            std::vector<std::string> args);
   int Execute() override;
 
  private:
@@ -47,4 +47,3 @@ class EXPORT_API UpdatePendingCacheHandler : public AbstractDBHandler {
 }  // namespace pkgmgr_server
 
 #endif  // UPDATE_PENDING_CACHE_HANDLER_HH_
-

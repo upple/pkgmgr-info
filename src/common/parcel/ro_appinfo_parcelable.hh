@@ -1,14 +1,12 @@
 #ifndef RO_APPINFO_PARCELABLE_HH_
 #define RO_APPINFO_PARCELABLE_HH_
 
-#include "abstract_parcelable.hh"
-
 #include <vector>
 
-#include "pkgmgrinfo_basic.h"
-
+#include "abstract_parcelable.hh"
 #include "pkg_write_type.hh"
 #include "pkgmgr_info_handle.hh"
+#include "pkgmgrinfo_basic.h"
 
 namespace pkgmgr_common {
 namespace parcel {
@@ -20,8 +18,7 @@ namespace parcel {
 class EXPORT_API ROAppInfoParcelable : public AbstractParcelable {
  public:
   ROAppInfoParcelable();
-  ROAppInfoParcelable(int ret,
-      std::vector<AppInfoHandle> app_list);
+  ROAppInfoParcelable(int ret, std::vector<AppInfoHandle> app_list);
   const std::vector<AppInfoHandle>& GetAppInfo();
   std::vector<AppInfoHandle> ExtractAppInfo();
 

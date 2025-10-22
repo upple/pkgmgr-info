@@ -1,10 +1,10 @@
 #ifndef RESULT_PARCELABLE_HH_
 #define RESULT_PARCELABLE_HH_
 
-#include "abstract_parcelable.hh"
-
 #include <string>
 #include <vector>
+
+#include "abstract_parcelable.hh"
 
 namespace pkgmgr_common {
 namespace parcel {

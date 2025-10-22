@@ -19,8 +19,8 @@ namespace psd = pkgmgr_server::database;
 namespace pkgmgr_server {
 namespace request_handler {
 
-bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data,
-    size_t size, const std::string& locale) {
+bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data, size_t size,
+                                             const std::string& locale) {
   auto abstract_parcel =
       pcp::ParcelableFactory::GetInst().CreateParcel(data, size);
 
@@ -45,7 +45,8 @@ bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data,
   db.SetFilter(const_cast<pkgmgrinfo_filter_x*>(parcel->GetFilter()));
   int ret = db.Execute();
 
-  result_ = std::make_shared<pcp::ROAppInfoParcelable>(ret, db.DetachAppHandle());
+  result_ =
+      std::make_shared<pcp::ROAppInfoParcelable>(ret, db.DetachAppHandle());
 
   return true;
 }

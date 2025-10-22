@@ -6,15 +6,13 @@
 
 #include <string>
 
-#include "create_db_parcelable.hh"
 #include "create_db_handler.hh"
+#include "create_db_parcelable.hh"
 #include "db_type.hh"
 #include "parcelable_factory.hh"
-#include "utils/logging.hh"
-
 #include "pkgmgr_parser.h"
-
 #include "pkgmgrinfo_debug.h"
+#include "utils/logging.hh"
 
 namespace pcp = pkgmgr_common::parcel;
 namespace psd = pkgmgr_server::database;
@@ -23,7 +21,7 @@ namespace pkgmgr_server {
 namespace request_handler {
 
 bool CreateDBRequestHandler::HandleRequest(unsigned char* data, size_t size,
-    const std::string& locale) {
+                                           const std::string& locale) {
   auto abstract_parcel =
       pcp::ParcelableFactory::GetInst().CreateParcel(data, size);
 
@@ -50,8 +48,8 @@ bool CreateDBRequestHandler::HandleRequest(unsigned char* data, size_t size,
 
   ret = db.Execute();
 
-  result_ = std::make_shared<pcp::ResultParcelable>(
-      ret, std::vector<pcp::StrArgs>{});
+  result_ =
+      std::make_shared<pcp::ResultParcelable>(ret, std::vector<pcp::StrArgs>{});
 
   return true;
 }

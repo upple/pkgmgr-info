@@ -2,12 +2,11 @@
 // Use of this source code is governed by an apache-2.0 license that can be
 // found in the LICENSE file.
 
-#include "pkgmgrinfo_extension.h"
-
 #include <cynara-uid.h>
 #include <unistd.h>
 
 #include "pkgmgrinfo_debug.h"
+#include "pkgmgrinfo_extension.h"
 
 #ifndef API
 #define API __attribute__((visibility("default")))
@@ -19,13 +18,10 @@ constexpr const uid_t kProcessUidMin = 10000;
 
 }  // namespace
 
-API uid_t pkgmgrinfo_getuid() {
-  return pkgmgrinfo_get_owner_uid(getuid());
-}
+API uid_t pkgmgrinfo_getuid() { return pkgmgrinfo_get_owner_uid(getuid()); }
 
 API uid_t pkgmgrinfo_get_owner_uid(uid_t uid) {
-  if (uid < kProcessUidMin)
-    return uid;
+  if (uid < kProcessUidMin) return uid;
 
   uid_t owner_uid = 0;
   int ret = cynara_uid_get_owner(uid, &owner_uid);

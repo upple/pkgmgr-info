@@ -20,14 +20,13 @@
 #include <tuple>
 #include <vector>
 
-#include "utils/logging.hh"
 #include "cache_flag.hh"
 #include "db_handle_provider.hh"
-#include "shm_manager.hh"
-
+#include "pkgmgr_query_index.h"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
-#include "pkgmgr_query_index.h"
+#include "shm_manager.hh"
+#include "utils/logging.hh"
 
 namespace {
 
@@ -149,7 +148,8 @@ constexpr const char query_unregister_all_pkg_update_info[] =
 
 constexpr char query_update_RO_to_RW_package_info[] =
     "UPDATE package_info "
-    "SET package_preload='false', package_system='false', package_update='false' "
+    "SET package_preload='false', package_system='false', "
+    "package_update='false' "
     "WHERE package=?";
 
 constexpr char query_update_RW_to_RO_updated_package_info[] =
@@ -161,36 +161,37 @@ class QueryMaker {
  public:
   using CacheChangeFlag = pkgmgr_server::database::CacheChangeFlag;
   std::vector<std::tuple<const char*, CacheChangeFlag, int>> query_raw_ = {
-    { query_appinfo_get_localed_label, CacheChangeFlag::NONE, 0 },
-    { query_appinfo_get_datacontrol_info, CacheChangeFlag::NONE, 0 },
-    { query_appinfo_get_datacontrol_appid, CacheChangeFlag::NONE, 0 },
-    { query_appinfo_get_datacontrol_trusted_info, CacheChangeFlag::NONE, 0 },
-    { query_appinfo_get_datacontrol_privileges, CacheChangeFlag::NONE, 0 },
-    { query_appinfo_get_appcontrol_privileges, CacheChangeFlag::NONE, 0 },
-    { query_plugininfo_get_appids, CacheChangeFlag::NONE, 0 },
-    { query_get_pkg_updateinfo_1, CacheChangeFlag::NONE, 0 },
-    { query_get_pkg_updateinfo_2, CacheChangeFlag::NONE, 0 },
-    { query_pkginfo_set_usr_installed_storage_1, CacheChangeFlag::PKG, 2 },
-    { query_pkginfo_set_usr_installed_storage_2, CacheChangeFlag::APPBYPKG, 2 },
-    { query_certinfo_compare_pkg_certinfo, CacheChangeFlag::NONE, 0 },
-    { query_certinfo_compare_app_certinfo, CacheChangeFlag::NONE, 0 },
-    { query_pkginfo_delete_certinfo, CacheChangeFlag::NONE, 0 },
+      {query_appinfo_get_localed_label, CacheChangeFlag::NONE, 0},
+      {query_appinfo_get_datacontrol_info, CacheChangeFlag::NONE, 0},
+      {query_appinfo_get_datacontrol_appid, CacheChangeFlag::NONE, 0},
+      {query_appinfo_get_datacontrol_trusted_info, CacheChangeFlag::NONE, 0},
+      {query_appinfo_get_datacontrol_privileges, CacheChangeFlag::NONE, 0},
+      {query_appinfo_get_appcontrol_privileges, CacheChangeFlag::NONE, 0},
+      {query_plugininfo_get_appids, CacheChangeFlag::NONE, 0},
+      {query_get_pkg_updateinfo_1, CacheChangeFlag::NONE, 0},
+      {query_get_pkg_updateinfo_2, CacheChangeFlag::NONE, 0},
+      {query_pkginfo_set_usr_installed_storage_1, CacheChangeFlag::PKG, 2},
+      {query_pkginfo_set_usr_installed_storage_2, CacheChangeFlag::APPBYPKG, 2},
+      {query_certinfo_compare_pkg_certinfo, CacheChangeFlag::NONE, 0},
+      {query_certinfo_compare_app_certinfo, CacheChangeFlag::NONE, 0},
+      {query_pkginfo_delete_certinfo, CacheChangeFlag::NONE, 0},
 
-    { query_insert_package_plugin_execution_info, CacheChangeFlag::PKG, 0 },
-    { query_delete_package_plugin_execution_info, CacheChangeFlag::PKG, 0 },
-    { query_update_global_app_disable, CacheChangeFlag::APP, 0 },
-    { query_update_app_disable_info, CacheChangeFlag::APP, 1 },
-    { query_update_pkg_disable_info, CacheChangeFlag::PKG, 1 },
-    { query_update_global_app_splash_screen_display_info, CacheChangeFlag::APP, 0 },
-    { query_update_app_splash_screen_display_info, CacheChangeFlag::APP, 1 },
-    { query_update_app_label_info, CacheChangeFlag::APP, 1 },
-    { query_update_app_icon_info, CacheChangeFlag::APP, 1 },
-    { query_update_tep_info, CacheChangeFlag::PKG, 1 },
-    { query_register_pkg_update_info, CacheChangeFlag::NONE, 0 },
-    { query_unregister_pkg_update_info, CacheChangeFlag::NONE, 0 },
-    { query_unregister_all_pkg_update_info, CacheChangeFlag::NONE, 0 },
-    { query_update_RO_to_RW_package_info, CacheChangeFlag::PKG, 0 },
-    { query_update_RW_to_RO_updated_package_info, CacheChangeFlag::PKG, 0 },
+      {query_insert_package_plugin_execution_info, CacheChangeFlag::PKG, 0},
+      {query_delete_package_plugin_execution_info, CacheChangeFlag::PKG, 0},
+      {query_update_global_app_disable, CacheChangeFlag::APP, 0},
+      {query_update_app_disable_info, CacheChangeFlag::APP, 1},
+      {query_update_pkg_disable_info, CacheChangeFlag::PKG, 1},
+      {query_update_global_app_splash_screen_display_info, CacheChangeFlag::APP,
+       0},
+      {query_update_app_splash_screen_display_info, CacheChangeFlag::APP, 1},
+      {query_update_app_label_info, CacheChangeFlag::APP, 1},
+      {query_update_app_icon_info, CacheChangeFlag::APP, 1},
+      {query_update_tep_info, CacheChangeFlag::PKG, 1},
+      {query_register_pkg_update_info, CacheChangeFlag::NONE, 0},
+      {query_unregister_pkg_update_info, CacheChangeFlag::NONE, 0},
+      {query_unregister_all_pkg_update_info, CacheChangeFlag::NONE, 0},
+      {query_update_RO_to_RW_package_info, CacheChangeFlag::PKG, 0},
+      {query_update_RW_to_RO_updated_package_info, CacheChangeFlag::PKG, 0},
   };
 
   const std::tuple<const char*, CacheChangeFlag, int>& GetQueryInfo(int index) {
@@ -223,7 +224,8 @@ std::vector<pkgmgr_common::parcel::StrArgs> QueryHandler::GetResult() {
   return std::move(result_);
 }
 
-int QueryHandler::ExecuteReadQuery(const std::vector<std::string>& queries,
+int QueryHandler::ExecuteReadQuery(
+    const std::vector<std::string>& queries,
     const std::vector<std::vector<std::optional<std::string>>>& args_list) {
   std::shared_lock<std::shared_mutex> s(lock_);
   if (!Connect()) {
@@ -252,7 +254,8 @@ int QueryHandler::ExecuteReadQuery(const std::vector<std::string>& queries,
   return ret;
 }
 
-int QueryHandler::ExecuteWriteQuery(const std::vector<std::string>& queries,
+int QueryHandler::ExecuteWriteQuery(
+    const std::vector<std::string>& queries,
     const std::vector<std::vector<std::optional<std::string>>>& args_list,
     const std::vector<std::pair<CacheChangeFlag, std::string>>& changes) {
   std::unique_lock<std::shared_mutex> u(lock_);
@@ -283,18 +286,18 @@ int QueryHandler::ExecuteWriteQuery(const std::vector<std::string>& queries,
     auto& shm_manager = shared_memory::ShmManager::GetInst(conn.second);
     for (const auto& [flag, name] : changes) {
       switch (flag) {
-      case CacheChangeFlag::PKG:
-        success = shm_manager.UpdatePkg(conn.first, uid_, name, GetLocale());
-        break;
-      case CacheChangeFlag::APP:
-        success = shm_manager.UpdateApp(conn.first, uid_, name, GetLocale());
-        break;
-      case CacheChangeFlag::APPBYPKG:
-        success =
-            shm_manager.UpdateAppByPkgid(conn.first, uid_, name, GetLocale());
-        break;
-      default:
-        break;
+        case CacheChangeFlag::PKG:
+          success = shm_manager.UpdatePkg(conn.first, uid_, name, GetLocale());
+          break;
+        case CacheChangeFlag::APP:
+          success = shm_manager.UpdateApp(conn.first, uid_, name, GetLocale());
+          break;
+        case CacheChangeFlag::APPBYPKG:
+          success =
+              shm_manager.UpdateAppByPkgid(conn.first, uid_, name, GetLocale());
+          break;
+        default:
+          break;
       }
 
       if (!success) {
@@ -310,8 +313,8 @@ int QueryHandler::ExecuteWriteQuery(const std::vector<std::string>& queries,
     }
   }
 
-  CacheFlag::SetStatus(success ?
-      CacheFlag::Status::PREPARED : CacheFlag::Status::UNPREPARED);
+  CacheFlag::SetStatus(success ? CacheFlag::Status::PREPARED
+                               : CacheFlag::Status::UNPREPARED);
 
   return PMINFO_R_OK;
 }
@@ -335,8 +338,7 @@ int QueryHandler::Execute() {
       continue;
 
     CacheChangeFlag flag = std::get<1>(query_info);
-    if (flag == CacheChangeFlag::NONE)
-      continue;
+    if (flag == CacheChangeFlag::NONE) continue;
 
     /* Cache changed query steps */
     unsigned int idx = std::get<2>(query_info);
@@ -345,8 +347,7 @@ int QueryHandler::Execute() {
       return PMINFO_R_ERROR;
     }
 
-    if (!args[idx])
-      continue;
+    if (!args[idx]) continue;
 
     changes.emplace_back(std::make_pair(flag, *args[idx]));
   }

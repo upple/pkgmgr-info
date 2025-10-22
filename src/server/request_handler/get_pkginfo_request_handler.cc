@@ -20,8 +20,8 @@ namespace psd = pkgmgr_server::database;
 namespace pkgmgr_server {
 namespace request_handler {
 
-bool GetPkginfoRequestHandler::HandleRequest(unsigned char* data,
-    size_t size, const std::string& locale) {
+bool GetPkginfoRequestHandler::HandleRequest(unsigned char* data, size_t size,
+                                             const std::string& locale) {
   auto abstract_parcel =
       pcp::ParcelableFactory::GetInst().CreateParcel(data, size);
 

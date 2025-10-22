@@ -18,18 +18,17 @@
 #define SCREEN_READER_APP_FILTER_CHECKER_HH_
 
 #include "app_filter_checker_base.hh"
-
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
 
-class ScreenReaderAppFilterChecker: public IAppFilterChecker {
+class ScreenReaderAppFilterChecker : public IAppFilterChecker {
  public:
   ScreenReaderAppFilterChecker() = default;
   ~ScreenReaderAppFilterChecker() = default;
   bool CheckFilter(const char* value,
-      const AppInfoHandleView* app_info) override;
+                   const AppInfoHandleView* app_info) override;
 };
 
 }  // namespace pkgmgr_common

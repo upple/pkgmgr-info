@@ -16,22 +16,20 @@
 
 #include "worker_thread.hh"
 
+#include <malloc.h>
 #include <sqlite3.h>
 #include <sys/types.h>
-#include <malloc.h>
-
 #include <tzplatform_config.h>
 
 #include "abstract_parcelable.hh"
 #include "cynara_checker.hh"
 #include "db_change_observer.hh"
+#include "pkgmgrinfo_debug.h"
 #include "request_handler_factory.hh"
 #include "server/database/db_handle_provider.hh"
 #include "server/database/update_pending_cache_handler.hh"
 #include "server/shared_memory/shm_manager.hh"
 #include "utils/logging.hh"
-
-#include "pkgmgrinfo_debug.h"
 
 #ifdef LOG_TAG
 #undef LOG_TAG
@@ -85,8 +83,7 @@ WorkerThread::~WorkerThread() {
   cv_.notify_all();
 
   try {
-    for (auto& t : threads_)
-      t.join();
+    for (auto& t : threads_) t.join();
   } catch (const std::system_error& e) {
     LOG(ERROR) << "Exception occurred: " << e.what();
   }
@@ -105,8 +102,7 @@ std::shared_ptr<PkgRequest> WorkerThread::PopQueue() {
   SetMemoryTrimTimer();
   std::unique_lock<std::mutex> u(lock_);
   cv_.wait(u, [this] { return !this->queue_.empty() || stop_all_; });
-  if (stop_all_ && queue_.empty())
-    return nullptr;
+  if (stop_all_ && queue_.empty()) return nullptr;
 
   auto req = queue_.front();
   queue_.pop();
@@ -118,8 +114,7 @@ void WorkerThread::Run() {
   LOG(DEBUG) << "Initialize request handlers";
   while (true) {
     std::shared_ptr<PkgRequest> req = PopQueue();
-    if (req == nullptr)
-      return;
+    if (req == nullptr) return;
 
     if (!req->GetPrivilegeChecked()) {
       if (!req->ReceiveData()) {
@@ -128,8 +123,7 @@ void WorkerThread::Run() {
       }
 
       pkgmgr_common::ReqType type = req->GetRequestType();
-      if (pkgmgr_common::IsDbWriteRequest(type))
-        StopDbChangeListening();
+      if (pkgmgr_common::IsDbWriteRequest(type)) StopDbChangeListening();
       std::vector<std::string> privileges = GetPrivileges(type);
       if (!CynaraChecker::GetInst().CheckPrivilege(this, req, privileges))
         continue;
@@ -137,24 +131,24 @@ void WorkerThread::Run() {
 
     auto type = req->GetRequestType();
     LOG(WARNING) << "Request type: " << pkgmgr_common::ReqTypeToString(type)
-        << " pid: " << req->GetSenderPID() << " tid: " << req->GetSenderTID();
+                 << " pid: " << req->GetSenderPID()
+                 << " tid: " << req->GetSenderTID();
     auto handler = factory.GetRequestHandler(type);
-    if (handler == nullptr)
-      continue;
+    if (handler == nullptr) continue;
 
     try {
       handler->PreExec();
       handler->SetUID(ConvertUID(req->GetSenderUID()));
       handler->SetPID(req->GetSenderPID());
       if (!handler->HandleRequest(req->DetachData(), req->GetSize(),
-          locale_.GetObject()))
+                                  locale_.GetObject()))
         LOG(ERROR) << "Failed to handle request";
 
       if (req->SendData(handler->ExtractResult()) == false)
         LOG(ERROR) << "Failed to send response pid: " << req->GetSenderPID();
       else
         LOG(WARNING) << "Success response pid: " << req->GetSenderPID()
-            << " tid: " << req->GetSenderTID();
+                     << " tid: " << req->GetSenderTID();
     } catch (const std::exception& err) {
       LOG(ERROR) << "Exception occurred: " << err.what()
                  << ", pid: " << req->GetSenderPID();
@@ -170,11 +164,10 @@ void WorkerThread::Run() {
 
 void WorkerThread::SetMemoryTrimTimer() {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  if (timer_ > 0)
-    g_source_remove(timer_);
+  if (timer_ > 0) g_source_remove(timer_);
 
-  timer_ = g_timeout_add_seconds_full(G_PRIORITY_LOW, 10,
-      TrimMemory, this, nullptr);
+  timer_ =
+      g_timeout_add_seconds_full(G_PRIORITY_LOW, 10, TrimMemory, this, nullptr);
 }
 
 gboolean WorkerThread::TrimMemory(void* data) {
@@ -188,7 +181,8 @@ gboolean WorkerThread::TrimMemory(void* data) {
   auto crashed_writer_pids =
       shared_memory::ShmManager::CrashedWriteRequestPIDs();
   if (!crashed_writer_pids.empty()) {
-    database::UpdatePendingCacheHandler db(getuid(), std::move(crashed_writer_pids), {});
+    database::UpdatePendingCacheHandler db(getuid(),
+                                           std::move(crashed_writer_pids), {});
     db.SetLocale(h->locale_.GetObject());
     db.Execute();
   }
@@ -199,8 +193,7 @@ gboolean WorkerThread::TrimMemory(void* data) {
 }
 
 void WorkerThread::SetLocale(std::string locale) {
-  LOG(DEBUG) << "Change locale : " << locale_.GetObject()
-      << " -> "  << locale;
+  LOG(DEBUG) << "Change locale : " << locale_.GetObject() << " -> " << locale;
   locale_.SetObject(std::move(locale));
 }
 
@@ -215,8 +208,7 @@ void WorkerThread::SendError(const std::shared_ptr<PkgRequest>& req) {
 void WorkerThread::StopDbChangeListening() {
   auto& db_observer = pkgmgr_common::DbChangeObserver::GetInst();
 
-  if (db_observer.GetDisposed())
-    return;
+  if (db_observer.GetDisposed()) return;
 
   LOG(WARNING) << "Try stop listening db change";
   db_observer.StopListening();

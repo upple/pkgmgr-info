@@ -1,14 +1,12 @@
 #ifndef QUERY_PARCELABLE_HH_
 #define QUERY_PARCELABLE_HH_
 
-#include "abstract_parcelable.hh"
-
 #include <optional>
 #include <vector>
 
-#include "pkgmgrinfo_private.h"
-
+#include "abstract_parcelable.hh"
 #include "db_type.hh"
+#include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
 namespace parcel {
@@ -24,9 +22,10 @@ class EXPORT_API QueryParcelable : public AbstractParcelable {
  public:
   QueryParcelable();
   QueryParcelable(uid_t uid,
-      const std::pair<int, std::vector<const char*>>& query_args,
-      DBType db_type, DBOperationType op_type);
-  QueryParcelable(uid_t uid,
+                  const std::pair<int, std::vector<const char*>>& query_args,
+                  DBType db_type, DBOperationType op_type);
+  QueryParcelable(
+      uid_t uid,
       const std::vector<std::pair<int, std::vector<const char*>>>& query_args,
       DBType db_type, DBOperationType op_type);
   std::vector<QueryArgs> ExtractQueryArgs();

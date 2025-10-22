@@ -22,13 +22,13 @@
 
 #include "appinfo_db_handler.hh"
 #include "create_db_handler.hh"
-#include "depinfo_db_handler.hh"
 #include "db_type.hh"
+#include "depinfo_db_handler.hh"
+#include "mock/system_info_mock.h"
+#include "mock/test_fixture.h"
 #include "parcel_utils.hh"
 #include "pkg_get_db_handler.hh"
 #include "pkg_set_db_handler.hh"
-#include "mock/test_fixture.h"
-#include "mock/system_info_mock.h"
 #include "pkgmgr-info.h"
 #include "pkgmgr_query_index.h"
 #include "pkgmgrinfo_basic.h"
@@ -46,8 +46,8 @@ class CreateParserDBHandlerMock : public psd::CreateDBHandler {
       : psd::CreateDBHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection, const std::vector<std::pair<tizen_base::Database,
-      uid_t>>&());
+  MOCK_METHOD0(GetConnection,
+               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
 };
 
 class PkgSetDBHandlerMock : public psd::PkgSetDBHandler {
@@ -55,8 +55,8 @@ class PkgSetDBHandlerMock : public psd::PkgSetDBHandler {
   PkgSetDBHandlerMock(uid_t uid, int pid) : psd::PkgSetDBHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection, const std::vector<std::pair<tizen_base::Database,
-      uid_t>>&());
+  MOCK_METHOD0(GetConnection,
+               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
 };
 
 class PkgGetDBHandlerMock : public psd::PkgGetDBHandler {
@@ -64,8 +64,8 @@ class PkgGetDBHandlerMock : public psd::PkgGetDBHandler {
   PkgGetDBHandlerMock(uid_t uid, int pid) : psd::PkgGetDBHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection, const std::vector<std::pair<tizen_base::Database,
-      uid_t>>&());
+  MOCK_METHOD0(GetConnection,
+               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
 };
 
 class AppInfoDBHandlerMock : public psd::AppInfoDBHandler {
@@ -73,18 +73,18 @@ class AppInfoDBHandlerMock : public psd::AppInfoDBHandler {
   AppInfoDBHandlerMock(uid_t uid, int pid) : psd::AppInfoDBHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection, const std::vector<std::pair<tizen_base::Database,
-      uid_t>>&());
+  MOCK_METHOD0(GetConnection,
+               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
 };
 
 class DepInfoGetDBHandlerMock : public psd::DepInfoGetDBHandler {
  public:
-  DepInfoGetDBHandlerMock(uid_t uid, int pid) :
-      psd::DepInfoGetDBHandler(uid, pid) {}
+  DepInfoGetDBHandlerMock(uid_t uid, int pid)
+      : psd::DepInfoGetDBHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection, const std::vector<std::pair<tizen_base::Database,
-      uid_t>>&());
+  MOCK_METHOD0(GetConnection,
+               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
 };
 
 class Mocks : public ::testing::NiceMock<SystemInfoMock> {};
@@ -95,19 +95,21 @@ class ParserDBHandlerTest : public TestFixture {
   virtual ~ParserDBHandlerTest() {}
 
   virtual void SetUp() {
-    tizen_base::Database db(TEST_PARSER_DB, SQLITE_OPEN_READWRITE |
-        SQLITE_OPEN_CREATE);
+    tizen_base::Database db(TEST_PARSER_DB,
+                            SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
     db_handles_.emplace_back(std::move(db), 0);
     CreateParserDBHandlerMock create_db_handler(0, 0);
 
     EXPECT_CALL(create_db_handler, Connect())
-        .Times(2).WillRepeatedly(testing::Return(true));
+        .Times(2)
+        .WillRepeatedly(testing::Return(true));
     EXPECT_CALL(create_db_handler, GetConnection())
-        .Times(2).WillRepeatedly(testing::ReturnRef(db_handles_));
+        .Times(2)
+        .WillRepeatedly(testing::ReturnRef(db_handles_));
     EXPECT_CALL(GetMock<SystemInfoMock>(),
-      system_info_get_platform_int(testing::_, testing::_))
-          .WillRepeatedly(testing::DoAll(
-                  testing::SetArgPointee<1>(120), testing::Return(0)));
+                system_info_get_platform_int(testing::_, testing::_))
+        .WillRepeatedly(
+            testing::DoAll(testing::SetArgPointee<1>(120), testing::Return(0)));
     MakeVersionFile();
     pkgmgr_server::internal::SetEnableUnitTest(true);
     ASSERT_EQ(create_db_handler.Execute(), 0);
@@ -176,14 +178,16 @@ TEST_F(ParserDBHandlerTest, PkgSetDBHandlerTest_Delete) {
   pkgmgrinfo_pkginfo_filter_h filter;
 
   ASSERT_EQ(pkgmgrinfo_pkginfo_filter_create(&filter), PMINFO_R_OK);
-  std::unique_ptr<pkgmgrinfo_filter_x, decltype(
-      pkgmgrinfo_pkginfo_filter_destroy)*> filter_ptr(
-          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-              pkgmgrinfo_pkginfo_filter_destroy);
-  ASSERT_EQ(pkgmgrinfo_pkginfo_filter_add_string(filter,
-      PMINFO_PKGINFO_PROP_PACKAGE_ID, pkgid.c_str()), PMINFO_R_OK);
-  ASSERT_EQ(pkgmgrinfo_pkginfo_filter_add_bool(filter,
-      PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, false), PMINFO_R_OK);
+  std::unique_ptr<pkgmgrinfo_filter_x,
+                  decltype(pkgmgrinfo_pkginfo_filter_destroy)*>
+      filter_ptr(reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+                 pkgmgrinfo_pkginfo_filter_destroy);
+  ASSERT_EQ(pkgmgrinfo_pkginfo_filter_add_string(
+                filter, PMINFO_PKGINFO_PROP_PACKAGE_ID, pkgid.c_str()),
+            PMINFO_R_OK);
+  ASSERT_EQ(pkgmgrinfo_pkginfo_filter_add_bool(
+                filter, PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, false),
+            PMINFO_R_OK);
 
   PkgGetDBHandlerMock pkg_get_db_handler(0, 0);
   pkg_get_db_handler.SetFilter(filter_ptr.get());
@@ -211,14 +215,16 @@ TEST_F(ParserDBHandlerTest, PkgGetDBHandlerTest) {
   pkgmgrinfo_pkginfo_filter_h filter;
 
   ASSERT_EQ(pkgmgrinfo_pkginfo_filter_create(&filter), PMINFO_R_OK);
-  std::unique_ptr<pkgmgrinfo_filter_x, decltype(
-      pkgmgrinfo_pkginfo_filter_destroy)*> filter_ptr(
-          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-              pkgmgrinfo_pkginfo_filter_destroy);
-  ASSERT_EQ(pkgmgrinfo_pkginfo_filter_add_string(filter,
-      PMINFO_PKGINFO_PROP_PACKAGE_ID, pkgid.c_str()), PMINFO_R_OK);
-  ASSERT_EQ(pkgmgrinfo_pkginfo_filter_add_bool(filter,
-      PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, false), PMINFO_R_OK);
+  std::unique_ptr<pkgmgrinfo_filter_x,
+                  decltype(pkgmgrinfo_pkginfo_filter_destroy)*>
+      filter_ptr(reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+                 pkgmgrinfo_pkginfo_filter_destroy);
+  ASSERT_EQ(pkgmgrinfo_pkginfo_filter_add_string(
+                filter, PMINFO_PKGINFO_PROP_PACKAGE_ID, pkgid.c_str()),
+            PMINFO_R_OK);
+  ASSERT_EQ(pkgmgrinfo_pkginfo_filter_add_bool(
+                filter, PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, false),
+            PMINFO_R_OK);
 
   PkgGetDBHandlerMock pkg_get_db_handler(0, 0);
   pkg_get_db_handler.SetFilter(filter_ptr.get());
@@ -255,14 +261,16 @@ TEST_F(ParserDBHandlerTest, AppInfoDBHandlerTest) {
   std::string appid = "test_app1";
 
   ASSERT_EQ(pkgmgrinfo_appinfo_filter_create(&filter), PMINFO_R_OK);
-  std::unique_ptr<pkgmgrinfo_filter_x, decltype(
-      pkgmgrinfo_appinfo_filter_destroy)*> filter_ptr(
-          reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-              pkgmgrinfo_appinfo_filter_destroy);
-  ASSERT_EQ(pkgmgrinfo_appinfo_filter_add_string(filter,
-      PMINFO_APPINFO_PROP_APP_ID, appid.c_str()), PMINFO_R_OK);
-  ASSERT_EQ(pkgmgrinfo_appinfo_filter_add_bool(filter,
-      PMINFO_APPINFO_PROP_APP_DISABLE, false), PMINFO_R_OK);
+  std::unique_ptr<pkgmgrinfo_filter_x,
+                  decltype(pkgmgrinfo_appinfo_filter_destroy)*>
+      filter_ptr(reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+                 pkgmgrinfo_appinfo_filter_destroy);
+  ASSERT_EQ(pkgmgrinfo_appinfo_filter_add_string(
+                filter, PMINFO_APPINFO_PROP_APP_ID, appid.c_str()),
+            PMINFO_R_OK);
+  ASSERT_EQ(pkgmgrinfo_appinfo_filter_add_bool(
+                filter, PMINFO_APPINFO_PROP_APP_DISABLE, false),
+            PMINFO_R_OK);
 
   AppInfoDBHandlerMock appinfo_db_handler(0, 0);
   appinfo_db_handler.SetFilter(filter_ptr.get());
@@ -297,8 +305,8 @@ TEST_F(ParserDBHandlerTest, DepInfoDBHandlerTest) {
 
   DepInfoGetDBHandlerMock depinfo_get_db_handler(0, 0);
   depinfo_get_db_handler.SetPkgID("depends_on_pkgid");
-  EXPECT_CALL(depinfo_get_db_handler,
-      Connect()).WillOnce(testing::Return(true));
+  EXPECT_CALL(depinfo_get_db_handler, Connect())
+      .WillOnce(testing::Return(true));
   EXPECT_CALL(depinfo_get_db_handler, GetConnection())
       .WillOnce(testing::ReturnRef(db_handles_));
   ASSERT_EQ(depinfo_get_db_handler.Execute(), 0);

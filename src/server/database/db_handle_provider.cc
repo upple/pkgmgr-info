@@ -20,24 +20,20 @@
 #include <glib.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-
 #include <tzplatform_config.h>
 
 #include <algorithm>
+#include <fstream>
 #include <string>
 #include <vector>
 
 #include "cache_flag.hh"
-#include "utils/logging.hh"
-
 #include "pkgmgr-info.h"
+#include "pkgmgr_info_handle.hh"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
 #include "pkgmgrinfo_private.h"
-#include "pkgmgr_info_handle.hh"
-
-
-#include <fstream>
+#include "utils/logging.hh"
 
 #ifdef LOG_TAG
 #undef LOG_TAG
@@ -93,14 +89,12 @@ DBHandleProvider& DBHandleProvider::GetInst(uid_t uid) {
 
   uid = ConvertUID(uid);
   auto it = provider_map_.find(uid);
-  if (it != provider_map_.end())
-    return *(it->second);
+  if (it != provider_map_.end()) return *(it->second);
 
   s.unlock();
   std::unique_lock<std::shared_mutex> u(singleton_lock_);
   auto& prov = provider_map_[uid];
-  if (prov == nullptr)
-    prov.reset(new DBHandleProvider(uid));
+  if (prov == nullptr) prov.reset(new DBHandleProvider(uid));
 
   return *prov;
 }
@@ -124,9 +118,7 @@ std::vector<std::pair<std::string, uid_t>> DBHandleProvider::GetParserDBPath() {
   return db_path_list;
 }
 
-std::string DBHandleProvider::GetCertDBPath() {
-  return cert_filedb_path_;
-}
+std::string DBHandleProvider::GetCertDBPath() { return cert_filedb_path_; }
 
 }  // namespace database
 }  // namespace pkgmgr_server

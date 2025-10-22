@@ -163,8 +163,7 @@ _pminfo_pkginfo_convert_to_prop_str(const char* property) {
   pkgmgrinfo_pkginfo_filter_prop_str prop =
       static_cast<pkgmgrinfo_pkginfo_filter_prop_str>(-1);
 
-  if (property == nullptr)
-    return prop;
+  if (property == nullptr) return prop;
 
   int max = E_PMINFO_PKGINFO_PROP_PACKAGE_MAX_STR -
             E_PMINFO_PKGINFO_PROP_PACKAGE_MIN_STR + 1;
@@ -182,8 +181,7 @@ _pminfo_pkginfo_convert_to_prop_int(const char* property) {
   pkgmgrinfo_pkginfo_filter_prop_int prop =
       static_cast<pkgmgrinfo_pkginfo_filter_prop_int>(-1);
 
-  if (property == nullptr)
-    return prop;
+  if (property == nullptr) return prop;
 
   int max = E_PMINFO_PKGINFO_PROP_PACKAGE_MAX_INT -
             E_PMINFO_PKGINFO_PROP_PACKAGE_MIN_INT + 1;
@@ -201,8 +199,7 @@ _pminfo_pkginfo_convert_to_prop_bool(const char* property) {
   pkgmgrinfo_pkginfo_filter_prop_bool prop =
       static_cast<pkgmgrinfo_pkginfo_filter_prop_bool>(-1);
 
-  if (property == nullptr)
-    return prop;
+  if (property == nullptr) return prop;
 
   int max = E_PMINFO_PKGINFO_PROP_PACKAGE_MAX_BOOL -
             E_PMINFO_PKGINFO_PROP_PACKAGE_MIN_BOOL + 1;
@@ -220,8 +217,7 @@ _pminfo_appinfo_convert_to_prop_str(const char* property) {
   pkgmgrinfo_appinfo_filter_prop_str prop =
       static_cast<pkgmgrinfo_appinfo_filter_prop_str>(-1);
 
-  if (property == nullptr)
-    return prop;
+  if (property == nullptr) return prop;
 
   int max =
       E_PMINFO_APPINFO_PROP_APP_MAX_STR - E_PMINFO_APPINFO_PROP_APP_MIN_STR + 1;
@@ -239,8 +235,7 @@ _pminfo_appinfo_convert_to_prop_int(const char* property) {
   pkgmgrinfo_appinfo_filter_prop_int prop =
       static_cast<pkgmgrinfo_appinfo_filter_prop_int>(-1);
 
-  if (property == nullptr)
-    return prop;
+  if (property == nullptr) return prop;
   int max =
       E_PMINFO_APPINFO_PROP_APP_MAX_INT - E_PMINFO_APPINFO_PROP_APP_MIN_INT + 1;
   for (int i = 0; i < max; i++) {
@@ -257,8 +252,7 @@ _pminfo_appinfo_convert_to_prop_bool(const char* property) {
   pkgmgrinfo_appinfo_filter_prop_bool prop =
       static_cast<pkgmgrinfo_appinfo_filter_prop_bool>(-1);
 
-  if (property == nullptr)
-    return prop;
+  if (property == nullptr) return prop;
   int max = E_PMINFO_APPINFO_PROP_APP_MAX_BOOL -
             E_PMINFO_APPINFO_PROP_APP_MIN_BOOL + 1;
   for (int i = 0; i < max; i++) {
@@ -271,17 +265,14 @@ _pminfo_appinfo_convert_to_prop_bool(const char* property) {
 }
 
 void _pkgmgrinfo_node_destroy(pkgmgrinfo_node_x* node) {
-  if (node == nullptr)
-    return;
+  if (node == nullptr) return;
 
   free(node->value);
   free(node->key);
   free(node);
 }
 
-API int __get_filter_condition(gpointer data,
-                               uid_t uid,
-                               char** condition,
+API int __get_filter_condition(gpointer data, uid_t uid, char** condition,
                                GList** params) {
   auto node = reinterpret_cast<pkgmgrinfo_node_x*>(data);
   char buf[MAX_QUERY_LEN] = {'\0'};
@@ -500,8 +491,7 @@ API int __get_filter_condition(gpointer data,
   return flag;
 }
 
-API int __get_pkg_metadata_filter_condition(gpointer data,
-                                            char** condition,
+API int __get_pkg_metadata_filter_condition(gpointer data, char** condition,
                                             GList** params) {
   auto node = reinterpret_cast<pkgmgrinfo_metadata_node_x*>(data);
   char buf[MAX_QUERY_LEN];
@@ -514,14 +504,12 @@ API int __get_pkg_metadata_filter_condition(gpointer data,
 
   *condition = strdup(buf);
   *params = g_list_append(*params, strdup(node->key));
-  if (node->value)
-    *params = g_list_append(*params, strdup(node->value));
+  if (node->value) *params = g_list_append(*params, strdup(node->value));
 
   return E_PMINFO_PKGINFO_JOIN_METADATA;
 }
 
-API int __get_metadata_filter_condition(gpointer data,
-                                        char** condition,
+API int __get_metadata_filter_condition(gpointer data, char** condition,
                                         GList** params) {
   auto node = reinterpret_cast<pkgmgrinfo_metadata_node_x*>(data);
   char buf[MAX_QUERY_LEN];
@@ -534,14 +522,12 @@ API int __get_metadata_filter_condition(gpointer data,
 
   *condition = strdup(buf);
   *params = g_list_append(*params, strdup(node->key));
-  if (node->value)
-    *params = g_list_append(*params, strdup(node->value));
+  if (node->value) *params = g_list_append(*params, strdup(node->value));
 
   return E_PMINFO_APPINFO_JOIN_METADATA;
 }
 
-API int _add_icon_info_into_list(const char* locale,
-                                 char* value,
+API int _add_icon_info_into_list(const char* locale, char* value,
                                  GList** icon) {
   auto info = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
   if (info == nullptr) {
@@ -555,8 +541,7 @@ API int _add_icon_info_into_list(const char* locale,
   return PMINFO_R_OK;
 }
 
-API int _add_label_info_into_list(const char* locale,
-                                  char* value,
+API int _add_label_info_into_list(const char* locale, char* value,
                                   GList** label) {
   auto info = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
   if (info == nullptr) {
@@ -717,8 +702,7 @@ API pkg_plugin_set* __load_library(const char* pkg_type) {
 }
 
 API void __unload_library(const char* pkg_type) {
-  if (plugin_set_list == nullptr)
-    return;
+  if (plugin_set_list == nullptr) return;
 
   auto plugin_set = reinterpret_cast<pkg_plugin_set*>(g_hash_table_lookup(
       plugin_set_list, reinterpret_cast<gconstpointer>(pkg_type)));

@@ -23,7 +23,7 @@
 namespace pkgmgr_common {
 namespace socket {
 
-class EXPORT_API ClientSocket: public AbstractSocket {
+class EXPORT_API ClientSocket : public AbstractSocket {
  public:
   ClientSocket(std::string path);
   bool Connect(ReqType req_type);

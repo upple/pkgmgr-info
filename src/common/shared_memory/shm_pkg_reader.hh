@@ -26,14 +26,13 @@ class EXPORT_API ShmPkgReader {
     static ShmReader<PkgInfoHandleView>* GetReader(uid_t uid);
 
    private:
-    static inline std::unordered_map<uid_t,
-        ShmReader<PkgInfoHandleView>*> readers_map_;
+    static inline std::unordered_map<uid_t, ShmReader<PkgInfoHandleView>*>
+        readers_map_;
   };
 
   ShmPkgReader(uid_t uid);
 
-  int GetHandles(pkgmgrinfo_filter_x* filter,
-      std::list<PkgInfoHandle>& list);
+  int GetHandles(pkgmgrinfo_filter_x* filter, std::list<PkgInfoHandle>& list);
 
  private:
   class EXPORT_API FilterChecker {

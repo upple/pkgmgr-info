@@ -16,56 +16,42 @@
 
 #include "pkg_request.hh"
 
-#include "utils/logging.hh"
-
 #include "pkgmgrinfo_debug.h"
+#include "utils/logging.hh"
 
 namespace pkgmgr_server {
 
 PkgRequest::PkgRequest()
-    : request_type_(pkgmgr_common::REQ_TYPE_NONE), data_size_(-1),
-        privilege_checked_(false), sender_tid_(0) {}
+    : request_type_(pkgmgr_common::REQ_TYPE_NONE),
+      data_size_(-1),
+      privilege_checked_(false),
+      sender_tid_(0) {}
 
 PkgRequest::PkgRequest(int fd)
-    : request_type_(pkgmgr_common::REQ_TYPE_NONE), data_size_(-1),
-        privilege_checked_(false), sender_tid_(0) {
+    : request_type_(pkgmgr_common::REQ_TYPE_NONE),
+      data_size_(-1),
+      privilege_checked_(false),
+      sender_tid_(0) {
   socket_ = std::unique_ptr<pkgmgr_common::socket::DataSocket>(
       new (std::nothrow) pkgmgr_common::socket::DataSocket(fd));
-  if (socket_ == nullptr)
-    LOG(ERROR) << "Out of memory";
+  if (socket_ == nullptr) LOG(ERROR) << "Out of memory";
 }
 
-PkgRequest::~PkgRequest() {
-  free(data_);
-}
+PkgRequest::~PkgRequest() { free(data_); }
 
-const unsigned char* PkgRequest::GetData() {
-  return data_;
-}
+const unsigned char* PkgRequest::GetData() { return data_; }
 
-size_t PkgRequest::GetSize() {
-  return data_size_;
-}
+size_t PkgRequest::GetSize() { return data_size_; }
 
-int PkgRequest::GetFd() {
-  return socket_->GetFd();
-}
+int PkgRequest::GetFd() { return socket_->GetFd(); }
 
-pid_t PkgRequest::GetSenderPID() {
-  return socket_->GetPID();
-}
+pid_t PkgRequest::GetSenderPID() { return socket_->GetPID(); }
 
-pid_t PkgRequest::GetSenderTID() {
-  return sender_tid_;
-}
+pid_t PkgRequest::GetSenderTID() { return sender_tid_; }
 
-uid_t PkgRequest::GetSenderUID() {
-  return socket_->GetUID();
-}
+uid_t PkgRequest::GetSenderUID() { return socket_->GetUID(); }
 
-pkgmgr_common::ReqType PkgRequest::GetRequestType() {
-  return request_type_;
-}
+pkgmgr_common::ReqType PkgRequest::GetRequestType() { return request_type_; }
 
 bool PkgRequest::ReceiveData() {
   int ret = socket_->ReceiveData(&request_type_, sizeof(request_type_));
@@ -112,15 +98,12 @@ bool PkgRequest::ReceiveData() {
 bool PkgRequest::SendData(const tizen_base::Parcel& parcel) {
   auto* raw = parcel.GetData();
   size_t size = parcel.GetDataSize();
-  if (socket_->SendData(&size, sizeof(size)) < 0)
-    return false;
+  if (socket_->SendData(&size, sizeof(size)) < 0) return false;
 
   return (socket_->SendData(raw, size) == 0);
 }
 
-bool PkgRequest::GetPrivilegeChecked() {
-  return privilege_checked_;
-}
+bool PkgRequest::GetPrivilegeChecked() { return privilege_checked_; }
 
 void PkgRequest::SetPrivilegeChecked(bool checked) {
   privilege_checked_ = checked;

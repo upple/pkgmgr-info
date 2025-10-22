@@ -23,11 +23,8 @@
 #include "pkgmgrinfo_private.h"
 
 API int pkgmgrinfo_plugininfo_foreach_plugininfo(
-    const char* pkgid,
-    const char* plugin_type,
-    const char* plugin_name,
-    pkgmgrinfo_plugin_list_cb plugin_list_cb,
-    void* user_data) {
+    const char* pkgid, const char* plugin_type, const char* plugin_name,
+    pkgmgrinfo_plugin_list_cb plugin_list_cb, void* user_data) {
   if (!pkgid || !plugin_type || !plugin_name || !plugin_list_cb) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -44,11 +41,9 @@ API int pkgmgrinfo_plugininfo_foreach_plugininfo(
   for (GList* tmp_list = appid_list; tmp_list != nullptr;
        tmp_list = tmp_list->next) {
     auto appid = reinterpret_cast<char*>(tmp_list->data);
-    if (!appid)
-      continue;
+    if (!appid) continue;
     ret = plugin_list_cb(pkgid, appid, plugin_type, plugin_name, user_data);
-    if (ret != 0)
-      break;
+    if (ret != 0) break;
   }
 
   g_list_free_full(appid_list, free);

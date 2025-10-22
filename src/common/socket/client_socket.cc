@@ -23,9 +23,8 @@
 #include <sys/un.h>
 #include <unistd.h>
 
-#include "utils/logging.hh"
-
 #include "pkgmgrinfo_debug.h"
+#include "utils/logging.hh"
 
 namespace {
 
@@ -38,7 +37,7 @@ bool IsDBWriteRequest(pkgmgr_common::ReqType req_type) {
   return true;
 }
 
-}
+}  // namespace
 
 namespace pkgmgr_common {
 namespace socket {
@@ -47,8 +46,7 @@ ClientSocket::ClientSocket(std::string path)
     : AbstractSocket(std::move(path)) {}
 
 void ClientSocket::SetTimeout(int timeout_msec) {
-  if (timeout_msec == -1)
-    timeout_msec = 5000;
+  if (timeout_msec == -1) timeout_msec = 5000;
 
   if (timeout_msec < 0) {
     LOG(ERROR) << "Invalid timeout_msec parameter";
@@ -60,29 +58,24 @@ void ClientSocket::SetTimeout(int timeout_msec) {
       .tv_usec = static_cast<suseconds_t>((timeout_msec % 1000) * 1000)};
 
   if (setsockopt(fd_, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) < 0)
-    LOG(ERROR) << "setsockopt() is failed. fd: " << fd_
-        << ", errno: " << errno;
+    LOG(ERROR) << "setsockopt() is failed. fd: " << fd_ << ", errno: " << errno;
 }
 
 int ClientSocket::GetTimeoutFromEnv() {
   const char* timeout_str = getenv("PKGMGR_SOCKET_TIMEOUT");
-  if (timeout_str == nullptr)
-    return -1;
+  if (timeout_str == nullptr) return -1;
 
   int timeout_msec = atoi(timeout_str);
-  if (timeout_msec <= 0)
-    return -1;
+  if (timeout_msec <= 0) return -1;
 
   return timeout_msec;
 }
 
 bool ClientSocket::Connect(ReqType req_type) {
-  if (Create() < 0)
-    return false;
+  if (Create() < 0) return false;
 
   int timeout = GetTimeoutFromEnv();
-  if (timeout <= 0)
-    timeout = IsDBWriteRequest(req_type) ? 60 * 1000 : 5 * 1000;
+  if (timeout <= 0) timeout = IsDBWriteRequest(req_type) ? 60 * 1000 : 5 * 1000;
   SetTimeout(timeout);
 
   int retry_cnt = 3;
@@ -92,17 +85,16 @@ bool ClientSocket::Connect(ReqType req_type) {
       break;
     } else if (ret < -1) {
       LOG(ERROR) << "Maybe peer not launched or peer dead. path: " << GetPath()
-          << ", fd: " << GetFd();
+                 << ", fd: " << GetFd();
 
       // If requester is root, don't wait
-      if (getuid() == 0)
-        return false;
+      if (getuid() == 0) return false;
 
       usleep(100 * 1000);
       --retry_cnt;
     } else if (ret < 0) {
       LOG(ERROR) << "Failed to connect to socket: " << GetPath()
-          << ", fd: " << GetFd();
+                 << ", fd: " << GetFd();
       return false;
     }
   } while (retry_cnt > 0);
@@ -114,8 +106,8 @@ int ClientSocket::TryConnection() {
   int flags = fcntl(fd_, F_GETFL, 0);
 
   if (fcntl(fd_, F_SETFL, flags | O_NONBLOCK) != 0) {
-    LOG(ERROR) << "Failed to set flags: " << (flags | O_NONBLOCK) << " on fd: "
-        << fd_ << ", errno: " << errno;
+    LOG(ERROR) << "Failed to set flags: " << (flags | O_NONBLOCK)
+               << " on fd: " << fd_ << ", errno: " << errno;
     return -1;
   }
 
@@ -124,12 +116,11 @@ int ClientSocket::TryConnection() {
   int ret = connect(fd_, reinterpret_cast<struct sockaddr*>(&addr_), len);
   if (fcntl(fd_, F_SETFL, flags) != 0) {
     LOG(ERROR) << "Failed to set flags: " << flags << " on fd: " << fd_
-        << ", errno: " <<  errno;
+               << ", errno: " << errno;
     return -1;
   }
   if (ret < 0) {
-    if (errno != EAGAIN && errno != EINPROGRESS)
-      return -2;
+    if (errno != EAGAIN && errno != EINPROGRESS) return -2;
   } else if (ret == 0) {
     SetOption();
     return 0;
@@ -149,8 +140,7 @@ int ClientSocket::TryConnection() {
   if (FD_ISSET(fd_, &readfds) || FD_ISSET(fd_, &writefds)) {
     int error = 0;
     socklen_t len = sizeof(error);
-    if (getsockopt(fd_, SOL_SOCKET, SO_ERROR, &error, &len) < 0)
-      return -1;
+    if (getsockopt(fd_, SOL_SOCKET, SO_ERROR, &error, &len) < 0) return -1;
   }
 
   return -1;

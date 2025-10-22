@@ -24,20 +24,22 @@ namespace pkgmgr_common {
 namespace parcel {
 CommandParcelable::CommandParcelable()
     : AbstractParcelable(0, ParcelableType::Command),
-    uid_(0), cmd_(CommandType::Unknown) {}
+      uid_(0),
+      cmd_(CommandType::Unknown) {}
 
 CommandParcelable::CommandParcelable(uid_t uid, CommandType cmd,
-    std::vector<std::string> args)
-        : AbstractParcelable(0, ParcelableType::Command),
-            uid_(uid), cmd_(cmd), args_(std::move(args)) {}
+                                     std::vector<std::string> args)
+    : AbstractParcelable(0, ParcelableType::Command),
+      uid_(uid),
+      cmd_(cmd),
+      args_(std::move(args)) {}
 
 void CommandParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
   parcel->WriteUInt32(static_cast<int>(uid_));
   parcel->WriteUInt32(static_cast<int>(cmd_));
   parcel->WriteUInt32(static_cast<int>(args_.size()));
-  for (const auto& arg : args_)
-    parcel->WriteString(arg);
+  for (const auto& arg : args_) parcel->WriteString(arg);
 }
 
 void CommandParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
@@ -54,17 +56,11 @@ void CommandParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
     args_.emplace_back(parcel->ReadString());
 }
 
-CommandType CommandParcelable::GetCmd() {
-  return cmd_;
-}
+CommandType CommandParcelable::GetCmd() { return cmd_; }
 
-void CommandParcelable::SetCmd(CommandType cmd) {
-  cmd_ = cmd;
-}
+void CommandParcelable::SetCmd(CommandType cmd) { cmd_ = cmd; }
 
-const std::vector<std::string>& CommandParcelable::GetArgs() {
-  return args_;
-}
+const std::vector<std::string>& CommandParcelable::GetArgs() { return args_; }
 
 }  // namespace parcel
 }  // namespace pkgmgr_common

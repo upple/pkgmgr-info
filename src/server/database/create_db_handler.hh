@@ -17,11 +17,11 @@
 #ifndef CREATE_DB_HANDLER_HH_
 #define CREATE_DB_HANDLER_HH_
 
-#include <string>
-#include <list>
-#include <vector>
-
 #include <sys/types.h>
+
+#include <list>
+#include <string>
+#include <vector>
 
 #include "abstract_db_handler.hh"
 #include "db_type.hh"
@@ -52,4 +52,3 @@ class EXPORT_API CreateDBHandler : public AbstractDBHandler {
 }  // namespace pkgmgr_server
 
 #endif  // CREATE_DB_HANDLER_HH_
-

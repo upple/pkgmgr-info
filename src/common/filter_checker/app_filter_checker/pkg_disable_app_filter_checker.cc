@@ -18,21 +18,21 @@
 
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
-
 #include "utils/logging.hh"
 
 namespace pkgmgr_common {
 
-bool PkgDisableAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandleView* app_info) {
-  if (value == nullptr || !app_info || app_info->GetIsPackageDisabled() == nullptr)
+bool PkgDisableAppFilterChecker::CheckFilter(
+    const char* value, const AppInfoHandleView* app_info) {
+  if (value == nullptr || !app_info ||
+      app_info->GetIsPackageDisabled() == nullptr)
     return false;
 
   if (strcasecmp(value, app_info->GetIsPackageDisabled()) != 0) {
     if (strcasecmp(app_info->GetIsPackageDisabled(), "true") == 0)
       LOG(WARNING) << "The pacakge [" << app_info->GetPackage()
-          << "] to which the application ["
-          << app_info->GetAppId() << "] belongs is disabled";
+                   << "] to which the application [" << app_info->GetAppId()
+                   << "] belongs is disabled";
     return false;
   }
 

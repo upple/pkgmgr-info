@@ -16,22 +16,17 @@
 
 #include "manager/pkginfo_manager.h"
 
-#include <sys/types.h>
 #include <glib.h>
-
-#include <parcel.hh>
+#include <sys/types.h>
 
 #include <map>
 #include <memory>
+#include <parcel.hh>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include "pkgmgrinfo_private.h"
-#include "pkgmgr_query_index.h"
-
 #include "client/pkginfo_client.hh"
-#include "common/pkgmgr_info_handle.hh"
 #include "common/parcel/appinfo_parcelable.hh"
 #include "common/parcel/certinfo_parcelable.hh"
 #include "common/parcel/command_parcelable.hh"
@@ -44,12 +39,14 @@
 #include "common/parcel/result_parcelable.hh"
 #include "common/parcel/ro_appinfo_parcelable.hh"
 #include "common/parcel/ro_pkginfo_parcelable.hh"
+#include "common/pkgmgr_info_handle.hh"
 #include "common/ready_checker.hh"
 #include "common/shared_memory/shm_pkg_reader.hh"
-#include "utils/logging.hh"
-
-#include "pkg_write_type.hh"
 #include "db_type.hh"
+#include "pkg_write_type.hh"
+#include "pkgmgr_query_index.h"
+#include "pkgmgrinfo_private.h"
+#include "utils/logging.hh"
 
 #ifdef LOG_TAG
 #undef LOG_TAG
@@ -68,16 +65,16 @@ namespace {
 
 static int is_writer_ = 0;
 
-int ValidateParcelable(
-    std::shared_ptr<pcp::AbstractParcelable> parcel,
-    pcp::ParcelableType parcel_type) {
+int ValidateParcelable(std::shared_ptr<pcp::AbstractParcelable> parcel,
+                       pcp::ParcelableType parcel_type) {
   if (parcel == nullptr) {
     LOG(ERROR) << "Failed to get return parcelable";
     return PMINFO_R_ERROR;
   }
 
   if (parcel->GetType() != parcel_type) {
-    LOG(ERROR) << "Invalid parcelable Type " << parcel->GetType() << ' ' << parcel_type;
+    LOG(ERROR) << "Invalid parcelable Type " << parcel->GetType() << ' '
+               << parcel_type;
     return PMINFO_R_ERROR;
   }
 
@@ -92,16 +89,15 @@ int ValidateParcelable(
 }  // namespace
 
 extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
-    pkgmgrinfo_filter_x* filter, int flag, void *packages) {
+                                                pkgmgrinfo_filter_x* filter,
+                                                int flag, void* packages) {
   auto list = reinterpret_cast<std::list<pc::PkgInfoHandle>*>(packages);
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::FilterParcelable(uid,
-          static_cast<pkgmgrinfo_filter_x*>(filter), flag, false));
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::FilterParcelable(
+      uid, static_cast<pkgmgrinfo_filter_x*>(filter), flag, false));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::GET_PKG_INFO);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::GET_PKG_INFO);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
   auto ptr = client.GetResultParcel();
   if (ptr == nullptr) {
@@ -110,8 +106,7 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
   }
 
   if (ptr->GetRequestResult() != PMINFO_R_OK) {
-    if (ptr->GetRequestResult() == PMINFO_R_ERROR)
-      LOG(ERROR) << "Request fail";
+    if (ptr->GetRequestResult() == PMINFO_R_ERROR) LOG(ERROR) << "Request fail";
     return ptr->GetRequestResult();
   }
 
@@ -121,34 +116,30 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
   }
 
   std::shared_ptr<pcp::ROPkgInfoParcelable> return_parcel(
-      std::static_pointer_cast<pcp::ROPkgInfoParcelable>(
-          ptr));
+      std::static_pointer_cast<pcp::ROPkgInfoParcelable>(ptr));
 
   auto result_list = return_parcel->ExtractPkgInfo();
   if (result_list.size() == 0) {
     LOG(DEBUG) << "No packages meets given condition for user " << uid;
     return PMINFO_R_ENOENT;
   }
-  for (auto& pkginfo : result_list)
-    list->emplace_back(std::move(pkginfo));
+  for (auto& pkginfo : result_list) list->emplace_back(std::move(pkginfo));
 
   return PMINFO_R_OK;
 }
 
-extern "C" EXPORT_API int _pkginfo_get_depends_on(uid_t uid,
-    const char* pkgid, GList** dependencies) {
+extern "C" EXPORT_API int _pkginfo_get_depends_on(uid_t uid, const char* pkgid,
+                                                  GList** dependencies) {
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
       new pcp::DepInfoParcelable(std::string(pkgid)));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::GET_PKG_DEP_INFO);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::GET_PKG_DEP_INFO);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
   auto ptr = client.GetResultParcel();
   int ret = ValidateParcelable(ptr, pcp::ParcelableType::DepInfo);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   std::shared_ptr<pcp::DepInfoParcelable> return_parcel(
       std::static_pointer_cast<pcp::DepInfoParcelable>(ptr));
@@ -159,17 +150,15 @@ extern "C" EXPORT_API int _pkginfo_get_depends_on(uid_t uid,
   return PMINFO_R_OK;
 }
 
-int _appinfo_get_applications(uid_t uid,
-    pkgmgrinfo_filter_x *filter, int flag, void *applications) {
+int _appinfo_get_applications(uid_t uid, pkgmgrinfo_filter_x* filter, int flag,
+                              void* applications) {
   auto list = reinterpret_cast<std::list<pc::AppInfoHandle>*>(applications);
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::FilterParcelable(uid,
-          static_cast<pkgmgrinfo_filter_x*>(filter), flag, false));
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::FilterParcelable(
+      uid, static_cast<pkgmgrinfo_filter_x*>(filter), flag, false));
 
-  pkgmgr_client::PkgInfoClient client(
-      std::move(parcelable), uid, pkgmgr_common::ReqType::GET_APP_INFO);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+  pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
+                                      pkgmgr_common::ReqType::GET_APP_INFO);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
   auto ptr = client.GetResultParcel();
   if (ptr == nullptr) {
@@ -195,24 +184,22 @@ int _appinfo_get_applications(uid_t uid,
       std::static_pointer_cast<pcp::ROAppInfoParcelable>(ptr));
 
   auto result_list = return_parcel->ExtractAppInfo();
-  for (auto& app : result_list)
-    list->emplace_back(std::move(app));
+  for (auto& app : result_list) list->emplace_back(std::move(app));
 
   return PMINFO_R_OK;
 }
 
-extern "C" EXPORT_API char* _appinfo_get_localed_label(
-    const char* appid, const char* locale, uid_t uid) {
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid,
-          { QUERY_INDEX_APPINFO_GET_LOCALED_LABEL, { appid, locale, appid } },
-          pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
-          pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
+extern "C" EXPORT_API char* _appinfo_get_localed_label(const char* appid,
+                                                       const char* locale,
+                                                       uid_t uid) {
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::QueryParcelable(
+      uid, {QUERY_INDEX_APPINFO_GET_LOCALED_LABEL, {appid, locale, appid}},
+      pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::READ_QUERY);
-  if (!client.SendRequest())
-    return nullptr;
+                                      pkgmgr_common::ReqType::READ_QUERY);
+  if (!client.SendRequest()) return nullptr;
 
   auto ptr = client.GetResultParcel();
   if (ValidateParcelable(ptr, pcp::ParcelableType::Result) != PMINFO_R_OK)
@@ -224,8 +211,7 @@ extern "C" EXPORT_API char* _appinfo_get_localed_label(
   auto& result_list = return_parcel->GetResult();
 
   for (auto& result : result_list) {
-    if (!result.front() || (*result.front()).empty())
-      continue;
+    if (!result.front() || (*result.front()).empty()) continue;
 
     label = strdup((*result.front()).c_str());
     if (label == nullptr) {
@@ -239,31 +225,28 @@ extern "C" EXPORT_API char* _appinfo_get_localed_label(
   return label;
 }
 
-extern "C" EXPORT_API int _appinfo_get_datacontrol_info(
-    const char* providerid, const char* type, uid_t uid,
-    char** appid, char** access) {
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid,
-          { QUERY_INDEX_APPINFO_GET_DATACONTROL_INFO, { providerid, type } },
-          pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
-          pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
+extern "C" EXPORT_API int _appinfo_get_datacontrol_info(const char* providerid,
+                                                        const char* type,
+                                                        uid_t uid, char** appid,
+                                                        char** access) {
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::QueryParcelable(
+      uid, {QUERY_INDEX_APPINFO_GET_DATACONTROL_INFO, {providerid, type}},
+      pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::READ_QUERY);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::READ_QUERY);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
   auto ptr = client.GetResultParcel();
   int ret = ValidateParcelable(ptr, pcp::ParcelableType::Result);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   std::shared_ptr<pcp::ResultParcelable> return_parcel(
       std::static_pointer_cast<pcp::ResultParcelable>(ptr));
 
   auto& result_list = return_parcel->GetResult();
-  if (result_list.size() == 0)
-    return PMINFO_R_ENOENT;
+  if (result_list.size() == 0) return PMINFO_R_ENOENT;
 
   for (auto it = result_list.rbegin(); it != result_list.rend(); it++) {
     const auto& result = *it;
@@ -293,30 +276,27 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_info(
   return PMINFO_R_ENOENT;
 }
 
-extern "C" EXPORT_API int _appinfo_get_datacontrol_appid(
-    const char* providerid, uid_t uid, char** appid) {
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid,
-          { QUERY_INDEX_APPINFO_GET_DATACONTROL_APPID, { providerid } },
-          pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
-          pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
+extern "C" EXPORT_API int _appinfo_get_datacontrol_appid(const char* providerid,
+                                                         uid_t uid,
+                                                         char** appid) {
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::QueryParcelable(
+      uid, {QUERY_INDEX_APPINFO_GET_DATACONTROL_APPID, {providerid}},
+      pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::READ_QUERY);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::READ_QUERY);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
   auto ptr = client.GetResultParcel();
   int ret = ValidateParcelable(ptr, pcp::ParcelableType::Result);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   std::shared_ptr<pcp::ResultParcelable> return_parcel(
       std::static_pointer_cast<pcp::ResultParcelable>(ptr));
 
   auto& result_list = return_parcel->GetResult();
-  if (result_list.size() == 0)
-    return PMINFO_R_ENOENT;
+  if (result_list.size() == 0) return PMINFO_R_ENOENT;
 
   for (auto it = result_list.rbegin(); it != result_list.rend(); it++) {
     const auto& result = *it;
@@ -336,31 +316,27 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_appid(
 }
 
 extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
-    const char* providerid, const char* type, uid_t uid,
-    char** appid, char** trusted) {
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid,
-          { QUERY_INDEX_APPINFO_GET_DATACONTROL_TRUSTED_INFO,
-              { providerid, type } },
-          pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
-          pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
+    const char* providerid, const char* type, uid_t uid, char** appid,
+    char** trusted) {
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::QueryParcelable(
+      uid,
+      {QUERY_INDEX_APPINFO_GET_DATACONTROL_TRUSTED_INFO, {providerid, type}},
+      pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::READ_QUERY);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::READ_QUERY);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
   auto ptr = client.GetResultParcel();
   int ret = ValidateParcelable(ptr, pcp::ParcelableType::Result);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   std::shared_ptr<pcp::ResultParcelable> return_parcel(
       std::static_pointer_cast<pcp::ResultParcelable>(ptr));
 
   auto& result_list = return_parcel->GetResult();
-  if (result_list.size() == 0)
-    return PMINFO_R_ENOENT;
+  if (result_list.size() == 0) return PMINFO_R_ENOENT;
 
   for (auto it = result_list.rbegin(); it != result_list.rend(); it++) {
     const auto& result = *it;
@@ -392,29 +368,24 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_trusted_info(
 
 extern "C" EXPORT_API int _appinfo_get_datacontrol_privileges(
     const char* providerid, const char* type, uid_t uid, GList** privileges) {
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid,
-          { QUERY_INDEX_APPINFO_GET_DATACONTROL_PRIVILEGES,
-              { providerid, type } },
-          pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
-          pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::QueryParcelable(
+      uid, {QUERY_INDEX_APPINFO_GET_DATACONTROL_PRIVILEGES, {providerid, type}},
+      pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::READ_QUERY);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::READ_QUERY);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
   auto ptr = client.GetResultParcel();
   int ret = ValidateParcelable(ptr, pcp::ParcelableType::Result);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   std::shared_ptr<pcp::ResultParcelable> return_parcel(
       std::static_pointer_cast<pcp::ResultParcelable>(ptr));
 
   auto& result_list = return_parcel->GetResult();
-  if (result_list.size() == 0)
-    return PMINFO_R_ENOENT;
+  if (result_list.size() == 0) return PMINFO_R_ENOENT;
 
   for (auto& result : result_list) {
     if (result.size() != 1 || !result.front() || (*result.front()).empty())
@@ -433,29 +404,25 @@ extern "C" EXPORT_API int _appinfo_get_datacontrol_privileges(
 
 extern "C" EXPORT_API int _appinfo_get_appcontrol_privileges(
     const char* appid, const char* operation, uid_t uid, GList** privileges) {
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid,
-          { QUERY_INDEX_APPINFO_GET_APPCONTROL_PRIVILEGES, { appid } },
-          pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
-          pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::QueryParcelable(
+      uid, {QUERY_INDEX_APPINFO_GET_APPCONTROL_PRIVILEGES, {appid}},
+      pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::READ_QUERY);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::READ_QUERY);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
   auto ptr = client.GetResultParcel();
   int ret = ValidateParcelable(ptr, pcp::ParcelableType::Result);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   std::shared_ptr<pcp::ResultParcelable> return_parcel(
       std::static_pointer_cast<pcp::ResultParcelable>(ptr));
 
   // result_list is vector of string vector
   auto& result_list = return_parcel->GetResult();
-  if (result_list.size() == 0)
-    return PMINFO_R_ENOENT;
+  if (result_list.size() == 0) return PMINFO_R_ENOENT;
 
   for (auto& result : result_list) {
     if (result.size() != 2 || !result.front() || !result.back() ||
@@ -478,37 +445,34 @@ extern "C" EXPORT_API int _appinfo_get_appcontrol_privileges(
   return PMINFO_R_OK;
 }
 
-extern "C" EXPORT_API int _plugininfo_get_appids(
-    const char* pkgid, const char* plugin_type,
-    const char* plugin_name, GList** list) {
+extern "C" EXPORT_API int _plugininfo_get_appids(const char* pkgid,
+                                                 const char* plugin_type,
+                                                 const char* plugin_name,
+                                                 GList** list) {
   if (!pkgid || !plugin_type || !plugin_name || !list) {
     LOG(ERROR) << "Invalid parameter";
     return PMINFO_R_EINVAL;
   }
 
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(_getuid(),
-          { QUERY_INDEX_PLUGININFO_GET_APPIDS,
-              { pkgid, plugin_type, plugin_name } },
-          pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
-          pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::QueryParcelable(
+      _getuid(),
+      {QUERY_INDEX_PLUGININFO_GET_APPIDS, {pkgid, plugin_type, plugin_name}},
+      pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), _getuid(),
-      pkgmgr_common::ReqType::READ_QUERY);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::READ_QUERY);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
   auto ptr = client.GetResultParcel();
   int ret = ValidateParcelable(ptr, pcp::ParcelableType::Result);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   std::shared_ptr<pcp::ResultParcelable> return_parcel(
       std::static_pointer_cast<pcp::ResultParcelable>(ptr));
 
   auto& result_list = return_parcel->GetResult();
-  if (result_list.size() == 0)
-    return PMINFO_R_ENOENT;
+  if (result_list.size() == 0) return PMINFO_R_ENOENT;
 
   if (return_parcel->GetCol() != 1) {
     LOG(ERROR) << "Invalid result";
@@ -528,16 +492,16 @@ extern "C" EXPORT_API int _plugininfo_get_appids(
   return PMINFO_R_OK;
 }
 
-static int __convert_update_type(const char* type,
-    pkgmgrinfo_updateinfo_update_type* convert_type) {
+static int __convert_update_type(
+    const char* type, pkgmgrinfo_updateinfo_update_type* convert_type) {
   if (strncasecmp(type, PMINFO_UPDATEINFO_TYPE_NONE,
-      strlen(PMINFO_UPDATEINFO_TYPE_NONE)) == 0)
+                  strlen(PMINFO_UPDATEINFO_TYPE_NONE)) == 0)
     *convert_type = PMINFO_UPDATEINFO_NONE;
   else if (strncasecmp(type, PMINFO_UPDATEINFO_TYPE_FORCE,
-      strlen(PMINFO_UPDATEINFO_TYPE_FORCE)) == 0)
+                       strlen(PMINFO_UPDATEINFO_TYPE_FORCE)) == 0)
     *convert_type = PMINFO_UPDATEINFO_FORCE;
   else if (strncasecmp(type, PMINFO_UPDATEINFO_TYPE_OPTIONAL,
-      strlen(PMINFO_UPDATEINFO_TYPE_OPTIONAL)) == 0)
+                       strlen(PMINFO_UPDATEINFO_TYPE_OPTIONAL)) == 0)
     *convert_type = PMINFO_UPDATEINFO_OPTIONAL;
   else
     return -1;
@@ -547,46 +511,41 @@ static int __convert_update_type(const char* type,
 
 static void __free_update_info(gpointer data) {
   updateinfo_x* update_info = reinterpret_cast<updateinfo_x*>(data);
-  if (update_info == nullptr)
-    return;
+  if (update_info == nullptr) return;
 
-  if (update_info->pkgid)
-    free(reinterpret_cast<void*>(update_info->pkgid));
+  if (update_info->pkgid) free(reinterpret_cast<void*>(update_info->pkgid));
 
-  if (update_info->version)
-    free(reinterpret_cast<void*>(update_info->version));
+  if (update_info->version) free(reinterpret_cast<void*>(update_info->version));
 
   free(reinterpret_cast<void*>(update_info));
 }
 
 extern "C" EXPORT_API int _get_pkg_updateinfo(const char* pkgid,
-    GSList** update_info_list, uid_t uid) {
+                                              GSList** update_info_list,
+                                              uid_t uid) {
   int ret;
 
   std::pair<int, std::vector<const char*>> info;
 
   if (pkgid == nullptr) {
     info = std::pair<int, std::vector<const char*>>(
-              QUERY_INDEX_GET_PKG_UPDATEINFO_1, {});
+        QUERY_INDEX_GET_PKG_UPDATEINFO_1, {});
   } else {
     info = std::pair<int, std::vector<const char*>>(
-              QUERY_INDEX_GET_PKG_UPDATEINFO_2, { pkgid });
+        QUERY_INDEX_GET_PKG_UPDATEINFO_2, {pkgid});
   }
 
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, info,
-          pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
-          pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::QueryParcelable(
+      uid, info, pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::READ_QUERY);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::READ_QUERY);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
   auto ptr = client.GetResultParcel();
   ret = ValidateParcelable(ptr, pcp::ParcelableType::Result);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   std::shared_ptr<pcp::ResultParcelable> return_parcel(
       std::static_pointer_cast<pcp::ResultParcelable>(ptr));
@@ -597,8 +556,7 @@ extern "C" EXPORT_API int _get_pkg_updateinfo(const char* pkgid,
   }
 
   auto& result_list = return_parcel->GetResult();
-  if (result_list.size() == 0)
-    return PMINFO_R_ENOENT;
+  if (result_list.size() == 0) return PMINFO_R_ENOENT;
 
   GSList* tmp_list = nullptr;
   for (auto& result : result_list) {
@@ -608,8 +566,8 @@ extern "C" EXPORT_API int _get_pkg_updateinfo(const char* pkgid,
       return PMINFO_R_ERROR;
     }
 
-    updateinfo_x* update_info = reinterpret_cast<updateinfo_x*>(
-        calloc(1, sizeof(updateinfo_x)));
+    updateinfo_x* update_info =
+        reinterpret_cast<updateinfo_x*>(calloc(1, sizeof(updateinfo_x)));
     if (update_info == nullptr) {
       LOG(ERROR) << "Out of memory";
       g_slist_free_full(tmp_list, __free_update_info);
@@ -635,8 +593,9 @@ extern "C" EXPORT_API int _get_pkg_updateinfo(const char* pkgid,
   return PMINFO_R_OK;
 }
 
-extern "C" EXPORT_API int _pkginfo_set_usr_installed_storage(const char* pkgid,
-    INSTALL_LOCATION location, const char* external_pkg_path, uid_t uid) {
+extern "C" EXPORT_API int _pkginfo_set_usr_installed_storage(
+    const char* pkgid, INSTALL_LOCATION location, const char* external_pkg_path,
+    uid_t uid) {
   const char* location_str;
 
   if (location == INSTALL_INTERNAL)
@@ -646,53 +605,42 @@ extern "C" EXPORT_API int _pkginfo_set_usr_installed_storage(const char* pkgid,
   else
     location_str = "installed_extended";
 
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, { {
-              QUERY_INDEX_PKGINFO_SET_USR_INSTALLED_STORAGE_1, {
-                location_str,
-                external_pkg_path,
-                pkgid
-              }
-            }, {
-              QUERY_INDEX_PKGINFO_SET_USR_INSTALLED_STORAGE_2, {
-                location_str,
-                external_pkg_path,
-                pkgid
-              }
-            },
-          },
-          pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
-          pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE));
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::QueryParcelable(
+      uid,
+      {
+          {QUERY_INDEX_PKGINFO_SET_USR_INSTALLED_STORAGE_1,
+           {location_str, external_pkg_path, pkgid}},
+          {QUERY_INDEX_PKGINFO_SET_USR_INSTALLED_STORAGE_2,
+           {location_str, external_pkg_path, pkgid}},
+      },
+      pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::WRITE_QUERY);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::WRITE_QUERY);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
-  return ValidateParcelable(
-      client.GetResultParcel(), pcp::ParcelableType::Result);
+  return ValidateParcelable(client.GetResultParcel(),
+                            pcp::ParcelableType::Result);
 }
 
-extern "C" EXPORT_API int _certinfo_compare_pkg_certinfo(const char* l_pkgid,
-    const char* r_pkgid, pkgmgrinfo_cert_compare_result_type_e* result) {
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(0,
-          { QUERY_INDEX_CERTINFO_COMPARE_PKG_CERTINFO, { l_pkgid, r_pkgid } },
-          pkgmgr_common::DBType::DB_TYPE_FILE_CERTDB,
-          pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
+extern "C" EXPORT_API int _certinfo_compare_pkg_certinfo(
+    const char* l_pkgid, const char* r_pkgid,
+    pkgmgrinfo_cert_compare_result_type_e* result) {
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::QueryParcelable(
+      0, {QUERY_INDEX_CERTINFO_COMPARE_PKG_CERTINFO, {l_pkgid, r_pkgid}},
+      pkgmgr_common::DBType::DB_TYPE_FILE_CERTDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), 0,
-      pkgmgr_common::ReqType::READ_QUERY);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::READ_QUERY);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
   auto ptr = client.GetResultParcel();
   int ret = ValidateParcelable(ptr, pcp::ParcelableType::Result);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   std::shared_ptr<pcp::ResultParcelable> return_parcel(
-      std::static_pointer_cast<pcp::ResultParcelable>(
-          ptr));
+      std::static_pointer_cast<pcp::ResultParcelable>(ptr));
 
   auto& certinfo_list = return_parcel->GetResult();
 
@@ -719,23 +667,20 @@ extern "C" EXPORT_API int _certinfo_compare_pkg_certinfo(const char* l_pkgid,
   return PMINFO_R_OK;
 }
 
-extern "C" EXPORT_API int _certinfo_compare_app_certinfo(uid_t uid,
-    const char* l_appid, const char* r_appid,
+extern "C" EXPORT_API int _certinfo_compare_app_certinfo(
+    uid_t uid, const char* l_appid, const char* r_appid,
     pkgmgrinfo_cert_compare_result_type_e* result) {
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid,
-          { QUERY_INDEX_CERTINFO_COMPARE_APP_CERTINFO, { l_appid, r_appid } },
-          pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
-          pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::QueryParcelable(
+      uid, {QUERY_INDEX_CERTINFO_COMPARE_APP_CERTINFO, {l_appid, r_appid}},
+      pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_READ));
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::READ_QUERY);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::READ_QUERY);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
   auto ptr = client.GetResultParcel();
   int ret = ValidateParcelable(ptr, pcp::ParcelableType::Result);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   std::shared_ptr<pcp::ResultParcelable> return_parcel(
       std::static_pointer_cast<pcp::ResultParcelable>(ptr));
@@ -747,14 +692,12 @@ extern "C" EXPORT_API int _certinfo_compare_app_certinfo(uid_t uid,
 
   auto l_iter = result_map.find(l_appid);
   if (l_iter == result_map.end()) {
-    LOG(ERROR) << "Cannot find pkgid of app " << l_appid
-        << " for uid " << uid;
+    LOG(ERROR) << "Cannot find pkgid of app " << l_appid << " for uid " << uid;
     return PMINFO_R_ENOENT;
   }
   auto r_iter = result_map.find(r_appid);
   if (r_iter == result_map.end()) {
-    LOG(ERROR) << "Cannot find pkgid of app " << r_appid
-        << " for uid " << uid;
+    LOG(ERROR) << "Cannot find pkgid of app " << r_appid << " for uid " << uid;
     return PMINFO_R_ENOENT;
   }
 
@@ -764,25 +707,25 @@ extern "C" EXPORT_API int _certinfo_compare_app_certinfo(uid_t uid,
   return _certinfo_compare_pkg_certinfo(l_pkgid, r_pkgid, result);
 }
 
-extern "C" EXPORT_API int _parser_execute_write_query(
-    int query_index, const char** query_args, unsigned int arg_cnt, uid_t uid) {
+extern "C" EXPORT_API int _parser_execute_write_query(int query_index,
+                                                      const char** query_args,
+                                                      unsigned int arg_cnt,
+                                                      uid_t uid) {
   std::vector<const char*> args;
 
-  for (unsigned int i = 0; i < arg_cnt; i++)
-    args.push_back(query_args[i]);
+  for (unsigned int i = 0; i < arg_cnt; i++) args.push_back(query_args[i]);
 
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, { query_index, std::move(args) },
-          pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
-          pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE));
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::QueryParcelable(
+      uid, {query_index, std::move(args)},
+      pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
                                       pkgmgr_common::ReqType::WRITE_QUERY);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
-  return ValidateParcelable(
-      client.GetResultParcel(), pcp::ParcelableType::Result);
+  return ValidateParcelable(client.GetResultParcel(),
+                            pcp::ParcelableType::Result);
 }
 
 extern "C" EXPORT_API int _parser_execute_write_queries(
@@ -792,124 +735,112 @@ extern "C" EXPORT_API int _parser_execute_write_queries(
 
   for (unsigned int i = 0; i < query_cnt; i++) {
     std::vector<const char*> args;
-    for (unsigned int j = 0; j < arg_cnt; j++)
-      args.push_back(query_args[i][j]);
-    queries.push_back({ query_index, std::move(args) });
+    for (unsigned int j = 0; j < arg_cnt; j++) args.push_back(query_args[i][j]);
+    queries.push_back({query_index, std::move(args)});
   }
 
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(uid, queries,
-          pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
-          pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE));
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::QueryParcelable(
+      uid, queries, pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::WRITE_QUERY);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::WRITE_QUERY);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
-  return ValidateParcelable(
-      client.GetResultParcel(), pcp::ParcelableType::Result);
+  return ValidateParcelable(client.GetResultParcel(),
+                            pcp::ParcelableType::Result);
 }
 
-extern "C" EXPORT_API int _parser_insert_manifest_info(
-    manifest_x* mfx, uid_t uid) {
-  auto parcelable =
-      std::make_shared<pcp::PkgInfoParcelable>(uid,
-          std::vector<std::shared_ptr<package_x>>(1,
-              std::shared_ptr<package_x>(mfx, [] (package_x*) -> void {})),
-              pkgmgr_common::PkgWriteType::Insert, false);
+extern "C" EXPORT_API int _parser_insert_manifest_info(manifest_x* mfx,
+                                                       uid_t uid) {
+  auto parcelable = std::make_shared<pcp::PkgInfoParcelable>(
+      uid,
+      std::vector<std::shared_ptr<package_x>>(
+          1, std::shared_ptr<package_x>(mfx, [](package_x*) -> void {})),
+      pkgmgr_common::PkgWriteType::Insert, false);
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::SET_PKG_INFO);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::SET_PKG_INFO);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
-  int ret = ValidateParcelable(
-      client.GetResultParcel(), pcp::ParcelableType::Result);
-  if (ret == PMINFO_R_OK)
-    is_writer_ = 1;
+  int ret =
+      ValidateParcelable(client.GetResultParcel(), pcp::ParcelableType::Result);
+  if (ret == PMINFO_R_OK) is_writer_ = 1;
 
   return ret;
 }
 
-extern "C" EXPORT_API int _parser_update_manifest_info(
-    manifest_x* mfx, uid_t uid) {
-  auto parcelable =
-      std::make_shared<pcp::PkgInfoParcelable>(uid,
-          std::vector<std::shared_ptr<package_x>>(1,
-              std::shared_ptr<package_x>(mfx, [] (package_x*) -> void {})),
-              pkgmgr_common::PkgWriteType::Update, false);
+extern "C" EXPORT_API int _parser_update_manifest_info(manifest_x* mfx,
+                                                       uid_t uid) {
+  auto parcelable = std::make_shared<pcp::PkgInfoParcelable>(
+      uid,
+      std::vector<std::shared_ptr<package_x>>(
+          1, std::shared_ptr<package_x>(mfx, [](package_x*) -> void {})),
+      pkgmgr_common::PkgWriteType::Update, false);
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::SET_PKG_INFO);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::SET_PKG_INFO);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
-  int ret = ValidateParcelable(
-      client.GetResultParcel(), pcp::ParcelableType::Result);
-  if (ret == PMINFO_R_OK)
-    is_writer_ = 1;
+  int ret =
+      ValidateParcelable(client.GetResultParcel(), pcp::ParcelableType::Result);
+  if (ret == PMINFO_R_OK) is_writer_ = 1;
 
   return ret;
 }
 
-extern "C" EXPORT_API int _parser_delete_manifest_info(
-    manifest_x* mfx, uid_t uid) {
-  auto parcelable =
-      std::make_shared<pcp::PkgInfoParcelable>(uid,
-          std::vector<std::shared_ptr<package_x>>(1,
-              std::shared_ptr<package_x>(mfx, [] (package_x*) -> void {})),
-              pkgmgr_common::PkgWriteType::Delete, false);
+extern "C" EXPORT_API int _parser_delete_manifest_info(manifest_x* mfx,
+                                                       uid_t uid) {
+  auto parcelable = std::make_shared<pcp::PkgInfoParcelable>(
+      uid,
+      std::vector<std::shared_ptr<package_x>>(
+          1, std::shared_ptr<package_x>(mfx, [](package_x*) -> void {})),
+      pkgmgr_common::PkgWriteType::Delete, false);
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::SET_PKG_INFO);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+                                      pkgmgr_common::ReqType::SET_PKG_INFO);
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
-  int ret = ValidateParcelable(
-      client.GetResultParcel(), pcp::ParcelableType::Result);
-  if (ret == PMINFO_R_OK)
-    is_writer_ = 1;
+  int ret =
+      ValidateParcelable(client.GetResultParcel(), pcp::ParcelableType::Result);
+  if (ret == PMINFO_R_OK) is_writer_ = 1;
 
   return ret;
 }
 
 extern "C" EXPORT_API int _pkginfo_insert_certinfo(const char* pkgid,
-    pkgmgr_certinfo_x* cert, uid_t uid) {
+                                                   pkgmgr_certinfo_x* cert,
+                                                   uid_t uid) {
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
       new pcp::CertInfoParcelable(uid, cert, false));
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
-      pkgmgr_common::ReqType::SET_CERT_INFO);
+                                      pkgmgr_common::ReqType::SET_CERT_INFO);
 
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
-  return ValidateParcelable(
-      client.GetResultParcel(), pcp::ParcelableType::Result);
+  return ValidateParcelable(client.GetResultParcel(),
+                            pcp::ParcelableType::Result);
 }
 
 extern "C" EXPORT_API int _pkginfo_get_certinfo(const char* pkgid,
-    pkgmgr_certinfo_x* cert, uid_t uid) {
+                                                pkgmgr_certinfo_x* cert,
+                                                uid_t uid) {
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::CertInfoParcelable(uid,
-          std::string(pkgid)));
+      new pcp::CertInfoParcelable(uid, std::string(pkgid)));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), uid,
                                       pkgmgr_common::ReqType::GET_CERT_INFO);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
   auto ptr = client.GetResultParcel();
   int ret = ValidateParcelable(ptr, pcp::ParcelableType::CertInfo);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   std::shared_ptr<pcp::CertInfoParcelable> return_parcel(
       std::static_pointer_cast<pcp::CertInfoParcelable>(ptr));
 
   pkgmgr_certinfo_x* certinfo = return_parcel->ExtractCertInfo();
-  if (certinfo == nullptr)
-    return PMINFO_R_ERROR;
+  if (certinfo == nullptr) return PMINFO_R_ERROR;
 
   cert->for_all_users = certinfo->for_all_users;
   cert->pkgid = certinfo->pkgid;
@@ -930,35 +861,32 @@ extern "C" EXPORT_API int _pkginfo_get_certinfo(const char* pkgid,
 }
 
 extern "C" EXPORT_API int _pkginfo_delete_certinfo(const char* pkgid) {
-  std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::QueryParcelable(0,
-          { QUERY_INDEX_PKGINFO_DELETE_CERTINFO, { pkgid } },
-          pkgmgr_common::DBType::DB_TYPE_FILE_CERTDB,
-          pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE));
+  std::shared_ptr<pcp::AbstractParcelable> parcelable(new pcp::QueryParcelable(
+      0, {QUERY_INDEX_PKGINFO_DELETE_CERTINFO, {pkgid}},
+      pkgmgr_common::DBType::DB_TYPE_FILE_CERTDB,
+      pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), 0,
                                       pkgmgr_common::ReqType::WRITE_QUERY);
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
-  return ValidateParcelable(
-      client.GetResultParcel(), pcp::ParcelableType::Result);
+  return ValidateParcelable(client.GetResultParcel(),
+                            pcp::ParcelableType::Result);
 }
 
 extern "C" EXPORT_API int _parser_update_pending_cache(const char* pkgid) {
   std::shared_ptr<pcp::AbstractParcelable> parcelable(
-      new pcp::CommandParcelable(_getuid(),
-          CommandType::UpdatePendingCache, { pkgid }));
+      new pcp::CommandParcelable(_getuid(), CommandType::UpdatePendingCache,
+                                 {pkgid}));
 
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), _getuid(),
                                       pkgmgr_common::ReqType::COMMAND);
   is_writer_ = 0;
 
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
-  return  ValidateParcelable(
-      client.GetResultParcel(), pcp::ParcelableType::Result);
+  return ValidateParcelable(client.GetResultParcel(),
+                            pcp::ParcelableType::Result);
 }
 
 static int __create_and_initialize_db(uid_t uid) {
@@ -968,11 +896,10 @@ static int __create_and_initialize_db(uid_t uid) {
   pkgmgr_client::PkgInfoClient client(std::move(parcelable), _getuid(),
                                       pkgmgr_common::ReqType::CREATE_DB);
 
-  if (!client.SendRequest())
-    return PMINFO_R_ERROR;
+  if (!client.SendRequest()) return PMINFO_R_ERROR;
 
-  return ValidateParcelable(
-      client.GetResultParcel(), pcp::ParcelableType::Result);
+  return ValidateParcelable(client.GetResultParcel(),
+                            pcp::ParcelableType::Result);
 }
 
 extern "C" EXPORT_API int _parser_create_and_initialize_db(uid_t uid) {

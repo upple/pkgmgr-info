@@ -24,8 +24,7 @@
 #include "pkgmgrinfo_type.h"
 
 API int pkgmgrinfo_archiveinfo_get_archiveinfo(
-    const char* path,
-    pkgmgrinfo_archiveinfo_h* handle) {
+    const char* path, pkgmgrinfo_archiveinfo_h* handle) {
   if (path == nullptr || handle == nullptr) {
     _LOGE("invalid parameter");
     return PMINFO_R_EINVAL;
@@ -145,8 +144,7 @@ API int pkgmgrinfo_archiveinfo_get_description(pkgmgrinfo_archiveinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  if (strlen(info->pkg_description) == 0)
-    return PMINFO_R_ENOENT;
+  if (strlen(info->pkg_description) == 0) return PMINFO_R_ENOENT;
 
   *description = info->pkg_description;
 
@@ -161,8 +159,7 @@ API int pkgmgrinfo_archiveinfo_get_label(pkgmgrinfo_archiveinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  if (strlen(info->label) == 0)
-    return PMINFO_R_ENOENT;
+  if (strlen(info->label) == 0) return PMINFO_R_ENOENT;
 
   *label = info->label;
 
@@ -177,8 +174,7 @@ API int pkgmgrinfo_archiveinfo_get_author(pkgmgrinfo_archiveinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  if (strlen(info->author) == 0)
-    return PMINFO_R_ENOENT;
+  if (strlen(info->author) == 0) return PMINFO_R_ENOENT;
 
   *author = info->author;
 
@@ -194,8 +190,7 @@ API int pkgmgrinfo_archiveinfo_get_icon(pkgmgrinfo_archiveinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  if (info->icon_buf == nullptr)
-    return PMINFO_R_ENOENT;
+  if (info->icon_buf == nullptr) return PMINFO_R_ENOENT;
 
   *icon = (unsigned char*)info->icon_buf;
   *size = info->icon_size;
@@ -204,8 +199,7 @@ API int pkgmgrinfo_archiveinfo_get_icon(pkgmgrinfo_archiveinfo_h handle,
 }
 
 API int pkgmgrinfo_archiveinfo_foreach_dependency(
-    pkgmgrinfo_archiveinfo_h handle,
-    pkgmgrinfo_pkg_dependency_list_cb callback,
+    pkgmgrinfo_archiveinfo_h handle, pkgmgrinfo_pkg_dependency_list_cb callback,
     void* user_data) {
   auto info = reinterpret_cast<package_manager_pkg_detail_info_t*>(handle);
   if (info == nullptr || callback == nullptr) {

@@ -16,15 +16,14 @@
 
 #include "request_handler_direct_access.h"
 
-#include "pkgmgrinfo_debug.h"
-
-#include "common/parcel/parcelable_factory.hh"
 #include "command_request_handler.hh"
+#include "common/parcel/parcelable_factory.hh"
 #include "create_db_request_handler.hh"
 #include "get_appinfo_request_handler.hh"
 #include "get_cert_request_handler.hh"
 #include "get_depinfo_request_handler.hh"
 #include "get_pkginfo_request_handler.hh"
+#include "pkgmgrinfo_debug.h"
 #include "query_request_handler.hh"
 #include "set_cert_request_handler.hh"
 #include "set_pkginfo_request_handler.hh"
@@ -36,7 +35,9 @@
 #define EXPORT_API __attribute__((visibility("default")))
 
 extern "C" EXPORT_API void* _request_handler_direct_access(int req_type,
-    unsigned char* data, int size, const char *locale) {
+                                                           unsigned char* data,
+                                                           int size,
+                                                           const char* locale) {
   if (data == nullptr || size < 0 || locale == nullptr) {
     LOG(ERROR) << "Invalid parameter";
     return nullptr;

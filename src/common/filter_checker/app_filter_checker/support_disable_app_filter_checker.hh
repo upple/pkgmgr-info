@@ -18,18 +18,17 @@
 #define SUPPORT_DISABLE_APP_FILTER_CHECKER_HH_
 
 #include "app_filter_checker_base.hh"
-
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
 
-class SupportDisableAppFilterChecker: public IAppFilterChecker {
+class SupportDisableAppFilterChecker : public IAppFilterChecker {
  public:
   SupportDisableAppFilterChecker() = default;
   ~SupportDisableAppFilterChecker() = default;
   bool CheckFilter(const char* value,
-      const AppInfoHandleView* app_info) override;
+                   const AppInfoHandleView* app_info) override;
 };
 
 }  // namespace pkgmgr_common

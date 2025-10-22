@@ -17,11 +17,11 @@
 #ifndef PKG_SET_DB_HANDLER_HH_
 #define PKG_SET_DB_HANDLER_HH_
 
-#include <string>
-#include <list>
-#include <vector>
-
 #include <sys/types.h>
+
+#include <list>
+#include <string>
+#include <vector>
 
 #include "abstract_db_handler.hh"
 #include "pkg_write_type.hh"
@@ -36,7 +36,7 @@ namespace database {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-class EXPORT_API PkgSetDBHandler : public AbstractDBHandler{
+class EXPORT_API PkgSetDBHandler : public AbstractDBHandler {
  public:
   PkgSetDBHandler(uid_t uid, int pid, bool is_offline = false);
   ~PkgSetDBHandler();
@@ -57,4 +57,3 @@ class EXPORT_API PkgSetDBHandler : public AbstractDBHandler{
 }  // namespace pkgmgr_server
 
 #endif  // PKG_SET_DB_HANDLER_HH_
-

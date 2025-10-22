@@ -14,8 +14,10 @@
  * limitations under the License.
  */
 
+#include <dlog.h>
 #include <gio/gio.h>
 #include <glib-unix.h>
+#include <glib.h>
 #include <signal.h>
 #include <sys/signalfd.h>
 #include <sys/stat.h>
@@ -23,13 +25,10 @@
 #include <systemd/sd-daemon.h>
 #include <unistd.h>
 
-#include <glib.h>
-#include <dlog.h>
-
 #include "daemonizer.hh"
 #include "exception.hh"
-#include "runner.hh"
 #include "pkgmgrinfo_debug.h"
+#include "runner.hh"
 
 #ifdef LOG_TAG
 #undef LOG_TAG
@@ -42,12 +41,12 @@ const uid_t ROOT_UID = 0;
 
 }  // namespace
 
-static GMainLoop *main_loop;
-static GIOChannel *channel;
+static GMainLoop* main_loop;
+static GIOChannel* channel;
 static guint sig_source;
-static pkgmgr_server::Runner *runner;
+static pkgmgr_server::Runner* runner;
 
-static gboolean __signal_handler(GIOChannel *channel, GIOCondition cond,
+static gboolean __signal_handler(GIOChannel* channel, GIOCondition cond,
                                  gpointer data) {
   struct signalfd_siginfo fdsi;
   ssize_t size;
@@ -113,14 +112,11 @@ static int __init_signal_handler(void) {
 }
 
 static void __finish(void) {
-  if (sig_source > 0)
-    g_source_remove(sig_source);
+  if (sig_source > 0) g_source_remove(sig_source);
 
-  if (channel)
-    g_io_channel_unref(channel);
+  if (channel) g_io_channel_unref(channel);
 
-  if (runner)
-    delete runner;
+  if (runner) delete runner;
 }
 
 static bool __pkgmgr_init() {
@@ -142,16 +138,14 @@ static bool __pkgmgr_init() {
 
 int main() {
   main_loop = g_main_loop_new(nullptr, FALSE);
-  if (!main_loop)
-    return -1;
+  if (!main_loop) return -1;
 
   if (!__pkgmgr_init()) {
     _LOGE("Failed to init pkgmgr");
     return -1;
   }
 
-  if (__init_signal_handler() < 0)
-    _LOGE("Failed to init signal handler");
+  if (__init_signal_handler() < 0) _LOGE("Failed to init signal handler");
 
   g_main_loop_run(main_loop);
 

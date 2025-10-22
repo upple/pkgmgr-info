@@ -20,8 +20,8 @@
 #include <cstdio>
 #include <fstream>
 
-#include "cert_set_db_handler.hh"
 #include "cert_get_db_handler.hh"
+#include "cert_set_db_handler.hh"
 #include "create_db_handler.hh"
 #include "db_type.hh"
 #include "parcel_utils.hh"
@@ -40,8 +40,8 @@ class CreateCertDBHandlerMock : public psd::CreateDBHandler {
       : psd::CreateDBHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection, const std::vector<std::pair<tizen_base::Database,
-      uid_t>>&());
+  MOCK_METHOD0(GetConnection,
+               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
 };
 
 class CertSetDBHandlerMock : public psd::CertSetDBHandler {
@@ -49,8 +49,8 @@ class CertSetDBHandlerMock : public psd::CertSetDBHandler {
   CertSetDBHandlerMock(uid_t uid, int pid) : psd::CertSetDBHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection, const std::vector<std::pair<tizen_base::Database,
-      uid_t>>&());
+  MOCK_METHOD0(GetConnection,
+               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
 };
 
 class CertGetDBHandlerMock : public psd::CertGetDBHandler {
@@ -58,22 +58,24 @@ class CertGetDBHandlerMock : public psd::CertGetDBHandler {
   CertGetDBHandlerMock(uid_t uid, int pid) : psd::CertGetDBHandler(uid, pid) {}
 
   MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection, const std::vector<std::pair<tizen_base::Database,
-      uid_t>>&());
+  MOCK_METHOD0(GetConnection,
+               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
 };
 
 class CertDBHandlerTest : public ::testing::Test {
  public:
   virtual void SetUp() {
-    tizen_base::Database db(TEST_CERT_DB, SQLITE_OPEN_READWRITE |
-        SQLITE_OPEN_CREATE);
+    tizen_base::Database db(TEST_CERT_DB,
+                            SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
     db_handles_.emplace_back(std::move(db), 0);
     CreateCertDBHandlerMock create_db_handler(0, 0);
 
     EXPECT_CALL(create_db_handler, Connect())
-        .Times(2).WillRepeatedly(testing::Return(true));
+        .Times(2)
+        .WillRepeatedly(testing::Return(true));
     EXPECT_CALL(create_db_handler, GetConnection())
-        .Times(2).WillRepeatedly(testing::ReturnRef(db_handles_));
+        .Times(2)
+        .WillRepeatedly(testing::ReturnRef(db_handles_));
 
     MakeVersionFile();
     pkgmgr_server::internal::SetEnableUnitTest(true);
@@ -101,10 +103,10 @@ class CertDBHandlerTest : public ::testing::Test {
 };
 
 TEST_F(CertDBHandlerTest, CertDBHandlerTest) {
-    CertSetDBHandlerMock cert_set_db_handler(0, 0);
-    std::unique_ptr<pkgmgr_certinfo_x,
-        decltype(pkgmgrinfo_destroy_certinfo_set_handle)*> ptr(
-            GetTestCertificate(), pkgmgrinfo_destroy_certinfo_set_handle);
+  CertSetDBHandlerMock cert_set_db_handler(0, 0);
+  std::unique_ptr<pkgmgr_certinfo_x,
+                  decltype(pkgmgrinfo_destroy_certinfo_set_handle)*>
+      ptr(GetTestCertificate(), pkgmgrinfo_destroy_certinfo_set_handle);
   cert_set_db_handler.SetCertHandle(ptr.get());
 
   EXPECT_CALL(cert_set_db_handler, Connect()).WillOnce(testing::Return(true));

@@ -19,7 +19,6 @@
 #include <vector>
 
 #include "appinfo_parcelable.hh"
-
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
 
@@ -27,7 +26,7 @@ namespace pkgmgr_common {
 namespace parcel {
 
 void PkgInfoParcelable::WriteIcon(tizen_base::Parcel* parcel,
-    GList* icon) const {
+                                  GList* icon) const {
   WriteInt(parcel, g_list_length(icon));
 
   for (GList* tmp = icon; tmp; tmp = tmp->next) {
@@ -42,7 +41,7 @@ void PkgInfoParcelable::WriteIcon(tizen_base::Parcel* parcel,
 }
 
 void PkgInfoParcelable::WriteLabel(tizen_base::Parcel* parcel,
-    GList* label) const {
+                                   GList* label) const {
   WriteInt(parcel, g_list_length(label));
 
   for (GList* tmp = label; tmp; tmp = tmp->next) {
@@ -54,7 +53,7 @@ void PkgInfoParcelable::WriteLabel(tizen_base::Parcel* parcel,
 }
 
 void PkgInfoParcelable::WriteAuthor(tizen_base::Parcel* parcel,
-    GList* author) const {
+                                    GList* author) const {
   WriteInt(parcel, g_list_length(author));
 
   for (GList* tmp = author; tmp; tmp = tmp->next) {
@@ -67,7 +66,7 @@ void PkgInfoParcelable::WriteAuthor(tizen_base::Parcel* parcel,
 }
 
 void PkgInfoParcelable::WriteDescription(tizen_base::Parcel* parcel,
-    GList* description) const {
+                                         GList* description) const {
   WriteInt(parcel, g_list_length(description));
 
   for (GList* tmp = description; tmp; tmp = tmp->next) {
@@ -79,12 +78,12 @@ void PkgInfoParcelable::WriteDescription(tizen_base::Parcel* parcel,
 }
 
 void PkgInfoParcelable::WriteLicense(tizen_base::Parcel* parcel,
-    GList* license) const {
+                                     GList* license) const {
   return;
 }
 
 void PkgInfoParcelable::WritePrivileges(tizen_base::Parcel* parcel,
-    GList* privileges) const {
+                                        GList* privileges) const {
   WriteInt(parcel, g_list_length(privileges));
 
   for (GList* tmp = privileges; tmp; tmp = tmp->next) {
@@ -94,8 +93,8 @@ void PkgInfoParcelable::WritePrivileges(tizen_base::Parcel* parcel,
   }
 }
 
-void PkgInfoParcelable::WriteAppdefinedPrivileges(tizen_base::Parcel* parcel,
-    GList* appdefined_privileges) const {
+void PkgInfoParcelable::WriteAppdefinedPrivileges(
+    tizen_base::Parcel* parcel, GList* appdefined_privileges) const {
   WriteInt(parcel, g_list_length(appdefined_privileges));
 
   for (GList* tmp = appdefined_privileges; tmp; tmp = tmp->next) {
@@ -121,12 +120,12 @@ void PkgInfoParcelable::WriteProvidesAppdefinedPrivileges(
 }
 
 void PkgInfoParcelable::WriteApplication(tizen_base::Parcel* parcel,
-    GList* application) const {
+                                         GList* application) const {
   std::vector<std::shared_ptr<application_x>> app_vt;
 
   for (GList* tmp = application; tmp; tmp = tmp->next) {
     application_x* ptr = reinterpret_cast<application_x*>(tmp->data);
-    app_vt.emplace_back(ptr, [] (application_x*) -> void {});
+    app_vt.emplace_back(ptr, [](application_x*) -> void {});
   }
 
   AppInfoParcelable apps(0, std::move(app_vt), false);
@@ -135,12 +134,12 @@ void PkgInfoParcelable::WriteApplication(tizen_base::Parcel* parcel,
 }
 
 void PkgInfoParcelable::WriteCompatibility(tizen_base::Parcel* parcel,
-    GList* compatibility) const {
+                                           GList* compatibility) const {
   return;
 }
 
 void PkgInfoParcelable::WriteDeviceprofile(tizen_base::Parcel* parcel,
-    GList* deviceprofile) const {
+                                           GList* deviceprofile) const {
   WriteInt(parcel, g_list_length(deviceprofile));
 
   for (GList* tmp = deviceprofile; tmp; tmp = tmp->next)
@@ -148,7 +147,7 @@ void PkgInfoParcelable::WriteDeviceprofile(tizen_base::Parcel* parcel,
 }
 
 void PkgInfoParcelable::WriteDependencies(tizen_base::Parcel* parcel,
-    GList* dependencies) const {
+                                          GList* dependencies) const {
   WriteInt(parcel, g_list_length(dependencies));
 
   for (GList* tmp = dependencies; tmp; tmp = tmp->next) {
@@ -160,7 +159,7 @@ void PkgInfoParcelable::WriteDependencies(tizen_base::Parcel* parcel,
 }
 
 void PkgInfoParcelable::WritePlugin(tizen_base::Parcel* parcel,
-    GList* plugin) const {
+                                    GList* plugin) const {
   WriteInt(parcel, g_list_length(plugin));
 
   for (GList* tmp = plugin; tmp; tmp = tmp->next) {
@@ -172,8 +171,8 @@ void PkgInfoParcelable::WritePlugin(tizen_base::Parcel* parcel,
   }
 }
 
-void PkgInfoParcelable::WriteResAllowedPackages(tizen_base::Parcel* parcel,
-    GList* res_allowed_packages) const {
+void PkgInfoParcelable::WriteResAllowedPackages(
+    tizen_base::Parcel* parcel, GList* res_allowed_packages) const {
   WriteInt(parcel, g_list_length(res_allowed_packages));
 
   for (GList* tmp = res_allowed_packages; tmp; tmp = tmp->next) {
@@ -188,7 +187,7 @@ void PkgInfoParcelable::WriteResAllowedPackages(tizen_base::Parcel* parcel,
 }
 
 void PkgInfoParcelable::WriteMetadata(tizen_base::Parcel* parcel,
-    GList* metadata) const {
+                                      GList* metadata) const {
   WriteInt(parcel, g_list_length(metadata));
 
   for (GList* tmp = metadata; tmp; tmp = tmp->next) {
@@ -199,7 +198,7 @@ void PkgInfoParcelable::WriteMetadata(tizen_base::Parcel* parcel,
 }
 
 void PkgInfoParcelable::WritePackage(tizen_base::Parcel* parcel,
-    package_x* package) const {
+                                     package_x* package) const {
   WriteString(parcel, package->for_all_users);
   WriteString(parcel, package->package);
   WriteString(parcel, package->version);
@@ -243,7 +242,7 @@ void PkgInfoParcelable::WritePackage(tizen_base::Parcel* parcel,
   WritePrivileges(parcel, package->privileges);
   WriteAppdefinedPrivileges(parcel, package->appdefined_privileges);
   WriteProvidesAppdefinedPrivileges(parcel,
-      package->provides_appdefined_privileges);
+                                    package->provides_appdefined_privileges);
   WriteApplication(parcel, package->application);
   WriteDeviceprofile(parcel, package->deviceprofile);
   WriteDependencies(parcel, package->dependencies);
@@ -296,8 +295,7 @@ void PkgInfoParcelable::ReadAuthor(tizen_base::Parcel* parcel, GList** list) {
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    author_x* author = reinterpret_cast<author_x*>(
-        calloc(1, sizeof(author_x)));
+    author_x* author = reinterpret_cast<author_x*>(calloc(1, sizeof(author_x)));
     if (!author) {
       _LOGE("Out of memory");
       return;
@@ -311,8 +309,8 @@ void PkgInfoParcelable::ReadAuthor(tizen_base::Parcel* parcel, GList** list) {
   }
 }
 
-void PkgInfoParcelable::ReadDescription(
-    tizen_base::Parcel* parcel, GList** list) {
+void PkgInfoParcelable::ReadDescription(tizen_base::Parcel* parcel,
+                                        GList** list) {
   int size = 0;
   ReadInt(parcel, &size);
 
@@ -335,8 +333,8 @@ void PkgInfoParcelable::ReadLicense(tizen_base::Parcel* parcel, GList** list) {
   return;
 }
 
-void PkgInfoParcelable::ReadPrivileges(
-    tizen_base::Parcel* parcel, GList** list) {
+void PkgInfoParcelable::ReadPrivileges(tizen_base::Parcel* parcel,
+                                       GList** list) {
   int size = 0;
   ReadInt(parcel, &size);
 
@@ -354,8 +352,8 @@ void PkgInfoParcelable::ReadPrivileges(
   }
 }
 
-void PkgInfoParcelable::ReadAppdefinedPrivileges(
-    tizen_base::Parcel* parcel, GList** list) {
+void PkgInfoParcelable::ReadAppdefinedPrivileges(tizen_base::Parcel* parcel,
+                                                 GList** list) {
   int size = 0;
   ReadInt(parcel, &size);
 
@@ -396,24 +394,23 @@ void PkgInfoParcelable::ReadProvidesAppdefinedPrivileges(
   }
 }
 
-void PkgInfoParcelable::ReadApplication(
-    tizen_base::Parcel* parcel, GList** list) {
+void PkgInfoParcelable::ReadApplication(tizen_base::Parcel* parcel,
+                                        GList** list) {
   AppInfoParcelable apps;
   parcel->ReadParcelable(&apps);
 
   std::vector<std::shared_ptr<application_x>> vt = apps.ExtractAppInfo();
 
-  for (auto& application : vt)
-    *list = g_list_append(*list, application.get());
+  for (auto& application : vt) *list = g_list_append(*list, application.get());
 }
 
-void PkgInfoParcelable::ReadCompatibility(
-    tizen_base::Parcel* parcel, GList** list) {
+void PkgInfoParcelable::ReadCompatibility(tizen_base::Parcel* parcel,
+                                          GList** list) {
   return;
 }
 
-void PkgInfoParcelable::ReadDeviceprofile(
-    tizen_base::Parcel* parcel, GList** list) {
+void PkgInfoParcelable::ReadDeviceprofile(tizen_base::Parcel* parcel,
+                                          GList** list) {
   int size = 0;
   ReadInt(parcel, &size);
 
@@ -424,8 +421,8 @@ void PkgInfoParcelable::ReadDeviceprofile(
   }
 }
 
-void PkgInfoParcelable::ReadDependencies(
-    tizen_base::Parcel* parcel, GList** list) {
+void PkgInfoParcelable::ReadDependencies(tizen_base::Parcel* parcel,
+                                         GList** list) {
   int size = 0;
   ReadInt(parcel, &size);
 
@@ -449,8 +446,7 @@ void PkgInfoParcelable::ReadPlugin(tizen_base::Parcel* parcel, GList** list) {
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    plugin_x* plugin = reinterpret_cast<plugin_x*>(
-        calloc(1, sizeof(plugin_x)));
+    plugin_x* plugin = reinterpret_cast<plugin_x*>(calloc(1, sizeof(plugin_x)));
     if (!plugin) {
       _LOGE("Out of memory");
       return;
@@ -465,7 +461,7 @@ void PkgInfoParcelable::ReadPlugin(tizen_base::Parcel* parcel, GList** list) {
 }
 
 void PkgInfoParcelable::ReadResAllowedPackages(tizen_base::Parcel* parcel,
-    GList** list) {
+                                               GList** list) {
   int size = 0;
   ReadInt(parcel, &size);
 
@@ -562,7 +558,7 @@ package_x* PkgInfoParcelable::ReadPackage(tizen_base::Parcel* parcel) {
   ReadPrivileges(parcel, &package->privileges);
   ReadAppdefinedPrivileges(parcel, &package->appdefined_privileges);
   ReadProvidesAppdefinedPrivileges(parcel,
-      &package->provides_appdefined_privileges);
+                                   &package->provides_appdefined_privileges);
   ReadApplication(parcel, &package->application);
   ReadDeviceprofile(parcel, &package->deviceprofile);
   ReadDependencies(parcel, &package->dependencies);
@@ -575,24 +571,26 @@ package_x* PkgInfoParcelable::ReadPackage(tizen_base::Parcel* parcel) {
 
 PkgInfoParcelable::PkgInfoParcelable()
     : AbstractParcelable(0, ParcelableType::PkgInfo),
-    write_type_(PkgWriteType::None), auto_release_(true) {}
+      write_type_(PkgWriteType::None),
+      auto_release_(true) {}
 
 PkgInfoParcelable::PkgInfoParcelable(
     uid_t uid, std::vector<std::shared_ptr<package_x>> pkg_list,
     PkgWriteType write_type, bool auto_release)
     : AbstractParcelable(uid, ParcelableType::PkgInfo),
-    pkg_list_(std::move(pkg_list)), write_type_(write_type),
-    auto_release_(auto_release) {}
+      pkg_list_(std::move(pkg_list)),
+      write_type_(write_type),
+      auto_release_(auto_release) {}
 
 PkgInfoParcelable::PkgInfoParcelable(
     int ret, std::vector<std::shared_ptr<package_x>> pkg_list,
     bool auto_release)
     : AbstractParcelable(0, ParcelableType::PkgInfo, ret),
-    pkg_list_(std::move(pkg_list)), write_type_(PkgWriteType::None),
-    auto_release_(auto_release) {}
+      pkg_list_(std::move(pkg_list)),
+      write_type_(PkgWriteType::None),
+      auto_release_(auto_release) {}
 
-PkgInfoParcelable::~PkgInfoParcelable() {
-}
+PkgInfoParcelable::~PkgInfoParcelable() {}
 
 const std::vector<std::shared_ptr<package_x>>& PkgInfoParcelable::GetPkgInfo() {
   return pkg_list_;
@@ -602,9 +600,7 @@ std::vector<std::shared_ptr<package_x>> PkgInfoParcelable::ExtractPkgInfo() {
   return std::move(pkg_list_);
 }
 
-PkgWriteType PkgInfoParcelable::GetWriteType() {
-  return write_type_;
-}
+PkgWriteType PkgInfoParcelable::GetWriteType() { return write_type_; }
 
 void PkgInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
@@ -612,8 +608,7 @@ void PkgInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
 
   WriteInt(parcel, pkg_list_.size());
 
-  for (auto& pkg : pkg_list_)
-    WritePackage(parcel, pkg.get());
+  for (auto& pkg : pkg_list_) WritePackage(parcel, pkg.get());
 }
 
 void PkgInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
@@ -627,8 +622,8 @@ void PkgInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
 
   ReadInt(parcel, &len);
 
-  for (int i = 0; i < len ; ++i)
-    pkg_list_.emplace_back(ReadPackage(parcel), [] (package_x*) -> void {});
+  for (int i = 0; i < len; ++i)
+    pkg_list_.emplace_back(ReadPackage(parcel), [](package_x*) -> void {});
 }
 
 }  // namespace parcel

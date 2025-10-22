@@ -23,8 +23,8 @@
 #include <string>
 
 #ifndef __FILENAME__
-#define __FILENAME__                                                           \
-    (strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 : __FILE__)
+#define __FILENAME__ \
+  (strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 : __FILE__)
 #endif
 
 namespace utils {
@@ -44,20 +44,19 @@ class StringStream : private std::basic_ostringstream<charT, traits> {
   using std::basic_ostringstream<charT, traits>::str;
 
   template <class T>
-  StringStream&  operator<<(const T& value) {
-    static_cast<std::basic_ostringstream<charT, traits> &>(*this) << value;
+  StringStream& operator<<(const T& value) {
+    static_cast<std::basic_ostringstream<charT, traits>&>(*this) << value;
     return *this;
   }
 };
 
 class LogCatcher {
  public:
-  LogCatcher(LogLevel level, const char* tag)
-    : level_(level), tag_(tag) { }
+  LogCatcher(LogLevel level, const char* tag) : level_(level), tag_(tag) {}
 
   void operator&(const StringStream<char>& str) const {
     dlog_print(LogLevelToPriority(level_), tag_.c_str(), "%s",
-        Escape(str.str()).c_str());
+               Escape(str.str()).c_str());
   }
 
  private:
@@ -82,21 +81,19 @@ class LogCatcher {
 
 }  // namespace utils
 
-inline static const constexpr char* __tag_for_project() {
-  return PROJECT_TAG;
-}
+inline static const constexpr char* __tag_for_project() { return PROJECT_TAG; }
 
 // Simple logging macro of following usage:
 //   LOG(LEVEL) << object_1 << object_2 << object_n;
 //     where:
 //       LEVEL = ERROR | WARNING | INFO | DEBUG
-#define LOG(LEVEL)                                                             \
-    ::utils::LogCatcher(                                                       \
-      ::utils::LogLevel::LOG_ ## LEVEL, __tag_for_project())                   \
-      & ::utils::StringStream<char>()                                          \
-      << std::setw(50) << std::right                                           \
-      << (std::string(__FILENAME__) + ": " + std::string(__FUNCTION__) + "(" + \
-          std::to_string(__LINE__) + ")").c_str()                              \
-      << std::setw(0) << " : "                                                 \
+#define LOG(LEVEL)                                                           \
+  ::utils::LogCatcher(::utils::LogLevel::LOG_##LEVEL, __tag_for_project()) & \
+      ::utils::StringStream<char>()                                          \
+          << std::setw(50) << std::right                                     \
+          << (std::string(__FILENAME__) + ": " + std::string(__FUNCTION__) + \
+              "(" + std::to_string(__LINE__) + ")")                          \
+                 .c_str()                                                    \
+          << std::setw(0) << " : "
 
 #endif  // LOGGING_HH_

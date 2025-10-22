@@ -39,8 +39,7 @@ int RemoveAllCacheDBHandler::Execute() {
   std::unique_lock<std::shared_mutex> u(lock_);
 
   auto lock = CacheFlag::GetWriterLock();
-  if (CacheFlag::GetStatus() != CacheFlag::Status::PREPARED)
-    return PMINFO_R_OK;
+  if (CacheFlag::GetStatus() != CacheFlag::Status::PREPARED) return PMINFO_R_OK;
   CacheFlag::SetStatus(CacheFlag::Status::PREPARING);
   shared_memory::ShmManager::GetInst(GetUID()).TrimCache();
   shared_memory::ShmManager::GetInst(GetGlobalUID()).TrimCache();

@@ -18,8 +18,8 @@
 
 namespace pkgmgr_common {
 
-bool TaskManageAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandleView* app_info) {
+bool TaskManageAppFilterChecker::CheckFilter(
+    const char* value, const AppInfoHandleView* app_info) {
   return (value != nullptr && app_info->GetTaskManage() != nullptr &&
           strcasecmp(value, app_info->GetTaskManage()) == 0);
 }

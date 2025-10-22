@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-#include "pkgmgr-info.h"
-
 #include <ctype.h>
 #include <glib.h>
 #include <linux/limits.h>
@@ -28,11 +26,12 @@
 #include <unistd.h>
 
 #include <chrono>
-#include <string>
 #include <memory>
+#include <string>
 
 #include "common/shared_memory/shm_pkg_reader.hh"
 #include "manager/pkginfo_manager.h"
+#include "pkgmgr-info.h"
 #include "pkgmgr_info_handle.hh"
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_debug.h"
@@ -51,8 +50,7 @@ struct pkgmgr_pkginfo_x {
 };
 
 static bool GetBoolValue(const char* str) {
-  if (str && !strcmp(str, "true"))
-    return true;
+  if (str && !strcmp(str, "true")) return true;
 
   return false;
 }
@@ -62,11 +60,9 @@ static gint CompareFunc(gconstpointer data1, gconstpointer data2) {
       reinterpret_cast<const pkgmgrinfo_node_x*>(data1);
   const pkgmgrinfo_node_x* node2 =
       reinterpret_cast<const pkgmgrinfo_node_x*>(data2);
-  if (node1->prop == node2->prop)
-    return 0;
+  if (node1->prop == node2->prop) return 0;
 
-  if (node1->prop > node2->prop)
-    return 1;
+  if (node1->prop > node2->prop) return 1;
 
   return -1;
 }
@@ -74,8 +70,7 @@ static gint CompareFunc(gconstpointer data1, gconstpointer data2) {
 static gint PackageDisableCheckFunc(gconstpointer data1, gconstpointer data2) {
   const pkgmgrinfo_node_x* node =
       reinterpret_cast<const pkgmgrinfo_node_x*>(data1);
-  if (node->prop == E_PMINFO_PKGINFO_PROP_PACKAGE_DISABLE)
-    return 0;
+  if (node->prop == E_PMINFO_PKGINFO_PROP_PACKAGE_DISABLE) return 0;
 
   return 1;
 }
@@ -89,23 +84,19 @@ static void DestroyMetadataNode(gpointer data) {
 }
 
 static void CleanUpPkgInfo(pkgmgr_pkginfo_x* data) {
-  if (data == nullptr)
-    return;
+  if (data == nullptr) return;
 
-  if (data->pkg_info)
-    delete data->pkg_info;
+  if (data->pkg_info) delete data->pkg_info;
 
   free(data);
 }
 
 static bool CheckDisableFilterExist(pkgmgrinfo_filter_x* filter) {
-  if (filter == nullptr)
-    return false;
+  if (filter == nullptr) return false;
 
   GSList* link =
       g_slist_find_custom(filter->list, nullptr, PackageDisableCheckFunc);
-  if (link)
-    return true;
+  if (link) return true;
 
   return false;
 }
@@ -145,22 +136,19 @@ static int PkgInfoGetFilteredForeachPkgInfo(uid_t uid,
                                 reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
                                 PMINFO_PKGINFO_GET_ALL, &list);
   }
-  if (ret == PMINFO_R_ERROR)
-    return ret;
+  if (ret == PMINFO_R_ERROR) return ret;
 
   for (const auto& pkg : list) {
     info.uid = uid;
     info.pkg_info = &pkg;
     info.locale = const_cast<char*>(pkg.GetLocale());
-    if (pkg_list_cb(&info, user_data) < 0)
-      break;
+    if (pkg_list_cb(&info, user_data) < 0) break;
   }
 
   return PMINFO_R_OK;
 }
 
-static int PkgMgrInfoGetPkgInfo(const char* pkgid,
-                                uid_t uid,
+static int PkgMgrInfoGetPkgInfo(const char* pkgid, uid_t uid,
                                 pkgmgrinfo_pkginfo_filter_h filter,
                                 pkgmgrinfo_pkginfo_h* handle) {
   if (pkgid == nullptr || filter == nullptr || handle == nullptr) {
@@ -189,8 +177,7 @@ static int PkgMgrInfoGetPkgInfo(const char* pkgid,
                                 PMINFO_PKGINFO_GET_ALL, &list);
   }
 
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   if (list.empty()) {
     _LOGD("pkginfo for [%s] is not existed for user [%d]", pkgid, uid);
@@ -211,8 +198,7 @@ static int PkgMgrInfoGetPkgInfo(const char* pkgid,
   return ret;
 }
 
-API int pkgmgrinfo_pkginfo_get_usr_pkginfo(const char* pkgid,
-                                           uid_t uid,
+API int pkgmgrinfo_pkginfo_get_usr_pkginfo(const char* pkgid, uid_t uid,
                                            pkgmgrinfo_pkginfo_h* handle) {
   if (pkgid == nullptr || handle == nullptr) {
     LOGE("Invalid parameter");
@@ -221,8 +207,7 @@ API int pkgmgrinfo_pkginfo_get_usr_pkginfo(const char* pkgid,
 
   pkgmgrinfo_pkginfo_filter_h filter;
   int ret = pkgmgrinfo_pkginfo_filter_create(&filter);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   ret = pkgmgrinfo_pkginfo_filter_add_string(
       filter, PMINFO_PKGINFO_PROP_PACKAGE_ID, pkgid);
@@ -249,9 +234,7 @@ API int pkgmgrinfo_pkginfo_get_pkginfo(const char* pkgid,
 }
 
 API int pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(
-    const char* pkgid,
-    uid_t uid,
-    pkgmgrinfo_pkginfo_h* handle) {
+    const char* pkgid, uid_t uid, pkgmgrinfo_pkginfo_h* handle) {
   if (pkgid == nullptr || handle == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -284,8 +267,7 @@ API int pkgmgrinfo_pkginfo_get_usr_disabled_pkginfo(
   return ret;
 }
 
-API int pkgmgrinfo_pkginfo_get_usr_all_pkginfo(const char* pkgid,
-                                               uid_t uid,
+API int pkgmgrinfo_pkginfo_get_usr_all_pkginfo(const char* pkgid, uid_t uid,
                                                pkgmgrinfo_pkginfo_h* handle) {
   if (pkgid == nullptr || handle == nullptr) {
     LOGE("Invalid parameter");
@@ -294,8 +276,7 @@ API int pkgmgrinfo_pkginfo_get_usr_all_pkginfo(const char* pkgid,
 
   pkgmgrinfo_pkginfo_filter_h filter;
   int ret = pkgmgrinfo_pkginfo_filter_create(&filter);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   ret = pkgmgrinfo_pkginfo_filter_add_string(
       filter, PMINFO_PKGINFO_PROP_PACKAGE_ID, pkgid);
@@ -327,8 +308,7 @@ API int pkgmgrinfo_pkginfo_get_all_pkginfo(const char* pkgid,
 }
 
 API int pkgmgrinfo_pkginfo_get_usr_list_full(pkgmgrinfo_pkg_list_cb pkg_list_cb,
-                                             int flag,
-                                             void* user_data,
+                                             int flag, void* user_data,
                                              uid_t uid) {
   if (pkg_list_cb == nullptr) {
     LOGE("Invalid parameter");
@@ -338,8 +318,7 @@ API int pkgmgrinfo_pkginfo_get_usr_list_full(pkgmgrinfo_pkg_list_cb pkg_list_cb,
   /* create an empty filter */
   pkgmgrinfo_pkginfo_filter_h filter;
   int ret = pkgmgrinfo_pkginfo_filter_create(&filter);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   ret = PkgInfoGetFilteredForeachPkgInfo(
       uid, reinterpret_cast<pkgmgrinfo_filter_x*>(filter), flag, pkg_list_cb,
@@ -349,15 +328,13 @@ API int pkgmgrinfo_pkginfo_get_usr_list_full(pkgmgrinfo_pkg_list_cb pkg_list_cb,
 }
 
 API int pkgmgrinfo_pkginfo_get_list_full(pkgmgrinfo_pkg_list_cb pkg_list_cb,
-                                         int flag,
-                                         void* user_data) {
+                                         int flag, void* user_data) {
   return pkgmgrinfo_pkginfo_get_usr_list_full(pkg_list_cb, flag, user_data,
                                               _getuid());
 }
 
 API int pkgmgrinfo_pkginfo_get_usr_list(pkgmgrinfo_pkg_list_cb pkg_list_cb,
-                                        void* user_data,
-                                        uid_t uid) {
+                                        void* user_data, uid_t uid) {
   if (pkg_list_cb == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -366,8 +343,7 @@ API int pkgmgrinfo_pkginfo_get_usr_list(pkgmgrinfo_pkg_list_cb pkg_list_cb,
   /* create an empty filter */
   pkgmgrinfo_pkginfo_filter_h filter;
   int ret = pkgmgrinfo_pkginfo_filter_create(&filter);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   ret = PkgInfoGetFilteredForeachPkgInfo(
       uid, reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
@@ -382,9 +358,7 @@ API int pkgmgrinfo_pkginfo_get_list(pkgmgrinfo_pkg_list_cb pkg_list_cb,
 }
 
 API int pkgmgrinfo_pkginfo_get_usr_disabled_list(
-    pkgmgrinfo_pkg_list_cb pkg_list_cb,
-    void* user_data,
-    uid_t uid) {
+    pkgmgrinfo_pkg_list_cb pkg_list_cb, void* user_data, uid_t uid) {
   if (pkg_list_cb == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -392,8 +366,7 @@ API int pkgmgrinfo_pkginfo_get_usr_disabled_list(
 
   pkgmgrinfo_pkginfo_filter_h filter;
   int ret = pkgmgrinfo_pkginfo_filter_create(&filter);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   ret = pkgmgrinfo_pkginfo_filter_add_bool(
       filter, PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, true);
@@ -452,8 +425,7 @@ API int pkgmgrinfo_pkginfo_get_type(pkgmgrinfo_pkginfo_h handle, char** type) {
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetType() == nullptr)
     *type = const_cast<char*>("");
@@ -471,8 +443,7 @@ API int pkgmgrinfo_pkginfo_get_version(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetVersion() == nullptr)
     *version = const_cast<char*>("");
@@ -490,8 +461,7 @@ API int pkgmgrinfo_pkginfo_get_api_version(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetApiVersion() == nullptr)
     *api_version = const_cast<char*>("");
@@ -525,8 +495,7 @@ API int pkgmgrinfo_pkginfo_get_zip_mount_file(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetZipMountFile() == nullptr)
     *zip_mount_file = const_cast<char*>("");
@@ -544,19 +513,16 @@ API int pkgmgrinfo_pkginfo_get_external_image_path(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetExternalPath() == nullptr)
-    return PMINFO_R_ENOENT;
+  if (info->pkg_info->GetExternalPath() == nullptr) return PMINFO_R_ENOENT;
 
   *ext_image_path = const_cast<char*>(info->pkg_info->GetExternalPath());
   return PMINFO_R_OK;
 }
 
 API int pkgmgrinfo_pkginfo_get_install_location(
-    pkgmgrinfo_pkginfo_h handle,
-    pkgmgrinfo_install_location* location) {
+    pkgmgrinfo_pkginfo_h handle, pkgmgrinfo_install_location* location) {
   if (handle == nullptr || location == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -586,8 +552,7 @@ API int pkgmgrinfo_pkginfo_get_package_size(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetPackageSize() == nullptr) {
     *size = 0;
@@ -605,12 +570,10 @@ API int pkgmgrinfo_pkginfo_get_icon(pkgmgrinfo_pkginfo_h handle, char** icon) {
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetIcon();
-  if (iter.begin() == iter.end())
-    return PMINFO_R_ERROR;
+  if (iter.begin() == iter.end()) return PMINFO_R_ERROR;
 
   pc::Icon result(*iter.begin());
   if (result.Text() == nullptr)
@@ -629,12 +592,10 @@ API int pkgmgrinfo_pkginfo_get_label(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetLabel();
-  if (iter.begin() == iter.end())
-    return PMINFO_R_ERROR;
+  if (iter.begin() == iter.end()) return PMINFO_R_ERROR;
 
   pc::Label result(*iter.begin());
   if (result.Text() == nullptr)
@@ -653,12 +614,10 @@ API int pkgmgrinfo_pkginfo_get_description(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetDescription();
-  if (iter.begin() == iter.end())
-    return PMINFO_R_ERROR;
+  if (iter.begin() == iter.end()) return PMINFO_R_ERROR;
 
   pc::Description result(*iter.begin());
   if (result.Text() == nullptr)
@@ -677,12 +636,10 @@ API int pkgmgrinfo_pkginfo_get_author_name(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetAuthor();
-  if (iter.begin() == iter.end())
-    return PMINFO_R_ERROR;
+  if (iter.begin() == iter.end()) return PMINFO_R_ERROR;
 
   pc::Author result(*iter.begin());
   if (result.Text() == nullptr)
@@ -701,12 +658,10 @@ API int pkgmgrinfo_pkginfo_get_author_email(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetAuthor();
-  if (iter.begin() == iter.end())
-    return PMINFO_R_ERROR;
+  if (iter.begin() == iter.end()) return PMINFO_R_ERROR;
 
   pc::Author result(*iter.begin());
   if (result.Email() == nullptr)
@@ -725,12 +680,10 @@ API int pkgmgrinfo_pkginfo_get_author_href(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetAuthor();
-  if (iter.begin() == iter.end())
-    return PMINFO_R_ERROR;
+  if (iter.begin() == iter.end()) return PMINFO_R_ERROR;
 
   pc::Author result(*iter.begin());
   if (result.Href() == nullptr)
@@ -742,20 +695,17 @@ API int pkgmgrinfo_pkginfo_get_author_href(pkgmgrinfo_pkginfo_h handle,
 }
 
 API int pkgmgrinfo_pkginfo_get_installed_storage(
-    pkgmgrinfo_pkginfo_h handle,
-    pkgmgrinfo_installed_storage* storage) {
+    pkgmgrinfo_pkginfo_h handle, pkgmgrinfo_installed_storage* storage) {
   if (handle == nullptr || storage == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   const char* installed_storage = info->pkg_info->GetInstalledStorage();
-  if (installed_storage == nullptr)
-    return PMINFO_R_ERROR;
+  if (installed_storage == nullptr) return PMINFO_R_ERROR;
 
   if (strcmp(installed_storage, "installed_internal") == 0)
     *storage = PMINFO_INTERNAL_STORAGE;
@@ -793,8 +743,7 @@ API int pkgmgrinfo_pkginfo_get_storeclientid(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetStoreClientId() == nullptr)
     *storeclientid = const_cast<char*>("");
@@ -826,8 +775,7 @@ API int pkgmgrinfo_pkginfo_get_url(pkgmgrinfo_pkginfo_h handle, char** url) {
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetPackageUrl() == nullptr)
     *url = const_cast<char*>("");
@@ -860,8 +808,7 @@ API int pkgmgrinfo_pkginfo_get_csc_path(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetCscPath() == nullptr)
     *path = const_cast<char*>("");
@@ -879,11 +826,9 @@ API int pkgmgrinfo_pkginfo_get_res_type(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetResType() == nullptr)
-    return PMINFO_R_ENOENT;
+  if (info->pkg_info->GetResType() == nullptr) return PMINFO_R_ENOENT;
 
   *res_type = const_cast<char*>(info->pkg_info->GetResType());
   return PMINFO_R_OK;
@@ -897,27 +842,23 @@ API int pkgmgrinfo_pkginfo_get_res_version(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
-  if (info->pkg_info->GetResVersion() == nullptr)
-    return PMINFO_R_ENOENT;
+  if (info->pkg_info->GetResVersion() == nullptr) return PMINFO_R_ENOENT;
 
   *res_version = const_cast<char*>(info->pkg_info->GetResVersion());
   return PMINFO_R_OK;
 }
 
 API int pkgmgrinfo_pkginfo_get_light_user_switch_mode(
-    pkgmgrinfo_pkginfo_h handle,
-    char** mode) {
+    pkgmgrinfo_pkginfo_h handle, char** mode) {
   if (handle == nullptr || mode == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetLightUserSwitchMode() == nullptr)
     return PMINFO_R_ERROR;
@@ -927,8 +868,7 @@ API int pkgmgrinfo_pkginfo_get_light_user_switch_mode(
 }
 
 API int pkgmgrinfo_pkginfo_get_first_installed_time(
-    pkgmgrinfo_pkginfo_h handle,
-    time_t* first_installed_time) {
+    pkgmgrinfo_pkginfo_h handle, time_t* first_installed_time) {
   if (handle == nullptr || first_installed_time == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -1363,20 +1303,18 @@ API int pkgmgrinfo_pkginfo_filter_add_string(pkgmgrinfo_pkginfo_filter_h handle,
 }
 
 API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h filter,
-                                            int* count,
-                                            uid_t uid) {
+                                            int* count, uid_t uid) {
   if (filter == nullptr || count == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
   }
 
   int ret;
-  if (CheckDisableFilterExist(
-          reinterpret_cast<pkgmgrinfo_filter_x*>(filter)) == false) {
+  if (CheckDisableFilterExist(reinterpret_cast<pkgmgrinfo_filter_x*>(filter)) ==
+      false) {
     ret = pkgmgrinfo_pkginfo_filter_add_bool(
         filter, PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, false);
-    if (ret != PMINFO_R_OK)
-      return PMINFO_R_ERROR;
+    if (ret != PMINFO_R_OK) return PMINFO_R_ERROR;
   }
 
   pc::socket::SocketActivator::ActivateServer();
@@ -1397,8 +1335,7 @@ API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h filter,
                                 reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
                                 PMINFO_PKGINFO_GET_ALL, &list);
   }
-  if (ret == PMINFO_R_ERROR)
-    return ret;
+  if (ret == PMINFO_R_ERROR) return ret;
 
   *count = list.size();
   return PMINFO_R_OK;
@@ -1410,10 +1347,8 @@ API int pkgmgrinfo_pkginfo_filter_count(pkgmgrinfo_pkginfo_filter_h handle,
 }
 
 API int pkgmgrinfo_pkginfo_usr_filter_foreach_pkginfo(
-    pkgmgrinfo_pkginfo_filter_h handle,
-    pkgmgrinfo_pkg_list_cb pkg_cb,
-    void* user_data,
-    uid_t uid) {
+    pkgmgrinfo_pkginfo_filter_h handle, pkgmgrinfo_pkg_list_cb pkg_cb,
+    void* user_data, uid_t uid) {
   if (handle == nullptr || pkg_cb == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -1425,8 +1360,7 @@ API int pkgmgrinfo_pkginfo_usr_filter_foreach_pkginfo(
 }
 
 API int pkgmgrinfo_pkginfo_filter_foreach_pkginfo(
-    pkgmgrinfo_pkginfo_filter_h handle,
-    pkgmgrinfo_pkg_list_cb pkg_cb,
+    pkgmgrinfo_pkginfo_filter_h handle, pkgmgrinfo_pkg_list_cb pkg_cb,
     void* user_data) {
   return pkgmgrinfo_pkginfo_usr_filter_foreach_pkginfo(handle, pkg_cb,
                                                        user_data, _getuid());
@@ -1434,41 +1368,35 @@ API int pkgmgrinfo_pkginfo_filter_foreach_pkginfo(
 
 API int pkgmgrinfo_pkginfo_foreach_privilege(
     pkgmgrinfo_pkginfo_h handle,
-    pkgmgrinfo_pkg_privilege_list_cb privilege_func,
-    void* user_data) {
+    pkgmgrinfo_pkg_privilege_list_cb privilege_func, void* user_data) {
   if (handle == nullptr || privilege_func == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto priv : info->pkg_info->GetPrivileges()) {
-    if (privilege_func(priv.Value(), user_data) < 0)
-      return PMINFO_R_OK;
+    if (privilege_func(priv.Value(), user_data) < 0) return PMINFO_R_OK;
   }
 
   for (auto priv : info->pkg_info->GetAppdefinedPrivileges()) {
-    if (privilege_func(priv.Value(), user_data) < 0)
-      return PMINFO_R_OK;
+    if (privilege_func(priv.Value(), user_data) < 0) return PMINFO_R_OK;
   }
   return PMINFO_R_OK;
 }
 
 API int pkgmgrinfo_pkginfo_foreach_privilege_v2(
     pkgmgrinfo_pkginfo_h handle,
-    pkgmgrinfo_pkg_privilege_list_cb_v2 privilege_func,
-    void* user_data) {
+    pkgmgrinfo_pkg_privilege_list_cb_v2 privilege_func, void* user_data) {
   if (handle == nullptr || privilege_func == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   int ret;
   pkgmgrinfo_privilege_x privilege_handle;
@@ -1478,8 +1406,7 @@ API int pkgmgrinfo_pkginfo_foreach_privilege_v2(
     ret = privilege_func(
         reinterpret_cast<pkgmgrinfo_pkginfo_privilege_h>(&privilege_handle),
         user_data);
-    if (ret < 0)
-      return PMINFO_R_OK;
+    if (ret < 0) return PMINFO_R_OK;
   }
 
   for (auto priv : info->pkg_info->GetAppdefinedPrivileges()) {
@@ -1488,8 +1415,7 @@ API int pkgmgrinfo_pkginfo_foreach_privilege_v2(
     ret = privilege_func(
         reinterpret_cast<pkgmgrinfo_pkginfo_privilege_h>(&privilege_handle),
         user_data);
-    if (ret < 0)
-      return PMINFO_R_OK;
+    if (ret < 0) return PMINFO_R_OK;
   }
 
   return PMINFO_R_OK;
@@ -1576,8 +1502,7 @@ API int pkgmgrinfo_pkginfo_foreach_plugin(pkgmgrinfo_pkginfo_h handle,
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto plugin : info->pkg_info->GetPlugin()) {
     if (plugin_func(plugin.Pkgid(), plugin.Appid(), plugin.PluginType(),
@@ -1598,12 +1523,10 @@ API int pkgmgrinfo_pkginfo_foreach_appdefined_privilege(
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto priv : info->pkg_info->GetAppdefinedPrivileges()) {
-    if (privilege_func(priv.Value(), priv.License(), user_data) < 0)
-      break;
+    if (privilege_func(priv.Value(), priv.License(), user_data) < 0) break;
   }
 
   return PMINFO_R_OK;
@@ -1611,16 +1534,14 @@ API int pkgmgrinfo_pkginfo_foreach_appdefined_privilege(
 
 API int pkgmgrinfo_pkginfo_foreach_dependency(
     pkgmgrinfo_pkginfo_h handle,
-    pkgmgrinfo_pkg_dependency_list_cb dependency_cb,
-    void* user_data) {
+    pkgmgrinfo_pkg_dependency_list_cb dependency_cb, void* user_data) {
   if (handle == nullptr || dependency_cb == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto dep : info->pkg_info->GetDependencies()) {
     if (dependency_cb(info->pkg_info->GetPackage(), dep.DependsOn(), dep.Type(),
@@ -1638,10 +1559,8 @@ static void FreeDependsOn(gpointer data) {
 
 /* This API is not exported at the header file */
 extern "C" API int pkgmgrinfo_pkginfo_foreach_depends_on_by_pkgid(
-    const char* pkgid,
-    pkgmgrinfo_pkg_dependency_list_cb dependency_cb,
-    void* user_data,
-    uid_t uid) {
+    const char* pkgid, pkgmgrinfo_pkg_dependency_list_cb dependency_cb,
+    void* user_data, uid_t uid) {
   if (pkgid == nullptr || dependency_cb == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -1649,15 +1568,13 @@ extern "C" API int pkgmgrinfo_pkginfo_foreach_depends_on_by_pkgid(
 
   GList* pkg_list = nullptr;
   int ret = _pkginfo_get_depends_on(uid, pkgid, &pkg_list);
-  if (ret != PMINFO_R_OK)
-    return PMINFO_R_ERROR;
+  if (ret != PMINFO_R_OK) return PMINFO_R_ERROR;
 
   for (GList* l = pkg_list; l != nullptr; l = g_list_next(l)) {
     dependency_x* dep = reinterpret_cast<dependency_x*>(l->data);
     ret = dependency_cb(dep->pkgid, dep->depends_on, dep->type,
                         dep->required_version, user_data);
-    if (ret < 0)
-      break;
+    if (ret < 0) break;
   }
 
   g_list_free_full(pkg_list, FreeDependsOn);
@@ -1666,8 +1583,7 @@ extern "C" API int pkgmgrinfo_pkginfo_foreach_depends_on_by_pkgid(
 
 API int pkgmgrinfo_pkginfo_foreach_depends_on(
     pkgmgrinfo_pkginfo_h handle,
-    pkgmgrinfo_pkg_dependency_list_cb dependency_cb,
-    void* user_data) {
+    pkgmgrinfo_pkg_dependency_list_cb dependency_cb, void* user_data) {
   if (handle == nullptr || dependency_cb == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -1693,8 +1609,7 @@ API int pkgmgrinfo_pkginfo_foreach_res_allowed_package(
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto res_allowed_package : info->pkg_info->GetResAllowedPackages()) {
     auto required_privilege = res_allowed_package.GetRequiredPrivileges();
@@ -1708,8 +1623,7 @@ API int pkgmgrinfo_pkginfo_foreach_res_allowed_package(
 
 API int pkgmgrinfo_pkginfo_foreach_required_privilege(
     required_privilege_h handle,
-    pkgmgrinfo_pkg_privilege_list_cb privilege_func,
-    void* user_data) {
+    pkgmgrinfo_pkg_privilege_list_cb privilege_func, void* user_data) {
   auto* privs = reinterpret_cast<pc::Iterable<const char*>*>(handle);
   if (privilege_func == nullptr || privs == nullptr) {
     LOGE("Invalid parameter");
@@ -1717,17 +1631,13 @@ API int pkgmgrinfo_pkginfo_foreach_required_privilege(
   }
 
   for (auto priv : *privs)
-    if (privilege_func((char*)priv, user_data) < 0)
-      return PMINFO_R_OK;
+    if (privilege_func((char*)priv, user_data) < 0) return PMINFO_R_OK;
 
   return PMINFO_R_OK;
 }
 
-static int ComparePackageVersion(const char* version,
-                                 int* major,
-                                 int* minor,
-                                 int* macro,
-                                 int* nano) {
+static int ComparePackageVersion(const char* version, int* major, int* minor,
+                                 int* macro, int* nano) {
   if (version == nullptr || major == nullptr || minor == nullptr ||
       macro == nullptr || nano == nullptr) {
     return PMINFO_R_EINVAL;
@@ -1776,8 +1686,7 @@ static int ComparePackageVersion(const char* version,
 }
 
 API int pkgmgrinfo_compare_package_version(
-    const char* current_version,
-    const char* target_version,
+    const char* current_version, const char* target_version,
     pkgmgrinfo_version_compare_type* res) {
   if (current_version == nullptr || target_version == nullptr ||
       res == nullptr) {
@@ -1793,17 +1702,17 @@ API int pkgmgrinfo_compare_package_version(
   int target_version_minor = 0;
   int target_version_macro = 0;
   int target_version_nano = 0;
-  int ret = ComparePackageVersion(
-      target_version, &target_version_major, &target_version_minor,
-      &target_version_macro, &target_version_nano);
+  int ret = ComparePackageVersion(target_version, &target_version_major,
+                                  &target_version_minor, &target_version_macro,
+                                  &target_version_nano);
   if (ret < 0) {
     _LOGE("Failed to compare target version(%d)", ret);
     return PMINFO_R_ERROR;
   }
 
-  ret = ComparePackageVersion(
-      current_version, &current_version_major, &current_version_minor,
-      &current_version_macro, &current_version_nano);
+  ret = ComparePackageVersion(current_version, &current_version_major,
+                              &current_version_minor, &current_version_macro,
+                              &current_version_nano);
   if (ret < 0) {
     _LOGE("Failed to compare current version(%d)", ret);
     return PMINFO_R_ERROR;
@@ -1837,8 +1746,7 @@ API int pkgmgrinfo_compare_package_version(
 }
 
 API int pkgmgrinfo_pkginfo_foreach_metadata(
-    pkgmgrinfo_pkginfo_h handle,
-    pkgmgrinfo_pkg_metadata_list_cb metadata_func,
+    pkgmgrinfo_pkginfo_h handle, pkgmgrinfo_pkg_metadata_list_cb metadata_func,
     void* user_data) {
   if (handle == nullptr || metadata_func == nullptr) {
     LOGE("Invalid parameter");
@@ -1846,16 +1754,14 @@ API int pkgmgrinfo_pkginfo_foreach_metadata(
   }
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
-  if (info->pkg_info == nullptr)
-    return PMINFO_R_ERROR;
+  if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   int ret = -1;
   for (auto metadata : info->pkg_info->GetMetadata()) {
     if (metadata.Key()) {
       ret = metadata_func(metadata.Key(),
                           metadata.Value() ? metadata.Value() : "", user_data);
-      if (ret < 0)
-        break;
+      if (ret < 0) break;
     }
   }
   return PMINFO_R_OK;
@@ -1872,8 +1778,7 @@ API int pkgmgrinfo_pkginfo_metadata_filter_destroy(
 }
 
 API int pkgmgrinfo_pkginfo_metadata_filter_add(
-    pkgmgrinfo_pkginfo_metadata_filter_h handle,
-    const char* key,
+    pkgmgrinfo_pkginfo_metadata_filter_h handle, const char* key,
     const char* value) {
   /* value can be nullptr.
    * In that case all pkgs with specified key should be displayed
@@ -1893,8 +1798,7 @@ API int pkgmgrinfo_pkginfo_metadata_filter_add(
   }
 
   node->key = strdup(key);
-  if (value && strlen(value))
-    node->value = strdup(value);
+  if (value && strlen(value)) node->value = strdup(value);
 
   filter->list_pkg_metadata = g_slist_append(filter->list_pkg_metadata,
                                              reinterpret_cast<gpointer>(node));
@@ -1902,10 +1806,8 @@ API int pkgmgrinfo_pkginfo_metadata_filter_add(
 }
 
 API int pkgmgrinfo_pkginfo_usr_metadata_filter_foreach(
-    pkgmgrinfo_pkginfo_metadata_filter_h handle,
-    pkgmgrinfo_pkg_list_cb pkg_cb,
-    void* user_data,
-    uid_t uid) {
+    pkgmgrinfo_pkginfo_metadata_filter_h handle, pkgmgrinfo_pkg_list_cb pkg_cb,
+    void* user_data, uid_t uid) {
   if (handle == nullptr || pkg_cb == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -1916,13 +1818,12 @@ API int pkgmgrinfo_pkginfo_usr_metadata_filter_foreach(
           filter, PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, false))
     return PMINFO_R_ERROR;
 
-  return PkgInfoGetFilteredForeachPkgInfo(
-      uid, filter, PMINFO_PKGINFO_GET_ALL, pkg_cb, user_data);
+  return PkgInfoGetFilteredForeachPkgInfo(uid, filter, PMINFO_PKGINFO_GET_ALL,
+                                          pkg_cb, user_data);
 }
 
 API int pkgmgrinfo_pkginfo_metadata_filter_foreach(
-    pkgmgrinfo_pkginfo_metadata_filter_h handle,
-    pkgmgrinfo_pkg_list_cb pkg_cb,
+    pkgmgrinfo_pkginfo_metadata_filter_h handle, pkgmgrinfo_pkg_list_cb pkg_cb,
     void* user_data) {
   return pkgmgrinfo_pkginfo_usr_metadata_filter_foreach(handle, pkg_cb,
                                                         user_data, _getuid());
@@ -1939,8 +1840,7 @@ API int pkgmgrinfo_pkginfo_get_metadata_value(pkgmgrinfo_pkginfo_h handle,
 
   pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   for (auto metadata : info->pkg_info->GetMetadata()) {
-    if (!metadata.Key())
-      continue;
+    if (!metadata.Key()) continue;
 
     if (strcasecmp(metadata.Key(), metadata_key) == 0) {
       if (metadata.Value() == nullptr)

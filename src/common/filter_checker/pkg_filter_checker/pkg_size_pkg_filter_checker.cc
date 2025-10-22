@@ -19,9 +19,9 @@
 namespace pkgmgr_common {
 
 bool PkgSizePkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandleView* info) {
+                                          const PkgInfoHandleView* info) {
   return (value != nullptr && info->GetPackageSize() != nullptr &&
-      strcmp(value, info->GetPackageSize()) == 0);
+          strcmp(value, info->GetPackageSize()) == 0);
 }
 
 }  // namespace pkgmgr_common

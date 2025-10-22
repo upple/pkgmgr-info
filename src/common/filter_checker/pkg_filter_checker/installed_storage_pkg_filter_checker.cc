@@ -19,9 +19,9 @@
 namespace pkgmgr_common {
 
 bool InstalledStorageFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandleView* info) {
+                                                const PkgInfoHandleView* info) {
   return (value != nullptr && info->GetInstalledStorage() != nullptr &&
-      strcmp(value, info->GetInstalledStorage()) == 0);
+          strcmp(value, info->GetInstalledStorage()) == 0);
 }
 
 }  // namespace pkgmgr_common

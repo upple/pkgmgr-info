@@ -18,7 +18,6 @@
 #define SUPPORT_LIGHT_USER_APP_FILTER_CHECKER_HH_
 
 #include "app_filter_checker_base.hh"
-
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
 

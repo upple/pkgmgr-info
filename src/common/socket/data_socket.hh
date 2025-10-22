@@ -22,7 +22,7 @@
 namespace pkgmgr_common {
 namespace socket {
 
-class EXPORT_API DataSocket: public AbstractSocket {
+class EXPORT_API DataSocket : public AbstractSocket {
  public:
   DataSocket(int fd);
 };

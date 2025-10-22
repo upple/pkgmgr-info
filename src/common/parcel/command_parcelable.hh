@@ -1,15 +1,12 @@
 #ifndef COMMAND_PARCELABLE_HH_
 #define COMMAND_PARCELABLE_HH_
 
-#include "abstract_parcelable.hh"
-
 #include <string>
 #include <vector>
 
-enum CommandType {
-  Unknown = -1,
-  UpdatePendingCache
-};
+#include "abstract_parcelable.hh"
+
+enum CommandType { Unknown = -1, UpdatePendingCache };
 
 namespace pkgmgr_common {
 namespace parcel {

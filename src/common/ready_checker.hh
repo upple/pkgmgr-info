@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#include <string>
 #include <atomic>
+#include <string>
 
 #ifndef READY_CHECKER_HH_
 #define READY_CHECKER_HH_
@@ -30,7 +30,7 @@ class EXPORT_API ReadyChecker {
  public:
   explicit ReadyChecker(const std::string& ready_path);
   ReadyChecker(const ReadyChecker&) = delete;
-  ReadyChecker& operator = (const ReadyChecker&) = delete;
+  ReadyChecker& operator=(const ReadyChecker&) = delete;
   bool IsReady() const;
   bool Check();
 

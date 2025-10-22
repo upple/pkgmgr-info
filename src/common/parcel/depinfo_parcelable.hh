@@ -1,10 +1,9 @@
 #ifndef DEPINFO_PARCELABLE_HH_
 #define DEPINFO_PARCELABLE_HH_
 
-#include "abstract_parcelable.hh"
-
 #include <vector>
 
+#include "abstract_parcelable.hh"
 #include "pkgmgrinfo_basic.h"
 
 namespace pkgmgr_common {
@@ -18,7 +17,7 @@ class EXPORT_API DepInfoParcelable : public AbstractParcelable {
  public:
   DepInfoParcelable();
   DepInfoParcelable(int ret, std::vector<dependency_x*>&& dependency_list,
-      bool auto_release = true);
+                    bool auto_release = true);
   DepInfoParcelable(const std::string& pkgid);
   ~DepInfoParcelable();
   const std::vector<dependency_x*>& GetDependencyInfo();
@@ -30,7 +29,7 @@ class EXPORT_API DepInfoParcelable : public AbstractParcelable {
 
  private:
   void WriteDependency(tizen_base::Parcel* parcel,
-      dependency_x* dependency) const;
+                       dependency_x* dependency) const;
   dependency_x* ReadDependency(tizen_base::Parcel* parcel);
 
   std::string pkgid_;

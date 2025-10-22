@@ -16,10 +16,9 @@
 
 #include <gtest/gtest.h>
 
-#include <request_type.hh>
-
 #include <cstdio>
 #include <iostream>
+#include <request_type.hh>
 #include <tuple>
 
 namespace pc = pkgmgr_common;

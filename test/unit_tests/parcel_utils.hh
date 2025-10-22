@@ -14,49 +14,52 @@
  * limitations under the License.
  */
 
+#include <memory>
 #include <string>
 #include <vector>
-#include <memory>
 
+#include "pkgmgr_info_handle.hh"
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
 
-#include "pkgmgr_info_handle.hh"
+application_x* GetTestApplication(std::string appid);
 
-application_x *GetTestApplication(std::string appid);
-
-bool IsEqualApplicationsStructure(const std::vector<std::shared_ptr<application_x>>& applicationsA,
+bool IsEqualApplicationsStructure(
+    const std::vector<std::shared_ptr<application_x>>& applicationsA,
     const std::vector<std::shared_ptr<application_x>>& applicationsB);
 
-bool IsEqualApplicationsInfo(const std::vector<pkgmgr_common::AppInfoHandle>& applicationsA,
+bool IsEqualApplicationsInfo(
+    const std::vector<pkgmgr_common::AppInfoHandle>& applicationsA,
     const std::vector<std::shared_ptr<application_x>>& applicationsB);
 
-package_x *GetTestPackage(std::string pkgid);
+package_x* GetTestPackage(std::string pkgid);
 
 package_x* GetUpdatedTestPackage(std::string pkgid);
 
-bool IsEqualPackagesStructure(const std::vector<std::shared_ptr<package_x>>& packagesA,
-    const std::vector<std::shared_ptr<package_x>>&packagesB);
-
-bool IsEqualPackagesInfo(const std::vector<pkgmgr_common::PkgInfoHandle>& packagesA,
+bool IsEqualPackagesStructure(
+    const std::vector<std::shared_ptr<package_x>>& packagesA,
     const std::vector<std::shared_ptr<package_x>>& packagesB);
 
-pkgmgrinfo_filter_x *GetTestFilter();
+bool IsEqualPackagesInfo(
+    const std::vector<pkgmgr_common::PkgInfoHandle>& packagesA,
+    const std::vector<std::shared_ptr<package_x>>& packagesB);
 
-bool IsEqualFilter(const pkgmgrinfo_filter_x *filterA,
-    const pkgmgrinfo_filter_x *filterB);
+pkgmgrinfo_filter_x* GetTestFilter();
 
-pkgmgr_certinfo_x *GetTestCertInfo();
+bool IsEqualFilter(const pkgmgrinfo_filter_x* filterA,
+                   const pkgmgrinfo_filter_x* filterB);
 
-bool IsEqualCertInfo(const pkgmgr_certinfo_x *certA,
-    const pkgmgr_certinfo_x *certB);
+pkgmgr_certinfo_x* GetTestCertInfo();
 
-bool IsEqualCertInfoStructure(const pkgmgr_certinfo_x *certA,
-    const pkgmgr_certinfo_x *certB);
+bool IsEqualCertInfo(const pkgmgr_certinfo_x* certA,
+                     const pkgmgr_certinfo_x* certB);
 
-dependency_x *GetTestDepInfo(std::string pkgid);
+bool IsEqualCertInfoStructure(const pkgmgr_certinfo_x* certA,
+                              const pkgmgr_certinfo_x* certB);
 
-bool IsEqualDepInfo(const std::vector<dependency_x *>& depA,
-    const std::vector<dependency_x *>& depB);
+dependency_x* GetTestDepInfo(std::string pkgid);
 
-pkgmgr_certinfo_x *GetTestCertificate();
+bool IsEqualDepInfo(const std::vector<dependency_x*>& depA,
+                    const std::vector<dependency_x*>& depB);
+
+pkgmgr_certinfo_x* GetTestCertificate();

@@ -18,11 +18,12 @@
 
 namespace pkgmgr_common {
 
-bool CheckStorageAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandleView* app_info) {
+bool CheckStorageAppFilterChecker::CheckFilter(
+    const char* value, const AppInfoHandleView* app_info) {
   return (value == nullptr || strcasecmp(value, "true") != 0 ||
-      __appinfo_check_installed_storage(app_info->GetInstalledStorage(),
-          app_info->GetExternalPath()) == PMINFO_R_OK);
+          __appinfo_check_installed_storage(app_info->GetInstalledStorage(),
+                                            app_info->GetExternalPath()) ==
+              PMINFO_R_OK);
 }
 
 }  // namespace pkgmgr_common

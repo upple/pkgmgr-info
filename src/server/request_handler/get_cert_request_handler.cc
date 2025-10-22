@@ -8,9 +8,8 @@
 
 #include "database/cert_get_db_handler.hh"
 #include "parcelable_factory.hh"
-#include "utils/logging.hh"
-
 #include "pkgmgrinfo_debug.h"
+#include "utils/logging.hh"
 
 namespace pcp = pkgmgr_common::parcel;
 namespace psd = pkgmgr_server::database;
@@ -19,23 +18,23 @@ namespace pkgmgr_server {
 namespace request_handler {
 
 bool GetCertRequestHandler::HandleRequest(unsigned char* data, size_t size,
-    const std::string& locale) {
+                                          const std::string& locale) {
   auto abstract_parcel =
       pcp::ParcelableFactory::GetInst().CreateParcel(data, size);
 
   if (abstract_parcel == nullptr ||
       abstract_parcel->GetType() != pcp::ParcelableType::CertInfo) {
     LOG(ERROR) << "Invalid parcel or type";
-    result_ = std::make_shared<pcp::CertInfoParcelable>(
-        PMINFO_R_ERROR, nullptr);
+    result_ =
+        std::make_shared<pcp::CertInfoParcelable>(PMINFO_R_ERROR, nullptr);
     return false;
   }
 
   auto* parcel = dynamic_cast<pcp::CertInfoParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
     LOG(ERROR) << "Parcel is empty";
-    result_ = std::make_shared<pcp::CertInfoParcelable>(
-        PMINFO_R_ERROR, nullptr);
+    result_ =
+        std::make_shared<pcp::CertInfoParcelable>(PMINFO_R_ERROR, nullptr);
     return false;
   }
 

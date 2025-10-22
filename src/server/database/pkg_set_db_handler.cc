@@ -19,11 +19,10 @@
 #include <vector>
 
 #include "cache_flag.hh"
-#include "shm_manager.hh"
-#include "utils/logging.hh"
-
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
+#include "shm_manager.hh"
+#include "utils/logging.hh"
 
 namespace pkgmgr_server {
 namespace database {
@@ -33,9 +32,7 @@ PkgSetDBHandler::PkgSetDBHandler(uid_t uid, int pid, bool is_offline)
 
 PkgSetDBHandler::~PkgSetDBHandler() {}
 
-void PkgSetDBHandler::SetPkgInfo(package_x* package) {
-  package_ = package;
-}
+void PkgSetDBHandler::SetPkgInfo(package_x* package) { package_ = package; }
 
 void PkgSetDBHandler::SetWriteType(pkgmgr_common::PkgWriteType write_type) {
   write_type_ = write_type;
@@ -50,8 +47,7 @@ int PkgSetDBHandler::Execute() {
   SetOpType(pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE);
   SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB);
 
-  if (!Connect())
-    return PMINFO_R_ERROR;
+  if (!Connect()) return PMINFO_R_ERROR;
 
   const auto& db = GetConnection().front().first;
   int ret = 0;
@@ -67,14 +63,12 @@ int PkgSetDBHandler::Execute() {
     return PMINFO_R_ERROR;
   }
 
-  if (is_offline_ || ret != PMINFO_R_OK)
-    return ret;
-
+  if (is_offline_ || ret != PMINFO_R_OK) return ret;
 
   auto lock = CacheFlag::GetWriterLock();
   if (CacheFlag::GetStatus() == CacheFlag::Status::PREPARED) {
-    shared_memory::ShmManager::GetInst(uid_).RegisterPendingPackageInfo(db,
-        package_, GetPID(), uid_, GetLocale(), write_type_);
+    shared_memory::ShmManager::GetInst(uid_).RegisterPendingPackageInfo(
+        db, package_, GetPID(), uid_, GetLocale(), write_type_);
   }
 
   return ret;

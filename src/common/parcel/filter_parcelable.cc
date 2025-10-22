@@ -19,9 +19,9 @@
 
 #include <vector>
 
+#include "pkgmgr-info.h"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
-#include "pkgmgr-info.h"
 #include "utils/logging.hh"
 
 namespace pkgmgr_common {
@@ -30,29 +30,25 @@ namespace parcel {
 FilterParcelable::FilterParcelable()
     : AbstractParcelable(0, ParcelableType::Filter),
       filter_(nullptr),
-      flag_(0), auto_release_(true) {}
+      flag_(0),
+      auto_release_(true) {}
 
 FilterParcelable::FilterParcelable(uid_t uid, pkgmgrinfo_filter_x* filter,
                                    int flag, bool auto_release)
     : AbstractParcelable(uid, ParcelableType::Filter),
       filter_(filter),
-      flag_(flag), auto_release_(auto_release) {}
+      flag_(flag),
+      auto_release_(auto_release) {}
 
 FilterParcelable::~FilterParcelable() {
-  if (!auto_release_)
-    return;
+  if (!auto_release_) return;
 
-  if (filter_ != nullptr)
-    pkgmgrinfo_pkginfo_filter_destroy(filter_);
+  if (filter_ != nullptr) pkgmgrinfo_pkginfo_filter_destroy(filter_);
 }
 
-const pkgmgrinfo_filter_x* FilterParcelable::GetFilter() {
-  return filter_;
-}
+const pkgmgrinfo_filter_x* FilterParcelable::GetFilter() { return filter_; }
 
-int FilterParcelable::GetFlag() {
-  return flag_;
-}
+int FilterParcelable::GetFlag() { return flag_; }
 
 void FilterParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
@@ -97,8 +93,7 @@ void FilterParcelable::ReadFilter(tizen_base::Parcel* parcel) {
   bool is_null = false;
   int val = 0;
 
-  if (parcel->ReadBool(&is_null) != TIZEN_ERROR_NONE || is_null)
-    return;
+  if (parcel->ReadBool(&is_null) != TIZEN_ERROR_NONE || is_null) return;
 
   filter_ = reinterpret_cast<pkgmgrinfo_filter_x*>(
       calloc(1, sizeof(pkgmgrinfo_filter_x)));
@@ -121,8 +116,8 @@ void FilterParcelable::ReadFilter(tizen_base::Parcel* parcel) {
 
   ReadInt(parcel, &val);
   for (int i = 0; i < val; ++i)
-    filter_->list_pkg_metadata = g_slist_append(filter_->list_pkg_metadata,
-                                            ReadPkgmgrInfoMetadataNode(parcel));
+    filter_->list_pkg_metadata = g_slist_append(
+        filter_->list_pkg_metadata, ReadPkgmgrInfoMetadataNode(parcel));
 }
 
 bool FilterParcelable::WritePkgmgrInfoNode(tizen_base::Parcel* parcel,

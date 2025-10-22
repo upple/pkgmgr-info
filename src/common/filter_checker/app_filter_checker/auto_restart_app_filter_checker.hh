@@ -18,18 +18,17 @@
 #define AUTO_RESTART_APP_FILTER_CHECKER_HH_
 
 #include "app_filter_checker_base.hh"
-
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
 
-class AutoRestartAppFilterChecker: public IAppFilterChecker {
+class AutoRestartAppFilterChecker : public IAppFilterChecker {
  public:
   AutoRestartAppFilterChecker() = default;
   ~AutoRestartAppFilterChecker() = default;
   bool CheckFilter(const char* value,
-      const AppInfoHandleView* app_info) override;
+                   const AppInfoHandleView* app_info) override;
 };
 
 }  // namespace pkgmgr_common

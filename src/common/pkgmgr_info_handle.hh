@@ -1,14 +1,13 @@
 #ifndef COMMON_PKGMGR_INFO_HANDLE_HH_
 #define COMMON_PKGMGR_INFO_HANDLE_HH_
 
+#include <database.hpp>
 #include <memory>
 #include <optional>
 #include <vector>
 
-#include "pkgmgrinfo_basic.h"
-
-#include <database.hpp>
 #include "pkg_write_type.hh"
+#include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_debug.h"
 #include "shm_config.hh"
 
@@ -47,12 +46,11 @@ class EXPORT_API SerializedBase {
   size_t data_size_;
 };
 
-template<typename T>
+template <typename T>
 class EXPORT_API Serialized : public SerializedBase {
  public:
   Serialized(const uint8_t* data, size_t data_size, int data_index)
-      : SerializedBase(data, data_size),
-        index_((const T*)(data + data_index)) {
+      : SerializedBase(data, data_size), index_((const T*)(data + data_index)) {
     if (data_size < sizeof(T)) {
       index_ = nullptr;
       Reset();
@@ -75,17 +73,18 @@ class EXPORT_API Serialized : public SerializedBase {
   const T* index_;
 };
 
-template<typename T>
+template <typename T>
 class EXPORT_API Iterable : public SerializedBase {
  public:
   class EXPORT_API Iterator : public SerializedBase {
    public:
-    explicit Iterator(const uint8_t* data, size_t data_size, std::vector<int>::const_iterator it) : SerializedBase(data, data_size), it_(std::move(it)) {}
+    explicit Iterator(const uint8_t* data, size_t data_size,
+                      std::vector<int>::const_iterator it)
+        : SerializedBase(data, data_size), it_(std::move(it)) {}
 
     const T operator*() {
       if constexpr (std::is_same_v<T, const char*>) {
-        if (*it_ < 0)
-          return nullptr;
+        if (*it_ < 0) return nullptr;
 
         return GetCString(*it_);
       } else {
@@ -93,17 +92,11 @@ class EXPORT_API Iterable : public SerializedBase {
       }
     }
 
-    bool operator!=(const Iterator& rhs) const {
-      return it_ != rhs.it_;
-    }
+    bool operator!=(const Iterator& rhs) const { return it_ != rhs.it_; }
 
-    bool operator==(const Iterator& rhs) const {
-      return it_ == rhs.it_;
-    }
+    bool operator==(const Iterator& rhs) const { return it_ == rhs.it_; }
 
-    void operator++() {
-      it_++;
-    }
+    void operator++() { it_++; }
 
    private:
     std::vector<int>::const_iterator it_;
@@ -115,9 +108,7 @@ class EXPORT_API Iterable : public SerializedBase {
     return Iterator(data_, data_size_, indexs_.begin());
   }
 
-  Iterator end() const {
-    return Iterator(data_, data_size_, indexs_.end());
-  }
+  Iterator end() const { return Iterator(data_, data_size_, indexs_.end()); }
 
  private:
   std::vector<int> indexs_;
@@ -344,7 +335,8 @@ class EXPORT_API AppdefinedPrivilegeIndex {
   int32_t license;
 };
 
-class EXPORT_API AppdefinedPrivilege : public Serialized<AppdefinedPrivilegeIndex> {
+class EXPORT_API AppdefinedPrivilege
+    : public Serialized<AppdefinedPrivilegeIndex> {
  public:
   using Serialized<AppdefinedPrivilegeIndex>::Serialized;
 
@@ -536,7 +528,7 @@ class EXPORT_API PkgInfoHandleView : public Serialized<PkgInfoIndex> {
 
 class EXPORT_API PkgInfoHandle : public PkgInfoHandleView {
  public:
-   using ViewType = PkgInfoHandleView;
+  using ViewType = PkgInfoHandleView;
 
   PkgInfoHandle(uint8_t* data, size_t data_size);
   PkgInfoHandle(const PkgInfoHandle& h) = delete;
@@ -624,81 +616,81 @@ class EXPORT_API AppInfoIndex {
 };
 
 class EXPORT_API AppInfoHandleView : public Serialized<AppInfoIndex> {
-  public:
-   using OwnType = AppInfoHandle;
+ public:
+  using OwnType = AppInfoHandle;
 
-   AppInfoHandleView(uint8_t* data, size_t data_size);
-   AppInfoHandleView(const AppInfoHandleView& h) = delete;
-   AppInfoHandleView(AppInfoHandleView&& h) noexcept = default;
-   AppInfoHandleView& operator=(AppInfoHandleView&& h) noexcept;
-   bool operator<(const AppInfoHandleView& h);
+  AppInfoHandleView(uint8_t* data, size_t data_size);
+  AppInfoHandleView(const AppInfoHandleView& h) = delete;
+  AppInfoHandleView(AppInfoHandleView&& h) noexcept = default;
+  AppInfoHandleView& operator=(AppInfoHandleView&& h) noexcept;
+  bool operator<(const AppInfoHandleView& h);
 
-   const char* GetKey() const;
-   const char* GetAppId() const;
-   const char* GetExec() const;
-   const char* GetNodisplay() const;
-   const char* GetMultiple() const;
-   const char* GetTaskManage() const;
-   const char* GetType() const;
-   const char* GetCategories() const;
-   const char* GetExtraid() const;
-   const char* GetHwAcceleration() const;
-   const char* GetScreenReader() const;
-   const char* GetMainApp() const;
-   const char* GetPackage() const;
-   const char* GetRecentimage() const;
-   const char* GetLaunchCondition() const;
-   const char* GetIndicatorDisplay() const;
-   const char* GetPortraitImg() const;
-   const char* GetLandscapeImg() const;
-   const char* GetEffectImageType() const;
-   const char* GetGuestModeVisibility() const;
-   const char* GetComponent() const;
-   const char* GetPermissionType() const;
-   const char* GetComponentType() const;
-   const char* GetPreload() const;
-   const char* GetSubmode() const;
-   const char* GetSubmodeMainId() const;
-   const char* GetProcessPool() const;
-   const char* GetInstalledStorage() const;
-   const char* GetAutoRestart() const;
-   const char* GetOnboot() const;
-   const char* GetSupportDisable() const;
-   const char* GetUiGadget() const;
-   const char* GetLaunchMode() const;
-   const char* GetSupportAmbient() const;
-   const char* GetSetupAppId() const;
-   const char* GetAliasAppid() const;
-   const char* GetEffectiveAppId() const;
-   const char* GetPackageType() const;
-   const char* GetTepName() const;
-   const char* GetZipMountFile() const;
-   const char* GetRootPath() const;
-   const char* GetApiVersion() const;
-   const char* GetForAllUsers() const;
-   const char* GetIsDisabled() const;
-   const char* GetSplashScreenDisplay() const;
-   const char* GetExternalPath() const;
-   const char* GetPackageSystem() const;
-   const char* GetRemovable() const;
-   const char* GetPackageInstalledTime() const;
-   const char* GetSupportMode() const;
-   const char* GetLocale() const;
-   const char* GetLightUserSwitchMode() const;
-   const char* GetIsPackageDisabled() const;
-   std::optional<shared_memory::HandleMappingData> GetPkgMappingData() const;
-   Iterable<const Label> GetLabel() const;
-   Iterable<const Icon> GetIcon() const;
-   Iterable<const Image> GetImage() const;
-   Iterable<const char*> GetCategory() const;
-   Iterable<const Metadata> GetMetadata() const;
-   Iterable<const char*> GetBackgroundCategory() const;
-   Iterable<const Appcontrol> GetAppcontrol() const;
-   Iterable<const SplashScreen> GetSplashscreens() const;
-   Iterable<const ResControl> GetResControl() const;
+  const char* GetKey() const;
+  const char* GetAppId() const;
+  const char* GetExec() const;
+  const char* GetNodisplay() const;
+  const char* GetMultiple() const;
+  const char* GetTaskManage() const;
+  const char* GetType() const;
+  const char* GetCategories() const;
+  const char* GetExtraid() const;
+  const char* GetHwAcceleration() const;
+  const char* GetScreenReader() const;
+  const char* GetMainApp() const;
+  const char* GetPackage() const;
+  const char* GetRecentimage() const;
+  const char* GetLaunchCondition() const;
+  const char* GetIndicatorDisplay() const;
+  const char* GetPortraitImg() const;
+  const char* GetLandscapeImg() const;
+  const char* GetEffectImageType() const;
+  const char* GetGuestModeVisibility() const;
+  const char* GetComponent() const;
+  const char* GetPermissionType() const;
+  const char* GetComponentType() const;
+  const char* GetPreload() const;
+  const char* GetSubmode() const;
+  const char* GetSubmodeMainId() const;
+  const char* GetProcessPool() const;
+  const char* GetInstalledStorage() const;
+  const char* GetAutoRestart() const;
+  const char* GetOnboot() const;
+  const char* GetSupportDisable() const;
+  const char* GetUiGadget() const;
+  const char* GetLaunchMode() const;
+  const char* GetSupportAmbient() const;
+  const char* GetSetupAppId() const;
+  const char* GetAliasAppid() const;
+  const char* GetEffectiveAppId() const;
+  const char* GetPackageType() const;
+  const char* GetTepName() const;
+  const char* GetZipMountFile() const;
+  const char* GetRootPath() const;
+  const char* GetApiVersion() const;
+  const char* GetForAllUsers() const;
+  const char* GetIsDisabled() const;
+  const char* GetSplashScreenDisplay() const;
+  const char* GetExternalPath() const;
+  const char* GetPackageSystem() const;
+  const char* GetRemovable() const;
+  const char* GetPackageInstalledTime() const;
+  const char* GetSupportMode() const;
+  const char* GetLocale() const;
+  const char* GetLightUserSwitchMode() const;
+  const char* GetIsPackageDisabled() const;
+  std::optional<shared_memory::HandleMappingData> GetPkgMappingData() const;
+  Iterable<const Label> GetLabel() const;
+  Iterable<const Icon> GetIcon() const;
+  Iterable<const Image> GetImage() const;
+  Iterable<const char*> GetCategory() const;
+  Iterable<const Metadata> GetMetadata() const;
+  Iterable<const char*> GetBackgroundCategory() const;
+  Iterable<const Appcontrol> GetAppcontrol() const;
+  Iterable<const SplashScreen> GetSplashscreens() const;
+  Iterable<const ResControl> GetResControl() const;
 
-   const uint8_t* GetData() const;
-   uint32_t GetDataSize() const;
+  const uint8_t* GetData() const;
+  uint32_t GetDataSize() const;
 };
 
 class EXPORT_API AppInfoHandle : public AppInfoHandleView {

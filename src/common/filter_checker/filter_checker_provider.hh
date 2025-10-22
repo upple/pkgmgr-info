@@ -20,8 +20,8 @@
 #include <memory>
 #include <unordered_map>
 
-#include "pkg_filter_checker_base.hh"
 #include "app_filter_checker_base.hh"
+#include "pkg_filter_checker_base.hh"
 
 namespace pkgmgr_common {
 

@@ -34,7 +34,7 @@ namespace database {
 #define EXPORT_API __attribute__((visibility("default")))
 #endif
 
-class EXPORT_API AppInfoDBHandler : public AbstractDBHandler{
+class EXPORT_API AppInfoDBHandler : public AbstractDBHandler {
  public:
   AppInfoDBHandler(uid_t uid, int pid);
   virtual ~AppInfoDBHandler();

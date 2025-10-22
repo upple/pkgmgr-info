@@ -19,10 +19,9 @@
 #include <shared_mutex>
 #include <vector>
 
-#include "utils/logging.hh"
-
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
+#include "utils/logging.hh"
 
 namespace pkgmgr_server {
 namespace database {
@@ -32,9 +31,7 @@ CertGetDBHandler::CertGetDBHandler(uid_t uid, int pid)
 
 CertGetDBHandler::~CertGetDBHandler() {}
 
-pkgmgr_certinfo_x* CertGetDBHandler::GetCertHandle() {
-  return handle_;
-}
+pkgmgr_certinfo_x* CertGetDBHandler::GetCertHandle() { return handle_; }
 
 void CertGetDBHandler::SetPkgID(std::string pkgid) {
   pkgid_ = std::move(pkgid);
@@ -53,8 +50,7 @@ int CertGetDBHandler::Execute() {
 
   pkgmgrinfo_certinfo_h handle;
   int ret = pkgmgrinfo_pkginfo_create_certinfo(&handle);
-  if (ret != PMINFO_R_OK)
-    return ret;
+  if (ret != PMINFO_R_OK) return ret;
 
   handle_ = reinterpret_cast<pkgmgr_certinfo_x*>(handle);
   const auto& db = GetConnection().front().first;

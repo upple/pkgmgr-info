@@ -17,14 +17,13 @@
 #ifndef SERVER_PKG_REQUEST_HH_
 #define SERVER_PKG_REQUEST_HH_
 
-#include <memory>
-
 #include <sys/types.h>
+
+#include <memory>
+#include <parcel.hh>
 
 #include "data_socket.hh"
 #include "request_type.hh"
-
-#include <parcel.hh>
 
 namespace pkgmgr_server {
 

@@ -20,20 +20,10 @@ namespace pkgmgr_common {
 
 const char* ReqTypeToString(ReqType type) {
   static const char* convertArray[] = {
-      "GET_PKG_INFO",
-      "GET_APP_INFO",
-      "SET_PKG_INFO",
-      "SET_CERT_INFO",
-      "GET_CERT_INFO",
-      "GET_PKG_DEP_INFO",
-      "READ_QUERY",
-      "WRITE_QUERY",
-      "COMMAND",
-      "CREATE_DB",
-      "CREATE_CACHE",
-      "REMOVE_ALL_CACHE",
-      "ERROR_REQ_TYPE"
-  };
+      "GET_PKG_INFO",  "GET_APP_INFO",     "SET_PKG_INFO", "SET_CERT_INFO",
+      "GET_CERT_INFO", "GET_PKG_DEP_INFO", "READ_QUERY",   "WRITE_QUERY",
+      "COMMAND",       "CREATE_DB",        "CREATE_CACHE", "REMOVE_ALL_CACHE",
+      "ERROR_REQ_TYPE"};
 
   if (type <= ReqType::REQ_TYPE_NONE || type >= ReqType::MAX)
     return convertArray[ReqType::MAX];

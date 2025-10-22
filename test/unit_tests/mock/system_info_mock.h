@@ -17,8 +17,8 @@
 #ifndef TEST_UNIT_TESTS_MOCK_SYSTEM_INFO_MOCK_H_
 #define TEST_UNIT_TESTS_MOCK_SYSTEM_INFO_MOCK_H_
 
-#include <system_info.h>
 #include <gmock/gmock.h>
+#include <system_info.h>
 
 #include "module_mock.h"
 
@@ -26,8 +26,7 @@ class SystemInfoMock : public virtual ModuleMock {
  public:
   virtual ~SystemInfoMock() {}
 
-  MOCK_METHOD2(system_info_get_platform_int,
-      int(const char*, int*));
+  MOCK_METHOD2(system_info_get_platform_int, int(const char*, int*));
 };
 
 #endif  // TEST_UNIT_TESTS_MOCK_SYSTEM_INFO_MOCK_H_

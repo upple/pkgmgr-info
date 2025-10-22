@@ -9,11 +9,10 @@
 #include "db_handle_provider.hh"
 #include "parcelable_factory.hh"
 #include "pkginfo_parcelable.hh"
-#include "update_pending_cache_handler.hh"
-#include "utils/logging.hh"
-
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_type.h"
+#include "update_pending_cache_handler.hh"
+#include "utils/logging.hh"
 
 namespace pcp = pkgmgr_common::parcel;
 
@@ -21,7 +20,7 @@ namespace pkgmgr_server {
 namespace request_handler {
 
 bool CommandRequestHandler::HandleRequest(unsigned char* data, size_t size,
-    const std::string& locale) {
+                                          const std::string& locale) {
   auto abstract_parcel =
       pcp::ParcelableFactory::GetInst().CreateParcel(data, size);
 
@@ -42,7 +41,8 @@ bool CommandRequestHandler::HandleRequest(unsigned char* data, size_t size,
   }
 
   if (parcel->GetCmd() == CommandType::UpdatePendingCache) {
-    database::UpdatePendingCacheHandler db(parcel->GetUid(), {GetPID()}, parcel->GetArgs());
+    database::UpdatePendingCacheHandler db(parcel->GetUid(), {GetPID()},
+                                           parcel->GetArgs());
     db.SetLocale(locale);
     int ret = db.Execute();
     result_ = std::make_shared<pcp::ResultParcelable>(
@@ -50,7 +50,7 @@ bool CommandRequestHandler::HandleRequest(unsigned char* data, size_t size,
     return true;
   } else {
     LOG(ERROR) << "Invalid command type : "
-        << static_cast<int>(parcel->GetCmd());
+               << static_cast<int>(parcel->GetCmd());
     result_ = std::make_shared<pcp::ResultParcelable>(
         PMINFO_R_ERROR, std::vector<pcp::StrArgs>{});
     return false;

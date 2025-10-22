@@ -21,10 +21,9 @@
 
 #include "cache_flag.hh"
 #include "db_handle_provider.hh"
-#include "utils/logging.hh"
-
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_internal.h"
+#include "utils/logging.hh"
 
 namespace pkgmgr_server {
 namespace database {
@@ -59,11 +58,9 @@ int AppInfoDBHandler::GetHandle() {
     }
   }
 
-  if (list.empty())
-    ret = PMINFO_R_ENOENT;
+  if (list.empty()) ret = PMINFO_R_ENOENT;
 
-  if (ret == PMINFO_R_OK)
-    handle_list_ = std::move(list);
+  if (ret == PMINFO_R_OK) handle_list_ = std::move(list);
 
   return ret;
 }

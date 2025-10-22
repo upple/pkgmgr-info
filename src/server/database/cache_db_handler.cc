@@ -38,7 +38,8 @@ bool CacheDBHandler::IsBackupDBExist() {
     auto backup_db_path = path + ".bck";
 
     if (access(backup_db_path.c_str(), F_OK) == 0) {
-      LOG(WARNING) << "Backup database[" << backup_db_path
+      LOG(WARNING)
+          << "Backup database[" << backup_db_path
           << "] created during pkg_upgrade remain, Try to delay cache creation";
       return true;
     }
@@ -51,8 +52,7 @@ int CacheDBHandler::Execute() {
   SetOpType(pkgmgr_common::DBOperationType::OPERATION_TYPE_READ);
   SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_PKGDB);
 
-  while (IsBackupDBExist())
-    sleep(1);
+  while (IsBackupDBExist()) sleep(1);
 
   std::shared_lock<std::shared_mutex> s(lock_);
 
@@ -65,17 +65,16 @@ int CacheDBHandler::Execute() {
   auto lock = CacheFlag::GetWriterLock();
   int ret = PMINFO_R_OK;
   for (const auto& [db, uid] : conn_list) {
-    ret = shared_memory::ShmManager::GetInst(uid)
-        .CreateSharedMemory(db, uid_, GetLocale());
+    ret = shared_memory::ShmManager::GetInst(uid).CreateSharedMemory(
+        db, uid_, GetLocale());
     if (ret != PMINFO_R_OK) {
       LOG(ERROR) << "Failed to update pkginfo cache : " << ret;
       break;
     }
   }
 
-  CacheFlag::SetStatus(ret == PMINFO_R_OK ?
-      CacheFlag::Status::PREPARED :
-      CacheFlag::Status::UNPREPARED);
+  CacheFlag::SetStatus(ret == PMINFO_R_OK ? CacheFlag::Status::PREPARED
+                                          : CacheFlag::Status::UNPREPARED);
 
   return ret;
 }

@@ -23,10 +23,9 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#include "utils/logging.hh"
-
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_extension.h"
+#include "utils/logging.hh"
 
 namespace pkgmgr_common {
 namespace socket {
@@ -34,13 +33,9 @@ namespace socket {
 AbstractSocket::AbstractSocket(std::string path)
     : path_(std::move(path)), fd_(-1), addr_{} {}
 
-AbstractSocket::AbstractSocket(int fd) : fd_(fd), addr_{} {
-  GetFdInfo();
-}
+AbstractSocket::AbstractSocket(int fd) : fd_(fd), addr_{} { GetFdInfo(); }
 
-AbstractSocket::~AbstractSocket() {
-  Disconnect();
-}
+AbstractSocket::~AbstractSocket() { Disconnect(); }
 
 int AbstractSocket::SendData(const void* buf, unsigned int size) {
   auto buffer = static_cast<const unsigned char*>(buf);
@@ -65,8 +60,7 @@ int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
   int retry_count = 20;
   int block_retry_count = 5;
 
-  if (fcntl(fd_, F_GETFL, 0) & O_NONBLOCK)
-    is_blocking = false;
+  if (fcntl(fd_, F_GETFL, 0) & O_NONBLOCK) is_blocking = false;
 
   auto buffer = static_cast<unsigned char*>(buf);
   unsigned int left = size;
@@ -75,7 +69,7 @@ int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
     if (recv_byte == 0) {
       int err = errno;
       LOG(WARNING) << "Socket was disconnected. fd: " << fd_
-          << ", errno: " << err;
+                   << ", errno: " << err;
       return -err;
     } else if (recv_byte < 0) {
       if (errno == EINTR) {
@@ -84,7 +78,7 @@ int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
       } else if (errno == EAGAIN) {
         if (is_blocking) {
           LOG(ERROR) << "Timed out. fd: " << fd_ << ", errno: " << EAGAIN
-              << " remaining retry count : " << block_retry_count;
+                     << " remaining retry count : " << block_retry_count;
           if (block_retry_count > 0) {
             block_retry_count--;
             continue;
@@ -94,8 +88,9 @@ int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
 
         if (retry_count > 0) {
           LOG(WARNING) << "Fail to receive data from "
-              << "non-blocking socket retry count : " << retry_count
-              << " left byte : " << left << " receive byte : " << recv_byte;
+                       << "non-blocking socket retry count : " << retry_count
+                       << " left byte : " << left
+                       << " receive byte : " << recv_byte;
           usleep(100 * 1000);
           retry_count--;
           continue;
@@ -113,41 +108,30 @@ int AbstractSocket::ReceiveData(void* buf, unsigned int size) {
   return 0;
 }
 
-int AbstractSocket::GetFd() {
-  return fd_;
-}
+int AbstractSocket::GetFd() { return fd_; }
 
-std::string AbstractSocket::GetPath() {
-  return path_;
-}
+std::string AbstractSocket::GetPath() { return path_; }
 
-pid_t AbstractSocket::GetPID() {
-  return pid_;
-}
+pid_t AbstractSocket::GetPID() { return pid_; }
 
-uid_t AbstractSocket::GetUID() {
-  return uid_;
-}
+uid_t AbstractSocket::GetUID() { return uid_; }
 
 void AbstractSocket::SetOption() {
   int size = 2048;
   int ret = setsockopt(fd_, SOL_SOCKET, SO_SNDBUF, &size, sizeof(size));
 
   if (ret < 0) {
-    LOG(ERROR) << "setsockopt() is failed. fd: " << fd_
-        << ", errno: " << errno;
+    LOG(ERROR) << "setsockopt() is failed. fd: " << fd_ << ", errno: " << errno;
     return;
   }
 
   ret = setsockopt(fd_, SOL_SOCKET, SO_RCVBUF, &size, sizeof(size));
   if (ret < 0)
-    LOG(ERROR) << "setsockopt() is failed. fd: " << fd_
-        << ", errno: " << errno;
+    LOG(ERROR) << "setsockopt() is failed. fd: " << fd_ << ", errno: " << errno;
 }
 
 int AbstractSocket::Create() {
-  if (fd_ != -1)
-    return 0;
+  if (fd_ != -1) return 0;
 
   fd_ = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
   if (fd_ < 0) {
@@ -180,8 +164,7 @@ void AbstractSocket::GetFdInfo() {
 }
 
 void AbstractSocket::Disconnect() {
-  if (fd_ > 0)
-    close(fd_);
+  if (fd_ > 0) close(fd_);
 
   fd_ = -1;
 }

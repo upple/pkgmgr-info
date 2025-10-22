@@ -5,13 +5,12 @@
 #ifndef SERVER_ABSTRACT_REQUEST_HANDLER_HH_
 #define SERVER_ABSTRACT_REQUEST_HANDLER_HH_
 
-#include "abstract_parcelable.hh"
-
-#include <string>
-
 #include <sys/types.h>
 
 #include <parcel.hh>
+#include <string>
+
+#include "abstract_parcelable.hh"
 
 namespace pkgmgr_server {
 namespace request_handler {
@@ -24,7 +23,7 @@ class EXPORT_API AbstractRequestHandler {
  public:
   virtual ~AbstractRequestHandler() = default;
   virtual bool HandleRequest(unsigned char* data, size_t size,
-      const std::string& locale) = 0;
+                             const std::string& locale) = 0;
 
   virtual tizen_base::Parcel ExtractResult();
 

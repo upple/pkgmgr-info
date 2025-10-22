@@ -1,36 +1,36 @@
 /*
-* Copyright (c) 2023 Samsung Electronics Co., Ltd All Rights Reserved
-*
-* Licensed under the Apache License, Version 2.0 (the "License");
-* you may not use this file except in compliance with the License.
-* You may obtain a copy of the License at
-*
-* http://www.apache.org/licenses/LICENSE-2.0
-*
-* Unless required by applicable law or agreed to in writing, software
-* distributed under the License is distributed on an "AS IS" BASIS,
-* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-* See the License for the specific language governing permissions and
-* limitations under the License.
-*/
+ * Copyright (c) 2023 Samsung Electronics Co., Ltd All Rights Reserved
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include <fcntl.h>
-#include <stdio.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <sys/smack.h>
-#include <pwd.h>
 #include <gio/gio.h>
-#include <sqlite3.h>
 #include <pkgmgr_parser_db_queries.h>
+#include <pwd.h>
+#include <sqlite3.h>
+#include <stdio.h>
+#include <sys/smack.h>
+#include <sys/stat.h>
+#include <sys/types.h>
 #include <system_info.h>
 
 #include <fstream>
 #include <string_view>
 
+#include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
 #include "pkgmgrinfo_private.h"
-#include "pkgmgrinfo_debug.h"
 
 namespace {
 
@@ -39,8 +39,7 @@ constexpr const char APPFW_USER[] = "app_fw";
 constexpr const int OWNER_ROOT = 0;
 constexpr const char DB_VERSION_PATH[] =
     SYSCONFDIR "/package-manager/pkg_db_version.txt";
-constexpr const char DB_VERSION_PATH_UNIT_TEST[] =
-    "./pkg_db_version.txt";
+constexpr const char DB_VERSION_PATH_UNIT_TEST[] = "./pkg_db_version.txt";
 bool IsUnitTest;
 
 void SetSmackLabel(const char* x) {
@@ -51,8 +50,7 @@ void SetSmackLabel(const char* x) {
 }
 
 const char* GetVersionPath() {
-  if (IsUnitTest)
-    return DB_VERSION_PATH_UNIT_TEST;
+  if (IsUnitTest) return DB_VERSION_PATH_UNIT_TEST;
   return DB_VERSION_PATH;
 }
 
@@ -62,18 +60,17 @@ const char* GetCertDbPath() {
 
 int SetDbPermission(const char* path, uid_t uid) {
   int fd;
-  const char *files[2];
+  const char* files[2];
   char journal_file[BUFSIZE];
   struct stat sb;
   mode_t mode;
   struct passwd pwd;
-  struct passwd *result;
+  struct passwd* result;
   char buf[BUFSIZE];
   int ret;
   int i;
 
-  if (getuid() != OWNER_ROOT)
-    return 0;
+  if (getuid() != OWNER_ROOT) return 0;
 
   if (uid == OWNER_ROOT || uid == GLOBAL_USER) {
     ret = getpwnam_r(APPFW_USER, &pwd, buf, sizeof(buf), &result);
@@ -125,8 +122,7 @@ int SetDbPermission(const char* path, uid_t uid) {
     }
 
     mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH;
-    if (!strcmp(path, GetCertDbPath()))
-      mode |= S_IWOTH;
+    if (!strcmp(path, GetCertDbPath())) mode |= S_IWOTH;
     ret = fchmod(fd, mode);
     if (ret == -1) {
       _LOGD("fchmod %s failed: %d", files[i], errno);
@@ -156,7 +152,7 @@ int SetDbVersion(const tizen_base::Database& db) {
 
   std::string sql = "PRAGMA user_version=" + version;
   try {
-    db.OneStepExec({ std::move(sql) });
+    db.OneStepExec({std::move(sql)});
   } catch (const tizen_base::DbException& e) {
     _LOGE("OneStepExec failed: %s", e.msg());
     return -1;
@@ -167,8 +163,7 @@ int SetDbVersion(const tizen_base::Database& db) {
 
 int CreateTables(const tizen_base::Database& db, const char** queries) {
   try {
-    for (int i = 0; queries[i] != nullptr; i++)
-      db.OneStepExec({ queries[i] });
+    for (int i = 0; queries[i] != nullptr; i++) db.OneStepExec({queries[i]});
   } catch (const tizen_base::DbException& e) {
     _LOGE("OneStepExec failed: %s", e.msg());
     return -1;
@@ -177,12 +172,10 @@ int CreateTables(const tizen_base::Database& db, const char** queries) {
   return 0;
 }
 
-int InitDb(const tizen_base::Database& db, std::string_view dbpath,
-    uid_t uid) {
+int InitDb(const tizen_base::Database& db, std::string_view dbpath, uid_t uid) {
   const char** queries;
 
-  if (SetDbVersion(db))
-    return -1;
+  if (SetDbVersion(db)) return -1;
 
   if (dbpath.rfind(".pkgmgr_parser.db") != std::string::npos) {
     queries = PARSER_INIT_QUERIES;
@@ -195,12 +188,10 @@ int InitDb(const tizen_base::Database& db, std::string_view dbpath,
 
   auto guard = db.CreateTransactionGuard();
 
-  if (CreateTables(db, queries) != 0)
-    return -1;
+  if (CreateTables(db, queries) != 0) return -1;
 
   guard.Commit();
-  if (SetDbPermission(dbpath.data(), uid))
-    _LOGE("failed to set db permission");
+  if (SetDbPermission(dbpath.data(), uid)) _LOGE("failed to set db permission");
 
   return 0;
 }
@@ -209,9 +200,7 @@ int InitDb(const tizen_base::Database& db, std::string_view dbpath,
 
 namespace pkgmgr_server::internal {
 
-void SetEnableUnitTest(bool enable) {
-  IsUnitTest = enable;
-}
+void SetEnableUnitTest(bool enable) { IsUnitTest = enable; }
 
 int InitializeDb(const tizen_base::Database& db, uid_t uid) {
   const char* dbpath = sqlite3_db_filename(db.GetRaw(), "main");

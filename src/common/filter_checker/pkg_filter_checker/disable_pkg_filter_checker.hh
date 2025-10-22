@@ -18,13 +18,12 @@
 #define DISABLE_PKG_FILTER_CHECKER_HH_
 
 #include "pkg_filter_checker_base.hh"
-
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
 
 namespace pkgmgr_common {
 
-class DisablePkgFilterChecker: public IPkgFilterChecker {
+class DisablePkgFilterChecker : public IPkgFilterChecker {
  public:
   DisablePkgFilterChecker() = default;
   ~DisablePkgFilterChecker() = default;

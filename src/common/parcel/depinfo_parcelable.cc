@@ -25,27 +25,26 @@ namespace parcel {
 
 DepInfoParcelable::DepInfoParcelable()
     : AbstractParcelable(0, ParcelableType::DepInfo),
-        pkgid_(""), auto_release_(true) {}
+      pkgid_(""),
+      auto_release_(true) {}
 
-DepInfoParcelable::DepInfoParcelable(int ret,
-    std::vector<dependency_x*>&& dependency_list, bool auto_release)
+DepInfoParcelable::DepInfoParcelable(
+    int ret, std::vector<dependency_x*>&& dependency_list, bool auto_release)
     : AbstractParcelable(0, ParcelableType::DepInfo, ret),
-        pkgid_(""),
-        dependency_list_(std::move(dependency_list)),
-        auto_release_(auto_release) {}
+      pkgid_(""),
+      dependency_list_(std::move(dependency_list)),
+      auto_release_(auto_release) {}
 
 DepInfoParcelable::DepInfoParcelable(const std::string& pkgid)
     : AbstractParcelable(0, ParcelableType::DepInfo),
-        pkgid_(pkgid), auto_release_(true) {}
+      pkgid_(pkgid),
+      auto_release_(true) {}
 
 DepInfoParcelable::~DepInfoParcelable() {
-  if (!auto_release_)
-    return;
+  if (!auto_release_) return;
 
-  for (auto dep : dependency_list_)
-    pkgmgrinfo_basic_free_dependency(dep);
+  for (auto dep : dependency_list_) pkgmgrinfo_basic_free_dependency(dep);
 }
-
 
 const std::vector<dependency_x*>& DepInfoParcelable::GetDependencyInfo() {
   return dependency_list_;
@@ -55,17 +54,14 @@ std::vector<dependency_x*> DepInfoParcelable::ExtractDependencyInfo() {
   return std::move(dependency_list_);
 }
 
-const std::string& DepInfoParcelable::GetPkgID() {
-  return pkgid_;
-}
+const std::string& DepInfoParcelable::GetPkgID() { return pkgid_; }
 
 void DepInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
   parcel->WriteString(pkgid_);
   WriteInt(parcel, dependency_list_.size());
 
-  for (auto dependency : dependency_list_)
-    WriteDependency(parcel, dependency);
+  for (auto dependency : dependency_list_) WriteDependency(parcel, dependency);
 }
 
 void DepInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
@@ -75,12 +71,12 @@ void DepInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   pkgid_ = parcel->ReadString();
   ReadInt(parcel, &len);
 
-  for (int i = 0; i < len ; ++i)
+  for (int i = 0; i < len; ++i)
     dependency_list_.emplace_back(ReadDependency(parcel));
 }
 
 void DepInfoParcelable::WriteDependency(tizen_base::Parcel* parcel,
-    dependency_x* dependency) const {
+                                        dependency_x* dependency) const {
   WriteString(parcel, dependency->pkgid);
   WriteString(parcel, dependency->depends_on);
   WriteString(parcel, dependency->type);

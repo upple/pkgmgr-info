@@ -14,41 +14,42 @@
  * limitations under the License.
  */
 
+#include <ctype.h>
+#include <dlfcn.h>
+#include <glib.h>
+#include <sqlite3.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdbool.h>
 #include <string.h>
-#include <ctype.h>
-#include <unistd.h>
 #include <sys/types.h>
-#include <dlfcn.h>
-#include <sqlite3.h>
-#include <glib.h>
+#include <unistd.h>
 
 #include <memory>
 #include <vector>
 
 #include "pkgmgr-info.h"
-#include "pkgmgrinfo_debug.h"
-#include "pkgmgrinfo_private.h"
-#include "pkgmgr_parser.h"
-#include "pkgmgrinfo_internal.h"
 #include "pkgmgr_info_handle.hh"
 #include "pkgmgr_info_handle_writer.hh"
+#include "pkgmgr_parser.h"
+#include "pkgmgrinfo_debug.h"
+#include "pkgmgrinfo_internal.h"
+#include "pkgmgrinfo_private.h"
 
 namespace {
 
-const char* GetCString(int idx, const tizen_base::Database::Result::Record& rec) {
+const char* GetCString(int idx,
+                       const tizen_base::Database::Result::Record& rec) {
   return rec.GetCString(idx);
 }
 
-int GetSplashScreens(const tizen_base::Database& db,
-    const char* appid, pkgmgr_common::AppInfoHandleWriter& writer) {
+int GetSplashScreens(const tizen_base::Database& db, const char* appid,
+                     pkgmgr_common::AppInfoHandleWriter& writer) {
   auto q = std::move(tizen_base::Database::Sql(
-      "SELECT src, type, orientation, indicatordisplay, "
-      "operation, color_depth "
-      "FROM package_app_splash_screen WHERE app_id=?")
-      .Bind(appid));
+                         "SELECT src, type, orientation, indicatordisplay, "
+                         "operation, color_depth "
+                         "FROM package_app_splash_screen WHERE app_id=?")
+                         .Bind(appid));
 
   auto r = db.Exec(q);
   if (!r) {
@@ -70,33 +71,31 @@ int GetSplashScreens(const tizen_base::Database& db,
   return PMINFO_R_OK;
 }
 
-void GetAppControlPrivileges(const tizen_base::Database& db,
-    const char* app_id, const char* app_control,
-    pkgmgr_common::ListWriter<char*>& writer) {
-  auto q = std::move(tizen_base::Database::Sql(
-      "SELECT privilege "
-      "FROM package_app_app_control_privilege "
-      "WHERE app_id=? AND app_control=?")
-      .Bind(app_id)
-      .Bind(app_control));
+void GetAppControlPrivileges(const tizen_base::Database& db, const char* app_id,
+                             const char* app_control,
+                             pkgmgr_common::ListWriter<char*>& writer) {
+  auto q = std::move(
+      tizen_base::Database::Sql("SELECT privilege "
+                                "FROM package_app_app_control_privilege "
+                                "WHERE app_id=? AND app_control=?")
+          .Bind(app_id)
+          .Bind(app_control));
 
   auto r = db.Exec(q);
-  if (!r)
-    _LOGE("db.Exec() failed: %s", static_cast<const char*>(r));
+  if (!r) _LOGE("db.Exec() failed: %s", static_cast<const char*>(r));
 
   for (const auto& rec : r) {
     const char* val = GetCString(0, rec);
-    if (val)
-      writer.Write(val);
+    if (val) writer.Write(val);
   }
 }
 
-int GetMetadata(const tizen_base::Database& db,
-    const char* appid, pkgmgr_common::AppInfoHandleWriter& writer) {
-  auto q = std::move(tizen_base::Database::Sql(
-      "SELECT md_key, md_value "
-      "FROM package_app_app_metadata WHERE app_id=?")
-      .Bind(appid));
+int GetMetadata(const tizen_base::Database& db, const char* appid,
+                pkgmgr_common::AppInfoHandleWriter& writer) {
+  auto q = std::move(
+      tizen_base::Database::Sql("SELECT md_key, md_value "
+                                "FROM package_app_app_metadata WHERE app_id=?")
+          .Bind(appid));
 
   auto r = db.Exec(q);
   if (!r) {
@@ -115,15 +114,14 @@ int GetMetadata(const tizen_base::Database& db,
 }
 
 void ParseAppControl(const tizen_base::Database& db,
-    pkgmgr_common::AppInfoHandleWriter& writer,
-    const char* appcontrol_str, const char* visibility,
-    const char* id, const char* appid) {
+                     pkgmgr_common::AppInfoHandleWriter& writer,
+                     const char* appcontrol_str, const char* visibility,
+                     const char* id, const char* appid) {
   char* dup;
   char* token;
   char* ptr = nullptr;
 
-  if (appcontrol_str == nullptr)
-    return;
+  if (appcontrol_str == nullptr) return;
 
   dup = strdup(appcontrol_str);
   if (dup == nullptr) {
@@ -138,26 +136,24 @@ void ParseAppControl(const tizen_base::Database& db,
     if (token && strcmp(token, "NULL"))
       app_control_writer.WriteOperation(token);
     token = strtok_r(nullptr, "|", &ptr);
-    if (token && strcmp(token, "NULL"))
-      app_control_writer.WriteUri(token);
+    if (token && strcmp(token, "NULL")) app_control_writer.WriteUri(token);
     token = strtok_r(nullptr, "|", &ptr);
-    if (token && strcmp(token, "NULL"))
-      app_control_writer.WriteMime(token);
+    if (token && strcmp(token, "NULL")) app_control_writer.WriteMime(token);
     app_control_writer.WriteVisibility(visibility);
     app_control_writer.WriteId(id);
     GetAppControlPrivileges(db, appid, appcontrol_str,
-        app_control_writer.GetPrivilegeListWriter());
+                            app_control_writer.GetPrivilegeListWriter());
   } while ((token = strtok_r(nullptr, ";", &ptr)));
 
   free(dup);
 }
 
-int GetAppControl(const tizen_base::Database& db,
-    const char* appid, pkgmgr_common::AppInfoHandleWriter& writer) {
+int GetAppControl(const tizen_base::Database& db, const char* appid,
+                  pkgmgr_common::AppInfoHandleWriter& writer) {
   auto q = std::move(tizen_base::Database::Sql(
-      "SELECT app_control, visibility, app_control_id "
-      "FROM package_app_app_control WHERE app_id=?")
-      .Bind(appid));
+                         "SELECT app_control, visibility, app_control_id "
+                         "FROM package_app_app_control WHERE app_id=?")
+                         .Bind(appid));
 
   auto r = db.Exec(q);
   if (!r) {
@@ -166,19 +162,19 @@ int GetAppControl(const tizen_base::Database& db,
   }
 
   for (const auto& rec : r) {
-    ParseAppControl(db, writer, GetCString(0, rec),
-        GetCString(1, rec), GetCString(2, rec), appid);
+    ParseAppControl(db, writer, GetCString(0, rec), GetCString(1, rec),
+                    GetCString(2, rec), appid);
   }
 
   return PMINFO_R_OK;
 }
 
-int GetCategory(const tizen_base::Database& db,
-    const char* appid, pkgmgr_common::AppInfoHandleWriter& writer) {
-  auto q = std::move(tizen_base::Database::Sql(
-      "SELECT category "
-      "FROM package_app_app_category WHERE app_id=?")
-      .Bind(appid));
+int GetCategory(const tizen_base::Database& db, const char* appid,
+                pkgmgr_common::AppInfoHandleWriter& writer) {
+  auto q = std::move(
+      tizen_base::Database::Sql("SELECT category "
+                                "FROM package_app_app_category WHERE app_id=?")
+          .Bind(appid));
   auto r = db.Exec(q);
   if (!r) {
     _LOGE("db.Exec() failed: %s", static_cast<const char*>(r));
@@ -188,20 +184,20 @@ int GetCategory(const tizen_base::Database& db,
   auto& list_writer = writer.GetCategoryListWriter();
   for (const auto& rec : r) {
     const char* val = GetCString(0, rec);
-    if (val)
-      list_writer.Write(val);
+    if (val) list_writer.Write(val);
   }
 
   return PMINFO_R_OK;
 }
 
 int GetResControl(const tizen_base::Database& db, const char* appid,
-    pkgmgr_common::AppInfoHandleWriter& writer) {
-  auto q = std::move(tizen_base::Database::Sql(
-      "SELECT res_type, min_res_version, max_res_version, auto_close "
-      "FROM package_app_res_control WHERE app_id=? "
-      "ORDER BY rowid ASC")
-      .Bind(appid));
+                  pkgmgr_common::AppInfoHandleWriter& writer) {
+  auto q = std::move(
+      tizen_base::Database::Sql(
+          "SELECT res_type, min_res_version, max_res_version, auto_close "
+          "FROM package_app_res_control WHERE app_id=? "
+          "ORDER BY rowid ASC")
+          .Bind(appid));
 
   auto r = db.Exec(q);
   if (!r) {
@@ -222,15 +218,13 @@ int GetResControl(const tizen_base::Database& db, const char* appid,
 }
 
 void __get_background_category(const char* value,
-    pkgmgr_common::AppInfoHandleWriter& writer) {
+                               pkgmgr_common::AppInfoHandleWriter& writer) {
   int convert_value = 0;
 
-  if (!value || strlen(value) == 0)
-    return;
+  if (!value || strlen(value) == 0) return;
 
   convert_value = atoi(value);
-  if (convert_value < 0)
-    return;
+  if (convert_value < 0) return;
 
   auto& list_writer = writer.GetBackgroundCategoryListWriter();
   if (convert_value & APP_BG_CATEGORY_USER_DISABLE_TRUE_VAL)
@@ -278,28 +272,25 @@ constexpr const char join_privilege[] =
     " ON ai.package=package_privilege_info.package ";
 
 void GetFilteredQuery(pkgmgrinfo_filter_x* filter, const char* locale,
-    uid_t uid, std::string& query, std::list<std::string>& bind_params) {
+                      uid_t uid, std::string& query,
+                      std::list<std::string>& bind_params) {
   int joined = 0;
   char* condition = nullptr;
 
-  if (!filter)
-    return;
+  if (!filter) return;
 
   if (filter->cache_flag) {
     joined = E_PMINFO_APPINFO_JOIN_LOCALIZED_INFO |
-      E_PMINFO_APPINFO_JOIN_CATEGORY |
-      E_PMINFO_APPINFO_JOIN_APP_CONTROL |
-      E_PMINFO_APPINFO_JOIN_METADATA |
-      E_PMINFO_APPINFO_JOIN_PRIVILEGE;
+             E_PMINFO_APPINFO_JOIN_CATEGORY |
+             E_PMINFO_APPINFO_JOIN_APP_CONTROL |
+             E_PMINFO_APPINFO_JOIN_METADATA | E_PMINFO_APPINFO_JOIN_PRIVILEGE;
   }
 
   std::string buf = " WHERE 1=1";
   GList* tmp_params = nullptr;
   for (GSList* list = filter->list; list; list = list->next) {
-    joined |= __get_filter_condition(list->data,
-        uid, &condition, &tmp_params);
-    if (condition == nullptr)
-      continue;
+    joined |= __get_filter_condition(list->data, uid, &condition, &tmp_params);
+    if (condition == nullptr) continue;
 
     buf += " AND ";
     buf += condition;
@@ -307,21 +298,18 @@ void GetFilteredQuery(pkgmgrinfo_filter_x* filter, const char* locale,
     condition = nullptr;
   }
 
-  if (filter->list_metadata)
-    buf += " AND (";
+  if (filter->list_metadata) buf += " AND (";
   for (GSList* list = filter->list_metadata; list; list = list->next) {
-    joined |= __get_metadata_filter_condition(list->data,
-        &condition, &tmp_params);
-    if (condition == nullptr)
-      continue;
+    joined |=
+        __get_metadata_filter_condition(list->data, &condition, &tmp_params);
+    if (condition == nullptr) continue;
     buf += condition;
     free(condition);
     condition = nullptr;
     buf += " OR ";
   }
 
-  if (filter->list_metadata)
-    buf += "1=0)";
+  if (filter->list_metadata) buf += "1=0)";
 
   std::string tmp_query;
   if (joined & E_PMINFO_APPINFO_JOIN_LOCALIZED_INFO) {
@@ -329,14 +317,10 @@ void GetFilteredQuery(pkgmgrinfo_filter_x* filter, const char* locale,
     bind_params.push_back(locale);
   }
 
-  if (joined & E_PMINFO_APPINFO_JOIN_CATEGORY)
-    tmp_query += join_category;
-  if (joined & E_PMINFO_APPINFO_JOIN_APP_CONTROL)
-    tmp_query += join_app_control;
-  if (joined & E_PMINFO_APPINFO_JOIN_METADATA)
-    tmp_query += join_metadata;
-  if (joined & E_PMINFO_APPINFO_JOIN_PRIVILEGE)
-    tmp_query += join_privilege;
+  if (joined & E_PMINFO_APPINFO_JOIN_CATEGORY) tmp_query += join_category;
+  if (joined & E_PMINFO_APPINFO_JOIN_APP_CONTROL) tmp_query += join_app_control;
+  if (joined & E_PMINFO_APPINFO_JOIN_METADATA) tmp_query += join_metadata;
+  if (joined & E_PMINFO_APPINFO_JOIN_PRIVILEGE) tmp_query += join_privilege;
 
   for (GList* l = tmp_params; l != nullptr; l = l->next)
     bind_params.push_back(reinterpret_cast<char*>(l->data));
@@ -350,17 +334,15 @@ bool __check_app_storage_status(pkgmgrinfo_filter_x* tmp_filter) {
   pkgmgrinfo_node_x* tmp_node = nullptr;
   int property = -1;
 
-  if (tmp_filter == nullptr)
-    return true;
+  if (tmp_filter == nullptr) return true;
 
-  if (tmp_filter->cache_flag)
-    return false;
+  if (tmp_filter->cache_flag) return false;
 
   property = _pminfo_appinfo_convert_to_prop_bool(
       PMINFO_APPINFO_PROP_APP_CHECK_STORAGE);
   for (tmp_list = tmp_filter->list; tmp_list != nullptr;
-      tmp_list = g_slist_next(tmp_list)) {
-    tmp_node = (pkgmgrinfo_node_x *)tmp_list->data;
+       tmp_list = g_slist_next(tmp_list)) {
+    tmp_node = (pkgmgrinfo_node_x*)tmp_list->data;
     if (property == tmp_node->prop) {
       if (strcmp(tmp_node->value, "true") == 0)
         return true;
@@ -372,11 +354,7 @@ bool __check_app_storage_status(pkgmgrinfo_filter_x* tmp_filter) {
   return true;
 }
 
-enum class PackageDisableFilterStatus {
-  None,
-  True,
-  False
-};
+enum class PackageDisableFilterStatus { None, True, False };
 
 PackageDisableFilterStatus GetPackageDisableFilterStatus(
     const pkgmgrinfo_filter_x* filter) {
@@ -384,55 +362,53 @@ PackageDisableFilterStatus GetPackageDisableFilterStatus(
   pkgmgrinfo_node_x* tmp_node = nullptr;
   int property = -1;
 
-  property = _pminfo_appinfo_convert_to_prop_bool(
-        PMINFO_APPINFO_PROP_PKG_DISABLE);
+  property =
+      _pminfo_appinfo_convert_to_prop_bool(PMINFO_APPINFO_PROP_PKG_DISABLE);
   for (tmp_list = filter->list; tmp_list != nullptr;
-      tmp_list = g_slist_next(tmp_list)) {
+       tmp_list = g_slist_next(tmp_list)) {
     tmp_node = reinterpret_cast<pkgmgrinfo_node_x*>(tmp_list->data);
-    if (property != tmp_node->prop)
-      continue;
+    if (property != tmp_node->prop) continue;
 
-    return strcasecmp(tmp_node->value, "true") == 0 ?
-        PackageDisableFilterStatus::True : PackageDisableFilterStatus::False;
+    return strcasecmp(tmp_node->value, "true") == 0
+               ? PackageDisableFilterStatus::True
+               : PackageDisableFilterStatus::False;
   }
 
   return PackageDisableFilterStatus::None;
 }
 
 bool CheckPkgDisableFilter(PackageDisableFilterStatus expected,
-    const char* package_disable, const char* package, const char* appid) {
-  if (!package_disable)
-    return true;
+                           const char* package_disable, const char* package,
+                           const char* appid) {
+  if (!package_disable) return true;
 
-  PackageDisableFilterStatus result = strcasecmp(package_disable, "true") == 0 ?
-      PackageDisableFilterStatus::True : PackageDisableFilterStatus::False;
+  PackageDisableFilterStatus result = strcasecmp(package_disable, "true") == 0
+                                          ? PackageDisableFilterStatus::True
+                                          : PackageDisableFilterStatus::False;
 
-  if (expected == result)
-    return true;
+  if (expected == result) return true;
 
   if (result == PackageDisableFilterStatus::True)
     LOGW("The package [%s] to which the application [%s] belongs is disabled",
-        package, appid);
+         package, appid);
 
   return false;
 }
 
-bool CheckAppDisableFilter(const pkgmgrinfo_filter_x* filter,
-    const char* appid, const char* is_disabled) {
+bool CheckAppDisableFilter(const pkgmgrinfo_filter_x* filter, const char* appid,
+                           const char* is_disabled) {
   GSList* tmp_list = nullptr;
   pkgmgrinfo_node_x* tmp_node = nullptr;
   int property = -1;
 
-  property = _pminfo_appinfo_convert_to_prop_bool(
-        PMINFO_APPINFO_PROP_APP_DISABLE);
+  property =
+      _pminfo_appinfo_convert_to_prop_bool(PMINFO_APPINFO_PROP_APP_DISABLE);
   for (tmp_list = filter->list; tmp_list != nullptr;
-      tmp_list = g_slist_next(tmp_list)) {
+       tmp_list = g_slist_next(tmp_list)) {
     tmp_node = reinterpret_cast<pkgmgrinfo_node_x*>(tmp_list->data);
-    if (property != tmp_node->prop)
-      continue;
+    if (property != tmp_node->prop) continue;
 
-    if (strcasecmp(tmp_node->value, is_disabled) == 0)
-      return true;
+    if (strcasecmp(tmp_node->value, is_disabled) == 0) return true;
 
     if (strcasecmp(is_disabled, "true") == 0)
       LOGW("The application [%s] is disabled", appid);
@@ -442,19 +418,22 @@ bool CheckAppDisableFilter(const pkgmgrinfo_filter_x* filter,
   return true;
 }
 
-int DoGetAppInfo(const tizen_base::Database& db, uid_t db_uid, uid_t uid,
-    const char* locale, pkgmgrinfo_filter_x* filter, int flag,
+int DoGetAppInfo(
+    const tizen_base::Database& db, uid_t db_uid, uid_t uid, const char* locale,
+    pkgmgrinfo_filter_x* filter, int flag,
     std::vector<pkgmgr_common::AppInfoHandle>& appinfo_list,
-    const std::map<std::string, pkgmgr_common::shared_memory::HandleMappingData>* pkg_map) {
+    const std::map<std::string,
+                   pkgmgr_common::shared_memory::HandleMappingData>* pkg_map) {
   static const char query_raw[] =
       "SELECT DISTINCT ai.app_id, ai.app_installed_storage, "
       "ai.app_external_path";
-  static const char query_app_disable[] = ", "
+  static const char query_app_disable[] =
+      ", "
       "CASE "
-        "WHEN ai.app_disable='true' COLLATE NOCASE OR "
-          "ui.is_disabled='true' COLLATE NOCASE "
-        "THEN 'true' "
-        "ELSE 'false' "
+      "WHEN ai.app_disable='true' COLLATE NOCASE OR "
+      "ui.is_disabled='true' COLLATE NOCASE "
+      "THEN 'true' "
+      "ELSE 'false' "
       "END AS app_disable";
   static const char query_basic[] =
       ", ai.app_component, ai.app_exec, "
@@ -529,12 +508,10 @@ int DoGetAppInfo(const tizen_base::Database& db, uid_t db_uid, uid_t uid,
   query += query_from_clause;
   query += query_uid_info_clause;
 
-  if (!constraint.empty())
-    query += constraint;
+  if (!constraint.empty()) query += constraint;
 
   auto q = tizen_base::Database::Sql(query);
-  for (auto& i : bind_params)
-    q.Bind(std::move(i));
+  for (auto& i : bind_params) q.Bind(std::move(i));
 
   auto r = db.Exec(q);
   if (!r) {
@@ -590,7 +567,8 @@ int DoGetAppInfo(const tizen_base::Database& db, uid_t db_uid, uid_t uid,
       writer.WriteRootPath(GetCString(idx++, rec));
       writer.WriteApiVersion(GetCString(idx++, rec));
       writer.WriteEffectiveAppId(GetCString(idx++, rec));
-      writer.WriteSplashScreenDisplay(splash_screen_display = GetCString(idx++, rec));
+      writer.WriteSplashScreenDisplay(splash_screen_display =
+                                          GetCString(idx++, rec));
       writer.WriteTepName(GetCString(idx++, rec));
       writer.WriteZipMountFile(GetCString(idx++, rec));
       writer.WriteComponentType(GetCString(idx++, rec));
@@ -617,8 +595,7 @@ int DoGetAppInfo(const tizen_base::Database& db, uid_t db_uid, uid_t uid,
     } else {
       tmp_record = GetCString(idx++, rec);
       if (tmp_record != nullptr) {
-        if (is_disabled &&
-            strcasecmp(is_disabled, "false") == 0 &&
+        if (is_disabled && strcasecmp(is_disabled, "false") == 0 &&
             strcasecmp(tmp_record, "false") == 0)
           writer.WriteIsDisabled(tmp_record);
       }
@@ -633,57 +610,47 @@ int DoGetAppInfo(const tizen_base::Database& db, uid_t db_uid, uid_t uid,
 
     if (flag & PMINFO_APPINFO_GET_LABEL) {
       auto& list_writer = writer.GetLabelListWriter();
-      list_writer.AddItem()
-          .WriteText(GetCString(idx++, rec))
-          .WriteLang(locale);
+      list_writer.AddItem().WriteText(GetCString(idx++, rec)).WriteLang(locale);
     }
 
     if (flag & PMINFO_APPINFO_GET_ICON) {
       auto& list_writer = writer.GetIconListWriter();
-      list_writer.AddItem()
-          .WriteText(GetCString(idx++, rec))
-          .WriteLang(locale);
+      list_writer.AddItem().WriteText(GetCString(idx++, rec)).WriteLang(locale);
     }
     tmp_record = GetCString(idx++, rec);
     if (tmp_record) {
       writer.WriteIsPackageDisabled(tmp_record);
       if (pkg_disable_filter_status != PackageDisableFilterStatus::None) {
         bool filter_passed = CheckPkgDisableFilter(pkg_disable_filter_status,
-            tmp_record, package, appid);
+                                                   tmp_record, package, appid);
 
-        if (!filter_passed)
-          continue;
+        if (!filter_passed) continue;
       }
     }
 
     if (flag & PMINFO_APPINFO_GET_CATEGORY) {
-      if (GetCategory(db, appid, writer))
-        return PMINFO_R_ERROR;
+      if (GetCategory(db, appid, writer)) return PMINFO_R_ERROR;
     }
 
     if (flag & PMINFO_APPINFO_GET_APP_CONTROL) {
-      if (GetAppControl(db, appid, writer))
-        return PMINFO_R_ERROR;
+      if (GetAppControl(db, appid, writer)) return PMINFO_R_ERROR;
     }
 
     if (flag & PMINFO_APPINFO_GET_METADATA) {
-      if (GetMetadata(db, appid, writer))
-        return PMINFO_R_ERROR;
+      if (GetMetadata(db, appid, writer)) return PMINFO_R_ERROR;
     }
 
     if (flag & PMINFO_APPINFO_GET_SPLASH_SCREEN) {
-      if (GetSplashScreens(db, appid, writer))
-        return PMINFO_R_ERROR;
+      if (GetSplashScreens(db, appid, writer)) return PMINFO_R_ERROR;
     }
 
     if (flag & PMINFO_APPINFO_GET_RES_CONTROL) {
-      if (GetResControl(db, appid, writer))
-        return PMINFO_R_ERROR;
+      if (GetResControl(db, appid, writer)) return PMINFO_R_ERROR;
     }
 
     if (is_check_storage &&
-        __appinfo_check_installed_storage(installed_storage,
-            external_path) != PMINFO_R_OK) {
+        __appinfo_check_installed_storage(installed_storage, external_path) !=
+            PMINFO_R_OK) {
       continue;
     }
 
@@ -705,20 +672,21 @@ API bool CheckAppStorageStatus(pkgmgrinfo_filter_x* tmp_filter) {
   return ::__check_app_storage_status(tmp_filter);
 }
 
-API int GetAppInfo(const tizen_base::Database& db,
-    pkgmgrinfo_appinfo_filter_h filter, uid_t db_uid, uid_t uid,
-    const std::string& locale,
+API int GetAppInfo(
+    const tizen_base::Database& db, pkgmgrinfo_appinfo_filter_h filter,
+    uid_t db_uid, uid_t uid, const std::string& locale,
     std::vector<pkgmgr_common::AppInfoHandle>& appinfo_list,
-    const std::map<std::string, pkgmgr_common::shared_memory::HandleMappingData>* pkg_map) {
+    const std::map<std::string,
+                   pkgmgr_common::shared_memory::HandleMappingData>* pkg_map) {
   if (!static_cast<bool>(db) || filter == nullptr) {
     LOGE("Invalid argument");
     return PMINFO_R_EINVAL;
   }
 
   return ::DoGetAppInfo(db, db_uid, uid, locale.c_str(),
-      static_cast<pkgmgrinfo_filter_x*>(filter), PMINFO_APPINFO_GET_ALL,
-      appinfo_list, pkg_map);
+                        static_cast<pkgmgrinfo_filter_x*>(filter),
+                        PMINFO_APPINFO_GET_ALL, appinfo_list, pkg_map);
 }
 
-}  // namesapce internal
-}  // namesapce pkgmgr_server
+}  // namespace internal
+}  // namespace pkgmgr_server

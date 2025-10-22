@@ -18,8 +18,8 @@
 
 namespace pkgmgr_common {
 
-bool SupportDisableAppFilterChecker::CheckFilter(const char* value,
-    const AppInfoHandleView* app_info) {
+bool SupportDisableAppFilterChecker::CheckFilter(
+    const char* value, const AppInfoHandleView* app_info) {
   return (value != nullptr && app_info->GetSupportDisable() != nullptr &&
           strcasecmp(value, app_info->GetSupportDisable()) == 0);
 }

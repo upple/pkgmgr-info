@@ -20,7 +20,6 @@
 #include <glib.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-
 #include <tzplatform_config.h>
 
 #include <algorithm>
@@ -28,14 +27,13 @@
 #include <vector>
 
 #include "cache_flag.hh"
-#include "utils/logging.hh"
-
+#include "db_change_observer.hh"
 #include "pkgmgr-info.h"
+#include "pkgmgr_info_handle.hh"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_internal.h"
 #include "pkgmgrinfo_private.h"
-#include "pkgmgr_info_handle.hh"
-#include "db_change_observer.hh"
+#include "utils/logging.hh"
 
 #ifdef LOG_TAG
 #undef LOG_TAG
@@ -69,9 +67,10 @@ std::unordered_map<uid_t, std::unique_ptr<ShmManager>>
 std::unordered_set<pid_t> ShmManager::writer_pid_list_;
 std::shared_mutex ShmManager::pid_list_lock_;
 
-ShmManager::ShmManager(uid_t uid) : uid_(uid),
-    pkg_writer_(PKG_SHM_PREFIX + std::to_string((uid))),
-    app_writer_(APP_SHM_PREFIX + std::to_string((uid))) {}
+ShmManager::ShmManager(uid_t uid)
+    : uid_(uid),
+      pkg_writer_(PKG_SHM_PREFIX + std::to_string((uid))),
+      app_writer_(APP_SHM_PREFIX + std::to_string((uid))) {}
 
 ShmManager& ShmManager::GetInst(uid_t uid) {
   static std::shared_mutex singleton_lock_;
@@ -79,14 +78,12 @@ ShmManager& ShmManager::GetInst(uid_t uid) {
 
   uid_t conv_uid = ConvertUID(uid);
   auto it = shm_manager_map_.find(conv_uid);
-  if (it != shm_manager_map_.end())
-    return *(it->second);
+  if (it != shm_manager_map_.end()) return *(it->second);
 
   s.unlock();
   std::unique_lock<std::shared_mutex> u(singleton_lock_);
   auto& prov = shm_manager_map_[conv_uid];
-  if (prov == nullptr)
-    prov.reset(new ShmManager(conv_uid));
+  if (prov == nullptr) prov.reset(new ShmManager(conv_uid));
 
   return *prov;
 }
@@ -94,8 +91,7 @@ ShmManager& ShmManager::GetInst(uid_t uid) {
 std::unordered_set<pid_t> ShmManager::CrashedWriteRequestPIDs() {
   std::unique_lock<std::shared_mutex> u(pid_list_lock_);
 
-  if (writer_pid_list_.empty())
-    return {};
+  if (writer_pid_list_.empty()) return {};
 
   LOG(DEBUG) << "Check process count : " << writer_pid_list_.size();
   std::unordered_set<pid_t> remove_pids;
@@ -120,9 +116,11 @@ bool ShmManager::IsWriter(pid_t pid) {
   return writer_pid_list_.find(pid) != writer_pid_list_.end();
 }
 
-int ShmManager::CreateSharedMemory(const tizen_base::Database& db,
-    uid_t uid, const std::string& locale) {
-  pkgmgrinfo_filter_x tmp_filter = { 0, };
+int ShmManager::CreateSharedMemory(const tizen_base::Database& db, uid_t uid,
+                                   const std::string& locale) {
+  pkgmgrinfo_filter_x tmp_filter = {
+      0,
+  };
   tmp_filter.cache_flag = true;
 
   std::vector<pkgmgr_common::PkgInfoHandle> pkgs;
@@ -164,7 +162,8 @@ int ShmManager::CreateSharedMemory(const tizen_base::Database& db,
     pkg_mappings_.emplace(pkgs[i].GetPackage(), (*pkg_indexs)[i]);
 
   std::vector<pkgmgr_common::AppInfoHandle> apps;
-  ret = internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, apps, &pkg_mappings_);
+  ret = internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, apps,
+                             &pkg_mappings_);
   if (ret != PMINFO_R_OK) {
     LOG(ERROR) << "Failed to get app info, " << ret;
     a_lock->Unlock();
@@ -183,8 +182,7 @@ int ShmManager::CreateSharedMemory(const tizen_base::Database& db,
   }
 
   pkg_app_map_.clear();
-  for (const auto& pkg : pkgs)
-    pkg_app_map_[pkg.GetPackage()];
+  for (const auto& pkg : pkgs) pkg_app_map_[pkg.GetPackage()];
 
   for (const auto& app : apps)
     pkg_app_map_[app.GetPackage()].emplace(app.GetAppId());
@@ -225,12 +223,11 @@ bool ShmManager::EraseWriterPID(pid_t pid) {
 }
 
 void ShmManager::RegisterPendingPackageInfo(
-    const tizen_base::Database& db, package_x* info,
-    pid_t pid, uid_t uid, const std::string& locale,
-    pkgmgr_common::PkgWriteType write_type) {
+    const tizen_base::Database& db, package_x* info, pid_t pid, uid_t uid,
+    const std::string& locale, pkgmgr_common::PkgWriteType write_type) {
   if (!info || !info->package) {
-    LOGW("register pending package info(%p), info->package(%p)",
-        info, info == nullptr ? nullptr : info->package);
+    LOGW("register pending package info(%p), info->package(%p)", info,
+         info == nullptr ? nullptr : info->package);
     return;
   }
 
@@ -241,8 +238,7 @@ void ShmManager::RegisterPendingPackageInfo(
 
 bool ShmManager::AddPkg(const pkgmgr_common::PkgInfoHandle& handle) {
   auto data = pkg_writer_.Insert(handle);
-  if (!data)
-    return false;
+  if (!data) return false;
 
   pkg_app_map_[handle.GetPackage()];
   pkg_mappings_.emplace(handle.GetPackage(), *data);
@@ -276,14 +272,19 @@ bool ShmManager::ErasePkg(const std::string& pkgid) {
   return true;
 }
 
-bool ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
-    uid_t uid, const std::string& locale,
+bool ShmManager::UpdatePendingPackageInfo(
+    const tizen_base::Database& db, uid_t uid, const std::string& locale,
     const std::vector<std::string>& pkgids) {
-  pkgmgrinfo_filter_x tmp_filter = { 0, };
-  pkgmgrinfo_node_x node = { 0, };
+  pkgmgrinfo_filter_x tmp_filter = {
+      0,
+  };
+  pkgmgrinfo_node_x node = {
+      0,
+  };
   tmp_filter.cache_flag = true;
   tmp_filter.list = g_slist_append(tmp_filter.list, (gpointer)&node);
-  std::unique_ptr<GSList, decltype(g_slist_free)*> auto_ptr(tmp_filter.list, g_slist_free);
+  std::unique_ptr<GSList, decltype(g_slist_free)*> auto_ptr(tmp_filter.list,
+                                                            g_slist_free);
 
   if (pkg_writer_.SetStatus(ps::ShmStatus::WRITING) != ps::ShmError::NONE ||
       app_writer_.SetStatus(ps::ShmStatus::WRITING) != ps::ShmError::NONE) {
@@ -305,8 +306,7 @@ bool ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
   for (const auto& pkgid : pkgids) {
     LOG(WARNING) << "try to find pending package : " << pkgid;
     auto pkg_it = pending_pkg_.find(pkgid);
-    if (pkg_it == pending_pkg_.end())
-      continue;
+    if (pkg_it == pending_pkg_.end()) continue;
 
     LOG(WARNING) << "Update package : " << pkgid;
 
@@ -331,7 +331,8 @@ bool ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
       }
 
       std::vector<pkgmgr_common::AppInfoHandle> apps;
-      internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, apps, &pkg_mappings_);
+      internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, apps,
+                           &pkg_mappings_);
 
       for (const auto& app : apps) {
         if (!AddApp(app)) {
@@ -360,8 +361,7 @@ bool ShmManager::UpdatePendingPackageInfo(const tizen_base::Database& db,
 
 void ShmManager::TrimCache() {
   LOGD("TrimCache");
-  if (!released_)
-    ReleaseCache();
+  if (!released_) ReleaseCache();
 }
 
 void ShmManager::ReleaseCache() {
@@ -376,35 +376,34 @@ void ShmManager::ReleaseCache() {
 }
 
 bool ShmManager::UpdateCrashedWriterPackageInfo(
-    const tizen_base::Database& db,
-    uid_t uid, const std::string& locale,
+    const tizen_base::Database& db, uid_t uid, const std::string& locale,
     const std::unordered_set<pid_t>& pids) {
   LOGD("UpdateCrashedWriterPackageInfo");
   std::vector<std::string> pkgids;
   for (const auto& [pkgid, pid] : pending_pkg_) {
-    if (pids.find(pid) == pids.end())
-      continue;
+    if (pids.find(pid) == pids.end()) continue;
 
     EraseWriterPID(pid);
     pkgids.emplace_back(pkgid);
   }
 
-  if (pkgids.empty())
-    return true;
+  if (pkgids.empty()) return true;
 
   return UpdatePendingPackageInfo(db, uid, locale, pkgids);
 }
 
 bool ShmManager::UpdatePkg(const tizen_base::Database& db, uid_t uid,
-    const std::string& pkgid, const std::string& locale) {
-  pkgmgrinfo_filter_x tmp_filter = { 0, };
-  pkgmgrinfo_node_x node = {
-    .prop = E_PMINFO_PKGINFO_PROP_PACKAGE_ID,
-    .value = const_cast<char*>(pkgid.c_str())
+                           const std::string& pkgid,
+                           const std::string& locale) {
+  pkgmgrinfo_filter_x tmp_filter = {
+      0,
   };
+  pkgmgrinfo_node_x node = {.prop = E_PMINFO_PKGINFO_PROP_PACKAGE_ID,
+                            .value = const_cast<char*>(pkgid.c_str())};
   tmp_filter.cache_flag = true;
   tmp_filter.list = g_slist_append(tmp_filter.list, (gpointer)&node);
-  std::unique_ptr<GSList, decltype(g_slist_free)*> auto_ptr(tmp_filter.list, g_slist_free);
+  std::unique_ptr<GSList, decltype(g_slist_free)*> auto_ptr(tmp_filter.list,
+                                                            g_slist_free);
 
   std::vector<pkgmgr_common::PkgInfoHandle> pkgs;
   internal::GetPkgInfo(db, &tmp_filter, uid_, locale, pkgs);
@@ -419,19 +418,17 @@ bool ShmManager::UpdatePkg(const tizen_base::Database& db, uid_t uid,
   }
 
   for (const auto& pkg : pkgs) {
-    if (!ErasePkg(pkg.GetPackage()))
-      return false;
+    if (!ErasePkg(pkg.GetPackage())) return false;
 
-    if (!AddPkg(pkg))
-      return false;
+    if (!AddPkg(pkg)) return false;
 
     std::vector<pkgmgr_common::AppInfoHandle> app_list;
     node.prop = E_PMINFO_APPINFO_PROP_APP_PACKAGE;
     node.value = const_cast<char*>(pkgid.c_str());
-    internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list, &pkg_mappings_);
+    internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list,
+                         &pkg_mappings_);
     for (const auto& app : app_list) {
-      if (!AddApp(app))
-        return false;
+      if (!AddApp(app)) return false;
     }
   }
 
@@ -439,18 +436,21 @@ bool ShmManager::UpdatePkg(const tizen_base::Database& db, uid_t uid,
 }
 
 bool ShmManager::UpdateApp(const tizen_base::Database& db, uid_t uid,
-    const std::string& appid, const std::string& locale) {
-  pkgmgrinfo_filter_x tmp_filter = { 0, };
-  pkgmgrinfo_node_x node = {
-    .prop = E_PMINFO_APPINFO_PROP_APP_ID,
-    .value = const_cast<char*>(appid.c_str())
+                           const std::string& appid,
+                           const std::string& locale) {
+  pkgmgrinfo_filter_x tmp_filter = {
+      0,
   };
+  pkgmgrinfo_node_x node = {.prop = E_PMINFO_APPINFO_PROP_APP_ID,
+                            .value = const_cast<char*>(appid.c_str())};
   tmp_filter.cache_flag = true;
   tmp_filter.list = g_slist_append(tmp_filter.list, (gpointer)&node);
-  std::unique_ptr<GSList, decltype(g_slist_free)*> auto_ptr(tmp_filter.list, g_slist_free);
+  std::unique_ptr<GSList, decltype(g_slist_free)*> auto_ptr(tmp_filter.list,
+                                                            g_slist_free);
 
   std::vector<pkgmgr_common::AppInfoHandle> app_list;
-  internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list, &pkg_mappings_);
+  internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list,
+                       &pkg_mappings_);
 
   auto a_lock = app_writer_.GetLock();
   if (!a_lock.has_value()) {
@@ -459,30 +459,31 @@ bool ShmManager::UpdateApp(const tizen_base::Database& db, uid_t uid,
     return false;
   }
 
-  if (!app_writer_.Erase(appid))
-    return false;
+  if (!app_writer_.Erase(appid)) return false;
 
   for (const auto& app : app_list)
-    if (!AddApp(app))
-      return false;
+    if (!AddApp(app)) return false;
 
   return true;
 }
 
-bool ShmManager::UpdateAppByPkgid(const tizen_base::Database& db,
-    uid_t uid, const std::string& pkgid, const std::string& locale) {
-  pkgmgrinfo_filter_x tmp_filter = { 0, };
-  pkgmgrinfo_node_x node = {
-    .prop = E_PMINFO_APPINFO_PROP_APP_PACKAGE,
-    .value = const_cast<char*>(pkgid.c_str())
+bool ShmManager::UpdateAppByPkgid(const tizen_base::Database& db, uid_t uid,
+                                  const std::string& pkgid,
+                                  const std::string& locale) {
+  pkgmgrinfo_filter_x tmp_filter = {
+      0,
   };
+  pkgmgrinfo_node_x node = {.prop = E_PMINFO_APPINFO_PROP_APP_PACKAGE,
+                            .value = const_cast<char*>(pkgid.c_str())};
 
   tmp_filter.cache_flag = true;
   tmp_filter.list = g_slist_append(tmp_filter.list, (gpointer)&node);
-  std::unique_ptr<GSList, decltype(g_slist_free)*> auto_ptr(tmp_filter.list, g_slist_free);
+  std::unique_ptr<GSList, decltype(g_slist_free)*> auto_ptr(tmp_filter.list,
+                                                            g_slist_free);
 
   std::vector<pkgmgr_common::AppInfoHandle> app_list;
-  internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list, &pkg_mappings_);
+  internal::GetAppInfo(db, &tmp_filter, uid_, uid, locale, app_list,
+                       &pkg_mappings_);
 
   auto a_lock = app_writer_.GetLock();
   if (!a_lock.has_value()) {
@@ -492,13 +493,11 @@ bool ShmManager::UpdateAppByPkgid(const tizen_base::Database& db,
   }
 
   for (const auto& appid : pkg_app_map_[pkgid])
-    if (!app_writer_.Erase(appid))
-      return false;
+    if (!app_writer_.Erase(appid)) return false;
   pkg_app_map_.erase(pkgid);
 
   for (const auto& app : app_list)
-    if (!AddApp(app))
-      return false;
+    if (!AddApp(app)) return false;
 
   return true;
 }

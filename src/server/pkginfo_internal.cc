@@ -1,53 +1,53 @@
 /*
-* Copyright (c) 2023 Samsung Electronics Co., Ltd All Rights Reserved
-*
-* Licensed under the Apache License, Version 2.0 (the "License");
-* you may not use this file except in compliance with the License.
-* You may obtain a copy of the License at
-*
-* http://www.apache.org/licenses/LICENSE-2.0
-*
-* Unless required by applicable law or agreed to in writing, software
-* distributed under the License is distributed on an "AS IS" BASIS,
-* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-* See the License for the specific language governing permissions and
-* limitations under the License.
-*/
+ * Copyright (c) 2023 Samsung Electronics Co., Ltd All Rights Reserved
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
+#include <ctype.h>
+#include <glib.h>
+#include <linux/limits.h>
+#include <sqlite3.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
-#include <unistd.h>
-#include <ctype.h>
 #include <sys/smack.h>
-#include <linux/limits.h>
 #include <sys/stat.h>
-
-#include <sqlite3.h>
-#include <glib.h>
 #include <system_info.h>
+#include <unistd.h>
 
+#include <map>
 #include <optional>
 #include <queue>
-#include <map>
 #include <set>
 #include <string>
 #include <string_view>
 
-#include "pkgmgr_parser.h"
-#include "pkgmgrinfo_basic.h"
-#include "pkgmgrinfo_internal.h"
-#include "pkgmgrinfo_private.h"
-#include "pkgmgrinfo_debug.h"
 #include "pkgmgr-info.h"
 #include "pkgmgr_info_handle.hh"
 #include "pkgmgr_info_handle_writer.hh"
+#include "pkgmgr_parser.h"
+#include "pkgmgrinfo_basic.h"
+#include "pkgmgrinfo_debug.h"
+#include "pkgmgrinfo_internal.h"
+#include "pkgmgrinfo_private.h"
 
 namespace {
 
 using LocalizedInfo =
-    std::tuple<const char*, const char*, const char*, const char*, std::pair<const char*, std::optional<std::string>>>;
+    std::tuple<const char*, const char*, const char*, const char*,
+               std::pair<const char*, std::optional<std::string>>>;
 
 constexpr const char LDPI[] = "ldpi";
 constexpr const char MDPI[] = "mdpi";
@@ -67,38 +67,39 @@ constexpr const int XXHDPI_MIN = 481;
 constexpr const int XXHDPI_MAX = 600;
 
 constexpr const char join_localized_info[] =
-  " LEFT OUTER JOIN package_localized_info"
-  "  ON pi.package=package_localized_info.package"
-  "  AND package_localized_info.package_locale=?";
+    " LEFT OUTER JOIN package_localized_info"
+    "  ON pi.package=package_localized_info.package"
+    "  AND package_localized_info.package_locale=?";
 constexpr const char join_privilege_info[] =
-  " LEFT OUTER JOIN package_privilege_info"
-  "  ON pi.package=package_privilege_info.package";
+    " LEFT OUTER JOIN package_privilege_info"
+    "  ON pi.package=package_privilege_info.package";
 constexpr const char join_res_info[] =
-  " LEFT OUTER JOIN package_res_info"
-  "  ON pi.package=package_res_info.package";
+    " LEFT OUTER JOIN package_res_info"
+    "  ON pi.package=package_res_info.package";
 constexpr const char join_metadata[] =
-  " LEFT OUTER JOIN package_metadata"
-  "  ON pi.package=package_metadata.package";
+    " LEFT OUTER JOIN package_metadata"
+    "  ON pi.package=package_metadata.package";
 
 char* GetAllocatedCString(int idx,
-    const tizen_base::Database::Result::Record& rec) {
+                          const tizen_base::Database::Result::Record& rec) {
   std::optional<std::string> str = rec.GetString(idx);
-  if (!str)
-    return nullptr;
+  if (!str) return nullptr;
 
   return strdup(str->c_str());
 }
 
-const char* GetCString(int idx, const tizen_base::Database::Result::Record& rec) {
+const char* GetCString(int idx,
+                       const tizen_base::Database::Result::Record& rec) {
   return rec.GetCString(idx);
 }
 
-int GetPluginExecutionInfo(const tizen_base::Database& db,
-    const char* pkgid, pkgmgr_common::PkgInfoHandleWriter& writer) {
-  auto q = std::move(tizen_base::Database::Sql(
-      "SELECT pkgid, appid, plugin_type, plugin_name FROM package_plugin_info "
-      "WHERE pkgid=?")
-      .Bind(pkgid));
+int GetPluginExecutionInfo(const tizen_base::Database& db, const char* pkgid,
+                           pkgmgr_common::PkgInfoHandleWriter& writer) {
+  auto q = std::move(
+      tizen_base::Database::Sql("SELECT pkgid, appid, plugin_type, plugin_name "
+                                "FROM package_plugin_info "
+                                "WHERE pkgid=?")
+          .Bind(pkgid));
 
   auto r = db.Exec(q);
   if (!r) {
@@ -109,21 +110,22 @@ int GetPluginExecutionInfo(const tizen_base::Database& db,
   auto& plugin_writer = writer.GetPluginListWriter();
   for (const auto& rec : r) {
     plugin_writer.AddItem()
-      .WritePkgid(GetCString(0, rec))
-      .WriteAppid(GetCString(1, rec))
-      .WritePluginType(GetCString(2, rec))
-      .WritePluginName(GetCString(3, rec));
+        .WritePkgid(GetCString(0, rec))
+        .WriteAppid(GetCString(1, rec))
+        .WritePluginType(GetCString(2, rec))
+        .WritePluginName(GetCString(3, rec));
   }
 
   return PMINFO_R_OK;
 }
 
 int GetPrivilege(const tizen_base::Database& db, const char* pkgid,
-    pkgmgr_common::PkgInfoHandleWriter& writer) {
-  auto q = std::move(tizen_base::Database::Sql(
-      "SELECT DISTINCT privilege, type FROM package_privilege_info "
-      "WHERE package=?")
-      .Bind(pkgid));
+                 pkgmgr_common::PkgInfoHandleWriter& writer) {
+  auto q = std::move(
+      tizen_base::Database::Sql(
+          "SELECT DISTINCT privilege, type FROM package_privilege_info "
+          "WHERE package=?")
+          .Bind(pkgid));
   auto r = db.Exec(q);
   if (!r) {
     LOGE("db.Exec failed : %s", static_cast<const char*>(r));
@@ -140,12 +142,12 @@ int GetPrivilege(const tizen_base::Database& db, const char* pkgid,
   return PMINFO_R_OK;
 }
 
-int GetAppdefinedPrivilege(const tizen_base::Database& db,
-    const char* pkgid, pkgmgr_common::PkgInfoHandleWriter& writer) {
+int GetAppdefinedPrivilege(const tizen_base::Database& db, const char* pkgid,
+                           pkgmgr_common::PkgInfoHandleWriter& writer) {
   auto q = std::move(tizen_base::Database::Sql(
-      "SELECT DISTINCT privilege, license, type FROM "
-      "package_appdefined_privilege_info WHERE package=?")
-      .Bind(pkgid));
+                         "SELECT DISTINCT privilege, license, type FROM "
+                         "package_appdefined_privilege_info WHERE package=?")
+                         .Bind(pkgid));
   auto r = db.Exec(q);
   if (!r) {
     LOGE("db.Exec failed : %s", static_cast<const char*>(r));
@@ -164,11 +166,11 @@ int GetAppdefinedPrivilege(const tizen_base::Database& db,
 }
 
 int GetDependency(const tizen_base::Database& db, const char* pkgid,
-    pkgmgr_common::PkgInfoHandleWriter& writer) {
+                  pkgmgr_common::PkgInfoHandleWriter& writer) {
   auto q = std::move(tizen_base::Database::Sql(
-      "SELECT DISTINCT depends_on, type, required_version "
-      "FROM package_dependency_info WHERE package=?")
-      .Bind(pkgid));
+                         "SELECT DISTINCT depends_on, type, required_version "
+                         "FROM package_dependency_info WHERE package=?")
+                         .Bind(pkgid));
   auto r = db.Exec(q);
   if (!r) {
     LOGE("db.Exec failed : %s", static_cast<const char*>(r));
@@ -187,11 +189,11 @@ int GetDependency(const tizen_base::Database& db, const char* pkgid,
 }
 
 int GetResAllowedPackages(const tizen_base::Database& db, const char* pkgid,
-    pkgmgr_common::PkgInfoHandleWriter& writer) {
+                          pkgmgr_common::PkgInfoHandleWriter& writer) {
   auto q = std::move(tizen_base::Database::Sql(
-      "SELECT DISTINCT allowed_package, required_privilege "
-      "FROM package_res_allowed_package WHERE package=?")
-      .Bind(pkgid));
+                         "SELECT DISTINCT allowed_package, required_privilege "
+                         "FROM package_res_allowed_package WHERE package=?")
+                         .Bind(pkgid));
   auto r = db.Exec(q);
   if (!r) {
     LOGE("db.Exec failed : %s", static_cast<const char*>(r));
@@ -204,35 +206,35 @@ int GetResAllowedPackages(const tizen_base::Database& db, const char* pkgid,
     const char* privilege = nullptr;
 
     package = GetCString(0, rec);
-    if (!package)
-      continue;
+    if (!package) continue;
 
     auto& required_privileges = allowed_packages_map[package];
     privilege = GetCString(1, rec);
-    if (!privilege)
-      continue;
+    if (!privilege) continue;
 
     required_privileges.emplace_back(privilege);
   }
 
-  auto& res_allowed_package_list_writer = writer.GetResAllowedPackagesListWriter();
+  auto& res_allowed_package_list_writer =
+      writer.GetResAllowedPackagesListWriter();
   for (auto& it : allowed_packages_map) {
-    auto& res_allowed_package_writer = res_allowed_package_list_writer.AddItem();
+    auto& res_allowed_package_writer =
+        res_allowed_package_list_writer.AddItem();
     res_allowed_package_writer.WriteAllowedPackage(it.first.c_str());
     for (const std::string& priv : it.second)
-      res_allowed_package_writer.GetRequiredPrivilegeWriter()
-          .Write(priv.c_str());
+      res_allowed_package_writer.GetRequiredPrivilegeWriter().Write(
+          priv.c_str());
   }
 
   return PMINFO_R_OK;
 }
 
 int GetResInfo(const tizen_base::Database& db, const char* pkgid,
-    pkgmgr_common::PkgInfoHandleWriter& writer) {
-  auto q = std::move(tizen_base::Database::Sql(
-      "SELECT DISTINCT res_type, res_version, lib "
-      "FROM package_res_info WHERE package=?")
-      .Bind(pkgid));
+               pkgmgr_common::PkgInfoHandleWriter& writer) {
+  auto q = std::move(
+      tizen_base::Database::Sql("SELECT DISTINCT res_type, res_version, lib "
+                                "FROM package_res_info WHERE package=?")
+          .Bind(pkgid));
   auto r = db.Exec(q);
   if (!r) {
     LOGE("db.Exec() failed : %s", static_cast<const char*>(r));
@@ -240,8 +242,7 @@ int GetResInfo(const tizen_base::Database& db, const char* pkgid,
   }
 
   auto rec = r.GetFirstRecord();
-  if (!rec)
-    return PMINFO_R_OK;
+  if (!rec) return PMINFO_R_OK;
 
   if (GetResAllowedPackages(db, pkgid, writer) != PMINFO_R_OK)
     return PMINFO_R_ERROR;
@@ -253,12 +254,12 @@ int GetResInfo(const tizen_base::Database& db, const char* pkgid,
   return PMINFO_R_OK;
 }
 
-int GetPackageMetadata(const tizen_base::Database& db,
-    const char* pkgid, pkgmgr_common::PkgInfoHandleWriter& writer) {
-  auto q = std::move(tizen_base::Database::Sql(
-      "SELECT md_key, md_value "
-      "FROM package_metadata WHERE package=?")
-      .Bind(pkgid));
+int GetPackageMetadata(const tizen_base::Database& db, const char* pkgid,
+                       pkgmgr_common::PkgInfoHandleWriter& writer) {
+  auto q = std::move(
+      tizen_base::Database::Sql("SELECT md_key, md_value "
+                                "FROM package_metadata WHERE package=?")
+          .Bind(pkgid));
 
   auto r = db.Exec(q);
   if (!r) {
@@ -276,48 +277,41 @@ int GetPackageMetadata(const tizen_base::Database& db,
   return PMINFO_R_OK;
 }
 
-void _get_filtered_query(pkgmgrinfo_filter_x *filter,
-    const std::string& locale, uid_t uid,
-    std::string& query, std::vector<std::string>& bind_params) {
-  if (!filter)
-    return;
+void _get_filtered_query(pkgmgrinfo_filter_x* filter, const std::string& locale,
+                         uid_t uid, std::string& query,
+                         std::vector<std::string>& bind_params) {
+  if (!filter) return;
 
   int joined = 0;
   if (filter->cache_flag) {
     joined = E_PMINFO_PKGINFO_JOIN_LOCALIZED_INFO |
-      E_PMINFO_PKGINFO_JOIN_PRIVILEGE_INFO |
-      E_PMINFO_PKGINFO_JOIN_RES_INFO |
-      E_PMINFO_PKGINFO_JOIN_METADATA;
+             E_PMINFO_PKGINFO_JOIN_PRIVILEGE_INFO |
+             E_PMINFO_PKGINFO_JOIN_RES_INFO | E_PMINFO_PKGINFO_JOIN_METADATA;
   }
 
   std::string buf = " WHERE 1=1 ";
-  GList *tmp_params = nullptr;
+  GList* tmp_params = nullptr;
   for (GSList* list = filter->list; list; list = list->next) {
     char* condition = nullptr;
-    joined |= __get_filter_condition(list->data, uid, &condition,
-        &tmp_params);
-    if (condition == nullptr)
-      continue;
+    joined |= __get_filter_condition(list->data, uid, &condition, &tmp_params);
+    if (condition == nullptr) continue;
 
     buf += " AND ";
     buf += condition;
     free(condition);
   }
 
-  if (filter->list_pkg_metadata)
-    buf += " AND (";
+  if (filter->list_pkg_metadata) buf += " AND (";
   for (GSList* list = filter->list_pkg_metadata; list; list = list->next) {
     char* condition = nullptr;
-    joined |= __get_pkg_metadata_filter_condition(list->data,
-        &condition, &tmp_params);
-    if (condition == nullptr)
-      continue;
+    joined |= __get_pkg_metadata_filter_condition(list->data, &condition,
+                                                  &tmp_params);
+    if (condition == nullptr) continue;
     buf += condition;
     free(condition);
     buf += " OR ";
   }
-  if (filter->list_pkg_metadata)
-    buf += " 1=0)";
+  if (filter->list_pkg_metadata) buf += " 1=0)";
 
   std::string buf2;
   if (joined & E_PMINFO_PKGINFO_JOIN_LOCALIZED_INFO) {
@@ -327,10 +321,8 @@ void _get_filtered_query(pkgmgrinfo_filter_x *filter,
 
   if (joined & E_PMINFO_PKGINFO_JOIN_PRIVILEGE_INFO)
     buf2 += join_privilege_info;
-  if (joined & E_PMINFO_PKGINFO_JOIN_RES_INFO)
-    buf2 += join_res_info;
-  if (joined & E_PMINFO_PKGINFO_JOIN_METADATA)
-    buf2 += join_metadata;
+  if (joined & E_PMINFO_PKGINFO_JOIN_RES_INFO) buf2 += join_res_info;
+  if (joined & E_PMINFO_PKGINFO_JOIN_METADATA) buf2 += join_metadata;
 
   for (GList* l = tmp_params; l != nullptr; l = l->next)
     bind_params.push_back(reinterpret_cast<const char*>(l->data));
@@ -344,13 +336,12 @@ bool CheckPackageStorageStatus(pkgmgrinfo_filter_x* tmp_filter) {
   pkgmgrinfo_node_x* tmp_node = nullptr;
   int property = -1;
 
-  if (tmp_filter->cache_flag)
-    return false;
+  if (tmp_filter->cache_flag) return false;
 
   property = _pminfo_pkginfo_convert_to_prop_bool(
-        PMINFO_PKGINFO_PROP_PACKAGE_CHECK_STORAGE);
+      PMINFO_PKGINFO_PROP_PACKAGE_CHECK_STORAGE);
   for (tmp_list = tmp_filter->list; tmp_list != nullptr;
-      tmp_list = g_slist_next(tmp_list)) {
+       tmp_list = g_slist_next(tmp_list)) {
     tmp_node = reinterpret_cast<pkgmgrinfo_node_x*>(tmp_list->data);
     if (property == tmp_node->prop) {
       if (strcmp(tmp_node->value, "true") == 0)
@@ -363,21 +354,19 @@ bool CheckPackageStorageStatus(pkgmgrinfo_filter_x* tmp_filter) {
 }
 
 bool CheckPackageDisableFilter(const pkgmgrinfo_filter_x* filter,
-    const char* pkgid, const char* is_disabled) {
+                               const char* pkgid, const char* is_disabled) {
   GSList* tmp_list = nullptr;
   pkgmgrinfo_node_x* tmp_node = nullptr;
   int property = -1;
 
-  property = _pminfo_pkginfo_convert_to_prop_bool(
-        PMINFO_PKGINFO_PROP_PACKAGE_DISABLE);
+  property =
+      _pminfo_pkginfo_convert_to_prop_bool(PMINFO_PKGINFO_PROP_PACKAGE_DISABLE);
   for (tmp_list = filter->list; tmp_list != nullptr;
-      tmp_list = g_slist_next(tmp_list)) {
+       tmp_list = g_slist_next(tmp_list)) {
     tmp_node = reinterpret_cast<pkgmgrinfo_node_x*>(tmp_list->data);
-    if (property != tmp_node->prop)
-      continue;
+    if (property != tmp_node->prop) continue;
 
-    if (strcasecmp(tmp_node->value, is_disabled) == 0)
-      return true;
+    if (strcasecmp(tmp_node->value, is_disabled) == 0) return true;
 
     if (strcasecmp(is_disabled, "true") == 0)
       LOGW("The package [%s] is disabled", pkgid);
@@ -388,41 +377,48 @@ bool CheckPackageDisableFilter(const pkgmgrinfo_filter_x* filter,
 }
 
 int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
-    const std::string& locale, pkgmgrinfo_filter_x* filter, int flag,
-    std::vector<pkgmgr_common::PkgInfoHandle>& pkginfo_list) {
+                 const std::string& locale, pkgmgrinfo_filter_x* filter,
+                 int flag,
+                 std::vector<pkgmgr_common::PkgInfoHandle>& pkginfo_list) {
   static const char query_raw[] =
-    "SELECT DISTINCT pi.package, pi.installed_storage, pi.external_path, "
-    "pi.package_disable";
+      "SELECT DISTINCT pi.package, pi.installed_storage, pi.external_path, "
+      "pi.package_disable";
   static const char query_basic[] =
-    ", pi.package_version, pi.install_location, "
-    "pi.package_removable, pi.package_preload, pi.package_readonly, "
-    "pi.package_update, pi.package_appsetting, pi.package_system, "
-    "pi.package_type, pi.package_size, pi.installed_time, "
-    "pi.storeclient_id, pi.mainapp_id, pi.package_url, pi.root_path, "
-    "pi.csc_path, pi.package_nodisplay, pi.package_api_version, "
-    "pi.package_support_disable, pi.package_tep_name, "
-    "pi.package_zip_mount_file, pi.package_support_mode, "
-    "pi.light_user_switch_mode, pi.first_installed_time";
+      ", pi.package_version, pi.install_location, "
+      "pi.package_removable, pi.package_preload, pi.package_readonly, "
+      "pi.package_update, pi.package_appsetting, pi.package_system, "
+      "pi.package_type, pi.package_size, pi.installed_time, "
+      "pi.storeclient_id, pi.mainapp_id, pi.package_url, pi.root_path, "
+      "pi.csc_path, pi.package_nodisplay, pi.package_api_version, "
+      "pi.package_support_disable, pi.package_tep_name, "
+      "pi.package_zip_mount_file, pi.package_support_mode, "
+      "pi.light_user_switch_mode, pi.first_installed_time";
   static const char query_author[] =
-    ", pi.author_name, pi.author_email, pi.author_href";
+      ", pi.author_name, pi.author_email, pi.author_href";
   static const char query_label[] =
-    ", COALESCE("
-    "(SELECT package_label FROM package_localized_info WHERE pi.package=package AND package_locale=?), "
-    "(SELECT package_label FROM package_localized_info WHERE pi.package=package AND package_locale='No Locale'))";
+      ", COALESCE("
+      "(SELECT package_label FROM package_localized_info WHERE "
+      "pi.package=package AND package_locale=?), "
+      "(SELECT package_label FROM package_localized_info WHERE "
+      "pi.package=package AND package_locale='No Locale'))";
   static const char query_icon[] =
-    ", COALESCE("
-    "(SELECT package_icon FROM package_localized_info WHERE pi.package=package AND package_locale=?), "
-    "(SELECT package_icon FROM package_localized_info WHERE pi.package=package AND package_locale='No Locale'))";
+      ", COALESCE("
+      "(SELECT package_icon FROM package_localized_info WHERE "
+      "pi.package=package AND package_locale=?), "
+      "(SELECT package_icon FROM package_localized_info WHERE "
+      "pi.package=package AND package_locale='No Locale'))";
   static const char query_description[] =
-    ", COALESCE("
-    "(SELECT package_description FROM package_localized_info WHERE pi.package=package AND package_locale=?), "
-    "(SELECT package_description FROM package_localized_info WHERE pi.package=package AND package_locale='No Locale'))";
+      ", COALESCE("
+      "(SELECT package_description FROM package_localized_info WHERE "
+      "pi.package=package AND package_locale=?), "
+      "(SELECT package_description FROM package_localized_info WHERE "
+      "pi.package=package AND package_locale='No Locale'))";
   static const char query_res_type[] =
-    ", (SELECT res_type FROM package_res_info WHERE pi.package=package)";
+      ", (SELECT res_type FROM package_res_info WHERE pi.package=package)";
   static const char query_res_version[] =
-    ", (SELECT res_version FROM package_res_info WHERE pi.package=package)";
+      ", (SELECT res_version FROM package_res_info WHERE pi.package=package)";
   static const char query_res_lib[] =
-    ", (SELECT lib FROM package_res_info WHERE pi.package=package)";
+      ", (SELECT lib FROM package_res_info WHERE pi.package=package)";
   static const char query_from_clause[] = " FROM package_info as pi";
   std::vector<std::string> bind_params;
   bool is_check_storage = true;
@@ -435,10 +431,8 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
 
   is_check_storage = CheckPackageStorageStatus(filter);
   std::string query = query_raw;
-  if (flag & PMINFO_APPINFO_GET_BASICINFO)
-    query += query_basic;
-  if (flag & PMINFO_PKGINFO_GET_AUTHOR)
-    query += query_author;
+  if (flag & PMINFO_APPINFO_GET_BASICINFO) query += query_basic;
+  if (flag & PMINFO_PKGINFO_GET_AUTHOR) query += query_author;
   if (flag & PMINFO_PKGINFO_GET_LABEL) {
     query += query_label;
     bind_params.push_back(locale);
@@ -464,12 +458,10 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
   std::string constraints;
   _get_filtered_query(filter, locale, uid, constraints, bind_params);
 
-  if (!constraints.empty())
-    query += constraints;
+  if (!constraints.empty()) query += constraints;
 
   auto q = tizen_base::Database::Sql(query);
-  for (auto& i : bind_params)
-    q.Bind(i);
+  for (auto& i : bind_params) q.Bind(i);
 
   auto r = db.Exec(q);
   if (!r) {
@@ -519,8 +511,7 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
 
     writer.WriteForAllUsers((uid != global_user_uid) ? "false" : "true");
 
-    if (GetPluginExecutionInfo(db, package, writer))
-      return PMINFO_R_ERROR;
+    if (GetPluginExecutionInfo(db, package, writer)) return PMINFO_R_ERROR;
 
     if (flag & PMINFO_PKGINFO_GET_AUTHOR) {
       auto& author_list_writer = writer.GetAuthorListWriter();
@@ -553,8 +544,7 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
     }
 
     if (flag & PMINFO_PKGINFO_GET_PRIVILEGE) {
-      if (GetPrivilege(db, package, writer))
-        return PMINFO_R_ERROR;
+      if (GetPrivilege(db, package, writer)) return PMINFO_R_ERROR;
     }
 
     if (flag & PMINFO_PKGINFO_GET_APPDEFINED_PRIVILEGE) {
@@ -564,8 +554,7 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
     }
 
     if (flag & PMINFO_PKGINFO_GET_DEPENDENCY) {
-      if (GetDependency(db, package, writer))
-        return PMINFO_R_ERROR;
+      if (GetDependency(db, package, writer)) return PMINFO_R_ERROR;
     }
 
     if (flag & PMINFO_PKGINFO_GET_RES_INFO) {
@@ -575,16 +564,15 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
     }
 
     if (flag & PMINFO_PKGINFO_GET_METADATA) {
-      if (GetPackageMetadata(db, package, writer) < 0)
-        return PMINFO_R_ERROR;
+      if (GetPackageMetadata(db, package, writer) < 0) return PMINFO_R_ERROR;
     }
 
-    if (is_check_storage && __pkginfo_check_installed_storage(
-        package, installed_storage, external_path) != PMINFO_R_OK)
+    if (is_check_storage &&
+        __pkginfo_check_installed_storage(package, installed_storage,
+                                          external_path) != PMINFO_R_OK)
       continue;
 
-    if (!CheckPackageDisableFilter(filter, package, is_disabled))
-      continue;
+    if (!CheckPackageDisableFilter(filter, package, is_disabled)) continue;
 
     pkgmgr_common::PkgInfoHandle handle = writer.ExtractPkgInfo();
     pkginfo_list.emplace_back(std::move(handle));
@@ -594,16 +582,16 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
 }
 
 int DoGetDependsOn(const tizen_base::Database& db, const std::string& pkgid,
-    std::queue<std::string>& queue, std::set<std::string>& dup_checker,
-    std::vector<dependency_x*>& dep_list) {
-  if (dup_checker.find(pkgid) != dup_checker.end())
-    return PMINFO_R_OK;
+                   std::queue<std::string>& queue,
+                   std::set<std::string>& dup_checker,
+                   std::vector<dependency_x*>& dep_list) {
+  if (dup_checker.find(pkgid) != dup_checker.end()) return PMINFO_R_OK;
   dup_checker.insert(pkgid);
 
   auto q = std::move(tizen_base::Database::Sql(
-      "SELECT package, depends_on, type, required_version "
-      "FROM package_dependency_info WHERE depends_on=?")
-      .Bind(pkgid));
+                         "SELECT package, depends_on, type, required_version "
+                         "FROM package_dependency_info WHERE depends_on=?")
+                         .Bind(pkgid));
   auto r = db.Exec(q);
 
   if (!r) {
@@ -612,7 +600,8 @@ int DoGetDependsOn(const tizen_base::Database& db, const std::string& pkgid,
   }
 
   for (const auto& rec : r) {
-    auto* req = reinterpret_cast<dependency_x*>(calloc(1, sizeof(dependency_x)));
+    auto* req =
+        reinterpret_cast<dependency_x*>(calloc(1, sizeof(dependency_x)));
     if (req == nullptr) {
       LOGE("out of memory");
       return PMINFO_R_ERROR;
@@ -639,7 +628,7 @@ void __free_depends_on(dependency_x* dep) {
 }
 
 int DoExecuteQuery(const tizen_base::Database& db, const std::string& query,
-    const std::vector<std::optional<std::string>>& param) {
+                   const std::vector<std::optional<std::string>>& param) {
   auto q = tizen_base::Database::Sql(query);
   for (auto& p : param) {
     if (p)
@@ -657,9 +646,8 @@ int DoExecuteQuery(const tizen_base::Database& db, const std::string& query,
   return PMINFO_R_OK;
 }
 
-int __check_dpi(const char *dpi_char, int dpi_int) {
-  if (dpi_char == nullptr)
-    return -1;
+int __check_dpi(const char* dpi_char, int dpi_int) {
+  if (dpi_char == nullptr) return -1;
 
   if (strcasecmp(dpi_char, LDPI) == 0) {
     if (dpi_int >= LDPI_MIN && dpi_int <= LDPI_MAX)
@@ -691,40 +679,35 @@ int __check_dpi(const char *dpi_char, int dpi_int) {
 }
 
 void __find_appcontrol_splashscreen_with_dpi(gpointer data,
-    gpointer user_data) {
-  splashscreen_x *ss = (splashscreen_x *)data;
-  GList **list = (GList **)user_data;
+                                             gpointer user_data) {
+  splashscreen_x* ss = (splashscreen_x*)data;
+  GList** list = (GList**)user_data;
   int dpi = -1;
   int ret;
 
-  if (ss->operation == nullptr || ss->dpi == nullptr)
-    return;
+  if (ss->operation == nullptr || ss->dpi == nullptr) return;
 
-  ret = system_info_get_platform_int(
-      "http://tizen.org/feature/screen.dpi", &dpi);
-  if (ret != SYSTEM_INFO_ERROR_NONE)
-    return;
+  ret =
+      system_info_get_platform_int("http://tizen.org/feature/screen.dpi", &dpi);
+  if (ret != SYSTEM_INFO_ERROR_NONE) return;
 
-  if (__check_dpi(ss->dpi, dpi) != 0)
-    return;
+  if (__check_dpi(ss->dpi, dpi) != 0) return;
 
   *list = g_list_prepend(*list, ss);
 }
 
 void __find_appcontrol_splashscreen(gpointer data, gpointer user_data) {
-  splashscreen_x *ss = (splashscreen_x *)data;
-  GList **list = (GList **)user_data;
-  splashscreen_x *ss_tmp;
-  GList *tmp;
+  splashscreen_x* ss = (splashscreen_x*)data;
+  GList** list = (GList**)user_data;
+  splashscreen_x* ss_tmp;
+  GList* tmp;
 
-  if (ss->operation == nullptr || ss->dpi)
-    return;
+  if (ss->operation == nullptr || ss->dpi) return;
 
   for (tmp = *list; tmp; tmp = tmp->next) {
-    ss_tmp = (splashscreen_x *)tmp->data;
-    if (ss_tmp->operation
-      && strcmp(ss_tmp->operation, ss->operation) == 0
-      && strcmp(ss_tmp->orientation, ss->orientation) == 0)
+    ss_tmp = (splashscreen_x*)tmp->data;
+    if (ss_tmp->operation && strcmp(ss_tmp->operation, ss->operation) == 0 &&
+        strcmp(ss_tmp->orientation, ss->orientation) == 0)
       return;
   }
 
@@ -732,19 +715,17 @@ void __find_appcontrol_splashscreen(gpointer data, gpointer user_data) {
 }
 
 gint __compare_splashscreen_with_orientation_dpi(gconstpointer a,
-    gconstpointer b) {
-  splashscreen_x *ss = (splashscreen_x *)a;
-  const char *orientation = (const char *)b;
+                                                 gconstpointer b) {
+  splashscreen_x* ss = (splashscreen_x*)a;
+  const char* orientation = (const char*)b;
   int dpi = -1;
   int ret;
 
-  if (ss->operation || ss->dpi == nullptr)
-    return -1;
+  if (ss->operation || ss->dpi == nullptr) return -1;
 
-  ret = system_info_get_platform_int(
-      "http://tizen.org/feature/screen.dpi", &dpi);
-  if (ret != SYSTEM_INFO_ERROR_NONE)
-    return -1;
+  ret =
+      system_info_get_platform_int("http://tizen.org/feature/screen.dpi", &dpi);
+  if (ret != SYSTEM_INFO_ERROR_NONE) return -1;
 
   if (strcasecmp(ss->orientation, orientation) == 0 &&
       __check_dpi(ss->dpi, dpi) == 0)
@@ -753,67 +734,56 @@ gint __compare_splashscreen_with_orientation_dpi(gconstpointer a,
   return -1;
 }
 
-gint __compare_splashscreen_with_orientation(gconstpointer a,
-    gconstpointer b) {
-  splashscreen_x *ss = (splashscreen_x *)a;
-  const char *orientation = (const char *)b;
+gint __compare_splashscreen_with_orientation(gconstpointer a, gconstpointer b) {
+  splashscreen_x* ss = (splashscreen_x*)a;
+  const char* orientation = (const char*)b;
 
-  if (ss->operation || ss->dpi)
-    return -1;
+  if (ss->operation || ss->dpi) return -1;
 
-  if (strcasecmp(ss->orientation, orientation) == 0)
-    return 0;
+  if (strcasecmp(ss->orientation, orientation) == 0) return 0;
 
   return -1;
 }
 
-splashscreen_x *__find_default_splashscreen(GList *splashscreens,
-    const char *orientation) {
-  GList *tmp;
+splashscreen_x* __find_default_splashscreen(GList* splashscreens,
+                                            const char* orientation) {
+  GList* tmp;
 
-  tmp = g_list_find_custom(splashscreens, orientation,
-      (GCompareFunc)
-      __compare_splashscreen_with_orientation_dpi);
-  if (tmp)
-    return (splashscreen_x *)tmp->data;
+  tmp = g_list_find_custom(
+      splashscreens, orientation,
+      (GCompareFunc)__compare_splashscreen_with_orientation_dpi);
+  if (tmp) return (splashscreen_x*)tmp->data;
 
-  tmp = g_list_find_custom(splashscreens, orientation,
-      (GCompareFunc)__compare_splashscreen_with_orientation);
-  if (tmp)
-    return (splashscreen_x *)tmp->data;
+  tmp =
+      g_list_find_custom(splashscreens, orientation,
+                         (GCompareFunc)__compare_splashscreen_with_orientation);
+  if (tmp) return (splashscreen_x*)tmp->data;
 
   return nullptr;
 }
 
-GList *__find_splashscreens(GList *splashscreens) {
-  GList *list = nullptr;
-  splashscreen_x *ss;
+GList* __find_splashscreens(GList* splashscreens) {
+  GList* list = nullptr;
+  splashscreen_x* ss;
 
-  if (splashscreens == nullptr)
-    return nullptr;
+  if (splashscreens == nullptr) return nullptr;
 
-  g_list_foreach(splashscreens,
-      __find_appcontrol_splashscreen_with_dpi, &list);
-  g_list_foreach(splashscreens,
-      __find_appcontrol_splashscreen, &list);
+  g_list_foreach(splashscreens, __find_appcontrol_splashscreen_with_dpi, &list);
+  g_list_foreach(splashscreens, __find_appcontrol_splashscreen, &list);
 
   ss = __find_default_splashscreen(splashscreens, "portrait");
-  if (ss)
-    list = g_list_prepend(list, ss);
+  if (ss) list = g_list_prepend(list, ss);
   ss = __find_default_splashscreen(splashscreens, "landscape");
-  if (ss)
-    list = g_list_prepend(list, ss);
+  if (ss) list = g_list_prepend(list, ss);
 
   return list;
 }
 
-int InsertSplashscreenInfo(const tizen_base::Database& db,
-    application_x *app, GList *ss_list) {
-  if (app->splashscreens == nullptr)
-    return 0;
+int InsertSplashscreenInfo(const tizen_base::Database& db, application_x* app,
+                           GList* ss_list) {
+  if (app->splashscreens == nullptr) return 0;
 
-  if (ss_list == nullptr)
-    return 0;
+  if (ss_list == nullptr) return 0;
 
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_app_splash_screen (app_id, src, type,"
@@ -827,8 +797,7 @@ int InsertSplashscreenInfo(const tizen_base::Database& db,
 
   for (GList* tmp = ss_list; tmp; tmp = tmp->next) {
     splashscreen_x* ss = reinterpret_cast<splashscreen_x*>(tmp->data);
-    if (ss == nullptr)
-      continue;
+    if (ss == nullptr) continue;
     q.Reset()
         .Bind(app->appid)
         .Bind(ss->src)
@@ -846,18 +815,17 @@ int InsertSplashscreenInfo(const tizen_base::Database& db,
   return 0;
 }
 
-void __trimfunc(GList *trim_list) {
-  char *trim_data;
-  char *prev = nullptr;
-  GList *list = g_list_first(trim_list);
+void __trimfunc(GList* trim_list) {
+  char* trim_data;
+  char* prev = nullptr;
+  GList* list = g_list_first(trim_list);
 
   while (list) {
-    trim_data = (char *)list->data;
+    trim_data = (char*)list->data;
     if (trim_data) {
       if (prev) {
         if (strcmp(trim_data, prev) == 0) {
-          trim_list = g_list_remove(trim_list,
-              trim_data);
+          trim_list = g_list_remove(trim_list, trim_data);
           list = g_list_first(trim_list);
           prev = nullptr;
           continue;
@@ -872,7 +840,7 @@ void __trimfunc(GList *trim_list) {
 }
 
 int InsertPackageAppdefinedPrivilegeInfo(const tizen_base::Database& db,
-    manifest_x* mfx) {
+                                         manifest_x* mfx) {
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_appdefined_privilege_info "
       "(package, privilege, license, type) "
@@ -886,8 +854,7 @@ int InsertPackageAppdefinedPrivilegeInfo(const tizen_base::Database& db,
   for (GList* tmp = mfx->appdefined_privileges; tmp; tmp = tmp->next) {
     appdefined_privilege_x* priv =
         reinterpret_cast<appdefined_privilege_x*>(tmp->data);
-    if (priv == nullptr)
-      continue;
+    if (priv == nullptr) continue;
 
     q.Reset()
         .Bind(mfx->package)
@@ -904,7 +871,7 @@ int InsertPackageAppdefinedPrivilegeInfo(const tizen_base::Database& db,
 }
 
 int InsertPackageDependencyInfo(const tizen_base::Database& db,
-    manifest_x *mfx) {
+                                manifest_x* mfx) {
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_dependency_info"
       "  (package, depends_on, type, required_version) "
@@ -917,8 +884,7 @@ int InsertPackageDependencyInfo(const tizen_base::Database& db,
 
   for (GList* tmp = mfx->dependencies; tmp; tmp = tmp->next) {
     dependency_x* dep = reinterpret_cast<dependency_x*>(tmp->data);
-    if (dep == nullptr)
-      continue;
+    if (dep == nullptr) continue;
 
     q.Reset()
         .Bind(mfx->package)
@@ -936,37 +902,38 @@ int InsertPackageDependencyInfo(const tizen_base::Database& db,
 }
 
 int InsertMainappLocalizedInfo(const tizen_base::Database& db,
-    application_x* app, const char* locale, const char* label,
-    const char* icon) {
-  auto q = std::move(tizen_base::Database::Sql(
-      "INSERT OR REPLACE INTO package_localized_info ("
-      "  package, package_locale, package_label, package_icon,"
-      "  package_description, package_license, package_author) "
-      "VALUES (?, ?,"
-      "  COALESCE((SELECT package_label FROM package_localized_info"
-      "            WHERE package=? AND package_locale=?), ?),"
-      "  COALESCE((SELECT package_icon FROM package_localized_info"
-      "            WHERE package=? AND package_icon=?), ?),"
-      "  (SELECT package_description FROM package_localized_info"
-      "   WHERE package=? AND package_locale=?),"
-      "  (SELECT package_description FROM package_localized_info"
-      "   WHERE package=? AND package_locale=?),"
-      "  (SELECT package_description FROM package_localized_info"
-      "   WHERE package=? AND package_locale=?))")
-      .Bind(app->package)
-      .Bind(locale)
-      .Bind(app->package)
-      .Bind(locale)
-      .Bind(label)
-      .Bind(app->package)
-      .Bind(locale)
-      .Bind(icon)
-      .Bind(app->package)
-      .Bind(locale)
-      .Bind(app->package)
-      .Bind(locale)
-      .Bind(app->package)
-      .Bind(locale));
+                               application_x* app, const char* locale,
+                               const char* label, const char* icon) {
+  auto q = std::move(
+      tizen_base::Database::Sql(
+          "INSERT OR REPLACE INTO package_localized_info ("
+          "  package, package_locale, package_label, package_icon,"
+          "  package_description, package_license, package_author) "
+          "VALUES (?, ?,"
+          "  COALESCE((SELECT package_label FROM package_localized_info"
+          "            WHERE package=? AND package_locale=?), ?),"
+          "  COALESCE((SELECT package_icon FROM package_localized_info"
+          "            WHERE package=? AND package_icon=?), ?),"
+          "  (SELECT package_description FROM package_localized_info"
+          "   WHERE package=? AND package_locale=?),"
+          "  (SELECT package_description FROM package_localized_info"
+          "   WHERE package=? AND package_locale=?),"
+          "  (SELECT package_description FROM package_localized_info"
+          "   WHERE package=? AND package_locale=?))")
+          .Bind(app->package)
+          .Bind(locale)
+          .Bind(app->package)
+          .Bind(locale)
+          .Bind(label)
+          .Bind(app->package)
+          .Bind(locale)
+          .Bind(icon)
+          .Bind(app->package)
+          .Bind(locale)
+          .Bind(app->package)
+          .Bind(locale)
+          .Bind(app->package)
+          .Bind(locale));
   auto r = db.Exec(q);
   if (!r) {
     _LOGE("db.Exec() failed: %s", static_cast<const char*>(r));
@@ -977,88 +944,72 @@ int InsertMainappLocalizedInfo(const tizen_base::Database& db,
 }
 
 gint __comparefunc(gconstpointer a, gconstpointer b, gpointer userdata) {
-  if (a == nullptr || b == nullptr)
-    return 0;
-  if (strcmp((char *)a, (char *)b) == 0)
-    return 0;
-  if (strcmp((char *)a, (char *)b) < 0)
-    return -1;
-  if (strcmp((char *)a, (char *)b) > 0)
-    return 1;
+  if (a == nullptr || b == nullptr) return 0;
+  if (strcmp((char*)a, (char*)b) == 0) return 0;
+  if (strcmp((char*)a, (char*)b) < 0) return -1;
+  if (strcmp((char*)a, (char*)b) > 0) return 1;
   return 0;
 }
 
-GList *__create_locale_list(GList *lbls, GList *lcns, GList *icns,
-    GList *dcns, GList *aths) {
-  GList *locale = nullptr;
-  GList *tmp;
-  label_x *lbl;
-  license_x *lcn;
-  icon_x *icn;
-  description_x *dcn;
-  author_x *ath;
+GList* __create_locale_list(GList* lbls, GList* lcns, GList* icns, GList* dcns,
+                            GList* aths) {
+  GList* locale = nullptr;
+  GList* tmp;
+  label_x* lbl;
+  license_x* lcn;
+  icon_x* icn;
+  description_x* dcn;
+  author_x* ath;
 
   for (tmp = lbls; tmp; tmp = tmp->next) {
-    lbl = (label_x *)tmp->data;
-    if (lbl == nullptr)
-      continue;
+    lbl = (label_x*)tmp->data;
+    if (lbl == nullptr) continue;
     if (lbl->lang)
-      locale = g_list_insert_sorted_with_data(
-          locale, (gpointer)lbl->lang,
-          __comparefunc, nullptr);
+      locale = g_list_insert_sorted_with_data(locale, (gpointer)lbl->lang,
+                                              __comparefunc, nullptr);
   }
   for (tmp = lcns; tmp; tmp = tmp->next) {
-    lcn = (license_x *)tmp->data;
-    if (lcn == nullptr)
-      continue;
+    lcn = (license_x*)tmp->data;
+    if (lcn == nullptr) continue;
     if (lcn->lang)
-      locale = g_list_insert_sorted_with_data(
-          locale, (gpointer)lcn->lang,
-          __comparefunc, nullptr);
+      locale = g_list_insert_sorted_with_data(locale, (gpointer)lcn->lang,
+                                              __comparefunc, nullptr);
   }
   for (tmp = icns; tmp; tmp = tmp->next) {
-    icn = (icon_x *)tmp->data;
-    if (icn == nullptr)
-      continue;
+    icn = (icon_x*)tmp->data;
+    if (icn == nullptr) continue;
     if (icn->lang)
-      locale = g_list_insert_sorted_with_data(
-          locale, (gpointer)icn->lang,
-          __comparefunc, nullptr);
+      locale = g_list_insert_sorted_with_data(locale, (gpointer)icn->lang,
+                                              __comparefunc, nullptr);
   }
   for (tmp = dcns; tmp; tmp = tmp->next) {
-    dcn = (description_x *)tmp->data;
-    if (dcn == nullptr)
-      continue;
+    dcn = (description_x*)tmp->data;
+    if (dcn == nullptr) continue;
     if (dcn->lang)
-      locale = g_list_insert_sorted_with_data(
-          locale, (gpointer)dcn->lang,
-          __comparefunc, nullptr);
+      locale = g_list_insert_sorted_with_data(locale, (gpointer)dcn->lang,
+                                              __comparefunc, nullptr);
   }
   for (tmp = aths; tmp; tmp = tmp->next) {
-    ath = (author_x *)tmp->data;
-    if (ath == nullptr)
-      continue;
+    ath = (author_x*)tmp->data;
+    if (ath == nullptr) continue;
     if (ath->lang)
-      locale = g_list_insert_sorted_with_data(
-          locale, (gpointer)ath->lang,
-          __comparefunc, nullptr);
+      locale = g_list_insert_sorted_with_data(locale, (gpointer)ath->lang,
+                                              __comparefunc, nullptr);
   }
   __trimfunc(locale);
   return locale;
 }
 
 gint __check_icon_resolution(std::string_view orig_icon_path,
-    char **new_icon_path) {
+                             char** new_icon_path) {
   const char* dpi_path[2];
   std::string modified_iconpath;
-  if (orig_icon_path.empty())
-    return -1;
+  if (orig_icon_path.empty()) return -1;
 
   int dpi = -1;
-  int ret = system_info_get_platform_int(
-      "http://tizen.org/feature/screen.dpi", &dpi);
-  if (ret != SYSTEM_INFO_ERROR_NONE)
-    return -1;
+  int ret =
+      system_info_get_platform_int("http://tizen.org/feature/screen.dpi", &dpi);
+  if (ret != SYSTEM_INFO_ERROR_NONE) return -1;
 
   if (dpi >= LDPI_MIN && dpi <= LDPI_MAX) {
     dpi_path[0] = "LDPI";
@@ -1081,13 +1032,12 @@ gint __check_icon_resolution(std::string_view orig_icon_path,
   }
 
   auto pos = orig_icon_path.rfind('/');
-  if (pos == std::string::npos)
-    return -1;
+  if (pos == std::string::npos) return -1;
   std::string_view icon_filename = orig_icon_path.substr(pos);
 
   for (int i = 0; i < 2; i++) {
-    modified_iconpath = std::string(orig_icon_path) +
-        "/" + dpi_path[i] + std::string(icon_filename);
+    modified_iconpath = std::string(orig_icon_path) + "/" + dpi_path[i] +
+                        std::string(icon_filename);
     if (access(modified_iconpath.c_str(), F_OK) != -1) {
       *new_icon_path = strdup(modified_iconpath.c_str());
       return 0;
@@ -1098,14 +1048,13 @@ gint __check_icon_resolution(std::string_view orig_icon_path,
 }
 
 gint __compare_icon(gconstpointer a, gconstpointer b) {
-  icon_x *icon = (icon_x *)a;
-  char *icon_path;
+  icon_x* icon = (icon_x*)a;
+  char* icon_path;
 
   if (icon->lang != nullptr && strcasecmp(icon->lang, DEFAULT_LOCALE) != 0)
     return -1;
 
-  if (icon->dpi != nullptr)
-    return -1;
+  if (icon->dpi != nullptr) return -1;
 
   if (__check_icon_resolution(icon->text, &icon_path) == 0) {
     free(icon->text);
@@ -1116,20 +1065,18 @@ gint __compare_icon(gconstpointer a, gconstpointer b) {
 }
 
 gint __compare_icon_with_lang(gconstpointer a, gconstpointer b) {
-  icon_x *icon = (icon_x *)a;
-  char *lang = (char *)b;
-  char *icon_path;
+  icon_x* icon = (icon_x*)a;
+  char* lang = (char*)b;
+  char* icon_path;
 
-  if (icon->dpi != nullptr)
-    return -1;
+  if (icon->dpi != nullptr) return -1;
 
   if (strcasecmp(icon->lang, lang) == 0) {
     if (strcasecmp(icon->lang, DEFAULT_LOCALE) == 0) {
       /* icon for no locale. check existance of
-      * folder-hierachied default icons
-      */
-      if (__check_icon_resolution(icon->text,
-            &icon_path) == 0) {
+       * folder-hierachied default icons
+       */
+      if (__check_icon_resolution(icon->text, &icon_path) == 0) {
         free(icon->text);
         icon->text = icon_path;
       }
@@ -1141,114 +1088,107 @@ gint __compare_icon_with_lang(gconstpointer a, gconstpointer b) {
 }
 
 gint __compare_icon_with_dpi(gconstpointer a, gconstpointer b) {
-  icon_x *icon = (icon_x *)a;
+  icon_x* icon = (icon_x*)a;
   int dpi = GPOINTER_TO_INT(b);
 
   if (icon->lang != nullptr && strcasecmp(icon->lang, DEFAULT_LOCALE) != 0)
     return -1;
 
-  if (icon->dpi == nullptr)
-    return -1;
+  if (icon->dpi == nullptr) return -1;
 
-  if (__check_dpi(icon->dpi, dpi) == 0)
-    return 0;
+  if (__check_dpi(icon->dpi, dpi) == 0) return 0;
 
   return -1;
 }
 
 gint __compare_icon_with_lang_dpi(gconstpointer a, gconstpointer b) {
   int ret;
-  icon_x *icon = (icon_x *)a;
-  char *lang = (char *)b;
+  icon_x* icon = (icon_x*)a;
+  char* lang = (char*)b;
   int dpi = -1;
 
-  ret = system_info_get_platform_int(
-      "http://tizen.org/feature/screen.dpi", &dpi);
-  if (ret != SYSTEM_INFO_ERROR_NONE)
-    return -1;
+  ret =
+      system_info_get_platform_int("http://tizen.org/feature/screen.dpi", &dpi);
+  if (ret != SYSTEM_INFO_ERROR_NONE) return -1;
 
-  if (strcasecmp(icon->lang, lang) == 0 &&
-      __check_dpi(icon->dpi, dpi) == 0)
+  if (strcasecmp(icon->lang, lang) == 0 && __check_dpi(icon->dpi, dpi) == 0)
     return 0;
 
   return -1;
 }
 
-char *__find_icon(GList *icons, const char *lang) {
-  GList *tmp;
-  icon_x *icon;
+char* __find_icon(GList* icons, const char* lang) {
+  GList* tmp;
+  icon_x* icon;
   int dpi = 0;
   int ret;
 
   /* first, find icon whose locale and dpi with given lang and
-  * system's dpi has matched
-  */
+   * system's dpi has matched
+   */
   tmp = g_list_find_custom(icons, lang,
-      (GCompareFunc)__compare_icon_with_lang_dpi);
+                           (GCompareFunc)__compare_icon_with_lang_dpi);
   if (tmp != nullptr) {
-    icon = (icon_x *)tmp->data;
-    return (char *)icon->text;
+    icon = (icon_x*)tmp->data;
+    return (char*)icon->text;
   }
 
   /* if first has failed, find icon whose locale has matched */
-  tmp = g_list_find_custom(icons, lang,
-      (GCompareFunc)__compare_icon_with_lang);
+  tmp = g_list_find_custom(icons, lang, (GCompareFunc)__compare_icon_with_lang);
   if (tmp != nullptr) {
-    icon = (icon_x *)tmp->data;
-    return (char *)icon->text;
+    icon = (icon_x*)tmp->data;
+    return (char*)icon->text;
   }
 
   /* if second has failed, find icon whose dpi has matched with
-  * system's dpi
-  */
-  ret = system_info_get_platform_int(
-      "http://tizen.org/feature/screen.dpi", &dpi);
+   * system's dpi
+   */
+  ret =
+      system_info_get_platform_int("http://tizen.org/feature/screen.dpi", &dpi);
   if (ret == SYSTEM_INFO_ERROR_NONE) {
     tmp = g_list_find_custom(icons, GINT_TO_POINTER(dpi),
-        (GCompareFunc)__compare_icon_with_dpi);
+                             (GCompareFunc)__compare_icon_with_dpi);
     if (tmp != nullptr) {
-      icon = (icon_x *)tmp->data;
-      return (char *)icon->text;
+      icon = (icon_x*)tmp->data;
+      return (char*)icon->text;
     }
   }
 
   /* last, find default icon marked as "No Locale" */
   tmp = g_list_find_custom(icons, nullptr, (GCompareFunc)__compare_icon);
   if (tmp != nullptr) {
-    icon = (icon_x *)tmp->data;
-    return (char *)icon->text;
+    icon = (icon_x*)tmp->data;
+    return (char*)icon->text;
   }
 
   return nullptr;
 }
 
-void __extract_data(const char *locale, GList *lbls, GList *lcns,
-    GList *icns, GList *dcns, GList *aths, char **label,
-    char **license, char **icon, char **description, char **author) {
-  GList *tmp;
-  label_x *lbl;
-  license_x *lcn;
-  description_x *dcn;
-  author_x *ath;
+void __extract_data(const char* locale, GList* lbls, GList* lcns, GList* icns,
+                    GList* dcns, GList* aths, char** label, char** license,
+                    char** icon, char** description, char** author) {
+  GList* tmp;
+  label_x* lbl;
+  license_x* lcn;
+  description_x* dcn;
+  author_x* ath;
 
   for (tmp = lbls; tmp; tmp = tmp->next) {
-    lbl = (label_x *)tmp->data;
-    if (lbl == nullptr)
-      continue;
+    lbl = (label_x*)tmp->data;
+    if (lbl == nullptr) continue;
     if (lbl->lang) {
       if (strcmp(lbl->lang, locale) == 0) {
-        *label = (char *)lbl->text;
+        *label = (char*)lbl->text;
         break;
       }
     }
   }
   for (tmp = lcns; tmp; tmp = tmp->next) {
-    lcn = (license_x *)tmp->data;
-    if (lcn == nullptr)
-      continue;
+    lcn = (license_x*)tmp->data;
+    if (lcn == nullptr) continue;
     if (lcn->lang) {
       if (strcmp(lcn->lang, locale) == 0) {
-        *license = (char *)lcn->text;
+        *license = (char*)lcn->text;
         break;
       }
     }
@@ -1257,31 +1197,28 @@ void __extract_data(const char *locale, GList *lbls, GList *lcns,
   *icon = __find_icon(icns, locale);
 
   for (tmp = dcns; tmp; tmp = tmp->next) {
-    dcn = (description_x *)tmp->data;
-    if (dcn == nullptr)
-      continue;
+    dcn = (description_x*)tmp->data;
+    if (dcn == nullptr) continue;
     if (dcn->lang) {
       if (strcmp(dcn->lang, locale) == 0) {
-        *description = (char *)dcn->text;
+        *description = (char*)dcn->text;
         break;
       }
     }
   }
   for (tmp = aths; tmp; tmp = tmp->next) {
-    ath = (author_x *)tmp->data;
-    if (ath == nullptr)
-      continue;
+    ath = (author_x*)tmp->data;
+    if (ath == nullptr) continue;
     if (ath->lang) {
       if (strcmp(ath->lang, locale) == 0) {
-        *author = (char *)ath->text;
+        *author = (char*)ath->text;
         break;
       }
     }
   }
 }
 
-int InsertAppLocalizedInfo(const tizen_base::Database& db,
-    application_x* app) {
+int InsertAppLocalizedInfo(const tizen_base::Database& db, application_x* app) {
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_app_localized_info (app_id, app_locale,"
       "  app_label, app_icon) "
@@ -1300,15 +1237,10 @@ int InsertAppLocalizedInfo(const tizen_base::Database& db,
     char* label = nullptr;
     char* icon = nullptr;
     __extract_data(locale, app->label, nullptr, app->icon, nullptr, nullptr,
-        &label, nullptr, &icon, nullptr, nullptr);
-    if (!label && !icon)
-      continue;
+                   &label, nullptr, &icon, nullptr, nullptr);
+    if (!label && !icon) continue;
 
-    q.Reset()
-        .Bind(app->appid)
-        .Bind(locale)
-        .Bind(label)
-        .Bind(icon);
+    q.Reset().Bind(app->appid).Bind(locale).Bind(label).Bind(icon);
     if (!db.Exec(q, r)) {
       _LOGE("db.Exec() failed : %s", static_cast<const char*>(r));
       return -1;
@@ -1323,10 +1255,8 @@ int InsertAppLocalizedInfo(const tizen_base::Database& db,
   return 0;
 }
 
-int InsertAppResControl(const tizen_base::Database& db,
-    application_x *app) {
-  if (app->res_control == nullptr)
-    return 0;
+int InsertAppResControl(const tizen_base::Database& db, application_x* app) {
+  if (app->res_control == nullptr) return 0;
 
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_app_res_control (app_id, res_type,"
@@ -1340,8 +1270,7 @@ int InsertAppResControl(const tizen_base::Database& db,
 
   for (GList* tmp = app->res_control; tmp; tmp = tmp->next) {
     res_control_x* rc = reinterpret_cast<res_control_x*>(tmp->data);
-    if (rc == nullptr)
-      continue;
+    if (rc == nullptr) continue;
 
     q.Reset()
         .Bind(app->appid)
@@ -1358,7 +1287,8 @@ int InsertAppResControl(const tizen_base::Database& db,
   return 0;
 }
 
-int InsertPackagePrivilegeInfo(const tizen_base::Database& db, manifest_x* mfx) {
+int InsertPackagePrivilegeInfo(const tizen_base::Database& db,
+                               manifest_x* mfx) {
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_privilege_info (package, privilege, type) "
       "VALUES (?, ?, ?)");
@@ -1370,13 +1300,9 @@ int InsertPackagePrivilegeInfo(const tizen_base::Database& db, manifest_x* mfx) 
 
   for (GList* tmp = mfx->privileges; tmp; tmp = tmp->next) {
     privilege_x* priv = reinterpret_cast<privilege_x*>(tmp->data);
-    if (priv == nullptr)
-      continue;
+    if (priv == nullptr) continue;
 
-    q.Reset()
-        .Bind(mfx->package)
-        .Bind(priv->value)
-        .Bind(priv->type);
+    q.Reset().Bind(mfx->package).Bind(priv->value).Bind(priv->type);
     if (!db.Exec(q, r)) {
       _LOGE("db.Exec() failed : %s", static_cast<const char*>(r));
       return -1;
@@ -1387,13 +1313,12 @@ int InsertPackagePrivilegeInfo(const tizen_base::Database& db, manifest_x* mfx) 
 }
 
 int InsertAppDataControlPrivilegeInfo(const tizen_base::Database& db,
-    datacontrol_x* datacontrol) {
-  if (datacontrol == nullptr)
-    return 0;
+                                      datacontrol_x* datacontrol) {
+  if (datacontrol == nullptr) return 0;
 
   auto q = tizen_base::Database::Sql(
-    "INSERT INTO package_app_data_control_privilege (providerid,"
-    "  privilege, type) VALUES (?, ?, ?)");
+      "INSERT INTO package_app_data_control_privilege (providerid,"
+      "  privilege, type) VALUES (?, ?, ?)");
 
   auto r = db.Prepare(q);
   if (!r) {
@@ -1402,15 +1327,11 @@ int InsertAppDataControlPrivilegeInfo(const tizen_base::Database& db,
   }
 
   for (GList* privileges = datacontrol->privileges; privileges;
-      privileges = privileges->next) {
+       privileges = privileges->next) {
     char* priv = reinterpret_cast<char*>(privileges->data);
-    if (priv == nullptr)
-      continue;
+    if (priv == nullptr) continue;
 
-    q.Reset()
-        .Bind(datacontrol->providerid)
-        .Bind(priv)
-        .Bind(datacontrol->type);
+    q.Reset().Bind(datacontrol->providerid).Bind(priv).Bind(datacontrol->type);
     if (!db.Exec(q, r)) {
       _LOGE("db.Exec() failed : %s", static_cast<const char*>(r));
       return -1;
@@ -1421,8 +1342,7 @@ int InsertAppDataControlPrivilegeInfo(const tizen_base::Database& db,
 }
 
 int InsertDatacontrolInfo(const tizen_base::Database& db, application_x* app) {
-  if (app->datacontrol == nullptr)
-    return 0;
+  if (app->datacontrol == nullptr) return 0;
 
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_app_data_control (app_id, providerid,"
@@ -1435,8 +1355,7 @@ int InsertDatacontrolInfo(const tizen_base::Database& db, application_x* app) {
 
   for (GList* tmp = app->datacontrol; tmp; tmp = tmp->next) {
     datacontrol_x* dc = reinterpret_cast<datacontrol_x*>(tmp->data);
-    if (dc == nullptr)
-      continue;
+    if (dc == nullptr) continue;
     q.Reset()
         .Bind(app->appid)
         .Bind(dc->providerid)
@@ -1449,16 +1368,14 @@ int InsertDatacontrolInfo(const tizen_base::Database& db, application_x* app) {
       return -1;
     }
 
-    if (dc->privileges && InsertAppDataControlPrivilegeInfo(db, dc))
-      return -1;
+    if (dc->privileges && InsertAppDataControlPrivilegeInfo(db, dc)) return -1;
   }
 
   return 0;
 }
 
 int InsertCategoryInfo(const tizen_base::Database& db, application_x* app) {
-  if (app->category == nullptr)
-    return 0;
+  if (app->category == nullptr) return 0;
 
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_app_app_category (app_id, category) "
@@ -1471,11 +1388,8 @@ int InsertCategoryInfo(const tizen_base::Database& db, application_x* app) {
 
   for (GList* tmp = app->category; tmp; tmp = tmp->next) {
     const char* category = reinterpret_cast<const char*>(tmp->data);
-    if (category == nullptr)
-      continue;
-    q.Reset()
-        .Bind(app->appid)
-        .Bind(category);
+    if (category == nullptr) continue;
+    q.Reset().Bind(app->appid).Bind(category);
 
     if (!db.Exec(q, r)) {
       _LOGE("db.Exec() failed : %s", static_cast<const char*>(r));
@@ -1487,8 +1401,7 @@ int InsertCategoryInfo(const tizen_base::Database& db, application_x* app) {
 }
 
 int InsertMetadataInfo(const tizen_base::Database& db, application_x* app) {
-  if (app->metadata == nullptr)
-    return 0;
+  if (app->metadata == nullptr) return 0;
 
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_app_app_metadata (app_id,"
@@ -1501,12 +1414,8 @@ int InsertMetadataInfo(const tizen_base::Database& db, application_x* app) {
 
   for (GList* tmp = app->metadata; tmp; tmp = tmp->next) {
     metadata_x* md = reinterpret_cast<metadata_x*>(tmp->data);
-    if (md == nullptr)
-      continue;
-    q.Reset()
-        .Bind(app->appid)
-        .Bind(md->key)
-        .Bind(md->value);
+    if (md == nullptr) continue;
+    q.Reset().Bind(app->appid).Bind(md->key).Bind(md->value);
 
     if (!db.Exec(q, r)) {
       _LOGE("db.Exec() failed: %s", static_cast<const char*>(r));
@@ -1518,9 +1427,8 @@ int InsertMetadataInfo(const tizen_base::Database& db, application_x* app) {
 }
 
 int InsertAppcontrolPrivilegeInfo(const tizen_base::Database& db,
-    const char *appid, appcontrol_x* ac) {
-  if (ac == nullptr)
-    return 0;
+                                  const char* appid, appcontrol_x* ac) {
+  if (ac == nullptr) return 0;
 
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_app_app_control_privilege (app_id,"
@@ -1534,21 +1442,16 @@ int InsertAppcontrolPrivilegeInfo(const tizen_base::Database& db,
   char app_control[BUFSIZE];
   for (GList* tmp = ac->privileges; tmp; tmp = tmp->next) {
     char* privilege = reinterpret_cast<char*>(tmp->data);
-    if (privilege == nullptr || !strlen(privilege))
-      continue;
+    if (privilege == nullptr || !strlen(privilege)) continue;
 
     snprintf(app_control, sizeof(app_control), "%s|%s|%s",
-        ac->operation ? (strlen(ac->operation) > 0 ?
-          ac->operation : "NULL") : "NULL",
-        ac->uri ? (strlen(ac->uri) > 0 ?
-          ac->uri : "NULL") : "NULL",
-        ac->mime ? (strlen(ac->mime) > 0 ?
-          ac->mime : "NULL") : "NULL");
-    q.Reset()
-      .Bind(appid)
-      .Bind(app_control)
-      .Bind(privilege);
-    if (!db.Exec(q,r)) {
+             ac->operation
+                 ? (strlen(ac->operation) > 0 ? ac->operation : "NULL")
+                 : "NULL",
+             ac->uri ? (strlen(ac->uri) > 0 ? ac->uri : "NULL") : "NULL",
+             ac->mime ? (strlen(ac->mime) > 0 ? ac->mime : "NULL") : "NULL");
+    q.Reset().Bind(appid).Bind(app_control).Bind(privilege);
+    if (!db.Exec(q, r)) {
       _LOGE("db.Exec() failed: %s", static_cast<const char*>(r));
       return -1;
     }
@@ -1558,8 +1461,7 @@ int InsertAppcontrolPrivilegeInfo(const tizen_base::Database& db,
 }
 
 int InsertAppcontrolInfo(const tizen_base::Database& db, application_x* app) {
-  if (app->appcontrol == nullptr)
-    return 0;
+  if (app->appcontrol == nullptr) return 0;
 
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_app_app_control (app_id, app_control,"
@@ -1573,16 +1475,16 @@ int InsertAppcontrolInfo(const tizen_base::Database& db, application_x* app) {
 
   for (GList* tmp = app->appcontrol; tmp; tmp = tmp->next) {
     appcontrol_x* ac = reinterpret_cast<appcontrol_x*>(tmp->data);
-    if (ac == nullptr)
-      continue;
-    std::string op = ac->operation ? (strlen(ac->operation) > 0 ?
-          ac->operation : "NULL") : "NULL";
-    std::string uri = ac->uri ? (strlen(ac->uri) > 0 ?
-          ac->uri : "NULL") : "NULL";
-    std::string mime = ac->mime ? (strlen(ac->mime) > 0 ?
-          ac->mime : "NULL") : "NULL";
-    std::string app_control = std::move(op) + "|" + std::move(uri)
-        + "|" + std::move(mime);
+    if (ac == nullptr) continue;
+    std::string op = ac->operation
+                         ? (strlen(ac->operation) > 0 ? ac->operation : "NULL")
+                         : "NULL";
+    std::string uri =
+        ac->uri ? (strlen(ac->uri) > 0 ? ac->uri : "NULL") : "NULL";
+    std::string mime =
+        ac->mime ? (strlen(ac->mime) > 0 ? ac->mime : "NULL") : "NULL";
+    std::string app_control =
+        std::move(op) + "|" + std::move(uri) + "|" + std::move(mime);
     q.Reset()
         .Bind(app->appid)
         .Bind(std::move(app_control))
@@ -1593,56 +1495,50 @@ int InsertAppcontrolInfo(const tizen_base::Database& db, application_x* app) {
       return -1;
     }
 
-    if (InsertAppcontrolPrivilegeInfo(db, app->appid, ac))
-      return -1;
+    if (InsertAppcontrolPrivilegeInfo(db, app->appid, ac)) return -1;
   }
 
   return 0;
 }
 
-const char *__get_bool(char *value, bool is_true) {
+const char* __get_bool(char* value, bool is_true) {
   if (value != nullptr) {
-    if (!strcmp(value, ""))
-      return (is_true) ? "true" : "false";
+    if (!strcmp(value, "")) return (is_true) ? "true" : "false";
     return value;
   }
 
   return (is_true) ? "true" : "false";
 }
 
-const char *__find_effective_appid(GList *metadata_list) {
+const char* __find_effective_appid(GList* metadata_list) {
   constexpr const char EFFECTIVE_APPID_KEY[] =
       "http://tizen.org/metadata/effective-appid";
 
-  GList *tmp;
-  metadata_x *md;
+  GList* tmp;
+  metadata_x* md;
 
   for (tmp = metadata_list; tmp; tmp = tmp->next) {
-    md = (metadata_x *)tmp->data;
-    if (md == nullptr || md->key == nullptr)
-      continue;
+    md = (metadata_x*)tmp->data;
+    if (md == nullptr || md->key == nullptr) continue;
 
     if (strcmp(md->key, EFFECTIVE_APPID_KEY) == 0) {
-      if (md->value)
-        return md->value;
+      if (md->value) return md->value;
     }
   }
 
   return nullptr;
 }
 
-int __convert_background_category(GList *category_list) {
+int __convert_background_category(GList* category_list) {
   int ret = 0;
-  GList *tmp;
-  char *category_data;
+  GList* tmp;
+  char* category_data;
 
-  if (category_list == nullptr)
-    return 0;
+  if (category_list == nullptr) return 0;
 
   for (tmp = category_list; tmp; tmp = tmp->next) {
-    category_data = (char *)tmp->data;
-    if (category_data == nullptr)
-      continue;
+    category_data = (char*)tmp->data;
+    if (category_data == nullptr) continue;
     if (!strcmp(category_data, APP_BG_CATEGORY_MEDIA_STR))
       ret |= APP_BG_CATEGORY_MEDIA_VAL;
     else if (!strcmp(category_data, APP_BG_CATEGORY_DOWNLOAD_STR))
@@ -1665,9 +1561,8 @@ int __convert_background_category(GList *category_list) {
 }
 
 int InsertPackageResInfoAllowedPackage(const tizen_base::Database& db,
-    const char* pkgid, GList* rap_list) {
-  if (rap_list == nullptr)
-    return 0;
+                                       const char* pkgid, GList* rap_list) {
+  if (rap_list == nullptr) return 0;
 
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_res_allowed_package (package,"
@@ -1681,14 +1576,10 @@ int InsertPackageResInfoAllowedPackage(const tizen_base::Database& db,
   for (GList* tmp = rap_list; tmp; tmp = tmp->next) {
     res_allowed_package_x* rap =
         reinterpret_cast<res_allowed_package_x*>(tmp->data);
-    if (rap == nullptr)
-      continue;
+    if (rap == nullptr) continue;
 
     if (!rap->required_privileges) {
-      q.Reset()
-          .Bind(pkgid)
-          .Bind(rap->allowed_package)
-          .Bind(nullptr);
+      q.Reset().Bind(pkgid).Bind(rap->allowed_package).Bind(nullptr);
 
       if (!db.Exec(q, r)) {
         _LOGE("db.Exec() failed : %s", static_cast<const char*>(r));
@@ -1699,7 +1590,7 @@ int InsertPackageResInfoAllowedPackage(const tizen_base::Database& db,
     }
 
     for (GList* priv_list = rap->required_privileges; priv_list;
-        priv_list = priv_list->next) {
+         priv_list = priv_list->next) {
       q.Reset()
           .Bind(pkgid)
           .Bind(rap->allowed_package)
@@ -1716,19 +1607,17 @@ int InsertPackageResInfoAllowedPackage(const tizen_base::Database& db,
 }
 
 int InsertPackageResInfo(const tizen_base::Database& db, manifest_x* mfx) {
-  if (mfx->res_type == nullptr || mfx->res_version == nullptr)
-    return 0;
+  if (mfx->res_type == nullptr || mfx->res_version == nullptr) return 0;
 
-  if (mfx->lib == nullptr)
-    mfx->lib = strdup("false");
+  if (mfx->lib == nullptr) mfx->lib = strdup("false");
 
   auto q = std::move(tizen_base::Database::Sql(
-      "INSERT INTO package_res_info (package, res_type,"
-      "  res_version, lib) VALUES (?, ?, ?, ?)")
-      .Bind(mfx->package)
-      .Bind(mfx->res_type)
-      .Bind(mfx->res_version)
-      .Bind(mfx->lib));
+                         "INSERT INTO package_res_info (package, res_type,"
+                         "  res_version, lib) VALUES (?, ?, ?, ?)")
+                         .Bind(mfx->package)
+                         .Bind(mfx->res_type)
+                         .Bind(mfx->res_version)
+                         .Bind(mfx->lib));
 
   auto r = db.Exec(q);
   if (!r) {
@@ -1737,7 +1626,7 @@ int InsertPackageResInfo(const tizen_base::Database& db, manifest_x* mfx) {
   }
 
   if (InsertPackageResInfoAllowedPackage(db, mfx->package,
-      mfx->res_allowed_packages) < 0) {
+                                         mfx->res_allowed_packages) < 0) {
     return -1;
   }
 
@@ -1745,8 +1634,7 @@ int InsertPackageResInfo(const tizen_base::Database& db, manifest_x* mfx) {
 }
 
 int InsertPackageMetadataInfo(const tizen_base::Database& db, manifest_x* mfx) {
-  if (mfx->metadata == nullptr)
-    return 0;
+  if (mfx->metadata == nullptr) return 0;
 
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_metadata (package,"
@@ -1759,12 +1647,8 @@ int InsertPackageMetadataInfo(const tizen_base::Database& db, manifest_x* mfx) {
 
   for (GList* tmp = mfx->metadata; tmp; tmp = tmp->next) {
     metadata_x* md = reinterpret_cast<metadata_x*>(tmp->data);
-    if (md == nullptr)
-      continue;
-    q.Reset()
-        .Bind(mfx->package)
-        .Bind(md->key)
-        .Bind(md->value);
+    if (md == nullptr) continue;
+    q.Reset().Bind(mfx->package).Bind(md->key).Bind(md->value);
 
     if (!db.Exec(q, r)) {
       _LOGE("db.Exec() failed: %s", static_cast<const char*>(r));
@@ -1775,7 +1659,7 @@ int InsertPackageMetadataInfo(const tizen_base::Database& db, manifest_x* mfx) {
   return 0;
 }
 
-int InsertApplicationInfo(const tizen_base::Database& db, manifest_x *mfx) {
+int InsertApplicationInfo(const tizen_base::Database& db, manifest_x* mfx) {
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_app_info (app_id, app_component,"
       "  app_exec, app_nodisplay, app_type, app_onboot, app_multiple,"
@@ -1817,11 +1701,9 @@ int InsertApplicationInfo(const tizen_base::Database& db, manifest_x *mfx) {
 
   for (GList* tmp = mfx->application; tmp; tmp = tmp->next) {
     application_x* app = reinterpret_cast<application_x*>(tmp->data);
-    if (app == nullptr)
-      continue;
+    if (app == nullptr) continue;
 
-    int bg_category = __convert_background_category(
-        app->background_category);
+    int bg_category = __convert_background_category(app->background_category);
     const char* effective_appid = __find_effective_appid(app->metadata);
 
     q.Reset()
@@ -1876,35 +1758,30 @@ int InsertApplicationInfo(const tizen_base::Database& db, manifest_x *mfx) {
       return -1;
     }
 
-    if (InsertAppcontrolInfo(db, app))
-      return -1;
-    if (InsertCategoryInfo(db, app))
-      return -1;
-    if (InsertMetadataInfo(db, app))
-      return -1;
-    if (InsertDatacontrolInfo(db, app))
-      return -1;
+    if (InsertAppcontrolInfo(db, app)) return -1;
+    if (InsertCategoryInfo(db, app)) return -1;
+    if (InsertMetadataInfo(db, app)) return -1;
+    if (InsertDatacontrolInfo(db, app)) return -1;
     GList* ss_list = __find_splashscreens(app->splashscreens);
     if (InsertSplashscreenInfo(db, app, ss_list)) {
       g_list_free(ss_list);
       return -1;
     }
     g_list_free(ss_list);
-    if (InsertAppLocalizedInfo(db, app))
-      return -1;
-    if (InsertAppResControl(db, app))
-      return -1;
+    if (InsertAppLocalizedInfo(db, app)) return -1;
+    if (InsertAppResControl(db, app)) return -1;
   }
 
   return 0;
 }
 
-int InsertPackageUpdateInfo(const tizen_base::Database& db, manifest_x *mfx) {
-  auto q = std::move(tizen_base::Database::Sql(
-      "INSERT INTO package_update_info (package, update_version) "
-      "VALUES (?, ?)")
-      .Bind(mfx->package)
-      .Bind(mfx->version));
+int InsertPackageUpdateInfo(const tizen_base::Database& db, manifest_x* mfx) {
+  auto q =
+      std::move(tizen_base::Database::Sql(
+                    "INSERT INTO package_update_info (package, update_version) "
+                    "VALUES (?, ?)")
+                    .Bind(mfx->package)
+                    .Bind(mfx->version));
 
   auto r = db.Exec(q);
   if (!r) {
@@ -1916,7 +1793,7 @@ int InsertPackageUpdateInfo(const tizen_base::Database& db, manifest_x *mfx) {
 }
 
 int InsertPackageLocalizedInfo(const tizen_base::Database& db,
-    manifest_x *mfx) {
+                               manifest_x* mfx) {
   auto q = tizen_base::Database::Sql(
       "INSERT INTO package_localized_info (package, package_locale,"
       "  package_label, package_icon, package_description,"
@@ -1929,19 +1806,18 @@ int InsertPackageLocalizedInfo(const tizen_base::Database& db,
   }
 
   GList* locales = __create_locale_list(mfx->label, mfx->license, mfx->icon,
-      mfx->description, mfx->author);
+                                        mfx->description, mfx->author);
   for (GList* tmp = locales; tmp; tmp = tmp->next) {
-    const char* locale = (const char *)tmp->data;
+    const char* locale = (const char*)tmp->data;
     char* label = nullptr;
     char* icon = nullptr;
     char* description = nullptr;
     char* license = nullptr;
     char* author = nullptr;
     __extract_data(locale, mfx->label, mfx->license, mfx->icon,
-        mfx->description, mfx->author,
-        &label, &license, &icon, &description, &author);
-    if (!label && !license && !icon && !description && !author)
-      continue;
+                   mfx->description, mfx->author, &label, &license, &icon,
+                   &description, &author);
+    if (!label && !license && !icon && !description && !author) continue;
 
     q.Reset()
         .Bind(mfx->package)
@@ -1970,61 +1846,62 @@ int DoInsertPackageInfo(const tizen_base::Database& db, manifest_x* mfx) {
   const char* author_href = nullptr;
 
   if (mfx->author && mfx->author->data) {
-    author_name = ((author_x *)mfx->author->data)->text;
-    author_email = ((author_x *)mfx->author->data)->email;
-    author_href = ((author_x *)mfx->author->data)->href;
+    author_name = ((author_x*)mfx->author->data)->text;
+    author_email = ((author_x*)mfx->author->data)->email;
+    author_href = ((author_x*)mfx->author->data)->href;
   }
 
-  auto q = std::move(tizen_base::Database::Sql(
-    "INSERT INTO package_info (package, package_type,"
-    "  package_version, package_api_version, package_tep_name,"
-    "  package_zip_mount_file, install_location, package_size,"
-    "  package_removable, package_preload, package_readonly,"
-    "  package_update, package_appsetting, package_nodisplay,"
-    "  package_system, author_name, author_email, author_href,"
-    "  installed_time, installed_storage, storeclient_id,"
-    "  mainapp_id, package_url, root_path, external_path,"
-    "  csc_path, package_support_mode, package_support_disable,"
-    "  light_user_switch_mode, first_installed_time)"
-    "VALUES (?, ?,"
-    "  ?, ?, ?,"
-    "  ?, ?, ?,"
-    "  LOWER(?), LOWER(?), LOWER(?),"
-    "  LOWER(?), LOWER(?), LOWER(?),"
-    "  LOWER(?), ?, ?, ?,"
-    "  ?, ?, ?,"
-    "  ?, ?, ?, ?,"
-    "  ?, ?, LOWER(?), ?, ?)")
-    .Bind(mfx->package)
-    .Bind(mfx->type)
-    .Bind(mfx->version)
-    .Bind(mfx->api_version)
-    .Bind(mfx->tep_name)
-    .Bind(mfx->zip_mount_file)
-    .Bind(mfx->installlocation)
-    .Bind(mfx->package_size)
-    .Bind(__get_bool(mfx->removable, true))
-    .Bind(__get_bool(mfx->preload, false))
-    .Bind(__get_bool(mfx->readonly, false))
-    .Bind(__get_bool(mfx->update, false))
-    .Bind(__get_bool(mfx->appsetting, false))
-    .Bind(__get_bool(mfx->nodisplay_setting, false))
-    .Bind(__get_bool(mfx->system, false))
-    .Bind(author_name)
-    .Bind(author_email)
-    .Bind(author_href)
-    .Bind(mfx->installed_time)
-    .Bind(mfx->installed_storage)
-    .Bind(mfx->storeclient_id)
-    .Bind(mfx->mainapp_id)
-    .Bind(mfx->package_url)
-    .Bind(mfx->root_path)
-    .Bind(mfx->external_path)
-    .Bind(mfx->csc_path)
-    .Bind(mfx->support_mode ? mfx->support_mode : "0")
-    .Bind(__get_bool(mfx->support_disable, false))
-    .Bind(mfx->light_user_switch_mode)
-    .Bind(mfx->first_installed_time));
+  auto q =
+      std::move(tizen_base::Database::Sql(
+                    "INSERT INTO package_info (package, package_type,"
+                    "  package_version, package_api_version, package_tep_name,"
+                    "  package_zip_mount_file, install_location, package_size,"
+                    "  package_removable, package_preload, package_readonly,"
+                    "  package_update, package_appsetting, package_nodisplay,"
+                    "  package_system, author_name, author_email, author_href,"
+                    "  installed_time, installed_storage, storeclient_id,"
+                    "  mainapp_id, package_url, root_path, external_path,"
+                    "  csc_path, package_support_mode, package_support_disable,"
+                    "  light_user_switch_mode, first_installed_time)"
+                    "VALUES (?, ?,"
+                    "  ?, ?, ?,"
+                    "  ?, ?, ?,"
+                    "  LOWER(?), LOWER(?), LOWER(?),"
+                    "  LOWER(?), LOWER(?), LOWER(?),"
+                    "  LOWER(?), ?, ?, ?,"
+                    "  ?, ?, ?,"
+                    "  ?, ?, ?, ?,"
+                    "  ?, ?, LOWER(?), ?, ?)")
+                    .Bind(mfx->package)
+                    .Bind(mfx->type)
+                    .Bind(mfx->version)
+                    .Bind(mfx->api_version)
+                    .Bind(mfx->tep_name)
+                    .Bind(mfx->zip_mount_file)
+                    .Bind(mfx->installlocation)
+                    .Bind(mfx->package_size)
+                    .Bind(__get_bool(mfx->removable, true))
+                    .Bind(__get_bool(mfx->preload, false))
+                    .Bind(__get_bool(mfx->readonly, false))
+                    .Bind(__get_bool(mfx->update, false))
+                    .Bind(__get_bool(mfx->appsetting, false))
+                    .Bind(__get_bool(mfx->nodisplay_setting, false))
+                    .Bind(__get_bool(mfx->system, false))
+                    .Bind(author_name)
+                    .Bind(author_email)
+                    .Bind(author_href)
+                    .Bind(mfx->installed_time)
+                    .Bind(mfx->installed_storage)
+                    .Bind(mfx->storeclient_id)
+                    .Bind(mfx->mainapp_id)
+                    .Bind(mfx->package_url)
+                    .Bind(mfx->root_path)
+                    .Bind(mfx->external_path)
+                    .Bind(mfx->csc_path)
+                    .Bind(mfx->support_mode ? mfx->support_mode : "0")
+                    .Bind(__get_bool(mfx->support_disable, false))
+                    .Bind(mfx->light_user_switch_mode)
+                    .Bind(mfx->first_installed_time));
 
   auto r = db.Exec(q);
   if (!r) {
@@ -2032,30 +1909,22 @@ int DoInsertPackageInfo(const tizen_base::Database& db, manifest_x* mfx) {
     return -1;
   }
 
-  if (InsertPackageUpdateInfo(db, mfx))
-    return -1;
-  if (InsertPackageLocalizedInfo(db, mfx))
-    return -1;
-  if (InsertApplicationInfo(db, mfx))
-    return -1;
-  if (InsertPackagePrivilegeInfo(db, mfx))
-    return -1;
-  if (InsertPackageAppdefinedPrivilegeInfo(db, mfx))
-    return -1;
-  if (InsertPackageDependencyInfo(db, mfx))
-    return -1;
-  if (InsertPackageResInfo(db, mfx))
-    return -1;
-  if (InsertPackageMetadataInfo(db, mfx))
-    return -1;
+  if (InsertPackageUpdateInfo(db, mfx)) return -1;
+  if (InsertPackageLocalizedInfo(db, mfx)) return -1;
+  if (InsertApplicationInfo(db, mfx)) return -1;
+  if (InsertPackagePrivilegeInfo(db, mfx)) return -1;
+  if (InsertPackageAppdefinedPrivilegeInfo(db, mfx)) return -1;
+  if (InsertPackageDependencyInfo(db, mfx)) return -1;
+  if (InsertPackageResInfo(db, mfx)) return -1;
+  if (InsertPackageMetadataInfo(db, mfx)) return -1;
 
   return 0;
 }
 
 int DoDeletePackageInfo(const tizen_base::Database& db, const char* pkgid) {
-  auto q = std::move(tizen_base::Database::Sql(
-      "DELETE FROM package_info WHERE package=?")
-      .Bind(pkgid));
+  auto q = std::move(
+      tizen_base::Database::Sql("DELETE FROM package_info WHERE package=?")
+          .Bind(pkgid));
   auto r = db.Exec(q);
   if (!r) {
     _LOGE("db.Exec() failed: %s", static_cast<const char*>(r));
@@ -2065,21 +1934,19 @@ int DoDeletePackageInfo(const tizen_base::Database& db, const char* pkgid) {
   return 0;
 }
 
-}  // namesapce
-
+}  // namespace
 
 namespace pkgmgr_server::internal {
 
 int DeletePkgInfo(const tizen_base::Database& db, const char* package,
-    uid_t uid) {
+                  uid_t uid) {
   if (!static_cast<bool>(db) || package == nullptr) {
     _LOGE("invalid parameter");
     return PM_PARSER_R_EINVAL;
   }
 
   auto guard = db.CreateTransactionGuard();
-  if (DoDeletePackageInfo(db, package) != 0)
-    return -1;
+  if (DoDeletePackageInfo(db, package) != 0) return -1;
   guard.Commit();
 
   return PM_PARSER_R_OK;
@@ -2092,10 +1959,8 @@ int UpdatePkgInfo(const tizen_base::Database& db, manifest_x* mfx, uid_t uid) {
   }
 
   auto guard = db.CreateTransactionGuard();
-  if (DoDeletePackageInfo(db, mfx->package) != 0)
-    return -1;
-  if (DoInsertPackageInfo(db, mfx) != 0)
-    return -1;
+  if (DoDeletePackageInfo(db, mfx->package) != 0) return -1;
+  if (DoInsertPackageInfo(db, mfx) != 0) return -1;
   guard.Commit();
 
   return PM_PARSER_R_OK;
@@ -2108,8 +1973,7 @@ int InsertPkgInfo(const tizen_base::Database& db, manifest_x* mfx, uid_t uid) {
   }
 
   auto guard = db.CreateTransactionGuard();
-  if (DoInsertPackageInfo(db, mfx) != 0)
-    return -1;
+  if (DoInsertPackageInfo(db, mfx) != 0) return -1;
   guard.Commit();
 
   return PM_PARSER_R_OK;
@@ -2119,8 +1983,8 @@ bool CheckPackageStorageStatus(pkgmgrinfo_filter_x* tmp_filter) {
   return ::CheckPackageStorageStatus(tmp_filter);
 }
 
-int ExecuteWriteQueries(const tizen_base::Database& db,
-    const std::vector<std::string>& queries,
+int ExecuteWriteQueries(
+    const tizen_base::Database& db, const std::vector<std::string>& queries,
     const std::vector<std::vector<std::optional<std::string>>>& args_list) {
   if (!static_cast<bool>(db) || queries.empty()) {
     _LOGE("Invalid parameter");
@@ -2131,16 +1995,15 @@ int ExecuteWriteQueries(const tizen_base::Database& db,
 
   int idx = 0;
   for (const auto& i : queries) {
-    if (DoExecuteQuery(db, i, args_list[idx++]) != 0)
-      return -1;
+    if (DoExecuteQuery(db, i, args_list[idx++]) != 0) return -1;
   }
   guard.Commit();
 
   return PMINFO_R_OK;
 }
 
-int GetQueryResult(const tizen_base::Database& db,
-    const std::string& query,
+int GetQueryResult(
+    const tizen_base::Database& db, const std::string& query,
     const std::vector<std::optional<std::string>>& param,
     std::vector<std::vector<std::optional<std::string>>>& result) {
   if (!static_cast<bool>(db) || query.empty()) {
@@ -2165,8 +2028,7 @@ int GetQueryResult(const tizen_base::Database& db,
   int col_cnt = r.GetColumnCount();
   for (const auto& row : r) {
     std::vector<std::optional<std::string>> rec;
-    for (int i = 0; i < col_cnt; i++)
-      rec.push_back(row.GetString(i));
+    for (int i = 0; i < col_cnt; i++) rec.push_back(row.GetString(i));
 
     result.push_back(std::move(rec));
   }
@@ -2175,21 +2037,21 @@ int GetQueryResult(const tizen_base::Database& db,
 }
 
 int GetPkgInfo(const tizen_base::Database& db,
-    pkgmgrinfo_pkginfo_filter_h filter, uid_t uid,
-    const std::string& locale,
-    std::vector<pkgmgr_common::PkgInfoHandle>& pkginfo_list) {
+               pkgmgrinfo_pkginfo_filter_h filter, uid_t uid,
+               const std::string& locale,
+               std::vector<pkgmgr_common::PkgInfoHandle>& pkginfo_list) {
   if (!static_cast<bool>(db) || filter == nullptr) {
     LOGE("Invalid argument");
     return PMINFO_R_EINVAL;
   }
 
   int ret = DoGetPkgInfo(db, uid, locale, (pkgmgrinfo_filter_x*)filter,
-      PMINFO_PKGINFO_GET_ALL, pkginfo_list);
+                         PMINFO_PKGINFO_GET_ALL, pkginfo_list);
   return ret;
 }
 
 int GetDependsOn(const tizen_base::Database& db, const std::string& pkgid,
-    std::vector<dependency_x*>& dep_list) {
+                 std::vector<dependency_x*>& dep_list) {
   if (!static_cast<bool>(db) || pkgid.empty()) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -2205,8 +2067,7 @@ int GetDependsOn(const tizen_base::Database& db, const std::string& pkgid,
     queue.pop();
     if (ret != PMINFO_R_OK) {
       LOGE("failed to get pkgs depends on %s", pkgid.c_str());
-      for (auto i : dep_list)
-        __free_depends_on(i);
+      for (auto i : dep_list) __free_depends_on(i);
       return PMINFO_R_ERROR;
     }
   }

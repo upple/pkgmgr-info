@@ -18,26 +18,21 @@ namespace request_handler {
 
 CreateCacheRequestHandler::Scheduler::Scheduler(pid_t tid)
     : tid_(tid), priority_(0) {
-  if (Get(&priority_) != 0)
-    priority_ = 0;
+  if (Get(&priority_) != 0) priority_ = 0;
 }
 
 void CreateCacheRequestHandler::Scheduler::ChangePriority() {
-  if (Set(-10) != 0)
-    return;
+  if (Set(-10) != 0) return;
 
   int priority = 0;
-  if (Get(&priority) == 0)
-    LOG(WARNING) << "Current priority: " << priority;
+  if (Get(&priority) == 0) LOG(WARNING) << "Current priority: " << priority;
 }
 
 void CreateCacheRequestHandler::Scheduler::ResetPriority() {
-  if (Set(priority_) != 0)
-    return;
+  if (Set(priority_) != 0) return;
 
   int priority = 0;
-  if (Get(&priority) == 0)
-    LOG(WARNING) << "Current priority: " << priority;
+  if (Get(&priority) == 0) LOG(WARNING) << "Current priority: " << priority;
 }
 
 int CreateCacheRequestHandler::Scheduler::Get(int* priority) {
@@ -61,11 +56,10 @@ int CreateCacheRequestHandler::Scheduler::Set(int priority) {
   return 0;
 }
 
-CreateCacheRequestHandler::CreateCacheRequestHandler(): scheduler_(gettid()) {
-}
+CreateCacheRequestHandler::CreateCacheRequestHandler() : scheduler_(gettid()) {}
 
 bool CreateCacheRequestHandler::HandleRequest(unsigned char* data, size_t size,
-    const std::string& locale) {
+                                              const std::string& locale) {
   psd::CacheDBHandler db(GetUID(), GetPID());
   db.SetLocale(locale);
 
@@ -79,13 +73,9 @@ tizen_base::Parcel CreateCacheRequestHandler::ExtractResult() {
   return parcel;
 }
 
-void CreateCacheRequestHandler::PreExec() {
-  scheduler_.ChangePriority();
-}
+void CreateCacheRequestHandler::PreExec() { scheduler_.ChangePriority(); }
 
-void CreateCacheRequestHandler::PostExec() {
-  scheduler_.ResetPriority();
-}
+void CreateCacheRequestHandler::PostExec() { scheduler_.ResetPriority(); }
 
 }  // namespace request_handler
 }  // namespace pkgmgr_server

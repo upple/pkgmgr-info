@@ -5,11 +5,11 @@
 #ifndef CLIENT_PKGINFO_CLIENT_HH_
 #define CLIENT_PKGINFO_CLIENT_HH_
 
+#include <string>
+
 #include "abstract_parcelable.hh"
 #include "client_socket.hh"
 #include "request_type.hh"
-
-#include <string>
 
 namespace pkgmgr_client {
 

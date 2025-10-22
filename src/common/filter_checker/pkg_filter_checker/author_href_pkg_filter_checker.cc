@@ -19,10 +19,9 @@
 namespace pkgmgr_common {
 
 bool AuthorHrefPkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandleView* info) {
+                                             const PkgInfoHandleView* info) {
   auto iter = info->GetAuthor();
-  if (iter.begin() == iter.end())
-    return false;
+  if (iter.begin() == iter.end()) return false;
 
   Author author(*iter.begin());
   return (value != nullptr && author.Href() != nullptr &&

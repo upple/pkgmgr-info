@@ -21,15 +21,15 @@
 #include "abstract_parcelable.hh"
 #include "appinfo_parcelable.hh"
 #include "certinfo_parcelable.hh"
+#include "command_parcelable.hh"
+#include "create_db_parcelable.hh"
 #include "depinfo_parcelable.hh"
 #include "filter_parcelable.hh"
-#include "create_db_parcelable.hh"
 #include "pkginfo_parcelable.hh"
 #include "query_parcelable.hh"
 #include "result_parcelable.hh"
 #include "ro_appinfo_parcelable.hh"
 #include "ro_pkginfo_parcelable.hh"
-#include "command_parcelable.hh"
 
 namespace pkgmgr_common {
 namespace parcel {

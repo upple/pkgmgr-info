@@ -19,7 +19,6 @@
 #include <vector>
 
 #include "db_handle_provider.hh"
-
 #include "pkgmgrinfo_internal.h"
 
 namespace pkgmgr_server {
@@ -40,8 +39,7 @@ int CertSetDBHandler::Execute() {
   SetOpType(pkgmgr_common::DBOperationType::OPERATION_TYPE_WRITE);
   SetDBType(pkgmgr_common::DBType::DB_TYPE_FILE_CERTDB);
 
-  if (!Connect())
-    return PMINFO_R_ERROR;
+  if (!Connect()) return PMINFO_R_ERROR;
 
   const auto& db = GetConnection().front().first;
 

@@ -21,7 +21,7 @@
 namespace pkgmgr_common {
 
 bool PrivilegePkgFilterChecker::CheckFilter(const char* value,
-    const PkgInfoHandleView* info) {
+                                            const PkgInfoHandleView* info) {
   for (auto priv : info->GetPrivileges())
     if (priv.Value() != nullptr && strcmp(priv.Value(), value) == 0)
       return true;
