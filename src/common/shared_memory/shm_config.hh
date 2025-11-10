@@ -136,6 +136,8 @@ class EXPORT_API ShmConfigHandler {
     pthread_rwlock_t lock;
   };
 
+  ShmError CleanupExistingShm();
+
   ConfigData* config_data_;
   std::string shm_name_;
   std::shared_mutex lock_;

@@ -468,9 +468,12 @@ ShmConfigHandler::~ShmConfigHandler() {
 
 ShmError ShmConfigHandler::Create() {
   std::unique_lock<std::shared_mutex> u(lock_);
-  LOGD("shm_unlink (%s)", shm_name_.c_str());
-  if (shm_unlink(shm_name_.c_str()) != 0)
-    LOGD("failed to unlink(%s) %d", shm_name_.c_str(), errno);
+
+  ShmError ret = CleanupExistingShm();
+  if (ret != ShmError::NONE) {
+    LOGE("Failed to clean up existing shm(%s)", shm_name_.c_str());
+    return ShmError::SYSTEM;
+  }
 
   int fd = shm_open(shm_name_.c_str(), O_CREAT | O_RDWR, 0664);
   if (fd == -1) {
@@ -668,6 +671,33 @@ ShmError ShmConfigHandler::SetShmStatus(ShmStatus shm_status) {
   if (!config_data_) return ShmError::SYSTEM;
 
   config_data_->shm_status = shm_status;
+
+  return ShmError::NONE;
+}
+
+ShmError ShmConfigHandler::CleanupExistingShm() {
+  int fd = shm_open(shm_name_.c_str(), O_RDWR, 0664);
+  if (fd == -1) {
+    if (errno == ENOENT) return ShmError::NONE;
+
+    LOGE("Failed to shm_open(%s), %d", shm_name_.c_str(), errno);
+    return ShmError::SYSTEM;
+  }
+
+  LOGW("There is an existing shm(%s), try to clean it up", shm_name_.c_str());
+
+  auto config_data = reinterpret_cast<ConfigData*>(mmap(
+      NULL, sizeof(ConfigData), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0));
+  close(fd);
+  if (config_data == MAP_FAILED) {
+    LOGE("failed to mmap(%s). errno(%d)", shm_name_.c_str(), errno);
+  } else {
+    config_data->shm_status = ShmStatus::INVALID;
+    munmap(config_data, sizeof(ConfigData));
+  }
+
+  if (shm_unlink(shm_name_.c_str()) != 0)
+    LOGE("failed to unlink(%s) %d", shm_name_.c_str(), errno);
 
   return ShmError::NONE;
 }
