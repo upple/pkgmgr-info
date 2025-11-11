@@ -172,14 +172,14 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_GetLocaledLabelTest) {
   std::vector<std::vector<std::optional<std::string>>> expected_label;
   for (GList* app_list = ptr.get()->application; app_list;
        app_list = app_list->next) {
-    application_x* app = reinterpret_cast<application_x*>(app_list->data);
+    auto* app = reinterpret_cast<application_x*>(app_list->data);
     ASSERT_NE(app, nullptr);
     ASSERT_NE(app->appid, nullptr);
     ASSERT_NE(app->label, nullptr);
 
     for (GList* label_list = app->label; label_list;
          label_list = label_list->next) {
-      label_x* label = reinterpret_cast<label_x*>(label_list->data);
+      auto* label = reinterpret_cast<label_x*>(label_list->data);
       ASSERT_NE(label, nullptr);
       ASSERT_NE(label->lang, nullptr);
       ASSERT_NE(label->text, nullptr);
@@ -221,13 +221,13 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_GetDataControlTest) {
   std::vector<std::vector<std::optional<std::string>>> expected_label;
   for (GList* app_list = ptr.get()->application; app_list;
        app_list = app_list->next) {
-    application_x* app = reinterpret_cast<application_x*>(app_list->data);
+    auto* app = reinterpret_cast<application_x*>(app_list->data);
     ASSERT_NE(app, nullptr);
     ASSERT_NE(app->appid, nullptr);
     ASSERT_NE(app->datacontrol, nullptr);
 
     for (GList* dc_list = app->datacontrol; dc_list; dc_list = dc_list->next) {
-      datacontrol_x* dc = reinterpret_cast<datacontrol_x*>(dc_list->data);
+      auto* dc = reinterpret_cast<datacontrol_x*>(dc_list->data);
       ASSERT_NE(dc, nullptr);
       ASSERT_NE(dc->providerid, nullptr);
       ASSERT_NE(dc->type, nullptr);
@@ -271,13 +271,13 @@ TEST_F(ParserDBHandlerTest, QueryDBHandler_GetDataControlAppIdTest) {
   std::map<std::string, std::vector<std::optional<std::string>>> provider_map;
   for (GList* app_list = ptr.get()->application; app_list;
        app_list = app_list->next) {
-    application_x* app = reinterpret_cast<application_x*>(app_list->data);
+    auto* app = reinterpret_cast<application_x*>(app_list->data);
     ASSERT_NE(app, nullptr);
     ASSERT_NE(app->appid, nullptr);
     ASSERT_NE(app->datacontrol, nullptr);
 
     for (GList* dc_list = app->datacontrol; dc_list; dc_list = dc_list->next) {
-      datacontrol_x* dc = reinterpret_cast<datacontrol_x*>(dc_list->data);
+      auto* dc = reinterpret_cast<datacontrol_x*>(dc_list->data);
       ASSERT_NE(dc, nullptr);
       ASSERT_NE(dc->providerid, nullptr);
       ASSERT_NE(dc->type, nullptr);

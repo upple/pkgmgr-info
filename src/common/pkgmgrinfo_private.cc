@@ -160,8 +160,7 @@ static struct _appinfo_bool_map_t appinfo_bool_prop_map[] = {
 
 API pkgmgrinfo_pkginfo_filter_prop_str
 _pminfo_pkginfo_convert_to_prop_str(const char* property) {
-  pkgmgrinfo_pkginfo_filter_prop_str prop =
-      static_cast<pkgmgrinfo_pkginfo_filter_prop_str>(-1);
+  auto prop = static_cast<pkgmgrinfo_pkginfo_filter_prop_str>(-1);
 
   if (property == nullptr) return prop;
 
@@ -178,8 +177,7 @@ _pminfo_pkginfo_convert_to_prop_str(const char* property) {
 
 API pkgmgrinfo_pkginfo_filter_prop_int
 _pminfo_pkginfo_convert_to_prop_int(const char* property) {
-  pkgmgrinfo_pkginfo_filter_prop_int prop =
-      static_cast<pkgmgrinfo_pkginfo_filter_prop_int>(-1);
+  auto prop = static_cast<pkgmgrinfo_pkginfo_filter_prop_int>(-1);
 
   if (property == nullptr) return prop;
 
@@ -196,8 +194,7 @@ _pminfo_pkginfo_convert_to_prop_int(const char* property) {
 
 API pkgmgrinfo_pkginfo_filter_prop_bool
 _pminfo_pkginfo_convert_to_prop_bool(const char* property) {
-  pkgmgrinfo_pkginfo_filter_prop_bool prop =
-      static_cast<pkgmgrinfo_pkginfo_filter_prop_bool>(-1);
+  auto prop = static_cast<pkgmgrinfo_pkginfo_filter_prop_bool>(-1);
 
   if (property == nullptr) return prop;
 
@@ -214,8 +211,7 @@ _pminfo_pkginfo_convert_to_prop_bool(const char* property) {
 
 API pkgmgrinfo_appinfo_filter_prop_str
 _pminfo_appinfo_convert_to_prop_str(const char* property) {
-  pkgmgrinfo_appinfo_filter_prop_str prop =
-      static_cast<pkgmgrinfo_appinfo_filter_prop_str>(-1);
+  auto prop = static_cast<pkgmgrinfo_appinfo_filter_prop_str>(-1);
 
   if (property == nullptr) return prop;
 
@@ -232,8 +228,7 @@ _pminfo_appinfo_convert_to_prop_str(const char* property) {
 
 API pkgmgrinfo_appinfo_filter_prop_int
 _pminfo_appinfo_convert_to_prop_int(const char* property) {
-  pkgmgrinfo_appinfo_filter_prop_int prop =
-      static_cast<pkgmgrinfo_appinfo_filter_prop_int>(-1);
+  auto prop = static_cast<pkgmgrinfo_appinfo_filter_prop_int>(-1);
 
   if (property == nullptr) return prop;
   int max =
@@ -249,8 +244,7 @@ _pminfo_appinfo_convert_to_prop_int(const char* property) {
 
 API pkgmgrinfo_appinfo_filter_prop_bool
 _pminfo_appinfo_convert_to_prop_bool(const char* property) {
-  pkgmgrinfo_appinfo_filter_prop_bool prop =
-      static_cast<pkgmgrinfo_appinfo_filter_prop_bool>(-1);
+  auto prop = static_cast<pkgmgrinfo_appinfo_filter_prop_bool>(-1);
 
   if (property == nullptr) return prop;
   int max = E_PMINFO_APPINFO_PROP_APP_MAX_BOOL -

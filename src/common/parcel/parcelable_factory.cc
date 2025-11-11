@@ -50,7 +50,7 @@ std::unique_ptr<AbstractParcelable> ParcelableFactory::CreateParcel(
   tizen_base::Parcel parcel(data, size, copy);
   parcel.ReadInt32(&tmp);
   parcel.ResetReader();
-  ParcelableType type = static_cast<ParcelableType>(tmp);
+  auto type = static_cast<ParcelableType>(tmp);
 
   switch (type) {
     case ParcelableType::AppInfo:

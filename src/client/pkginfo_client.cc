@@ -155,7 +155,7 @@ PkgInfoClient::GetResultParcel() {
     return nullptr;
   }
 
-  unsigned char* raw = static_cast<unsigned char*>(malloc(len));
+  auto* raw = static_cast<unsigned char*>(malloc(len));
   if (raw == nullptr) {
     LOG(ERROR) << "Out of memory";
     return nullptr;

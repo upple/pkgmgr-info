@@ -510,7 +510,7 @@ static int __convert_update_type(
 }
 
 static void __free_update_info(gpointer data) {
-  updateinfo_x* update_info = reinterpret_cast<updateinfo_x*>(data);
+  auto* update_info = reinterpret_cast<updateinfo_x*>(data);
   if (update_info == nullptr) return;
 
   if (update_info->pkgid) free(reinterpret_cast<void*>(update_info->pkgid));
@@ -566,7 +566,7 @@ extern "C" EXPORT_API int _get_pkg_updateinfo(const char* pkgid,
       return PMINFO_R_ERROR;
     }
 
-    updateinfo_x* update_info =
+    auto* update_info =
         reinterpret_cast<updateinfo_x*>(calloc(1, sizeof(updateinfo_x)));
     if (update_info == nullptr) {
       LOG(ERROR) << "Out of memory";

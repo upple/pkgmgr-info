@@ -29,7 +29,7 @@ void AppInfoParcelable::WriteLabel(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(label));
 
   for (GList* tmp = label; tmp; tmp = tmp->next) {
-    label_x* ptr = reinterpret_cast<label_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<label_x*>(tmp->data);
     WriteString(parcel, ptr->lang);
     WriteString(parcel, ptr->name);
     WriteString(parcel, ptr->text);
@@ -41,7 +41,7 @@ void AppInfoParcelable::WriteIcon(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(icon));
 
   for (GList* tmp = icon; tmp; tmp = tmp->next) {
-    icon_x* ptr = reinterpret_cast<icon_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<icon_x*>(tmp->data);
     WriteString(parcel, ptr->text);
     WriteString(parcel, ptr->lang);
     WriteString(parcel, ptr->section);
@@ -55,7 +55,7 @@ void AppInfoParcelable::WriteImage(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(image));
 
   for (GList* tmp = image; tmp; tmp = tmp->next) {
-    image_x* ptr = reinterpret_cast<image_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<image_x*>(tmp->data);
     WriteString(parcel, ptr->text);
     WriteString(parcel, ptr->lang);
     WriteString(parcel, ptr->section);
@@ -73,7 +73,7 @@ void AppInfoParcelable::WriteMetadata(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(metadata));
 
   for (GList* tmp = metadata; tmp; tmp = tmp->next) {
-    metadata_x* ptr = reinterpret_cast<metadata_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<metadata_x*>(tmp->data);
     WriteString(parcel, ptr->key);
     WriteString(parcel, ptr->value);
   }
@@ -96,7 +96,7 @@ void AppInfoParcelable::WriteDatacontrol(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(datacontrol));
 
   for (GList* tmp = datacontrol; tmp; tmp = tmp->next) {
-    datacontrol_x* ptr = reinterpret_cast<datacontrol_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<datacontrol_x*>(tmp->data);
     WriteString(parcel, ptr->providerid);
     WriteString(parcel, ptr->access);
     WriteString(parcel, ptr->type);
@@ -120,7 +120,7 @@ void AppInfoParcelable::WriteAppcontrol(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(appcontrol));
 
   for (GList* tmp = appcontrol; tmp; tmp = tmp->next) {
-    appcontrol_x* ptr = reinterpret_cast<appcontrol_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<appcontrol_x*>(tmp->data);
     WriteString(parcel, ptr->operation);
     WriteString(parcel, ptr->uri);
     WriteString(parcel, ptr->mime);
@@ -137,7 +137,7 @@ void AppInfoParcelable::WriteSplashscreens(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(splashscreens));
 
   for (GList* tmp = splashscreens; tmp; tmp = tmp->next) {
-    splashscreen_x* ptr = reinterpret_cast<splashscreen_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<splashscreen_x*>(tmp->data);
     WriteString(parcel, ptr->src);
     WriteString(parcel, ptr->type);
     WriteString(parcel, ptr->dpi);
@@ -153,7 +153,7 @@ void AppInfoParcelable::WriteResControl(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(res_control));
 
   for (GList* tmp = res_control; tmp; tmp = tmp->next) {
-    res_control_x* ptr = reinterpret_cast<res_control_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<res_control_x*>(tmp->data);
     WriteString(parcel, ptr->res_type);
     WriteString(parcel, ptr->min_res_version);
     WriteString(parcel, ptr->max_res_version);
@@ -166,7 +166,7 @@ void AppInfoParcelable::ReadLabel(tizen_base::Parcel* parcel, GList** list) {
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
+    auto* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
     if (!label) {
       _LOGE("Out of memory");
       return;
@@ -184,7 +184,7 @@ void AppInfoParcelable::ReadIcon(tizen_base::Parcel* parcel, GList** list) {
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
+    auto* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
     if (!icon) {
       _LOGE("Out of memory");
       return;
@@ -205,7 +205,7 @@ void AppInfoParcelable::ReadImage(tizen_base::Parcel* parcel, GList** list) {
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    image_x* image = reinterpret_cast<image_x*>(calloc(1, sizeof(image_x)));
+    auto* image = reinterpret_cast<image_x*>(calloc(1, sizeof(image_x)));
     if (!image) {
       _LOGE("Out of memory");
       return;
@@ -234,7 +234,7 @@ void AppInfoParcelable::ReadMetadata(tizen_base::Parcel* parcel, GList** list) {
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    metadata_x* metadata =
+    auto* metadata =
         reinterpret_cast<metadata_x*>(calloc(1, sizeof(metadata_x)));
     if (!metadata) {
       _LOGE("Out of memory");
@@ -265,7 +265,7 @@ void AppInfoParcelable::ReadDatacontrol(tizen_base::Parcel* parcel,
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    datacontrol_x* datacontrol =
+    auto* datacontrol =
         reinterpret_cast<datacontrol_x*>(calloc(1, sizeof(datacontrol_x)));
     if (!datacontrol) {
       _LOGE("Out of memory");
@@ -304,7 +304,7 @@ void AppInfoParcelable::ReadAppcontrol(tizen_base::Parcel* parcel,
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    appcontrol_x* appcontrol =
+    auto* appcontrol =
         reinterpret_cast<appcontrol_x*>(calloc(1, sizeof(appcontrol_x)));
     if (!appcontrol) {
       _LOGE("Out of memory");
@@ -333,7 +333,7 @@ void AppInfoParcelable::ReadSplashscreens(tizen_base::Parcel* parcel,
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    splashscreen_x* splashscreen =
+    auto* splashscreen =
         reinterpret_cast<splashscreen_x*>(calloc(1, sizeof(splashscreen_x)));
     if (!splashscreen) {
       _LOGE("Out of memory");
@@ -357,7 +357,7 @@ void AppInfoParcelable::ReadResControl(tizen_base::Parcel* parcel,
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    res_control_x* res_control =
+    auto* res_control =
         reinterpret_cast<res_control_x*>(calloc(1, sizeof(res_control_x)));
     if (!res_control) {
       _LOGE("Out of memory");
@@ -395,7 +395,7 @@ AppInfoParcelable::ExtractAppInfo() {
 }
 
 application_x* AppInfoParcelable::ReadApplication(tizen_base::Parcel* parcel) {
-  application_x* application =
+  auto* application =
       reinterpret_cast<application_x*>(calloc(1, sizeof(application_x)));
   if (!application) {
     _LOGE("Out of memory");

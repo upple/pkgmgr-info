@@ -131,7 +131,7 @@ bool FilterParcelable::WritePkgmgrInfoNode(tizen_base::Parcel* parcel,
 
 pkgmgrinfo_node_x* FilterParcelable::ReadPkgmgrInfoNode(
     tizen_base::Parcel* parcel) {
-  pkgmgrinfo_node_x* node = reinterpret_cast<pkgmgrinfo_node_x*>(
+  auto* node = reinterpret_cast<pkgmgrinfo_node_x*>(
       calloc(1, sizeof(pkgmgrinfo_node_x)));
   if (!node) {
     _LOGE("Out of memory");
@@ -154,9 +154,8 @@ bool FilterParcelable::WritePkgmgrInfoMetadataNode(
 
 pkgmgrinfo_metadata_node_x* FilterParcelable::ReadPkgmgrInfoMetadataNode(
     tizen_base::Parcel* parcel) {
-  pkgmgrinfo_metadata_node_x* node =
-      reinterpret_cast<pkgmgrinfo_metadata_node_x*>(
-          calloc(1, sizeof(pkgmgrinfo_metadata_node_x)));
+  auto* node = reinterpret_cast<pkgmgrinfo_metadata_node_x*>(
+      calloc(1, sizeof(pkgmgrinfo_metadata_node_x)));
   if (!node) {
     _LOGE("Out of memory");
     return nullptr;

@@ -84,8 +84,7 @@ void DepInfoParcelable::WriteDependency(tizen_base::Parcel* parcel,
 }
 
 dependency_x* DepInfoParcelable::ReadDependency(tizen_base::Parcel* parcel) {
-  dependency_x* dep =
-      reinterpret_cast<dependency_x*>(calloc(1, sizeof(dependency_x)));
+  auto* dep = reinterpret_cast<dependency_x*>(calloc(1, sizeof(dependency_x)));
   if (!dep) {
     _LOGE("Out of memory");
     return nullptr;

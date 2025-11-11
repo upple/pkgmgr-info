@@ -95,7 +95,7 @@ void SystemLocale::LanChangedCb(keynode_t* node, void* user_data) {
 
   if (val == nullptr) return;
 
-  SystemLocale* sl = reinterpret_cast<SystemLocale*>(user_data);
+  auto* sl = reinterpret_cast<SystemLocale*>(user_data);
   sl->SetLocale(NormalizeLocale(val));
 }
 

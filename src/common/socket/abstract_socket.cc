@@ -151,7 +151,7 @@ int AbstractSocket::Create() {
 void AbstractSocket::GetFdInfo() {
   int r;
   struct ucred cred = {};
-  socklen_t len = static_cast<socklen_t>(sizeof(struct ucred));
+  auto len = static_cast<socklen_t>(sizeof(struct ucred));
 
   r = getsockopt(fd_, SOL_SOCKET, SO_PEERCRED, &cred, &len);
   if (r < 0) {

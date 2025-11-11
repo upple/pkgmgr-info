@@ -49,7 +49,7 @@ bool IS_STR_EQ(const char* a, const char* b) {
 #define STRDUP_IF_NOT_NULL(x) x ? strdup(x) : nullptr
 
 application_x* GetTestApplication(std::string appid) {
-  application_x* application =
+  auto* application =
       reinterpret_cast<application_x*>(calloc(1, sizeof(application_x)));
   if (!application) return nullptr;
   std::unique_ptr<application_x, decltype(pkgmgrinfo_basic_free_application)*>
@@ -103,14 +103,14 @@ application_x* GetTestApplication(std::string appid) {
       STRDUP_IF_NOT_NULL("test_installed_time");
   application->support_mode = STRDUP_IF_NOT_NULL("test_support_mode");
 
-  label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
+  auto* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
   if (!label) return nullptr;
   label->lang = STRDUP_IF_NOT_NULL("test_lang");
   label->name = STRDUP_IF_NOT_NULL("test_name");
   label->text = STRDUP_IF_NOT_NULL("test_text");
   application->label = g_list_append(application->label, label);
 
-  icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
+  auto* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
   if (!icon) return nullptr;
   icon->text = STRDUP_IF_NOT_NULL("test_text");
   icon->lang = STRDUP_IF_NOT_NULL("test_lang");
@@ -123,14 +123,13 @@ application_x* GetTestApplication(std::string appid) {
   application->category =
       g_list_append(application->category, STRDUP_IF_NOT_NULL("test_category"));
 
-  metadata_x* metadata =
-      reinterpret_cast<metadata_x*>(calloc(1, sizeof(metadata_x)));
+  auto* metadata = reinterpret_cast<metadata_x*>(calloc(1, sizeof(metadata_x)));
   if (!metadata) return nullptr;
   metadata->key = STRDUP_IF_NOT_NULL("test_key");
   metadata->value = STRDUP_IF_NOT_NULL("test_value");
   application->metadata = g_list_append(application->metadata, metadata);
 
-  datacontrol_x* datacontrol =
+  auto* datacontrol =
       reinterpret_cast<datacontrol_x*>(calloc(1, sizeof(datacontrol_x)));
   if (!datacontrol) return nullptr;
   datacontrol->providerid = STRDUP_IF_NOT_NULL(appid.c_str());
@@ -162,7 +161,7 @@ application_x* GetTestApplication(std::string appid) {
   application->background_category = g_list_prepend(
       application->background_category, STRDUP_IF_NOT_NULL("system"));
 
-  appcontrol_x* appcontrol =
+  auto* appcontrol =
       reinterpret_cast<appcontrol_x*>(calloc(1, sizeof(appcontrol_x)));
   if (!appcontrol) return nullptr;
   appcontrol->operation = STRDUP_IF_NOT_NULL("test_operation");
@@ -174,7 +173,7 @@ application_x* GetTestApplication(std::string appid) {
       appcontrol->privileges, STRDUP_IF_NOT_NULL("test_appcontrol_privilege"));
   application->appcontrol = g_list_append(application->appcontrol, appcontrol);
 
-  splashscreen_x* splashscreen =
+  auto* splashscreen =
       reinterpret_cast<splashscreen_x*>(calloc(1, sizeof(splashscreen_x)));
   if (!splashscreen) return nullptr;
   splashscreen->src = STRDUP_IF_NOT_NULL("test_src");
@@ -188,7 +187,7 @@ application_x* GetTestApplication(std::string appid) {
   application->splashscreens =
       g_list_append(application->splashscreens, splashscreen);
 
-  res_control_x* res_control =
+  auto* res_control =
       reinterpret_cast<res_control_x*>(calloc(1, sizeof(res_control_x)));
   if (!res_control) return nullptr;
   res_control->res_type = STRDUP_IF_NOT_NULL("test_res_type");
@@ -205,16 +204,16 @@ bool IsEqualApplicationExtraInfo(application_x* applicationA,
                                  application_x* applicationB) {
   for (GList *a = applicationA->label, *b = applicationB->label; a && b;
        a = a->next, b = b->next) {
-    label_x* label_a = reinterpret_cast<label_x*>(a->data);
-    label_x* label_b = reinterpret_cast<label_x*>(b->data);
+    auto* label_a = reinterpret_cast<label_x*>(a->data);
+    auto* label_b = reinterpret_cast<label_x*>(b->data);
     STR_EQ(label_a->name, label_b->name);
   }
 
   INT_EQ(g_list_length(applicationA->icon), g_list_length(applicationB->icon));
   for (GList *a = applicationA->icon, *b = applicationB->icon; a && b;
        a = a->next, b = b->next) {
-    icon_x* icon_a = reinterpret_cast<icon_x*>(a->data);
-    icon_x* icon_b = reinterpret_cast<icon_x*>(b->data);
+    auto* icon_a = reinterpret_cast<icon_x*>(a->data);
+    auto* icon_b = reinterpret_cast<icon_x*>(b->data);
     STR_EQ(icon_a->dpi, icon_b->dpi);
     STR_EQ(icon_a->resolution, icon_b->resolution);
     STR_EQ(icon_a->section, icon_b->section);
@@ -225,8 +224,8 @@ bool IsEqualApplicationExtraInfo(application_x* applicationA,
          g_list_length(applicationB->datacontrol));
   for (GList *a = applicationA->datacontrol, *b = applicationB->datacontrol;
        a && b; a = a->next, b = b->next) {
-    datacontrol_x* datacontrol_a = reinterpret_cast<datacontrol_x*>(a->data);
-    datacontrol_x* datacontrol_b = reinterpret_cast<datacontrol_x*>(b->data);
+    auto* datacontrol_a = reinterpret_cast<datacontrol_x*>(a->data);
+    auto* datacontrol_b = reinterpret_cast<datacontrol_x*>(b->data);
     STR_EQ(datacontrol_a->access, datacontrol_b->access);
     STR_EQ(datacontrol_a->providerid, datacontrol_b->providerid);
     STR_EQ(datacontrol_a->trusted, datacontrol_b->trusted);
@@ -243,8 +242,8 @@ bool IsEqualApplicationExtraInfo(application_x* applicationA,
 
   for (GList *a = applicationA->appcontrol, *b = applicationB->appcontrol;
        a && b; a = a->next, b = b->next) {
-    appcontrol_x* appcontrol_a = reinterpret_cast<appcontrol_x*>(a->data);
-    appcontrol_x* appcontrol_b = reinterpret_cast<appcontrol_x*>(b->data);
+    auto* appcontrol_a = reinterpret_cast<appcontrol_x*>(a->data);
+    auto* appcontrol_b = reinterpret_cast<appcontrol_x*>(b->data);
     for (GList *a = appcontrol_a->privileges, *b = appcontrol_b->privileges;
          a && b; a = a->next, b = b->next) {
       char* privilege_a = reinterpret_cast<char*>(a->data);
@@ -315,8 +314,8 @@ bool IsEqualApplication(application_x* applicationA,
          g_list_length(applicationB->label));
   for (GList *a = applicationA->label, *b = applicationB->label; a && b;
        a = a->next, b = b->next) {
-    label_x* label_a = reinterpret_cast<label_x*>(a->data);
-    label_x* label_b = reinterpret_cast<label_x*>(b->data);
+    auto* label_a = reinterpret_cast<label_x*>(a->data);
+    auto* label_b = reinterpret_cast<label_x*>(b->data);
     STR_EQ(label_a->lang, label_b->lang);
     STR_EQ(label_a->text, label_b->text);
   }
@@ -324,8 +323,8 @@ bool IsEqualApplication(application_x* applicationA,
   INT_EQ(g_list_length(applicationA->icon), g_list_length(applicationB->icon));
   for (GList *a = applicationA->icon, *b = applicationB->icon; a && b;
        a = a->next, b = b->next) {
-    icon_x* icon_a = reinterpret_cast<icon_x*>(a->data);
-    icon_x* icon_b = reinterpret_cast<icon_x*>(b->data);
+    auto* icon_a = reinterpret_cast<icon_x*>(a->data);
+    auto* icon_b = reinterpret_cast<icon_x*>(b->data);
     STR_EQ(icon_a->lang, icon_b->lang);
     STR_EQ(icon_a->text, icon_b->text);
   }
@@ -334,8 +333,8 @@ bool IsEqualApplication(application_x* applicationA,
          g_list_length(applicationB->image));
   for (GList *a = applicationA->image, *b = applicationB->image; a && b;
        a = a->next, b = b->next) {
-    image_x* image_a = reinterpret_cast<image_x*>(a->data);
-    image_x* image_b = reinterpret_cast<image_x*>(b->data);
+    auto* image_a = reinterpret_cast<image_x*>(a->data);
+    auto* image_b = reinterpret_cast<image_x*>(b->data);
     STR_EQ(image_a->lang, image_b->lang);
     STR_EQ(image_a->section, image_b->section);
     STR_EQ(image_a->text, image_b->text);
@@ -354,8 +353,8 @@ bool IsEqualApplication(application_x* applicationA,
          g_list_length(applicationB->metadata));
   for (GList *a = applicationA->metadata, *b = applicationB->metadata; a && b;
        a = a->next, b = b->next) {
-    metadata_x* metadata_a = reinterpret_cast<metadata_x*>(a->data);
-    metadata_x* metadata_b = reinterpret_cast<metadata_x*>(b->data);
+    auto* metadata_a = reinterpret_cast<metadata_x*>(a->data);
+    auto* metadata_b = reinterpret_cast<metadata_x*>(b->data);
     STR_EQ(metadata_a->key, metadata_b->key);
     STR_EQ(metadata_a->value, metadata_b->value);
   }
@@ -374,8 +373,8 @@ bool IsEqualApplication(application_x* applicationA,
          g_list_length(applicationB->appcontrol));
   for (GList *a = applicationA->appcontrol, *b = applicationB->appcontrol;
        a && b; a = a->next, b = b->next) {
-    appcontrol_x* appcontrol_a = reinterpret_cast<appcontrol_x*>(a->data);
-    appcontrol_x* appcontrol_b = reinterpret_cast<appcontrol_x*>(b->data);
+    auto* appcontrol_a = reinterpret_cast<appcontrol_x*>(a->data);
+    auto* appcontrol_b = reinterpret_cast<appcontrol_x*>(b->data);
     STR_EQ(appcontrol_a->id, appcontrol_b->id);
     STR_EQ(appcontrol_a->mime, appcontrol_b->mime);
     STR_EQ(appcontrol_a->operation, appcontrol_b->operation);
@@ -387,8 +386,8 @@ bool IsEqualApplication(application_x* applicationA,
          g_list_length(applicationB->splashscreens));
   for (GList *a = applicationA->splashscreens, *b = applicationB->splashscreens;
        a && b; a = a->next, b = b->next) {
-    splashscreen_x* splashscreen_a = reinterpret_cast<splashscreen_x*>(a->data);
-    splashscreen_x* splashscreen_b = reinterpret_cast<splashscreen_x*>(b->data);
+    auto* splashscreen_a = reinterpret_cast<splashscreen_x*>(a->data);
+    auto* splashscreen_b = reinterpret_cast<splashscreen_x*>(b->data);
     STR_EQ(splashscreen_a->color_depth, splashscreen_b->color_depth);
     STR_EQ(splashscreen_a->indicatordisplay, splashscreen_b->indicatordisplay);
     STR_EQ(splashscreen_a->operation, splashscreen_b->operation);
@@ -416,8 +415,7 @@ bool IsEqualApplicationsStructure(
 
 application_x* AppInfoHandleToApplicationX(
     const pkgmgr_common::AppInfoHandle& handle) {
-  application_x* application;
-  application =
+  auto* application =
       reinterpret_cast<application_x*>(calloc(1, sizeof(application_x)));
   if (!application) return nullptr;
   std::unique_ptr<application_x, decltype(pkgmgrinfo_basic_free_application)*>
@@ -475,7 +473,7 @@ application_x* AppInfoHandleToApplicationX(
   application->support_mode = STRDUP_IF_NOT_NULL(handle.GetSupportMode());
 
   for (auto item : handle.GetLabel()) {
-    label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
+    auto* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
     if (!label) return nullptr;
     label->lang = STRDUP_IF_NOT_NULL(item.Lang());
     label->name = STRDUP_IF_NOT_NULL(item.Name());
@@ -484,7 +482,7 @@ application_x* AppInfoHandleToApplicationX(
   }
 
   for (auto item : handle.GetIcon()) {
-    icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
+    auto* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
     if (!icon) return nullptr;
     icon->text = STRDUP_IF_NOT_NULL(item.Text());
     icon->lang = STRDUP_IF_NOT_NULL(item.Lang());
@@ -501,7 +499,7 @@ application_x* AppInfoHandleToApplicationX(
   }
 
   for (auto item : handle.GetMetadata()) {
-    metadata_x* metadata =
+    auto* metadata =
         reinterpret_cast<metadata_x*>(calloc(1, sizeof(metadata_x)));
     if (!metadata) return nullptr;
     metadata->key = STRDUP_IF_NOT_NULL(item.Key());
@@ -509,7 +507,7 @@ application_x* AppInfoHandleToApplicationX(
     application->metadata = g_list_append(application->metadata, metadata);
   }
 
-  datacontrol_x* datacontrol =
+  auto* datacontrol =
       reinterpret_cast<datacontrol_x*>(calloc(1, sizeof(datacontrol_x)));
   if (!datacontrol) return nullptr;
   datacontrol->providerid = STRDUP_IF_NOT_NULL(handle.GetAppId());
@@ -542,7 +540,7 @@ application_x* AppInfoHandleToApplicationX(
       application->background_category, STRDUP_IF_NOT_NULL("system"));
 
   for (auto item : handle.GetAppcontrol()) {
-    appcontrol_x* appcontrol =
+    auto* appcontrol =
         reinterpret_cast<appcontrol_x*>(calloc(1, sizeof(appcontrol_x)));
     if (!appcontrol) return nullptr;
     appcontrol->operation = STRDUP_IF_NOT_NULL(item.Operation());
@@ -558,7 +556,7 @@ application_x* AppInfoHandleToApplicationX(
   }
 
   for (auto item : handle.GetSplashscreens()) {
-    splashscreen_x* splashscreen =
+    auto* splashscreen =
         reinterpret_cast<splashscreen_x*>(calloc(1, sizeof(splashscreen_x)));
     if (!splashscreen) return nullptr;
     splashscreen->src = STRDUP_IF_NOT_NULL(item.Src());
@@ -574,7 +572,7 @@ application_x* AppInfoHandleToApplicationX(
   }
 
   for (auto item : handle.GetResControl()) {
-    res_control_x* res_control =
+    auto* res_control =
         reinterpret_cast<res_control_x*>(calloc(1, sizeof(res_control_x)));
     if (!res_control) return nullptr;
     res_control->res_type = STRDUP_IF_NOT_NULL(item.ResType());
@@ -602,8 +600,7 @@ bool IsEqualApplicationsInfo(
 }
 
 package_x* GetTestPackage(std::string pkgid) {
-  package_x* package;
-  package = reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
+  auto* package = reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
   if (!package) return nullptr;
   std::unique_ptr<package_x, decltype(pkgmgrinfo_basic_free_package)*>
       package_auto(package, pkgmgrinfo_basic_free_package);
@@ -644,7 +641,7 @@ package_x* GetTestPackage(std::string pkgid) {
   package->first_installed_time =
       STRDUP_IF_NOT_NULL("test_first_installed_time");
 
-  icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
+  auto* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
   if (!icon) return nullptr;
   icon->text = STRDUP_IF_NOT_NULL("test_text");
   icon->lang = STRDUP_IF_NOT_NULL("test_lang");
@@ -654,14 +651,14 @@ package_x* GetTestPackage(std::string pkgid) {
   icon->dpi = STRDUP_IF_NOT_NULL("ldpi");
   package->icon = g_list_append(package->icon, icon);
 
-  label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
+  auto* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
   if (!label) return nullptr;
   label->lang = STRDUP_IF_NOT_NULL("test_lang");
   label->name = STRDUP_IF_NOT_NULL("test_name");
   label->text = STRDUP_IF_NOT_NULL("test_text");
   package->label = g_list_append(package->label, label);
 
-  author_x* author = reinterpret_cast<author_x*>(calloc(1, sizeof(author_x)));
+  auto* author = reinterpret_cast<author_x*>(calloc(1, sizeof(author_x)));
   if (!author) return nullptr;
   author->email = STRDUP_IF_NOT_NULL("test_email");
   author->href = STRDUP_IF_NOT_NULL("test_href");
@@ -670,7 +667,7 @@ package_x* GetTestPackage(std::string pkgid) {
 
   package->author = g_list_append(package->author, author);
 
-  description_x* description =
+  auto* description =
       reinterpret_cast<description_x*>(calloc(1, sizeof(description_x)));
   if (!description) return nullptr;
   description->name = STRDUP_IF_NOT_NULL("test_name");
@@ -679,7 +676,7 @@ package_x* GetTestPackage(std::string pkgid) {
 
   package->description = g_list_append(package->description, description);
 
-  privilege_x* privilege =
+  auto* privilege =
       reinterpret_cast<privilege_x*>(calloc(1, sizeof(privilege_x)));
   if (!privilege) return nullptr;
   privilege->type = STRDUP_IF_NOT_NULL("test_type");
@@ -687,9 +684,8 @@ package_x* GetTestPackage(std::string pkgid) {
 
   package->privileges = g_list_append(package->privileges, privilege);
 
-  appdefined_privilege_x* appdefined_privilege =
-      reinterpret_cast<appdefined_privilege_x*>(
-          calloc(1, sizeof(appdefined_privilege_x)));
+  auto* appdefined_privilege = reinterpret_cast<appdefined_privilege_x*>(
+      calloc(1, sizeof(appdefined_privilege_x)));
   if (!appdefined_privilege) return nullptr;
   appdefined_privilege->type = STRDUP_IF_NOT_NULL("test_type");
   appdefined_privilege->value = STRDUP_IF_NOT_NULL("test_value");
@@ -698,7 +694,7 @@ package_x* GetTestPackage(std::string pkgid) {
   package->appdefined_privileges =
       g_list_append(package->appdefined_privileges, appdefined_privilege);
 
-  appdefined_privilege_x* provides_appdefined_privileges =
+  auto* provides_appdefined_privileges =
       reinterpret_cast<appdefined_privilege_x*>(
           calloc(1, sizeof(appdefined_privilege_x)));
   if (!provides_appdefined_privileges) return nullptr;
@@ -712,7 +708,7 @@ package_x* GetTestPackage(std::string pkgid) {
   package->dependencies =
       g_list_append(package->dependencies, GetTestDepInfo(pkgid));
 
-  plugin_x* plugin = reinterpret_cast<plugin_x*>(calloc(1, sizeof(plugin_x)));
+  auto* plugin = reinterpret_cast<plugin_x*>(calloc(1, sizeof(plugin_x)));
   if (!plugin) return nullptr;
   plugin->pkgid = STRDUP_IF_NOT_NULL(pkgid.c_str());
   plugin->appid = STRDUP_IF_NOT_NULL("test_appid");
@@ -721,9 +717,8 @@ package_x* GetTestPackage(std::string pkgid) {
 
   package->plugin = g_list_append(package->plugin, plugin);
 
-  res_allowed_package_x* allowed_package =
-      reinterpret_cast<res_allowed_package_x*>(
-          calloc(1, sizeof(res_allowed_package_x)));
+  auto* allowed_package = reinterpret_cast<res_allowed_package_x*>(
+      calloc(1, sizeof(res_allowed_package_x)));
   if (!allowed_package) return nullptr;
   allowed_package->allowed_package = STRDUP_IF_NOT_NULL("test_allowed_package");
   allowed_package->required_privileges =
@@ -757,8 +752,8 @@ bool IsEqualPackageExtraInfo(package_x* packageA, package_x* packageB) {
 
   for (GList *a = packageA->icon, *b = packageB->icon; a && b;
        a = a->next, b = b->next) {
-    icon_x* icon_a = reinterpret_cast<icon_x*>(a->data);
-    icon_x* icon_b = reinterpret_cast<icon_x*>(b->data);
+    auto* icon_a = reinterpret_cast<icon_x*>(a->data);
+    auto* icon_b = reinterpret_cast<icon_x*>(b->data);
     STR_EQ(icon_a->dpi, icon_b->dpi);
     STR_EQ(icon_a->resolution, icon_b->resolution);
     STR_EQ(icon_a->section, icon_b->section);
@@ -768,16 +763,16 @@ bool IsEqualPackageExtraInfo(package_x* packageA, package_x* packageB) {
   INT_EQ(g_list_length(packageA->label), g_list_length(packageB->label));
   for (GList *a = packageA->label, *b = packageB->label; a && b;
        a = a->next, b = b->next) {
-    label_x* label_a = reinterpret_cast<label_x*>(a->data);
-    label_x* label_b = reinterpret_cast<label_x*>(b->data);
+    auto* label_a = reinterpret_cast<label_x*>(a->data);
+    auto* label_b = reinterpret_cast<label_x*>(b->data);
     STR_EQ(label_a->name, label_b->name);
   }
 
   INT_EQ(g_list_length(packageA->author), g_list_length(packageB->author));
   for (GList *a = packageA->author, *b = packageB->author; a && b;
        a = a->next, b = b->next) {
-    author_x* author_a = reinterpret_cast<author_x*>(a->data);
-    author_x* author_b = reinterpret_cast<author_x*>(b->data);
+    auto* author_a = reinterpret_cast<author_x*>(a->data);
+    auto* author_b = reinterpret_cast<author_x*>(b->data);
     STR_EQ(author_a->email, author_b->email);
     STR_EQ(author_a->href, author_b->href);
     STR_EQ(author_a->lang, author_b->lang);
@@ -788,8 +783,8 @@ bool IsEqualPackageExtraInfo(package_x* packageA, package_x* packageB) {
          g_list_length(packageB->description));
   for (GList *a = packageA->description, *b = packageB->description; a && b;
        a = a->next, b = b->next) {
-    description_x* description_a = reinterpret_cast<description_x*>(a->data);
-    description_x* description_b = reinterpret_cast<description_x*>(b->data);
+    auto* description_a = reinterpret_cast<description_x*>(a->data);
+    auto* description_b = reinterpret_cast<description_x*>(b->data);
     STR_EQ(description_a->name, description_b->name);
   }
 
@@ -798,10 +793,8 @@ bool IsEqualPackageExtraInfo(package_x* packageA, package_x* packageB) {
   for (GList *a = packageA->provides_appdefined_privileges,
              *b = packageB->provides_appdefined_privileges;
        a && b; a = a->next, b = b->next) {
-    appdefined_privilege_x* privilege_a =
-        reinterpret_cast<appdefined_privilege_x*>(a->data);
-    appdefined_privilege_x* privilege_b =
-        reinterpret_cast<appdefined_privilege_x*>(b->data);
+    auto* privilege_a = reinterpret_cast<appdefined_privilege_x*>(a->data);
+    auto* privilege_b = reinterpret_cast<appdefined_privilege_x*>(b->data);
     STR_EQ(privilege_a->license, privilege_b->license);
     STR_EQ(privilege_a->type, privilege_b->type);
     STR_EQ(privilege_a->value, privilege_b->value);
@@ -810,8 +803,8 @@ bool IsEqualPackageExtraInfo(package_x* packageA, package_x* packageB) {
   INT_EQ(g_list_length(packageA->plugin), g_list_length(packageB->plugin));
   for (GList *a = packageA->plugin, *b = packageB->plugin; a && b;
        a = a->next, b = b->next) {
-    plugin_x* plugin_a = reinterpret_cast<plugin_x*>(a->data);
-    plugin_x* plugin_b = reinterpret_cast<plugin_x*>(b->data);
+    auto* plugin_a = reinterpret_cast<plugin_x*>(a->data);
+    auto* plugin_b = reinterpret_cast<plugin_x*>(b->data);
     STR_EQ(plugin_a->appid, plugin_b->appid);
     STR_EQ(plugin_a->pkgid, plugin_b->pkgid);
     STR_EQ(plugin_a->plugin_name, plugin_b->plugin_name);
@@ -822,8 +815,8 @@ bool IsEqualPackageExtraInfo(package_x* packageA, package_x* packageB) {
          g_list_length(packageB->application));
   for (GList *a = packageA->application, *b = packageB->application; a && b;
        a = a->next, b = b->next) {
-    application_x* application_a = reinterpret_cast<application_x*>(a->data);
-    application_x* application_b = reinterpret_cast<application_x*>(b->data);
+    auto* application_a = reinterpret_cast<application_x*>(a->data);
+    auto* application_b = reinterpret_cast<application_x*>(b->data);
 
     if (!IsEqualApplication(application_a, application_b)) return false;
     if (!IsEqualApplicationExtraInfo(application_a, application_b))
@@ -866,8 +859,8 @@ bool IsEqualPackage(package_x* packageA, package_x* packageB) {
   INT_EQ(g_list_length(packageA->icon), g_list_length(packageB->icon));
   for (GList *a = packageA->icon, *b = packageB->icon; a && b;
        a = a->next, b = b->next) {
-    icon_x* icon_a = reinterpret_cast<icon_x*>(a->data);
-    icon_x* icon_b = reinterpret_cast<icon_x*>(b->data);
+    auto* icon_a = reinterpret_cast<icon_x*>(a->data);
+    auto* icon_b = reinterpret_cast<icon_x*>(b->data);
     STR_EQ(icon_a->lang, icon_b->lang);
     STR_EQ(icon_a->text, icon_b->text);
   }
@@ -875,8 +868,8 @@ bool IsEqualPackage(package_x* packageA, package_x* packageB) {
   INT_EQ(g_list_length(packageA->label), g_list_length(packageB->label));
   for (GList *a = packageA->label, *b = packageB->label; a && b;
        a = a->next, b = b->next) {
-    label_x* label_a = reinterpret_cast<label_x*>(a->data);
-    label_x* label_b = reinterpret_cast<label_x*>(b->data);
+    auto* label_a = reinterpret_cast<label_x*>(a->data);
+    auto* label_b = reinterpret_cast<label_x*>(b->data);
     STR_EQ(label_a->lang, label_b->lang);
     STR_EQ(label_a->text, label_b->text);
   }
@@ -885,8 +878,8 @@ bool IsEqualPackage(package_x* packageA, package_x* packageB) {
          g_list_length(packageB->description));
   for (GList *a = packageA->description, *b = packageB->description; a && b;
        a = a->next, b = b->next) {
-    description_x* description_a = reinterpret_cast<description_x*>(a->data);
-    description_x* description_b = reinterpret_cast<description_x*>(b->data);
+    auto* description_a = reinterpret_cast<description_x*>(a->data);
+    auto* description_b = reinterpret_cast<description_x*>(b->data);
     STR_EQ(description_a->lang, description_b->lang);
     STR_EQ(description_a->text, description_b->text);
   }
@@ -895,8 +888,8 @@ bool IsEqualPackage(package_x* packageA, package_x* packageB) {
          g_list_length(packageB->privileges));
   for (GList *a = packageA->privileges, *b = packageB->privileges; a && b;
        a = a->next, b = b->next) {
-    privilege_x* privilege_a = reinterpret_cast<privilege_x*>(a->data);
-    privilege_x* privilege_b = reinterpret_cast<privilege_x*>(b->data);
+    auto* privilege_a = reinterpret_cast<privilege_x*>(a->data);
+    auto* privilege_b = reinterpret_cast<privilege_x*>(b->data);
     STR_EQ(privilege_a->type, privilege_b->type);
     STR_EQ(privilege_a->value, privilege_b->value);
   }
@@ -906,10 +899,8 @@ bool IsEqualPackage(package_x* packageA, package_x* packageB) {
   for (GList *a = packageA->appdefined_privileges,
              *b = packageB->appdefined_privileges;
        a && b; a = a->next, b = b->next) {
-    appdefined_privilege_x* privilege_a =
-        reinterpret_cast<appdefined_privilege_x*>(a->data);
-    appdefined_privilege_x* privilege_b =
-        reinterpret_cast<appdefined_privilege_x*>(b->data);
+    auto* privilege_a = reinterpret_cast<appdefined_privilege_x*>(a->data);
+    auto* privilege_b = reinterpret_cast<appdefined_privilege_x*>(b->data);
     STR_EQ(privilege_a->license, privilege_b->license);
     STR_EQ(privilege_a->type, privilege_b->type);
     STR_EQ(privilege_a->value, privilege_b->value);
@@ -919,8 +910,8 @@ bool IsEqualPackage(package_x* packageA, package_x* packageB) {
          g_list_length(packageB->dependencies));
   for (GList *a = packageA->dependencies, *b = packageB->dependencies; a && b;
        a = a->next, b = b->next) {
-    dependency_x* dependency_a = reinterpret_cast<dependency_x*>(a->data);
-    dependency_x* dependency_b = reinterpret_cast<dependency_x*>(b->data);
+    auto* dependency_a = reinterpret_cast<dependency_x*>(a->data);
+    auto* dependency_b = reinterpret_cast<dependency_x*>(b->data);
     STR_EQ(dependency_a->depends_on, dependency_b->depends_on);
     STR_EQ(dependency_a->required_version, dependency_b->required_version);
     STR_EQ(dependency_a->type, dependency_b->type);
@@ -931,10 +922,8 @@ bool IsEqualPackage(package_x* packageA, package_x* packageB) {
   for (GList *a = packageA->res_allowed_packages,
              *b = packageB->res_allowed_packages;
        a && b; a = a->next, b = b->next) {
-    res_allowed_package_x* allowed_package_a =
-        reinterpret_cast<res_allowed_package_x*>(a->data);
-    res_allowed_package_x* allowed_package_b =
-        reinterpret_cast<res_allowed_package_x*>(b->data);
+    auto* allowed_package_a = reinterpret_cast<res_allowed_package_x*>(a->data);
+    auto* allowed_package_b = reinterpret_cast<res_allowed_package_x*>(b->data);
     STR_EQ(allowed_package_a->allowed_package,
            allowed_package_b->allowed_package);
 
@@ -967,8 +956,7 @@ bool IsEqualPackagesStructure(
 }
 
 package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
-  package_x* package =
-      reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
+  auto* package = reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
   if (!package) return nullptr;
   std::unique_ptr<package_x, decltype(pkgmgrinfo_basic_free_package)*>
       package_auto(package, pkgmgrinfo_basic_free_package);
@@ -1013,7 +1001,7 @@ package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
       STRDUP_IF_NOT_NULL(handle.GetFirstInstalledTime());
 
   for (auto item : handle.GetIcon()) {
-    icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
+    auto* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
     if (!icon) return nullptr;
     icon->text = STRDUP_IF_NOT_NULL(item.Text());
     icon->lang = STRDUP_IF_NOT_NULL(item.Lang());
@@ -1025,7 +1013,7 @@ package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
   }
 
   for (auto item : handle.GetLabel()) {
-    label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
+    auto* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
     if (!label) return nullptr;
     label->lang = STRDUP_IF_NOT_NULL(item.Lang());
     label->name = STRDUP_IF_NOT_NULL(item.Name());
@@ -1034,7 +1022,7 @@ package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
   }
 
   for (auto item : handle.GetAuthor()) {
-    author_x* author = reinterpret_cast<author_x*>(calloc(1, sizeof(author_x)));
+    auto* author = reinterpret_cast<author_x*>(calloc(1, sizeof(author_x)));
     if (!author) return nullptr;
     author->email = STRDUP_IF_NOT_NULL(item.Email());
     author->href = STRDUP_IF_NOT_NULL(item.Href());
@@ -1044,7 +1032,7 @@ package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
   }
 
   for (auto item : handle.GetDescription()) {
-    description_x* description =
+    auto* description =
         reinterpret_cast<description_x*>(calloc(1, sizeof(description_x)));
     if (!description) return nullptr;
     description->name = STRDUP_IF_NOT_NULL(item.Name());
@@ -1054,7 +1042,7 @@ package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
   }
 
   for (auto item : handle.GetPrivileges()) {
-    privilege_x* privilege =
+    auto* privilege =
         reinterpret_cast<privilege_x*>(calloc(1, sizeof(privilege_x)));
     if (!privilege) return nullptr;
     privilege->type = STRDUP_IF_NOT_NULL(item.Type());
@@ -1063,9 +1051,8 @@ package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
   }
 
   for (auto item : handle.GetAppdefinedPrivileges()) {
-    appdefined_privilege_x* appdefined_privilege =
-        reinterpret_cast<appdefined_privilege_x*>(
-            calloc(1, sizeof(appdefined_privilege_x)));
+    auto* appdefined_privilege = reinterpret_cast<appdefined_privilege_x*>(
+        calloc(1, sizeof(appdefined_privilege_x)));
     if (!appdefined_privilege) return nullptr;
     appdefined_privilege->type = STRDUP_IF_NOT_NULL(item.Type());
     appdefined_privilege->value = STRDUP_IF_NOT_NULL(item.Value());
@@ -1075,7 +1062,7 @@ package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
   }
 
   for (auto item : handle.GetProvidesAppDefinedPrivileges()) {
-    appdefined_privilege_x* provides_appdefined_privileges =
+    auto* provides_appdefined_privileges =
         reinterpret_cast<appdefined_privilege_x*>(
             calloc(1, sizeof(appdefined_privilege_x)));
     if (!provides_appdefined_privileges) return nullptr;
@@ -1089,7 +1076,7 @@ package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
   }
 
   for (auto item : handle.GetDependencies()) {
-    dependency_x* dependency =
+    auto* dependency =
         reinterpret_cast<dependency_x*>(calloc(1, sizeof(dependency_x)));
     if (!dependency) return nullptr;
     dependency->pkgid = STRDUP_IF_NOT_NULL(item.Pkgid());
@@ -1100,7 +1087,7 @@ package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
   }
 
   for (auto item : handle.GetPlugin()) {
-    plugin_x* plugin = reinterpret_cast<plugin_x*>(calloc(1, sizeof(plugin_x)));
+    auto* plugin = reinterpret_cast<plugin_x*>(calloc(1, sizeof(plugin_x)));
     if (!plugin) return nullptr;
     plugin->pkgid = STRDUP_IF_NOT_NULL(item.Pkgid());
     plugin->appid = STRDUP_IF_NOT_NULL(item.Appid());
@@ -1110,9 +1097,8 @@ package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
   }
 
   for (auto item : handle.GetResAllowedPackages()) {
-    res_allowed_package_x* allowed_package =
-        reinterpret_cast<res_allowed_package_x*>(
-            calloc(1, sizeof(res_allowed_package_x)));
+    auto* allowed_package = reinterpret_cast<res_allowed_package_x*>(
+        calloc(1, sizeof(res_allowed_package_x)));
     if (!allowed_package) return nullptr;
     allowed_package->allowed_package =
         STRDUP_IF_NOT_NULL(item.AllowedPackage());
@@ -1194,8 +1180,8 @@ bool IsEqualFilter(const pkgmgrinfo_filter_x* filterA,
   INT_EQ(g_slist_length(filterA->list), g_slist_length(filterB->list));
   for (GSList *a = filterA->list, *b = filterB->list; a && b;
        a = a->next, b = b->next) {
-    pkgmgrinfo_node_x* node_a = reinterpret_cast<pkgmgrinfo_node_x*>(a->data);
-    pkgmgrinfo_node_x* node_b = reinterpret_cast<pkgmgrinfo_node_x*>(b->data);
+    auto* node_a = reinterpret_cast<pkgmgrinfo_node_x*>(a->data);
+    auto* node_b = reinterpret_cast<pkgmgrinfo_node_x*>(b->data);
     INT_EQ(node_a->prop, node_b->prop);
     STR_EQ(node_a->key, node_b->key);
     STR_EQ(node_a->value, node_b->value);
@@ -1205,10 +1191,8 @@ bool IsEqualFilter(const pkgmgrinfo_filter_x* filterA,
          g_slist_length(filterB->list_metadata));
   for (GSList *a = filterA->list_metadata, *b = filterB->list_metadata; a && b;
        a = a->next, b = b->next) {
-    pkgmgrinfo_metadata_node_x* node_a =
-        reinterpret_cast<pkgmgrinfo_metadata_node_x*>(a->data);
-    pkgmgrinfo_metadata_node_x* node_b =
-        reinterpret_cast<pkgmgrinfo_metadata_node_x*>(b->data);
+    auto* node_a = reinterpret_cast<pkgmgrinfo_metadata_node_x*>(a->data);
+    auto* node_b = reinterpret_cast<pkgmgrinfo_metadata_node_x*>(b->data);
     STR_EQ(node_a->key, node_b->key);
     STR_EQ(node_a->value, node_b->value);
   }
@@ -1217,8 +1201,7 @@ bool IsEqualFilter(const pkgmgrinfo_filter_x* filterA,
 }
 
 pkgmgr_certinfo_x* GetTestCertInfo() {
-  pkgmgr_certinfo_x* cert_info;
-  cert_info = reinterpret_cast<pkgmgr_certinfo_x*>(
+  auto* cert_info = reinterpret_cast<pkgmgr_certinfo_x*>(
       calloc(1, sizeof(pkgmgr_certinfo_x)));
   if (!cert_info) return nullptr;
   std::unique_ptr<pkgmgr_certinfo_x,
@@ -1263,8 +1246,8 @@ bool IsEqualCertInfo(const pkgmgr_certinfo_x* certA,
 }
 
 dependency_x* GetTestDepInfo(std::string pkgid) {
-  dependency_x* dependency;
-  dependency = reinterpret_cast<dependency_x*>(calloc(1, sizeof(dependency_x)));
+  auto* dependency =
+      reinterpret_cast<dependency_x*>(calloc(1, sizeof(dependency_x)));
   if (!dependency) return nullptr;
 
   dependency->pkgid = STRDUP_IF_NOT_NULL(pkgid.c_str());
@@ -1292,7 +1275,7 @@ bool IsEqualDepInfo(const std::vector<dependency_x*>& depA,
 }
 
 pkgmgr_certinfo_x* GetTestCertificate() {
-  pkgmgr_certinfo_x* cert_info = reinterpret_cast<pkgmgr_certinfo_x*>(
+  auto* cert_info = reinterpret_cast<pkgmgr_certinfo_x*>(
       calloc(1, sizeof(pkgmgr_certinfo_x)));
   if (!cert_info) return nullptr;
 

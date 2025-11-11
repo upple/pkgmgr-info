@@ -64,11 +64,9 @@ static void CleanUpAppInfo(pkgmgr_appinfo_x* data) {
 }
 
 static gint DisableCheckFunc(gconstpointer data1, gconstpointer data2) {
-  const pkgmgrinfo_node_x* node =
-      reinterpret_cast<const pkgmgrinfo_node_x*>(data1);
-  const pkgmgrinfo_appinfo_disable_type value =
-      static_cast<const pkgmgrinfo_appinfo_disable_type>(
-          GPOINTER_TO_INT(data2));
+  const auto* node = reinterpret_cast<const pkgmgrinfo_node_x*>(data1);
+  const auto value = static_cast<const pkgmgrinfo_appinfo_disable_type>(
+      GPOINTER_TO_INT(data2));
 
   if (value == E_APPINFO_DISABLE_TYPE_PKG)
     return (node->prop == E_PMINFO_APPINFO_PROP_PKG_DISABLE) ? 0 : 1;
@@ -122,7 +120,7 @@ static int PkgMgrInfoGetAppInfo(const char* appid, uid_t uid,
     return PMINFO_R_ENOENT;
   }
 
-  pkgmgr_appinfo_x* info =
+  auto* info =
       reinterpret_cast<pkgmgr_appinfo_x*>(calloc(1, sizeof(pkgmgr_appinfo_x)));
   if (info == nullptr) {
     _LOGE("Out of memory");
@@ -279,14 +277,14 @@ API int pkgmgrinfo_appinfo_clone_appinfo(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* temp = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* temp = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   auto clone_handle = temp->app_info->Clone();
   if (!clone_handle) {
     LOGE("Out of memory");
     return PMINFO_R_ERROR;
   }
 
-  pkgmgr_appinfo_x* info =
+  auto* info =
       reinterpret_cast<pkgmgr_appinfo_x*>(calloc(1, sizeof(pkgmgr_appinfo_x)));
   if (info == nullptr) {
     LOGE("Out of memory");
@@ -479,7 +477,7 @@ API int pkgmgrinfo_appinfo_get_appid(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetAppId() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -494,7 +492,7 @@ API int pkgmgrinfo_appinfo_get_pkgname(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->package == nullptr) return PMINFO_R_ERROR;
 
   *pkg_name = const_cast<char*>(info->package);
@@ -508,7 +506,7 @@ API int pkgmgrinfo_appinfo_get_pkgid(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->package == nullptr) return PMINFO_R_ERROR;
 
   *pkgid = const_cast<char*>(info->package);
@@ -522,7 +520,7 @@ API int pkgmgrinfo_appinfo_get_pkgtype(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   *pkgtype = const_cast<char*>(info->app_info->GetPackageType());
   return PMINFO_R_OK;
 }
@@ -533,7 +531,7 @@ API int pkgmgrinfo_appinfo_get_exec(pkgmgrinfo_appinfo_h handle, char** exec) {
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetExec() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -547,7 +545,7 @@ API int pkgmgrinfo_appinfo_get_icon(pkgmgrinfo_appinfo_h handle, char** icon) {
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   auto iter = info->app_info->GetIcon();
@@ -567,7 +565,7 @@ API int pkgmgrinfo_appinfo_get_label(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   const char* locale = info->locale;
@@ -625,7 +623,7 @@ API int pkgmgrinfo_appinfo_get_metadata_value(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   for (auto metadata : info->app_info->GetMetadata()) {
     if (metadata.Key()) {
       if (strcasecmp(metadata.Key(), metadata_key) == 0) {
@@ -680,7 +678,7 @@ API int pkgmgrinfo_appinfo_get_component(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   int comp = __appcomponent_convert(info->app_info->GetComponent());
@@ -697,7 +695,7 @@ API int pkgmgrinfo_appinfo_get_apptype(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetType() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -712,7 +710,7 @@ API int pkgmgrinfo_appinfo_get_notification_icon(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   auto iter = info->app_info->GetIcon();
@@ -735,7 +733,7 @@ API int pkgmgrinfo_appinfo_get_recent_image_type(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetRecentimage() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -757,7 +755,7 @@ API int pkgmgrinfo_appinfo_get_preview_image(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto image : info->app_info->GetImage()) {
@@ -779,7 +777,7 @@ API int pkgmgrinfo_appinfo_get_permission_type(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   const char* val = info->app_info->GetPermissionType();
   if (val == nullptr) return PMINFO_R_ERROR;
 
@@ -800,7 +798,7 @@ API int pkgmgrinfo_appinfo_get_component_type(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr ||
       info->app_info->GetComponentType() == nullptr)
     return PMINFO_R_ERROR;
@@ -817,7 +815,7 @@ API int pkgmgrinfo_appinfo_get_hwacceleration(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr ||
       info->app_info->GetHwAcceleration() == nullptr)
     return PMINFO_R_ERROR;
@@ -840,7 +838,7 @@ API int pkgmgrinfo_appinfo_get_screenreader(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetScreenReader() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -864,7 +862,7 @@ API int pkgmgrinfo_appinfo_get_effectimage(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->app_info->GetPortraitImg() == nullptr)
@@ -887,7 +885,7 @@ API int pkgmgrinfo_appinfo_get_effectimage_type(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr ||
       info->app_info->GetEffectImageType() == nullptr)
     return PMINFO_R_ERROR;
@@ -903,7 +901,7 @@ API int pkgmgrinfo_appinfo_get_submode_mainid(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->app_info->GetSubmodeMainId() == nullptr)
@@ -921,7 +919,7 @@ API int pkgmgrinfo_appinfo_get_installed_storage_location(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info && info->app_info->GetInstalledStorage()) {
     if (!strcmp(info->app_info->GetInstalledStorage(), "installed_internal"))
       *storage = PMINFO_INTERNAL_STORAGE;
@@ -944,7 +942,7 @@ API int pkgmgrinfo_appinfo_get_launch_mode(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info->GetLaunchMode() == nullptr) return PMINFO_R_ERROR;
 
   *mode = const_cast<char*>(info->app_info->GetLaunchMode());
@@ -958,7 +956,7 @@ API int pkgmgrinfo_appinfo_get_alias_appid(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetAliasAppid() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -973,7 +971,7 @@ API int pkgmgrinfo_appinfo_get_effective_appid(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->app_info->GetEffectiveAppId() == nullptr)
@@ -991,7 +989,7 @@ API int pkgmgrinfo_appinfo_get_tep_name(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->app_info->GetTepName() == nullptr)
@@ -1009,7 +1007,7 @@ API int pkgmgrinfo_appinfo_get_zip_mount_file(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->app_info->GetZipMountFile() == nullptr)
@@ -1027,7 +1025,7 @@ API int pkgmgrinfo_appinfo_get_root_path(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetRootPath() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1042,7 +1040,7 @@ API int pkgmgrinfo_appinfo_get_api_version(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetApiVersion() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1057,7 +1055,7 @@ API int pkgmgrinfo_appinfo_get_installed_time(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr ||
       info->app_info->GetPackageInstalledTime() == nullptr)
     return PMINFO_R_ERROR;
@@ -1195,7 +1193,7 @@ API int pkgmgrinfo_appinfo_get_support_mode(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info->GetSupportMode())
     *support_mode = atoi(info->app_info->GetSupportMode());
   else
@@ -1212,7 +1210,7 @@ API int pkgmgrinfo_appinfo_foreach_category(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   for (const char* category : info->app_info->GetCategory()) {
@@ -1232,7 +1230,7 @@ API int pkgmgrinfo_appinfo_foreach_metadata(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto metadata : info->app_info->GetMetadata()) {
@@ -1290,7 +1288,7 @@ API int pkgmgrinfo_appinfo_foreach_appcontrol(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto appcontrol : info->app_info->GetAppcontrol()) {
@@ -1312,7 +1310,7 @@ API int pkgmgrinfo_appinfo_foreach_remote_appcontrol(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto appcontrol : info->app_info->GetAppcontrol()) {
@@ -1330,7 +1328,7 @@ API int pkgmgrinfo_appinfo_foreach_remote_appcontrol(
 API int pkgmgrinfo_appinfo_foreach_background_category(
     pkgmgrinfo_appinfo_h handle,
     pkgmgrinfo_app_background_category_list_cb category_func, void* user_data) {
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (handle == nullptr || category_func == nullptr ||
       info->app_info == nullptr) {
     LOGE("Invalid parameter");
@@ -1349,7 +1347,7 @@ API int pkgmgrinfo_appinfo_foreach_background_category(
 API int pkgmgrinfo_appinfo_foreach_splash_screen(
     pkgmgrinfo_appinfo_h handle,
     pkgmgrinfo_app_splash_screen_list_cb splash_screen_func, void* user_data) {
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info == nullptr || info->app_info == nullptr ||
       splash_screen_func == nullptr) {
     LOGE("Invalid parameter");
@@ -1375,7 +1373,7 @@ API int pkgmgrinfo_appinfo_foreach_res_control(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto res_control : info->app_info->GetResControl()) {
@@ -1395,7 +1393,7 @@ API int pkgmgrinfo_appinfo_is_nodisplay(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetNodisplay() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1410,7 +1408,7 @@ API int pkgmgrinfo_appinfo_is_multiple(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetMultiple() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1425,7 +1423,7 @@ API int pkgmgrinfo_appinfo_is_indicator_display_allowed(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr ||
       info->app_info->GetIndicatorDisplay() == nullptr)
     return PMINFO_R_ERROR;
@@ -1441,7 +1439,7 @@ API int pkgmgrinfo_appinfo_is_taskmanage(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetTaskManage() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1456,7 +1454,7 @@ API int pkgmgrinfo_appinfo_is_enabled(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetIsDisabled() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1471,7 +1469,7 @@ API int pkgmgrinfo_appinfo_is_onboot(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetOnboot() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1486,7 +1484,7 @@ API int pkgmgrinfo_appinfo_is_autorestart(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetAutoRestart() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1501,7 +1499,7 @@ API int pkgmgrinfo_appinfo_is_mainapp(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetMainApp() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1516,7 +1514,7 @@ API int pkgmgrinfo_appinfo_is_preload(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetPreload() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1531,7 +1529,7 @@ API int pkgmgrinfo_appinfo_is_submode(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetSubmode() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1546,7 +1544,7 @@ API int pkgmgrinfo_appinfo_is_process_pool(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   *process_pool = GetBoolValue(info->app_info->GetProcessPool());
@@ -1561,7 +1559,7 @@ API int pkgmgrinfo_appinfo_is_category_exist(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   *exist = 0;
@@ -1579,7 +1577,7 @@ API int pkgmgrinfo_appinfo_is_category_exist(pkgmgrinfo_appinfo_h handle,
 
 API int pkgmgrinfo_appinfo_is_ui_gadget(pkgmgrinfo_appinfo_h handle,
                                         bool* ui_gadget) {
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info == nullptr || info->app_info == nullptr || ui_gadget == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -1592,7 +1590,7 @@ API int pkgmgrinfo_appinfo_is_ui_gadget(pkgmgrinfo_appinfo_h handle,
 
 API int pkgmgrinfo_appinfo_is_support_disable(pkgmgrinfo_appinfo_h handle,
                                               bool* support_disable) {
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info == nullptr || info->app_info == nullptr ||
       support_disable == nullptr) {
     _LOGE("Invalid parameter");
@@ -1605,7 +1603,7 @@ API int pkgmgrinfo_appinfo_is_support_disable(pkgmgrinfo_appinfo_h handle,
 
 API int pkgmgrinfo_appinfo_is_removable(pkgmgrinfo_appinfo_h handle,
                                         bool* removable) {
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info == nullptr || info->app_info == nullptr || removable == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -1617,7 +1615,7 @@ API int pkgmgrinfo_appinfo_is_removable(pkgmgrinfo_appinfo_h handle,
 
 API int pkgmgrinfo_appinfo_is_system(pkgmgrinfo_appinfo_h handle,
                                      bool* system) {
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info == nullptr || info->app_info == nullptr || system == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -1634,7 +1632,7 @@ API int pkgmgrinfo_appinfo_is_disabled(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetIsDisabled() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1649,7 +1647,7 @@ API int pkgmgrinfo_appinfo_is_global(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr || info->app_info->GetForAllUsers() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1659,7 +1657,7 @@ API int pkgmgrinfo_appinfo_is_global(pkgmgrinfo_appinfo_h handle,
 
 API int pkgmgrinfo_appinfo_get_splash_screen_display(
     pkgmgrinfo_appinfo_h handle, bool* splash_screen_display) {
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info == nullptr || splash_screen_display == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -1676,7 +1674,7 @@ API int pkgmgrinfo_appinfo_get_splash_screen_display(
 
 API int pkgmgrinfo_appinfo_get_setup_appid(pkgmgrinfo_appinfo_h handle,
                                            char** setup_appid) {
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info == nullptr || setup_appid == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -1691,7 +1689,7 @@ API int pkgmgrinfo_appinfo_get_setup_appid(pkgmgrinfo_appinfo_h handle,
 
 API int pkgmgrinfo_appinfo_is_support_ambient(pkgmgrinfo_appinfo_h handle,
                                               bool* support_ambient) {
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info == nullptr || support_ambient == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -1707,7 +1705,7 @@ API int pkgmgrinfo_appinfo_is_support_ambient(pkgmgrinfo_appinfo_h handle,
 
 API int pkgmgrinfo_appinfo_get_light_user_switch_mode(
     pkgmgrinfo_appinfo_h handle, char** mode) {
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info == nullptr || mode == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -1727,7 +1725,7 @@ API int pkgmgrinfo_appinfo_destroy_appinfo(pkgmgrinfo_appinfo_h handle) {
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   CleanUpAppInfo(info);
   return PMINFO_R_OK;
 }
@@ -1741,10 +1739,8 @@ API int pkgmgrinfo_appinfo_filter_destroy(pkgmgrinfo_appinfo_filter_h handle) {
 }
 
 static gint __compare_func(gconstpointer data1, gconstpointer data2) {
-  const pkgmgrinfo_node_x* node1 =
-      reinterpret_cast<const pkgmgrinfo_node_x*>(data1);
-  const pkgmgrinfo_node_x* node2 =
-      reinterpret_cast<const pkgmgrinfo_node_x*>(data2);
+  const auto* node1 = reinterpret_cast<const pkgmgrinfo_node_x*>(data1);
+  const auto* node2 = reinterpret_cast<const pkgmgrinfo_node_x*>(data2);
   if (node1->prop == node2->prop) return 0;
 
   if (node1->prop > node2->prop) return 1;
@@ -1790,7 +1786,7 @@ API int pkgmgrinfo_appinfo_filter_add_int(pkgmgrinfo_appinfo_filter_h handle,
    * we should override the previous values.
    * Last value set will be used for filtering.
    */
-  pkgmgrinfo_filter_x* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
+  auto* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
   GSList* link = g_slist_find_custom(filter->list, node, __compare_func);
   if (link) {
     _pkgmgrinfo_node_destroy(reinterpret_cast<pkgmgrinfo_node_x*>(link->data));
@@ -1816,7 +1812,7 @@ API int pkgmgrinfo_appinfo_filter_add_bool(pkgmgrinfo_appinfo_filter_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgrinfo_node_x* node = reinterpret_cast<pkgmgrinfo_node_x*>(
+  auto* node = reinterpret_cast<pkgmgrinfo_node_x*>(
       calloc(1, sizeof(pkgmgrinfo_node_x)));
   if (node == nullptr) {
     _LOGE("Out of memory!!!");
@@ -1865,7 +1861,7 @@ API int pkgmgrinfo_appinfo_filter_add_string(pkgmgrinfo_appinfo_filter_h handle,
   }
 
   pkgmgrinfo_filter_x* filter = (pkgmgrinfo_filter_x*)handle;
-  pkgmgrinfo_node_x* node = reinterpret_cast<pkgmgrinfo_node_x*>(
+  auto* node = reinterpret_cast<pkgmgrinfo_node_x*>(
       calloc(1, sizeof(pkgmgrinfo_node_x)));
   if (node == nullptr) {
     _LOGE("Out of memory!!!");
@@ -1888,8 +1884,7 @@ API int pkgmgrinfo_appinfo_filter_add_string(pkgmgrinfo_appinfo_filter_h handle,
     case E_PMINFO_APPINFO_PROP_APP_CATEGORY: {
       GSList* link = g_slist_find_custom(filter->list, node, __compare_func);
       if (link) {
-        pkgmgrinfo_node_x* ptr =
-            reinterpret_cast<pkgmgrinfo_node_x*>(link->data);
+        auto* ptr = reinterpret_cast<pkgmgrinfo_node_x*>(link->data);
         _LOGI("Previous value is %s", ptr->value);
         std::string temp = std::string(ptr->value) + "," + std::string(value);
         _pkgmgrinfo_node_destroy(ptr);
@@ -1928,7 +1923,7 @@ API int pkgmgrinfo_appinfo_usr_filter_count(pkgmgrinfo_appinfo_filter_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgrinfo_filter_x* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
+  auto* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
   if (CheckDisableFilterExist(filter, E_APPINFO_DISABLE_TYPE_APP) == false) {
     if (pkgmgrinfo_appinfo_filter_add_bool(
             handle, PMINFO_APPINFO_PROP_APP_DISABLE, false))
@@ -1981,7 +1976,7 @@ API int pkgmgrinfo_appinfo_usr_filter_foreach_appinfo(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgrinfo_filter_x* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
+  auto* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
   if (!CheckDisableFilterExist(filter, E_APPINFO_DISABLE_TYPE_APP)) {
     if (pkgmgrinfo_appinfo_filter_add_bool(
             handle, PMINFO_APPINFO_PROP_APP_DISABLE, false))
@@ -2025,9 +2020,8 @@ API int pkgmgrinfo_appinfo_metadata_filter_add(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgrinfo_metadata_node_x* node =
-      reinterpret_cast<pkgmgrinfo_metadata_node_x*>(
-          calloc(1, sizeof(pkgmgrinfo_metadata_node_x)));
+  auto* node = reinterpret_cast<pkgmgrinfo_metadata_node_x*>(
+      calloc(1, sizeof(pkgmgrinfo_metadata_node_x)));
   if (node == nullptr) {
     LOGE("Out of memory");
     return PMINFO_R_ERROR;
@@ -2036,7 +2030,7 @@ API int pkgmgrinfo_appinfo_metadata_filter_add(
   node->key = strdup(key);
   if (value && strlen(value)) node->value = strdup(value);
 
-  pkgmgrinfo_filter_x* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
+  auto* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
   filter->list_metadata = g_slist_append(filter->list_metadata, node);
   return PMINFO_R_OK;
 }
@@ -2049,7 +2043,7 @@ API int pkgmgrinfo_appinfo_usr_metadata_filter_foreach(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgrinfo_filter_x* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
+  auto* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
   if (pkgmgrinfo_appinfo_filter_add_bool(
           filter, PMINFO_APPINFO_PROP_APP_DISABLE, false))
     return PMINFO_R_ERROR;
@@ -2076,7 +2070,7 @@ API int pkgmgrinfo_appinfo_is_guestmode_visibility(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   *status = GetBoolValue(info->app_info->GetGuestModeVisibility());
   return PMINFO_R_OK;
 }
@@ -2089,7 +2083,7 @@ API int pkgmgrinfo_appinfo_foreach_appcontrol_v2(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto appcontrol : info->app_info->GetAppcontrol()) {
@@ -2111,7 +2105,7 @@ API int pkgmgrinfo_appinfo_foreach_remote_appcontrol_v2(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto appcontrol : info->app_info->GetAppcontrol()) {
@@ -2133,7 +2127,7 @@ API int pkgmgrinfo_appinfo_foreach_appcontrol_v3(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto appcontrol : info->app_info->GetAppcontrol()) {
@@ -2153,7 +2147,7 @@ API int pkgmgrinfo_appinfo_foreach_remote_appcontrol_v3(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto appcontrol : info->app_info->GetAppcontrol()) {
@@ -2167,7 +2161,7 @@ API int pkgmgrinfo_appinfo_foreach_remote_appcontrol_v3(
 
 API int pkgmgrinfo_appinfo_appcontrol_get_operation(
     pkgmgrinfo_appinfo_app_control_h handle, const char** operation) {
-  pc::Appcontrol* app_control = reinterpret_cast<pc::Appcontrol*>(handle);
+  auto* app_control = reinterpret_cast<pc::Appcontrol*>(handle);
   if (app_control == nullptr || operation == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -2181,7 +2175,7 @@ API int pkgmgrinfo_appinfo_appcontrol_get_operation(
 
 API int pkgmgrinfo_appinfo_appcontrol_get_uri(
     pkgmgrinfo_appinfo_app_control_h handle, const char** uri) {
-  pc::Appcontrol* app_control = reinterpret_cast<pc::Appcontrol*>(handle);
+  auto* app_control = reinterpret_cast<pc::Appcontrol*>(handle);
   if (app_control == nullptr || uri == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -2195,7 +2189,7 @@ API int pkgmgrinfo_appinfo_appcontrol_get_uri(
 
 API int pkgmgrinfo_appinfo_appcontrol_get_mime(
     pkgmgrinfo_appinfo_app_control_h handle, const char** mime) {
-  pc::Appcontrol* app_control = reinterpret_cast<pc::Appcontrol*>(handle);
+  auto* app_control = reinterpret_cast<pc::Appcontrol*>(handle);
   if (app_control == nullptr || mime == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -2209,7 +2203,7 @@ API int pkgmgrinfo_appinfo_appcontrol_get_mime(
 
 API int pkgmgrinfo_appinfo_appcontrol_get_id(
     pkgmgrinfo_appinfo_app_control_h handle, const char** id) {
-  pc::Appcontrol* app_control = reinterpret_cast<pc::Appcontrol*>(handle);
+  auto* app_control = reinterpret_cast<pc::Appcontrol*>(handle);
   if (app_control == nullptr || id == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -2224,7 +2218,7 @@ API int pkgmgrinfo_appinfo_appcontrol_get_id(
 API int pkgmgrinfo_appinfo_appcontrol_foreach_privilege(
     pkgmgrinfo_appinfo_app_control_h handle,
     pkgmgrinfo_pkg_privilege_list_cb privilege_func, void* user_data) {
-  pc::Appcontrol* app_control = reinterpret_cast<pc::Appcontrol*>(handle);
+  auto* app_control = reinterpret_cast<pc::Appcontrol*>(handle);
   if (app_control == nullptr || privilege_func == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -2244,7 +2238,7 @@ API int pkgmgrinfo_appinfo_to_parcel(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   // ad-hoc, to handle architecture issue (32 vs 64, BE vs LE)
   // we should send all integers in parcel API (not burst)
   constexpr uint32_t metadata_size = 4;
@@ -2320,8 +2314,7 @@ API int pkgmgrinfo_appinfo_from_parcel(parcel_h parcel,
   uint32_t data_size = metadata[3] - metadata[1] + sizeof(application_x);
   uint32_t pure_data_size = metadata[3] - metadata[1];
 
-  uint8_t* data =
-      reinterpret_cast<uint8_t*>(calloc(data_size, sizeof(uint8_t)));
+  auto* data = reinterpret_cast<uint8_t*>(calloc(data_size, sizeof(uint8_t)));
   if (data == nullptr) {
     _LOGE("Out of memory");
     return PMINFO_R_ERROR;
@@ -2351,7 +2344,7 @@ API int pkgmgrinfo_appinfo_from_parcel(parcel_h parcel,
       appx[i] = reinterpret_cast<void*>(static_cast<int64_t>(value));
   }
 
-  pkgmgr_appinfo_x* result =
+  auto* result =
       reinterpret_cast<pkgmgr_appinfo_x*>(calloc(1, sizeof(pkgmgr_appinfo_x)));
   if (result == nullptr) {
     _LOGE("Out of memory");
@@ -2386,7 +2379,7 @@ API int pkgmgrinfo_appinfo_is_light_user_supported(pkgmgrinfo_appinfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_appinfo_x* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
   if (info->app_info == nullptr ||
       info->app_info->GetLightUserSwitchMode() == nullptr)
     return PMINFO_R_ERROR;

@@ -56,10 +56,8 @@ static bool GetBoolValue(const char* str) {
 }
 
 static gint CompareFunc(gconstpointer data1, gconstpointer data2) {
-  const pkgmgrinfo_node_x* node1 =
-      reinterpret_cast<const pkgmgrinfo_node_x*>(data1);
-  const pkgmgrinfo_node_x* node2 =
-      reinterpret_cast<const pkgmgrinfo_node_x*>(data2);
+  const auto* node1 = reinterpret_cast<const pkgmgrinfo_node_x*>(data1);
+  const auto* node2 = reinterpret_cast<const pkgmgrinfo_node_x*>(data2);
   if (node1->prop == node2->prop) return 0;
 
   if (node1->prop > node2->prop) return 1;
@@ -68,16 +66,14 @@ static gint CompareFunc(gconstpointer data1, gconstpointer data2) {
 }
 
 static gint PackageDisableCheckFunc(gconstpointer data1, gconstpointer data2) {
-  const pkgmgrinfo_node_x* node =
-      reinterpret_cast<const pkgmgrinfo_node_x*>(data1);
+  const auto* node = reinterpret_cast<const pkgmgrinfo_node_x*>(data1);
   if (node->prop == E_PMINFO_PKGINFO_PROP_PACKAGE_DISABLE) return 0;
 
   return 1;
 }
 
 static void DestroyMetadataNode(gpointer data) {
-  pkgmgrinfo_metadata_node_x* node =
-      reinterpret_cast<pkgmgrinfo_metadata_node_x*>(data);
+  auto* node = reinterpret_cast<pkgmgrinfo_metadata_node_x*>(data);
   free(node->key);
   free(node->value);
   free(node);
@@ -184,7 +180,7 @@ static int PkgMgrInfoGetPkgInfo(const char* pkgid, uid_t uid,
     return PMINFO_R_ENOENT;
   }
 
-  pkgmgr_pkginfo_x* info =
+  auto* info =
       reinterpret_cast<pkgmgr_pkginfo_x*>(calloc(1, sizeof(pkgmgr_pkginfo_x)));
   if (info == nullptr) {
     _LOGE("Out of memory");
@@ -395,7 +391,7 @@ API int pkgmgrinfo_pkginfo_get_pkgname(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr || info->pkg_info->GetPackage() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -410,7 +406,7 @@ API int pkgmgrinfo_pkginfo_get_pkgid(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr || info->pkg_info->GetPackage() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -424,7 +420,7 @@ API int pkgmgrinfo_pkginfo_get_type(pkgmgrinfo_pkginfo_h handle, char** type) {
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetType() == nullptr)
@@ -442,7 +438,7 @@ API int pkgmgrinfo_pkginfo_get_version(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetVersion() == nullptr)
@@ -460,7 +456,7 @@ API int pkgmgrinfo_pkginfo_get_api_version(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetApiVersion() == nullptr)
@@ -478,7 +474,7 @@ API int pkgmgrinfo_pkginfo_get_tep_name(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr || info->pkg_info->GetTepName() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -494,7 +490,7 @@ API int pkgmgrinfo_pkginfo_get_zip_mount_file(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetZipMountFile() == nullptr)
@@ -512,7 +508,7 @@ API int pkgmgrinfo_pkginfo_get_external_image_path(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetExternalPath() == nullptr) return PMINFO_R_ENOENT;
@@ -528,7 +524,7 @@ API int pkgmgrinfo_pkginfo_get_install_location(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr ||
       info->pkg_info->GetInstallLocation() == nullptr)
     return PMINFO_R_ERROR;
@@ -551,7 +547,7 @@ API int pkgmgrinfo_pkginfo_get_package_size(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetPackageSize() == nullptr) {
@@ -569,7 +565,7 @@ API int pkgmgrinfo_pkginfo_get_icon(pkgmgrinfo_pkginfo_h handle, char** icon) {
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetIcon();
@@ -591,7 +587,7 @@ API int pkgmgrinfo_pkginfo_get_label(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetLabel();
@@ -613,7 +609,7 @@ API int pkgmgrinfo_pkginfo_get_description(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetDescription();
@@ -635,7 +631,7 @@ API int pkgmgrinfo_pkginfo_get_author_name(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetAuthor();
@@ -657,7 +653,7 @@ API int pkgmgrinfo_pkginfo_get_author_email(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetAuthor();
@@ -679,7 +675,7 @@ API int pkgmgrinfo_pkginfo_get_author_href(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   auto iter = info->pkg_info->GetAuthor();
@@ -701,7 +697,7 @@ API int pkgmgrinfo_pkginfo_get_installed_storage(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   const char* installed_storage = info->pkg_info->GetInstalledStorage();
@@ -726,7 +722,7 @@ API int pkgmgrinfo_pkginfo_get_installed_time(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr ||
       info->pkg_info->GetInstalledTime() == nullptr)
     return PMINFO_R_ERROR;
@@ -742,7 +738,7 @@ API int pkgmgrinfo_pkginfo_get_storeclientid(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetStoreClientId() == nullptr)
@@ -760,7 +756,7 @@ API int pkgmgrinfo_pkginfo_get_mainappid(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr || info->pkg_info->GetMainAppId() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -774,7 +770,7 @@ API int pkgmgrinfo_pkginfo_get_url(pkgmgrinfo_pkginfo_h handle, char** url) {
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetPackageUrl() == nullptr)
@@ -792,7 +788,7 @@ API int pkgmgrinfo_pkginfo_get_root_path(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr || info->pkg_info->GetRootPath() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -807,7 +803,7 @@ API int pkgmgrinfo_pkginfo_get_csc_path(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetCscPath() == nullptr)
@@ -825,7 +821,7 @@ API int pkgmgrinfo_pkginfo_get_res_type(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetResType() == nullptr) return PMINFO_R_ENOENT;
@@ -841,7 +837,7 @@ API int pkgmgrinfo_pkginfo_get_res_version(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetResVersion() == nullptr) return PMINFO_R_ENOENT;
@@ -857,7 +853,7 @@ API int pkgmgrinfo_pkginfo_get_light_user_switch_mode(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   if (info->pkg_info->GetLightUserSwitchMode() == nullptr)
@@ -874,7 +870,7 @@ API int pkgmgrinfo_pkginfo_get_first_installed_time(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr ||
       info->pkg_info->GetFirstInstalledTime() == nullptr)
     return PMINFO_R_ERROR;
@@ -890,7 +886,7 @@ API int pkgmgrinfo_pkginfo_get_support_mode(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info != nullptr && info->pkg_info->GetSupportMode() != nullptr)
     *support_mode = atoi(info->pkg_info->GetSupportMode());
   else
@@ -970,7 +966,7 @@ API int pkgmgrinfo_pkginfo_is_removable(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr || info->pkg_info->GetRemovable() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -985,7 +981,7 @@ API int pkgmgrinfo_pkginfo_is_movable(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr ||
       info->pkg_info->GetInstallLocation() == nullptr)
     return PMINFO_R_ERROR;
@@ -1002,7 +998,7 @@ API int pkgmgrinfo_pkginfo_is_preload(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr || info->pkg_info->GetPreload() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1017,7 +1013,7 @@ API int pkgmgrinfo_pkginfo_is_system(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr || info->pkg_info->GetSystem() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1032,7 +1028,7 @@ API int pkgmgrinfo_pkginfo_is_readonly(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr || info->pkg_info->GetReadonly() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1047,7 +1043,7 @@ API int pkgmgrinfo_pkginfo_is_update(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr || info->pkg_info->GetUpdate() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1062,7 +1058,7 @@ API int pkgmgrinfo_pkginfo_is_support_disable(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr ||
       info->pkg_info->GetSupportDisable() == nullptr)
     return PMINFO_R_ERROR;
@@ -1078,7 +1074,7 @@ API int pkgmgrinfo_pkginfo_is_global(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr || info->pkg_info->GetForAllUsers() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1097,7 +1093,7 @@ API int pkgmgrinfo_pkginfo_is_lib(pkgmgrinfo_pkginfo_h handle, bool* lib) {
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr || info->pkg_info->GetLib() == nullptr)
     return PMINFO_R_ERROR;
 
@@ -1111,7 +1107,7 @@ API int pkgmgrinfo_pkginfo_destroy_pkginfo(pkgmgrinfo_pkginfo_h handle) {
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   CleanUpPkgInfo(info);
   return PMINFO_R_OK;
 }
@@ -1122,7 +1118,7 @@ API int pkgmgrinfo_pkginfo_filter_create(pkgmgrinfo_pkginfo_filter_h* handle) {
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgrinfo_filter_x* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(
+  auto* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(
       calloc(1, sizeof(pkgmgrinfo_filter_x)));
   if (filter == nullptr) {
     _LOGE("Out of Memory");
@@ -1139,7 +1135,7 @@ API int pkgmgrinfo_pkginfo_filter_destroy(pkgmgrinfo_pkginfo_filter_h handle) {
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgrinfo_filter_x* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
+  auto* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
   if (filter->list) {
     g_slist_free_full(filter->list, reinterpret_cast<GDestroyNotify>(
                                         _pkgmgrinfo_node_destroy));
@@ -1169,7 +1165,7 @@ API int pkgmgrinfo_pkginfo_filter_add_int(pkgmgrinfo_pkginfo_filter_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgrinfo_node_x* node = reinterpret_cast<pkgmgrinfo_node_x*>(
+  auto* node = reinterpret_cast<pkgmgrinfo_node_x*>(
       calloc(1, sizeof(pkgmgrinfo_node_x)));
   if (node == nullptr) {
     _LOGE("Out of Memory");
@@ -1188,7 +1184,7 @@ API int pkgmgrinfo_pkginfo_filter_add_int(pkgmgrinfo_pkginfo_filter_h handle,
 
   /*If API is called multiple times for same property, we should override the
   previous values. Last value set will be used for filtering.*/
-  pkgmgrinfo_filter_x* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
+  auto* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
   GSList* link = g_slist_find_custom(filter->list, node, CompareFunc);
   if (link) {
     _pkgmgrinfo_node_destroy(reinterpret_cast<pkgmgrinfo_node_x*>(link->data));
@@ -1214,7 +1210,7 @@ API int pkgmgrinfo_pkginfo_filter_add_bool(pkgmgrinfo_pkginfo_filter_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgrinfo_node_x* node = reinterpret_cast<pkgmgrinfo_node_x*>(
+  auto* node = reinterpret_cast<pkgmgrinfo_node_x*>(
       calloc(1, sizeof(pkgmgrinfo_node_x)));
   if (node == nullptr) {
     _LOGE("Out of Memory");
@@ -1233,7 +1229,7 @@ API int pkgmgrinfo_pkginfo_filter_add_bool(pkgmgrinfo_pkginfo_filter_h handle,
 
   /*If API is called multiple times for same property, we should override the
   previous values. Last value set will be used for filtering.*/
-  pkgmgrinfo_filter_x* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
+  auto* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
   GSList* link = g_slist_find_custom(filter->list, node, CompareFunc);
   if (link) {
     _pkgmgrinfo_node_destroy(reinterpret_cast<pkgmgrinfo_node_x*>(link->data));
@@ -1259,7 +1255,7 @@ API int pkgmgrinfo_pkginfo_filter_add_string(pkgmgrinfo_pkginfo_filter_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgrinfo_node_x* node = reinterpret_cast<pkgmgrinfo_node_x*>(
+  auto* node = reinterpret_cast<pkgmgrinfo_node_x*>(
       calloc(1, sizeof(pkgmgrinfo_node_x)));
   if (node == nullptr) {
     _LOGE("Out of Memory!!!");
@@ -1291,7 +1287,7 @@ API int pkgmgrinfo_pkginfo_filter_add_string(pkgmgrinfo_pkginfo_filter_h handle,
 
   /*If API is called multiple times for same property, we should override the
   previous values. Last value set will be used for filtering.*/
-  pkgmgrinfo_filter_x* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
+  auto* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
   GSList* link = g_slist_find_custom(filter->list, node, CompareFunc);
   if (link) {
     _pkgmgrinfo_node_destroy(reinterpret_cast<pkgmgrinfo_node_x*>(link->data));
@@ -1374,7 +1370,7 @@ API int pkgmgrinfo_pkginfo_foreach_privilege(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto priv : info->pkg_info->GetPrivileges()) {
@@ -1395,7 +1391,7 @@ API int pkgmgrinfo_pkginfo_foreach_privilege_v2(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   int ret;
@@ -1441,8 +1437,7 @@ API int pkgmgrinfo_get_privilege_name(pkgmgrinfo_pkginfo_privilege_h handle,
   }
 
   int ret = PMINFO_R_OK;
-  pkgmgrinfo_privilege_x* privilege_handle =
-      reinterpret_cast<pkgmgrinfo_privilege_x*>(handle);
+  auto* privilege_handle = reinterpret_cast<pkgmgrinfo_privilege_x*>(handle);
   switch (privilege_handle->category) {
     case PMINFO_PRIVILEGE_NORMAL:
       *name = const_cast<char*>(
@@ -1472,8 +1467,7 @@ API int pkgmgrinfo_get_privilege_type(pkgmgrinfo_pkginfo_privilege_h handle,
   }
 
   int ret = PMINFO_R_OK;
-  pkgmgrinfo_privilege_x* privilege_handle =
-      reinterpret_cast<pkgmgrinfo_privilege_x*>(handle);
+  auto* privilege_handle = reinterpret_cast<pkgmgrinfo_privilege_x*>(handle);
   switch (privilege_handle->category) {
     case PMINFO_PRIVILEGE_NORMAL:
       *type =
@@ -1501,7 +1495,7 @@ API int pkgmgrinfo_pkginfo_foreach_plugin(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto plugin : info->pkg_info->GetPlugin()) {
@@ -1522,7 +1516,7 @@ API int pkgmgrinfo_pkginfo_foreach_appdefined_privilege(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto priv : info->pkg_info->GetAppdefinedPrivileges()) {
@@ -1540,7 +1534,7 @@ API int pkgmgrinfo_pkginfo_foreach_dependency(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto dep : info->pkg_info->GetDependencies()) {
@@ -1553,7 +1547,7 @@ API int pkgmgrinfo_pkginfo_foreach_dependency(
 }
 
 static void FreeDependsOn(gpointer data) {
-  dependency_x* dep = reinterpret_cast<dependency_x*>(data);
+  auto* dep = reinterpret_cast<dependency_x*>(data);
   pkgmgrinfo_basic_free_dependency(dep);
 }
 
@@ -1571,7 +1565,7 @@ extern "C" API int pkgmgrinfo_pkginfo_foreach_depends_on_by_pkgid(
   if (ret != PMINFO_R_OK) return PMINFO_R_ERROR;
 
   for (GList* l = pkg_list; l != nullptr; l = g_list_next(l)) {
-    dependency_x* dep = reinterpret_cast<dependency_x*>(l->data);
+    auto* dep = reinterpret_cast<dependency_x*>(l->data);
     ret = dependency_cb(dep->pkgid, dep->depends_on, dep->type,
                         dep->required_version, user_data);
     if (ret < 0) break;
@@ -1589,7 +1583,7 @@ API int pkgmgrinfo_pkginfo_foreach_depends_on(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) {
     LOGE("Invalid parameter");
     return PMINFO_R_EINVAL;
@@ -1608,7 +1602,7 @@ API int pkgmgrinfo_pkginfo_foreach_res_allowed_package(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   for (auto res_allowed_package : info->pkg_info->GetResAllowedPackages()) {
@@ -1753,7 +1747,7 @@ API int pkgmgrinfo_pkginfo_foreach_metadata(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr) return PMINFO_R_ERROR;
 
   int ret = -1;
@@ -1788,10 +1782,9 @@ API int pkgmgrinfo_pkginfo_metadata_filter_add(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgrinfo_filter_x* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
-  pkgmgrinfo_metadata_node_x* node =
-      reinterpret_cast<pkgmgrinfo_metadata_node_x*>(
-          calloc(1, sizeof(pkgmgrinfo_metadata_node_x)));
+  auto* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
+  auto* node = reinterpret_cast<pkgmgrinfo_metadata_node_x*>(
+      calloc(1, sizeof(pkgmgrinfo_metadata_node_x)));
   if (node == nullptr) {
     LOGE("Out of memory");
     return PMINFO_R_ERROR;
@@ -1813,7 +1806,7 @@ API int pkgmgrinfo_pkginfo_usr_metadata_filter_foreach(
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgrinfo_filter_x* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
+  auto* filter = reinterpret_cast<pkgmgrinfo_filter_x*>(handle);
   if (pkgmgrinfo_pkginfo_filter_add_bool(
           filter, PMINFO_PKGINFO_PROP_PACKAGE_DISABLE, false))
     return PMINFO_R_ERROR;
@@ -1838,7 +1831,7 @@ API int pkgmgrinfo_pkginfo_get_metadata_value(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   for (auto metadata : info->pkg_info->GetMetadata()) {
     if (!metadata.Key()) continue;
 
@@ -1856,7 +1849,7 @@ API int pkgmgrinfo_pkginfo_get_metadata_value(pkgmgrinfo_pkginfo_h handle,
 
 API int pkgmgrinfo_pkginfo_to_parcel(pkgmgrinfo_pkginfo_h handle,
                                      parcel_h* parcel) {
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info == nullptr || info->pkg_info == nullptr || parcel == nullptr) {
     _LOGE("Invalid parameter");
     return PMINFO_R_ERROR;
@@ -1968,7 +1961,7 @@ API int pkgmgrinfo_pkginfo_from_parcel(parcel_h parcel,
     if constexpr (sizeof(void*) == 4) {
       pkgx[i] = reinterpret_cast<void*>(value);
     } else {
-      int64_t tmp = static_cast<int64_t>(value);
+      auto tmp = static_cast<int64_t>(value);
       pkgx[i] = reinterpret_cast<void*>(tmp);
     }
   }
@@ -2008,7 +2001,7 @@ API int pkgmgrinfo_pkginfo_is_light_user_supported(pkgmgrinfo_pkginfo_h handle,
     return PMINFO_R_EINVAL;
   }
 
-  pkgmgr_pkginfo_x* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
+  auto* info = reinterpret_cast<pkgmgr_pkginfo_x*>(handle);
   if (info->pkg_info == nullptr ||
       info->pkg_info->GetLightUserSwitchMode() == nullptr)
     return PMINFO_R_ERROR;

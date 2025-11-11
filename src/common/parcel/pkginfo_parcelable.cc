@@ -30,7 +30,7 @@ void PkgInfoParcelable::WriteIcon(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(icon));
 
   for (GList* tmp = icon; tmp; tmp = tmp->next) {
-    icon_x* ptr = reinterpret_cast<icon_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<icon_x*>(tmp->data);
     WriteString(parcel, ptr->text);
     WriteString(parcel, ptr->lang);
     WriteString(parcel, ptr->section);
@@ -45,7 +45,7 @@ void PkgInfoParcelable::WriteLabel(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(label));
 
   for (GList* tmp = label; tmp; tmp = tmp->next) {
-    label_x* ptr = reinterpret_cast<label_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<label_x*>(tmp->data);
     WriteString(parcel, ptr->lang);
     WriteString(parcel, ptr->name);
     WriteString(parcel, ptr->text);
@@ -57,7 +57,7 @@ void PkgInfoParcelable::WriteAuthor(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(author));
 
   for (GList* tmp = author; tmp; tmp = tmp->next) {
-    author_x* ptr = reinterpret_cast<author_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<author_x*>(tmp->data);
     WriteString(parcel, ptr->email);
     WriteString(parcel, ptr->href);
     WriteString(parcel, ptr->text);
@@ -70,7 +70,7 @@ void PkgInfoParcelable::WriteDescription(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(description));
 
   for (GList* tmp = description; tmp; tmp = tmp->next) {
-    description_x* ptr = reinterpret_cast<description_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<description_x*>(tmp->data);
     WriteString(parcel, ptr->name);
     WriteString(parcel, ptr->text);
     WriteString(parcel, ptr->lang);
@@ -87,7 +87,7 @@ void PkgInfoParcelable::WritePrivileges(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(privileges));
 
   for (GList* tmp = privileges; tmp; tmp = tmp->next) {
-    privilege_x* ptr = reinterpret_cast<privilege_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<privilege_x*>(tmp->data);
     WriteString(parcel, ptr->type);
     WriteString(parcel, ptr->value);
   }
@@ -98,8 +98,7 @@ void PkgInfoParcelable::WriteAppdefinedPrivileges(
   WriteInt(parcel, g_list_length(appdefined_privileges));
 
   for (GList* tmp = appdefined_privileges; tmp; tmp = tmp->next) {
-    appdefined_privilege_x* ptr =
-        reinterpret_cast<appdefined_privilege_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<appdefined_privilege_x*>(tmp->data);
     WriteString(parcel, ptr->type);
     WriteString(parcel, ptr->value);
     WriteString(parcel, ptr->license);
@@ -111,8 +110,7 @@ void PkgInfoParcelable::WriteProvidesAppdefinedPrivileges(
   WriteInt(parcel, g_list_length(provides_appdefined_privileges));
 
   for (GList* tmp = provides_appdefined_privileges; tmp; tmp = tmp->next) {
-    appdefined_privilege_x* ptr =
-        reinterpret_cast<appdefined_privilege_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<appdefined_privilege_x*>(tmp->data);
     WriteString(parcel, ptr->type);
     WriteString(parcel, ptr->value);
     WriteString(parcel, ptr->license);
@@ -124,7 +122,7 @@ void PkgInfoParcelable::WriteApplication(tizen_base::Parcel* parcel,
   std::vector<std::shared_ptr<application_x>> app_vt;
 
   for (GList* tmp = application; tmp; tmp = tmp->next) {
-    application_x* ptr = reinterpret_cast<application_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<application_x*>(tmp->data);
     app_vt.emplace_back(ptr, [](application_x*) -> void {});
   }
 
@@ -151,7 +149,7 @@ void PkgInfoParcelable::WriteDependencies(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(dependencies));
 
   for (GList* tmp = dependencies; tmp; tmp = tmp->next) {
-    dependency_x* ptr = reinterpret_cast<dependency_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<dependency_x*>(tmp->data);
     WriteString(parcel, ptr->depends_on);
     WriteString(parcel, ptr->type);
     WriteString(parcel, ptr->required_version);
@@ -163,7 +161,7 @@ void PkgInfoParcelable::WritePlugin(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(plugin));
 
   for (GList* tmp = plugin; tmp; tmp = tmp->next) {
-    plugin_x* ptr = reinterpret_cast<plugin_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<plugin_x*>(tmp->data);
     WriteString(parcel, ptr->pkgid);
     WriteString(parcel, ptr->appid);
     WriteString(parcel, ptr->plugin_type);
@@ -176,8 +174,7 @@ void PkgInfoParcelable::WriteResAllowedPackages(
   WriteInt(parcel, g_list_length(res_allowed_packages));
 
   for (GList* tmp = res_allowed_packages; tmp; tmp = tmp->next) {
-    res_allowed_package_x* ptr =
-        reinterpret_cast<res_allowed_package_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<res_allowed_package_x*>(tmp->data);
     WriteString(parcel, ptr->allowed_package);
 
     WriteInt(parcel, g_list_length(ptr->required_privileges));
@@ -191,7 +188,7 @@ void PkgInfoParcelable::WriteMetadata(tizen_base::Parcel* parcel,
   WriteInt(parcel, g_list_length(metadata));
 
   for (GList* tmp = metadata; tmp; tmp = tmp->next) {
-    metadata_x* ptr = reinterpret_cast<metadata_x*>(tmp->data);
+    auto* ptr = reinterpret_cast<metadata_x*>(tmp->data);
     WriteString(parcel, ptr->key);
     WriteString(parcel, ptr->value);
   }
@@ -256,7 +253,7 @@ void PkgInfoParcelable::ReadIcon(tizen_base::Parcel* parcel, GList** list) {
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    icon_x* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
+    auto* icon = reinterpret_cast<icon_x*>(calloc(1, sizeof(icon_x)));
     if (!icon) {
       _LOGE("Out of memory");
       return;
@@ -277,7 +274,7 @@ void PkgInfoParcelable::ReadLabel(tizen_base::Parcel* parcel, GList** list) {
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    label_x* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
+    auto* label = reinterpret_cast<label_x*>(calloc(1, sizeof(label_x)));
     if (!label) {
       _LOGE("Out of memory");
       return;
@@ -295,7 +292,7 @@ void PkgInfoParcelable::ReadAuthor(tizen_base::Parcel* parcel, GList** list) {
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    author_x* author = reinterpret_cast<author_x*>(calloc(1, sizeof(author_x)));
+    auto* author = reinterpret_cast<author_x*>(calloc(1, sizeof(author_x)));
     if (!author) {
       _LOGE("Out of memory");
       return;
@@ -315,7 +312,7 @@ void PkgInfoParcelable::ReadDescription(tizen_base::Parcel* parcel,
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    description_x* description =
+    auto* description =
         reinterpret_cast<description_x*>(calloc(1, sizeof(description_x)));
     if (!description) {
       _LOGE("Out of memory");
@@ -339,7 +336,7 @@ void PkgInfoParcelable::ReadPrivileges(tizen_base::Parcel* parcel,
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    privilege_x* privilege =
+    auto* privilege =
         reinterpret_cast<privilege_x*>(calloc(1, sizeof(privilege_x)));
     if (!privilege) {
       _LOGE("Out of memory");
@@ -358,9 +355,8 @@ void PkgInfoParcelable::ReadAppdefinedPrivileges(tizen_base::Parcel* parcel,
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    appdefined_privilege_x* appdefined_privilege =
-        reinterpret_cast<appdefined_privilege_x*>(
-            calloc(1, sizeof(appdefined_privilege_x)));
+    auto* appdefined_privilege = reinterpret_cast<appdefined_privilege_x*>(
+        calloc(1, sizeof(appdefined_privilege_x)));
     if (!appdefined_privilege) {
       _LOGE("Out of memory");
       return;
@@ -379,9 +375,8 @@ void PkgInfoParcelable::ReadProvidesAppdefinedPrivileges(
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    appdefined_privilege_x* appdefined_privilege =
-        reinterpret_cast<appdefined_privilege_x*>(
-            calloc(1, sizeof(appdefined_privilege_x)));
+    auto* appdefined_privilege = reinterpret_cast<appdefined_privilege_x*>(
+        calloc(1, sizeof(appdefined_privilege_x)));
     if (!appdefined_privilege) {
       _LOGE("Out of memory");
       return;
@@ -427,7 +422,7 @@ void PkgInfoParcelable::ReadDependencies(tizen_base::Parcel* parcel,
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    dependency_x* dependendy =
+    auto* dependendy =
         reinterpret_cast<dependency_x*>(calloc(1, sizeof(dependency_x)));
     if (!dependendy) {
       _LOGE("Out of memory");
@@ -446,7 +441,7 @@ void PkgInfoParcelable::ReadPlugin(tizen_base::Parcel* parcel, GList** list) {
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    plugin_x* plugin = reinterpret_cast<plugin_x*>(calloc(1, sizeof(plugin_x)));
+    auto* plugin = reinterpret_cast<plugin_x*>(calloc(1, sizeof(plugin_x)));
     if (!plugin) {
       _LOGE("Out of memory");
       return;
@@ -466,9 +461,8 @@ void PkgInfoParcelable::ReadResAllowedPackages(tizen_base::Parcel* parcel,
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    res_allowed_package_x* res_allowed_package =
-        reinterpret_cast<res_allowed_package_x*>(
-            calloc(1, sizeof(res_allowed_package_x)));
+    auto* res_allowed_package = reinterpret_cast<res_allowed_package_x*>(
+        calloc(1, sizeof(res_allowed_package_x)));
     if (!res_allowed_package) {
       _LOGE("Out of memory");
       return;
@@ -494,7 +488,7 @@ void PkgInfoParcelable::ReadMetadata(tizen_base::Parcel* parcel, GList** list) {
   ReadInt(parcel, &size);
 
   for (int i = 0; i < size; ++i) {
-    metadata_x* metadata =
+    auto* metadata =
         reinterpret_cast<metadata_x*>(calloc(1, sizeof(metadata_x)));
     if (!metadata) {
       _LOGE("Out of memory");
@@ -508,8 +502,7 @@ void PkgInfoParcelable::ReadMetadata(tizen_base::Parcel* parcel, GList** list) {
 }
 
 package_x* PkgInfoParcelable::ReadPackage(tizen_base::Parcel* parcel) {
-  package_x* package =
-      reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
+  auto* package = reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
   if (!package) {
     _LOGE("Out of memory");
     return nullptr;

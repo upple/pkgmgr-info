@@ -54,7 +54,7 @@ int GetCertInfo(const tizen_base::Database& db, int cert_id[],
 
     auto rec = r.GetFirstRecord();
     if (!rec) continue;
-    std::string str = static_cast<std::string>(rec->Get(0));
+    auto str = static_cast<std::string>(rec->Get(0));
     cert_info[i] = strdup(str.c_str());
   }
 
@@ -179,7 +179,7 @@ namespace pkgmgr_server::internal {
 
 int CertInfoGet(const tizen_base::Database& db, std::string_view pkgid,
                 uid_t uid, pkgmgrinfo_certinfo_h certinfo) {
-  pkgmgr_certinfo_x* info = static_cast<pkgmgr_certinfo_x*>(certinfo);
+  auto* info = static_cast<pkgmgr_certinfo_x*>(certinfo);
 
   if (pkgid.empty() || certinfo == nullptr) return PMINFO_R_EINVAL;
 
@@ -198,7 +198,7 @@ int CertInfoGet(const tizen_base::Database& db, std::string_view pkgid,
 
 int CertInfoSet(const tizen_base::Database& db, std::string_view pkgid,
                 pkgmgrinfo_instcertinfo_h handle, uid_t uid) {
-  pkgmgr_certinfo_x* info = static_cast<pkgmgr_certinfo_x*>(handle);
+  auto* info = static_cast<pkgmgr_certinfo_x*>(handle);
 
   if (pkgid.empty() || handle == nullptr) {
     _LOGE("invalid parameter");
