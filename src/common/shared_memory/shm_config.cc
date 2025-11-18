@@ -108,8 +108,8 @@ ShmError ShmWriteMapper::Init(size_t mem_size) {
   LOGD("ftruncate success fd(%d), size(%zu), name(%s)", fd, target_size,
        shm_name_.c_str());
 
-  uint8_t* mem_ptr = (uint8_t*)mmap(NULL, target_size, PROT_READ | PROT_WRITE,
-                                    MAP_SHARED, fd, 0);
+  uint8_t* mem_ptr = (uint8_t*)mmap(nullptr, target_size,
+                                    PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
   if (mem_ptr == MAP_FAILED) {
     LOGE("failed to mmap(%s), size(%zu). errno(%d)", shm_name_.c_str(),
          target_size, errno);
@@ -165,7 +165,7 @@ ShmError ShmWriteMapper::Resize(size_t mem_size) {
   LOGD("ftruncate success fd(%d), size(%zu), name(%s)", fd_, new_size,
        shm_name_.c_str());
 
-  uint8_t* mem_ptr = (uint8_t*)mmap(NULL, new_size, PROT_READ | PROT_WRITE,
+  uint8_t* mem_ptr = (uint8_t*)mmap(nullptr, new_size, PROT_READ | PROT_WRITE,
                                     MAP_SHARED, fd_, 0);
   if (mem_ptr == MAP_FAILED) {
     LOGE("failed to mmap(%s). errno(%d)", shm_name_.c_str(), errno);
@@ -239,7 +239,7 @@ ShmError ShmWriteMapper::Regenerate() {
        shm_name_.c_str());
 
   uint8_t* new_mem_ptr = (uint8_t*)mmap(
-      NULL, new_capacity, PROT_READ | PROT_WRITE, MAP_SHARED, new_fd, 0);
+      nullptr, new_capacity, PROT_READ | PROT_WRITE, MAP_SHARED, new_fd, 0);
   if (new_mem_ptr == MAP_FAILED) {
     LOGE("failed to mmap(%s), size(%zu). errno(%d)", shm_name_.c_str(),
          new_capacity, errno);
@@ -322,7 +322,7 @@ ShmError ShmReadMapper::MappingShm(size_t mem_size, size_t version) {
 
   size_t target_size = GetPowerOfTwoSizeWithData(mem_size);
   uint8_t* shm =
-      (uint8_t*)mmap(NULL, target_size, PROT_READ, MAP_SHARED, fd_, 0);
+      (uint8_t*)mmap(nullptr, target_size, PROT_READ, MAP_SHARED, fd_, 0);
   if (shm == MAP_FAILED) {
     LOGE("failed to mmap(%s). fd(%d), errno(%d)", shm_name_.c_str(), fd_,
          errno);
@@ -496,8 +496,8 @@ ShmError ShmConfigHandler::Create() {
   LOGD("ftruncate success fd(%d), size(%zu), name(%s)", fd, len,
        shm_name_.c_str());
 
-  config_data_ =
-      (ConfigData*)mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+  config_data_ = (ConfigData*)mmap(nullptr, len, PROT_READ | PROT_WRITE,
+                                   MAP_SHARED, fd, 0);
   if (config_data_ == MAP_FAILED) {
     LOGE("failed to mmap(%s). errno(%d)", shm_name_.c_str(), errno);
     if (ftruncate(fd, 0) != 0) LOGE("failed to truncate (%d:0)", fd);
@@ -569,7 +569,7 @@ ShmError ShmConfigHandler::Load() {
   LOGD("shm_open success fd(%d)", fd);
 
   ConfigData* map_ptr = (ConfigData*)mmap(
-      NULL, sizeof(ConfigData), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+      nullptr, sizeof(ConfigData), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
   if (map_ptr == MAP_FAILED) {
     LOGE("failed to mmap(%s). errno(%d), close fd(%d)", shm_name_.c_str(),
          errno, fd);
@@ -687,7 +687,7 @@ ShmError ShmConfigHandler::CleanupExistingShm() {
   LOGW("There is an existing shm(%s), try to clean it up", shm_name_.c_str());
 
   auto config_data = reinterpret_cast<ConfigData*>(mmap(
-      NULL, sizeof(ConfigData), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0));
+      nullptr, sizeof(ConfigData), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0));
   close(fd);
   if (config_data == MAP_FAILED) {
     LOGE("failed to mmap(%s). errno(%d)", shm_name_.c_str(), errno);
