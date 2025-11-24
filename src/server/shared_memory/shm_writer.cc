@@ -42,6 +42,9 @@ namespace shared_memory {
 namespace pc = pkgmgr_common;
 namespace ps = pkgmgr_common::shared_memory;
 
+template class ShmWriter<pc::PkgInfoHandle>;
+template class ShmWriter<pc::AppInfoHandle>;
+
 template <typename T>
 bool ShmWriter<T>::Init() {
   if (config_handler_.Create() != ps::ShmError::NONE) {

@@ -4,12 +4,43 @@ PROJECT(pkgmgr-info)
 
 INCLUDE(TizenCommon)
 
+SET(EXTRA_FLAGS "${EXTRA_FLAGS} -Wall")
+SET(EXTRA_FLAGS "${EXTRA_FLAGS} -Werror")
+SET(EXTRA_FLAGS "${EXTRA_FLAGS} -Wl,-zdefs")
+SET(EXTRA_FLAGS "${EXTRA_FLAGS} -fvisibility=hidden")
+SET(EXTRA_FLAGS "${EXTRA_FLAGS} -pthread")
+SET(EXTRA_FLAGS "${EXTRA_FLAGS} -Wl,-z,relro")
+SET(EXTRA_FLAGS "${EXTRA_FLAGS} -fstack-protector-strong")
+SET(EXTRA_FLAGS "${EXTRA_FLAGS} -Wno-deprecated")
+SET(CMAKE_C_FLAGS_DEBUG "-O0 -g")
+SET(CMAKE_C_FLAGS_RELEASE "-O2")
+
+SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${EXTRA_FLAGS} -std=c++17")
+SET(CMAKE_CXX_FLAGS_DEBUG "-O0 -g")
+SET(CMAKE_CXX_FLAGS_RELEASE "-O2")
+
+SET(CMAKE_EXE_LINKER_FLAGS "-Wl,--as-needed")
+
 SET(PREFIX ${CMAKE_INSTALL_PREFIX})
 SET(EXEC_PREFIX "\${prefix}")
 SET(INCLUDEDIR "\${prefix}/include")
 SET(CMAKE_SKIP_BUILD_RPATH true)
 
+ADD_DEFINITIONS("-DSYSCONFDIR=\"${SYSCONFDIR}\"")
 ADD_DEFINITIONS("-DLIB_PATH=\"${LIB_INSTALL_DIR}\"")
+
+# Targets
+SET(TARGET_LIB_PKGMGR_INFO "pkgmgr-info")
+SET(TARGET_LIB_PKGMGR_SERVER "pkgmgr-info-server")
+SET(TARGET_LIB_PKGMGR_SERVER_INTERNAL "pkgmgr-info-server-internal")
+SET(TARGET_LIB_PKGMGR_PARSER "pkgmgr_parser")
+SET(TARGET_PKGINFO_SERVER "pkginfo-server")
+SET(PKG_DB_RECOVERY "pkg-db-recovery")
+SET(PKG_DB_CREATOR "pkg-db-creator")
+IF(NOT ASAN_ENABLED)
+  ENABLE_TESTING()
+  SET(TARGET_PKGMGR_INFO_UNIT_TEST "pkgmgr-info-unit-test")
+ENDIF(NOT ASAN_ENABLED)
 
 ### Local include directories
 INCLUDE_DIRECTORIES(
@@ -29,72 +60,34 @@ INCLUDE_DIRECTORIES(
 )
 
 ### Required packages
+SET(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/")
 INCLUDE(FindPkgConfig)
+INCLUDE(ApplyPkgConfig)
 
-pkg_check_modules(libpkgs REQUIRED
-  bundle
-  capi-system-info
-  capi-system-resource
-  cynara-client-async
-  cynara-creds-socket
-  cynara-session
-  cynara-uid
-  dlog
-  gio-2.0
-  gio-unix-2.0
-  glib-2.0
-  libsmack
-  libsystemd
-  libtzplatform-config
-  minizip
-  parcel
-  tizen-libopener
-  vconf
-)
-
-FOREACH(flag ${libpkgs_CFLAGS})
-	SET(EXTRA_CFLAGS "${EXTRA_CFLAGS} ${flag}")
-ENDFOREACH(flag)
-
-pkg_check_modules(libpkgs_server REQUIRED
-  glib-2.0
-  gio-2.0
-  gio-unix-2.0
-  dlog
-  vconf
-  sqlite3
-  libtzplatform-config
-  libsmack
-  bundle
-  capi-system-info
-  minizip
-  libsystemd
-  parcel
-  cynara-client-async
-  cynara-session
-  cynara-creds-socket
-  capi-system-resource
-  tizen-database
-  libcap
-)
-
-FOREACH(flag ${libpkgs_server_CFLAGS})
-	SET(EXTRA_CFLAGS "${EXTRA_CFLAGS} ${flag}")
-ENDFOREACH(flag)
-
-## Additional flag
-SET(EXTRA_CFLAGS "${EXTRA_CFLAGS} -fvisibility=hidden")
-SET(EXTRA_CFLAGS "${EXTRA_CFLAGS} -g -Wall")
-SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${EXTRA_CFLAGS}")
-
-# Linker flags
-SET(EXTRA_LINKER_FLAGS "-Wl,--as-needed")
-SET(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${EXTRA_LINKER_FLAGS}")
-
-IF(NOT ASAN_ENABLED)
-  ENABLE_TESTING()
-  SET(TARGET_PKGMGR_INFO_UNIT_TEST "pkgmgr-info-unit-test")
-ENDIF(NOT ASAN_ENABLED)
+# Find all needed packages once
+PKG_CHECK_MODULES(BUNDLE_DEPS REQUIRED bundle)
+PKG_CHECK_MODULES(CAPI_SYSTEM_INFO_DEPS REQUIRED capi-system-info)
+PKG_CHECK_MODULES(CAPI_SYSTEM_RESOURCE_DEPS REQUIRED capi-system-resource)
+PKG_CHECK_MODULES(CYNARA_CLIENT_DEPS REQUIRED cynara-client-async)
+PKG_CHECK_MODULES(CYNARA_CREDS_SOCKET_DEPS REQUIRED cynara-creds-socket)
+PKG_CHECK_MODULES(CYNARA_SESSION_DEPS REQUIRED cynara-session)
+PKG_CHECK_MODULES(CYNARA_UID_DEPS REQUIRED cynara-uid)
+PKG_CHECK_MODULES(DLOG_DEPS REQUIRED dlog)
+PKG_CHECK_MODULES(GIO_DEPS REQUIRED gio-2.0)
+PKG_CHECK_MODULES(GIO_UNIX_DEPS REQUIRED gio-unix-2.0)
+PKG_CHECK_MODULES(GLIB_DEPS REQUIRED glib-2.0)
+PKG_CHECK_MODULES(GMOCK_DEPS REQUIRED gmock)
+PKG_CHECK_MODULES(LIBCAP_DEPS REQUIRED libcap)
+PKG_CHECK_MODULES(LIBSMACK_DEPS REQUIRED libsmack)
+PKG_CHECK_MODULES(LIBSYSTEMD_DEPS REQUIRED libsystemd)
+PKG_CHECK_MODULES(LIBTZPLATFORM_CONFIG_DEPS REQUIRED libtzplatform-config)
+PKG_CHECK_MODULES(LIBXML_DEPS REQUIRED libxml-2.0)
+PKG_CHECK_MODULES(MINIZIP_DEPS REQUIRED minizip)
+PKG_CHECK_MODULES(PARCEL_DEPS REQUIRED parcel)
+PKG_CHECK_MODULES(SQLITE_DEPS REQUIRED sqlite3)
+PKG_CHECK_MODULES(TIZEN_DATABASE_DEPS REQUIRED tizen-database)
+PKG_CHECK_MODULES(TIZEN_LIBOPENER_DEPS REQUIRED tizen-libopener)
+PKG_CHECK_MODULES(VCONF_DEPS REQUIRED vconf)
 
 ################## ## build comm libraries
 ADD_SUBDIRECTORY(tool)
