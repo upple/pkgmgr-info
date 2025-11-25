@@ -20,51 +20,20 @@
 #include <cstdio>
 #include <fstream>
 
-#include "create_db_handler.hh"
 #include "db_type.hh"
+#include "mock/db_handler_mock.h"
 #include "mock/system_info_mock.h"
 #include "mock/test_fixture.h"
 #include "parcel_utils.hh"
-#include "pkg_set_db_handler.hh"
 #include "pkgmgr-info.h"
 #include "pkgmgr_query_index.h"
 #include "pkgmgrinfo_basic.h"
-#include "query_handler.hh"
 #include "server/pkgmgrinfo_internal.h"
 
 #define TEST_PARSER_DB "test.pkgmgr_parser.db"
 #define DB_VERSION_FILE "./pkg_db_version.txt"
 
-namespace psd = pkgmgr_server::database;
 namespace pc = pkgmgr_common;
-
-class CreateParserDBHandlerMock : public psd::CreateDBHandler {
- public:
-  CreateParserDBHandlerMock(uid_t uid, int pid)
-      : psd::CreateDBHandler(uid, pid) {}
-
-  MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection,
-               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
-};
-
-class PkgSetDBHandlerMock : public psd::PkgSetDBHandler {
- public:
-  PkgSetDBHandlerMock(uid_t uid, int pid) : psd::PkgSetDBHandler(uid, pid) {}
-
-  MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection,
-               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
-};
-
-class QueryHandlerMock : public psd::QueryHandler {
- public:
-  QueryHandlerMock(uid_t uid, int pid) : psd::QueryHandler(uid, pid) {}
-
-  MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection,
-               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
-};
 
 class Mocks : public ::testing::NiceMock<SystemInfoMock> {};
 
@@ -77,7 +46,7 @@ class ParserDBHandlerTest : public TestFixture {
     tizen_base::Database db(TEST_PARSER_DB,
                             SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
     db_handles_.emplace_back(std::move(db), 0);
-    CreateParserDBHandlerMock create_db_handler(0, 0);
+    CreateDBHandlerMock create_db_handler(0, 0);
 
     EXPECT_CALL(create_db_handler, Connect())
         .Times(2)

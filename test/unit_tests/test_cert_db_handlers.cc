@@ -20,10 +20,8 @@
 #include <cstdio>
 #include <fstream>
 
-#include "cert_get_db_handler.hh"
-#include "cert_set_db_handler.hh"
-#include "create_db_handler.hh"
 #include "db_type.hh"
+#include "mock/db_handler_mock.h"
 #include "parcel_utils.hh"
 #include "pkgmgr-info.h"
 #include "pkgmgrinfo_basic.h"
@@ -32,43 +30,13 @@
 #define TEST_CERT_DB "test.pkgmgr_cert.db"
 #define DB_VERSION_FILE "./pkg_db_version.txt"
 
-namespace psd = pkgmgr_server::database;
-
-class CreateCertDBHandlerMock : public psd::CreateDBHandler {
- public:
-  CreateCertDBHandlerMock(uid_t uid, int pid)
-      : psd::CreateDBHandler(uid, pid) {}
-
-  MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection,
-               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
-};
-
-class CertSetDBHandlerMock : public psd::CertSetDBHandler {
- public:
-  CertSetDBHandlerMock(uid_t uid, int pid) : psd::CertSetDBHandler(uid, pid) {}
-
-  MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection,
-               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
-};
-
-class CertGetDBHandlerMock : public psd::CertGetDBHandler {
- public:
-  CertGetDBHandlerMock(uid_t uid, int pid) : psd::CertGetDBHandler(uid, pid) {}
-
-  MOCK_METHOD0(Connect, bool());
-  MOCK_METHOD0(GetConnection,
-               const std::vector<std::pair<tizen_base::Database, uid_t>>&());
-};
-
 class CertDBHandlerTest : public ::testing::Test {
  public:
   virtual void SetUp() {
     tizen_base::Database db(TEST_CERT_DB,
                             SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
     db_handles_.emplace_back(std::move(db), 0);
-    CreateCertDBHandlerMock create_db_handler(0, 0);
+    CreateDBHandlerMock create_db_handler(0, 0);
 
     EXPECT_CALL(create_db_handler, Connect())
         .Times(2)
