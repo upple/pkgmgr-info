@@ -126,7 +126,7 @@ bool CynaraChecker::CheckPrivilege(WorkerThread* worker_thread,
   }
 
   char* smack_label;
-  ret = cynara_creds_socket_get_client(req->GetFd(), CLIENT_METHOD_SMACK,
+  ret = cynara_creds_socket_get_client(req->GetFd(), CLIENT_METHOD_DEFAULT,
                                        &smack_label);
   if (ret != CYNARA_API_SUCCESS) {
     LOG(ERROR) << "Failed to get smack label";
