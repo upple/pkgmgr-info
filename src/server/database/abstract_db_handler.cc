@@ -40,7 +40,7 @@ constexpr int BUSY_WAITING_MAX = 300; /* wait for max 15 sec */
 constexpr int BUSY_LOG_INTERVAL =
     1000000 / BUSY_WAITING_USEC; /* interval 1 sec */
 
-static void CheckDbLock(const std::string& dbpath) {
+void CheckDbLock(const std::string& dbpath) {
   struct stat sb;
   int pid;
   unsigned int maj;
