@@ -27,7 +27,6 @@
 namespace pkgmgr_client {
 
 constexpr const char SOCK_PATH[] = "/run/pkgmgr-info-server";
-constexpr const char SERVER_READY[] = "/run/.pkginfo_server_ready";
 constexpr const char DEST_PROCESS_NAME[] = "pkgmgr-info";
 
 PkgInfoClient::CPUInheritanceInvoker::CPUInheritanceInvoker()

@@ -66,9 +66,6 @@ class EXPORT_API ShmReader {
   bool has_mapping_;
 };
 
-template class ShmReader<PkgInfoHandleView>;
-template class ShmReader<AppInfoHandleView>;
-
 }  // namespace shared_memory
 }  // namespace pkgmgr_common
 

@@ -388,5 +388,8 @@ HandleMappingData* ShmReader<T>::FindIndex(const char* key, ShmError* result) {
   return result_ptr;
 }
 
+template class ShmReader<PkgInfoHandleView>;
+template class ShmReader<AppInfoHandleView>;
+
 }  // namespace shared_memory
 }  // namespace pkgmgr_common

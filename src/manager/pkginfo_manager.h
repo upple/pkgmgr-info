@@ -15,7 +15,7 @@
  */
 
 #ifndef MANAGER_PKGINFO_MANAGER_H_
-#define __MANAGER_PKGINFO_MANAGER__
+#define MANAGER_PKGINFO_MANAGER_H_
 
 #include <sys/types.h>
 
@@ -103,4 +103,4 @@ int _need_db_access();
 #ifdef __cplusplus
 }
 #endif
-#endif  /* __MANAGER_PKGINFO_MANAGER__ */
+#endif  /* MANAGER_PKGINFO_MANAGER_H_ */

@@ -27,6 +27,7 @@
 #include <sys/types.h>
 #include <tzplatform_config.h>
 #include <unistd.h>
+#include <limits.h>
 
 #include <memory>
 #include <string>
@@ -42,33 +43,47 @@ constexpr const char kNameAppFw[] = "app_fw";
 }  // namespace
 
 uid_t GetUid(const char* name) {
-  char buf[sysconf(_SC_GETPW_R_SIZE_MAX)] = {
-      0,
-  };
-  struct passwd pwd;
-  struct passwd* result = nullptr;
-  int ret = getpwnam_r(name, &pwd, buf, sizeof(buf), &result);
-  if (ret < 0 || result == nullptr) {
-    _LOGE("getpwnam_r() is failed. name=%s, errno=%d", name, errno);
-    return 0;
-  }
+  static long sz = sysconf(_SC_GETPW_R_SIZE_MAX);
+  size_t size = sz > 0 ? static_cast<size_t>(sz) : 10*LINE_MAX;
 
-  return pwd.pw_uid;
+  while (true) {
+    std::vector<char> buf(size);
+    struct passwd pwd;
+    struct passwd* result = nullptr;
+
+    int ret = getpwnam_r(name, &pwd, buf.data(), size, &result);
+    if (ret || !result) {
+      if (ret == ERANGE && size < SIZE_MAX/2) {
+        size *= 2;
+        continue;
+      }
+      _LOGE("getpwnam_r() is failed. name=%s, errno=%d", name, ret);
+      return 0;
+    }
+    return pwd.pw_uid;
+  }
 }
 
 gid_t GetGid(const char* name) {
-  char buf[sysconf(_SC_GETGR_R_SIZE_MAX)] = {
-      0,
-  };
-  struct group grp;
-  struct group* result = nullptr;
-  int ret = getgrnam_r(name, &grp, buf, sizeof(buf), &result);
-  if (ret < 0 || result == nullptr) {
-    _LOGE("getgrnam_r() is failed. name=%s, errno=%d", name, errno);
-    return 0;
-  }
+  static long sz = sysconf(_SC_GETGR_R_SIZE_MAX);
+  size_t size = sz > 0 ? static_cast<size_t>(sz) : 10*LINE_MAX;
 
-  return grp.gr_gid;
+  while (true) {
+    std::vector<char> buf(size);
+    struct group grp;
+    struct group* result = nullptr;
+
+    int ret = getgrnam_r(name, &grp, buf.data(), size, &result);
+    if (ret || !result) {
+      if (ret == ERANGE && size < SIZE_MAX/2) {
+        size *= 2;
+        continue;
+      }
+      _LOGE("getgrnam_r() is failed. name=%s, errno=%d", name, ret);
+      return 0;
+    }
+    return grp.gr_gid;
+  }
 }
 
 std::vector<cap_value_t> GetCapabilities(const char* executable_file) {
@@ -144,9 +159,7 @@ void Daemonizer::SetUserGroup() {
 }
 
 void Daemonizer::AdjustProcessCapabilities() {
-  struct __user_cap_data_struct datap[_LINUX_CAPABILITY_U32S_2] = {
-      0,
-  };
+  struct __user_cap_data_struct datap[_LINUX_CAPABILITY_U32S_2]{};
 
   std::vector<cap_value_t> capabilities = GetCapabilities("/proc/self/exe");
   for (auto& cap : capabilities) {

@@ -35,7 +35,7 @@ class EXPORT_API PkgRequest {
  public:
   PkgRequest();
   PkgRequest(int fd);
-  ~PkgRequest();
+  virtual ~PkgRequest();
 
   int GetFd();
   bool ReceiveData();

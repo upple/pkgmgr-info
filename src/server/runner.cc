@@ -43,8 +43,7 @@ namespace pkgmgr_server {
 namespace {
 
 static const std::string SOCK_PATH = "/run/pkgmgr-info-server";
-constexpr const char PRIVILEGE_PACKAGE_MANAGER_ADMIN[] =
-    "http://tizen.org/privilege/packagemanager.admin";
+constexpr const char SERVER_READY[] = "/run/.pkginfo_server_ready";
 constexpr const char DEST_PROCESS_NAME[] = "pkgmgr-info";
 
 }  // namespace
@@ -118,8 +117,7 @@ void Runner::OnCreateCacheDone(bool success) {
     LOG(WARNING) << "pkginfo-server is ready";
     g_idle_add(
         [](gpointer data) -> gboolean {
-          int fd = creat("/run/.pkginfo_server_ready",
-                         S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
+          int fd = creat(SERVER_READY, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
           if (fd != -1) close(fd);
 
           return G_SOURCE_REMOVE;

@@ -96,9 +96,6 @@ class ShmWriter {
   std::set<std::pair<size_t, size_t>> free_space_;
 };
 
-extern template class ShmWriter<pc::PkgInfoHandle>;
-extern template class ShmWriter<pc::AppInfoHandle>;
-
 }  // namespace shared_memory
 }  // namespace pkgmgr_server
 

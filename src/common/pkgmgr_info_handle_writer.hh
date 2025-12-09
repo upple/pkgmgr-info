@@ -22,9 +22,7 @@ class ListWriter {
  public:
   ListWriter(tizen_base::Parcel& parcel) : parcel_(parcel) {}
   ListWriter(const ListWriter&) = delete;
-  ListWriter& operator=(const ListWriter&) = delete;
   ListWriter(ListWriter&&) noexcept = default;
-  ListWriter& operator=(ListWriter&&) noexcept = default;
 
   T& AddItem() {
     items_.emplace_back(parcel_);
@@ -54,9 +52,7 @@ class ListWriter<char*> {
  public:
   ListWriter(tizen_base::Parcel& parcel) : parcel_(parcel) {}
   ListWriter(const ListWriter&) = delete;
-  ListWriter& operator=(const ListWriter&) = delete;
   ListWriter(ListWriter&&) noexcept = default;
-  ListWriter& operator=(ListWriter&&) noexcept = default;
 
   ListWriter<char*>& Write(const char* ptr) {
     int index = parcel_.GetDataSize();
@@ -83,9 +79,7 @@ class EXPORT_API IconWriter {
  public:
   IconWriter(tizen_base::Parcel& parcel);
   IconWriter(const IconWriter&) = delete;
-  IconWriter& operator=(const IconWriter&) = delete;
   IconWriter(IconWriter&&) noexcept = default;
-  IconWriter& operator=(IconWriter&&) noexcept = default;
 
   IconWriter& WriteText(const char* text);
   IconWriter& WriteLang(const char* lang);
@@ -105,9 +99,7 @@ class EXPORT_API LabelWriter {
  public:
   LabelWriter(tizen_base::Parcel& parcel);
   LabelWriter(const LabelWriter&) = delete;
-  LabelWriter& operator=(const LabelWriter&) = delete;
   LabelWriter(LabelWriter&&) noexcept = default;
-  LabelWriter& operator=(LabelWriter&&) noexcept = default;
 
   LabelWriter& WriteName(const char* name);
   LabelWriter& WriteText(const char* text);
@@ -124,9 +116,7 @@ class EXPORT_API AuthorWriter {
  public:
   AuthorWriter(tizen_base::Parcel& parcel);
   AuthorWriter(const AuthorWriter&) = delete;
-  AuthorWriter& operator=(const AuthorWriter&) = delete;
   AuthorWriter(AuthorWriter&&) noexcept = default;
-  AuthorWriter& operator=(AuthorWriter&&) noexcept = default;
 
   AuthorWriter& WriteEmail(const char* email);
   AuthorWriter& WriteHref(const char* href);
@@ -144,9 +134,7 @@ class EXPORT_API LicenseWriter {
  public:
   LicenseWriter(tizen_base::Parcel& parcel);
   LicenseWriter(const LicenseWriter&) = delete;
-  LicenseWriter& operator=(const LicenseWriter&) = delete;
   LicenseWriter(LicenseWriter&&) noexcept = default;
-  LicenseWriter& operator=(LicenseWriter&&) noexcept = default;
 
   LicenseWriter& WriteText(const char* text);
   LicenseWriter& WriteLang(const char* lang);
@@ -162,9 +150,7 @@ class EXPORT_API DescriptionWriter {
  public:
   DescriptionWriter(tizen_base::Parcel& parcel);
   DescriptionWriter(const DescriptionWriter&) = delete;
-  DescriptionWriter& operator=(const DescriptionWriter&) = delete;
   DescriptionWriter(DescriptionWriter&&) noexcept = default;
-  DescriptionWriter& operator=(DescriptionWriter&&) noexcept = default;
 
   DescriptionWriter& WriteName(const char* name);
   DescriptionWriter& WriteText(const char* text);
@@ -181,9 +167,7 @@ class EXPORT_API PrivilegeWriter {
  public:
   PrivilegeWriter(tizen_base::Parcel& parcel);
   PrivilegeWriter(const PrivilegeWriter&) = delete;
-  PrivilegeWriter& operator=(const PrivilegeWriter&) = delete;
   PrivilegeWriter(PrivilegeWriter&&) noexcept = default;
-  PrivilegeWriter& operator=(PrivilegeWriter&&) noexcept = default;
 
   PrivilegeWriter& WriteType(const char* type);
   PrivilegeWriter& WriteValue(const char* value);
@@ -199,11 +183,7 @@ class EXPORT_API AppdefinedPrivilegeWriter {
  public:
   AppdefinedPrivilegeWriter(tizen_base::Parcel& parcel);
   AppdefinedPrivilegeWriter(const AppdefinedPrivilegeWriter&) = delete;
-  AppdefinedPrivilegeWriter& operator=(const AppdefinedPrivilegeWriter&) =
-      delete;
   AppdefinedPrivilegeWriter(AppdefinedPrivilegeWriter&&) noexcept = default;
-  AppdefinedPrivilegeWriter& operator=(AppdefinedPrivilegeWriter&&) noexcept =
-      default;
 
   AppdefinedPrivilegeWriter& WriteType(const char* type);
   AppdefinedPrivilegeWriter& WriteValue(const char* value);
@@ -220,9 +200,7 @@ class EXPORT_API DependencyWriter {
  public:
   DependencyWriter(tizen_base::Parcel& parcel);
   DependencyWriter(const DependencyWriter&) = delete;
-  DependencyWriter& operator=(const DependencyWriter&) = delete;
   DependencyWriter(DependencyWriter&&) noexcept = default;
-  DependencyWriter& operator=(DependencyWriter&&) noexcept = default;
 
   DependencyWriter& WritePkgid(const char* pkgid);
   DependencyWriter& WriteDependsOn(const char* depends_on);
@@ -240,9 +218,7 @@ class EXPORT_API PluginWriter {
  public:
   PluginWriter(tizen_base::Parcel& parcel);
   PluginWriter(const PluginWriter&) = delete;
-  PluginWriter& operator=(const PluginWriter&) = delete;
   PluginWriter(PluginWriter&&) noexcept = default;
-  PluginWriter& operator=(PluginWriter&&) noexcept = default;
 
   PluginWriter& WritePkgid(const char* pkgid);
   PluginWriter& WriteAppid(const char* appid);
@@ -260,10 +236,7 @@ class EXPORT_API ResAllowedPackageWriter {
  public:
   ResAllowedPackageWriter(tizen_base::Parcel& parcel);
   ResAllowedPackageWriter(const ResAllowedPackageWriter&) = delete;
-  ResAllowedPackageWriter& operator=(const ResAllowedPackageWriter&) = delete;
   ResAllowedPackageWriter(ResAllowedPackageWriter&&) noexcept = default;
-  ResAllowedPackageWriter& operator=(ResAllowedPackageWriter&&) noexcept =
-      default;
 
   ResAllowedPackageWriter& WriteAllowedPackage(const char* allowed_package);
   ListWriter<char*>& GetRequiredPrivilegeWriter();
@@ -281,9 +254,7 @@ class EXPORT_API MetadataWriter {
  public:
   MetadataWriter(tizen_base::Parcel& parcel);
   MetadataWriter(const MetadataWriter&) = delete;
-  MetadataWriter& operator=(const MetadataWriter&) = delete;
   MetadataWriter(MetadataWriter&&) noexcept = default;
-  MetadataWriter& operator=(MetadataWriter&&) noexcept = default;
 
   MetadataWriter& WriteKey(const char* key);
   MetadataWriter& WriteValue(const char* value);
@@ -299,9 +270,7 @@ class EXPORT_API ImageWriter {
  public:
   ImageWriter(tizen_base::Parcel& parcel);
   ImageWriter(const ImageWriter&) = delete;
-  ImageWriter& operator=(const ImageWriter&) = delete;
   ImageWriter(ImageWriter&&) noexcept = default;
-  ImageWriter& operator=(ImageWriter&&) noexcept = default;
 
   ImageWriter& WriteText(const char* text);
   ImageWriter& WriteLang(const char* lang);
@@ -318,9 +287,7 @@ class EXPORT_API DataControlWriter {
  public:
   DataControlWriter(tizen_base::Parcel& parcel);
   DataControlWriter(const DataControlWriter&) = delete;
-  DataControlWriter& operator=(const DataControlWriter&) = delete;
   DataControlWriter(DataControlWriter&&) noexcept = default;
-  DataControlWriter& operator=(DataControlWriter&&) noexcept = default;
 
   DataControlWriter& WriteProviderId(const char* providerid);
   DataControlWriter& WriteAccess(const char* access);
@@ -340,9 +307,7 @@ class EXPORT_API AppcontrolWriter {
  public:
   AppcontrolWriter(tizen_base::Parcel& parcel);
   AppcontrolWriter(const AppcontrolWriter&) = delete;
-  AppcontrolWriter& operator=(const AppcontrolWriter&) = delete;
   AppcontrolWriter(AppcontrolWriter&&) noexcept = default;
-  AppcontrolWriter& operator=(AppcontrolWriter&&) noexcept = default;
 
   AppcontrolWriter& WriteOperation(const char* operation);
   AppcontrolWriter& WriteUri(const char* uri);
@@ -363,9 +328,7 @@ class EXPORT_API SplashScreenWriter {
  public:
   SplashScreenWriter(tizen_base::Parcel& parcel);
   SplashScreenWriter(const SplashScreenWriter&) = delete;
-  SplashScreenWriter& operator=(const SplashScreenWriter&) = delete;
   SplashScreenWriter(SplashScreenWriter&&) noexcept = default;
-  SplashScreenWriter& operator=(SplashScreenWriter&&) noexcept = default;
 
   SplashScreenWriter& WriteSrc(const char* src);
   SplashScreenWriter& WriteType(const char* type);
@@ -386,9 +349,7 @@ class EXPORT_API ResControlWriter {
  public:
   ResControlWriter(tizen_base::Parcel& parcel);
   ResControlWriter(const ResControlWriter&) = delete;
-  ResControlWriter& operator=(const ResControlWriter&) = delete;
   ResControlWriter(ResControlWriter&&) noexcept = default;
-  ResControlWriter& operator=(ResControlWriter&&) noexcept = default;
 
   ResControlWriter& WriteResType(const char* res_type);
   ResControlWriter& WriteMinResVersion(const char* min_res_version);
