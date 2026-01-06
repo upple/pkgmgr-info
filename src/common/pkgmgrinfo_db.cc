@@ -33,8 +33,8 @@
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_private.h"
 
-typedef int (*sqlite_query_callback)(void* data, int ncols, char** coltxt,
-                                     char** colname);
+using sqlite_query_callback = int (*)(void* data, int ncols, char** coltxt,
+                                      char** colname);
 
 static int _mkdir_for_user(const char* dir, uid_t uid, gid_t gid) {
   char* fullpath = strdup(dir);
