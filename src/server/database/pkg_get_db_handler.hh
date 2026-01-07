@@ -39,7 +39,7 @@ class EXPORT_API PkgGetDBHandler : public AbstractDBHandler {
   virtual ~PkgGetDBHandler();
   std::vector<pkgmgr_common::PkgInfoHandle> GetPkgHandle();
   void SetFilter(pkgmgrinfo_filter_x* filter);
-  virtual int Execute();
+  int Execute() override;
 
  protected:
   int GetHandle();

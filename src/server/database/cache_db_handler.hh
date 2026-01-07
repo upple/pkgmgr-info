@@ -36,7 +36,7 @@ class EXPORT_API CacheDBHandler : public AbstractDBHandler {
  public:
   CacheDBHandler(uid_t uid, int pid);
   ~CacheDBHandler();
-  int Execute();
+  int Execute() override;
 
  protected:
   pkgmgrinfo_filter_x* filter_ = nullptr;

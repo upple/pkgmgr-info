@@ -40,7 +40,7 @@ class EXPORT_API AppInfoDBHandler : public AbstractDBHandler {
   virtual ~AppInfoDBHandler();
   std::vector<pkgmgr_common::AppInfoHandle> DetachAppHandle();
   void SetFilter(pkgmgrinfo_filter_x* filter);
-  virtual int Execute();
+  int Execute() override;
 
  protected:
   int GetHandle();
