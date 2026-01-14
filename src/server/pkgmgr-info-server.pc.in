@@ -10,4 +10,4 @@ Description: Package Manager Info Libarary (Server)
 Version: @FULLVER@
 Requires:
 Libs: -L${libdir} -lpkgmgr-info-server
-Cflags: -I${includedir} -I${includedir}/pkgmgr-server -DSYSCONFDIR=\"@SYSCONFDIR@\"
+Cflags: -I${includedir} -I${includedir}/pkgmgr-server

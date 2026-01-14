@@ -10,4 +10,4 @@ Description: Packager Manager infomation api
 Version: @FULLVER@
 Requires: glib-2.0 parcel
 Libs: -L${libdir} -lpkgmgr-info
-Cflags: -I${includedir} -DSYSCONFDIR=\"@SYSCONFDIR@\"
+Cflags: -I${includedir}
