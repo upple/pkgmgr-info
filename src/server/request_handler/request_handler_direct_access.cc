@@ -100,14 +100,5 @@ extern "C" EXPORT_API void* _request_handler_direct_access(int req_type,
     return nullptr;
   }
 
-  size_t len = 0;
-  uint8_t* raw = handler->ExtractResult().Detach(&len);
-  if (len == 0) {
-    LOG(ERROR) << "Fail to extract result";
-    return nullptr;
-  }
-
-  return pkgmgr_common::parcel::ParcelableFactory::GetInst()
-      .CreateParcel(raw, len)
-      .release();
+  return handler->ExtractRawReault();
 }
