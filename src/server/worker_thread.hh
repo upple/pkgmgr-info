@@ -42,21 +42,21 @@ class EXPORT_API WorkerThread {
  public:
   explicit WorkerThread(unsigned int num);
   ~WorkerThread();
-  bool PushQueue(std::shared_ptr<PkgRequest> req);
+  bool PushQueue(std::unique_ptr<PkgRequest> req);
   void SetLocale(std::string locale);
 
  private:
   void Run();
-  void SendError(const std::shared_ptr<PkgRequest>& req);
+  void SendError(const std::unique_ptr<PkgRequest>& req);
   void SetMemoryTrimTimer();
   void StopDbChangeListening();
   static gboolean TrimMemory(void* data);
-  std::shared_ptr<PkgRequest> PopQueue();
+  std::unique_ptr<PkgRequest> PopQueue();
 
  private:
   bool stop_all_;
   utils::SharedObject<std::string> locale_;
-  std::queue<std::shared_ptr<PkgRequest>> queue_;
+  std::queue<std::unique_ptr<PkgRequest>> queue_;
   std::vector<std::thread> threads_;
   std::mutex lock_;
   std::condition_variable cv_;

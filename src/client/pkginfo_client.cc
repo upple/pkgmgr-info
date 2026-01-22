@@ -59,7 +59,7 @@ void PkgInfoClient::CPUInheritanceInvoker::ClearCPUInheritance() {
 }
 
 PkgInfoClient::PkgInfoClient(
-    std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel,
+    std::unique_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel,
     uid_t uid, pkgmgr_common::ReqType req_type)
     : parcel_(std::move(parcel)),
       result_parcel_(nullptr),
@@ -139,9 +139,9 @@ bool PkgInfoClient::SendRequest() {
   return true;
 }
 
-std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable>
+std::unique_ptr<pkgmgr_common::parcel::AbstractParcelable>
 PkgInfoClient::GetResultParcel() {
-  if (is_offline_) return result_parcel_;
+  if (is_offline_) return std::move(result_parcel_);
 
   if (socket_ == nullptr) {
     LOG(ERROR) << "Socket is not ready";

@@ -30,5 +30,10 @@ tizen_base::Parcel AbstractRequestHandler::ExtractResult() {
   return parcel;
 }
 
+pkgmgr_common::parcel::AbstractParcelable*
+AbstractRequestHandler::ExtractRawReault() {
+  return result_.release();
+}
+
 }  // namespace request_handler
 }  // namespace pkgmgr_server

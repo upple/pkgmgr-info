@@ -36,10 +36,10 @@ class EXPORT_API AbstractParcelable : public tizen_base::Parcelable {
   AbstractParcelable(uid_t uid, ParcelableType type, int ret = 0);
 
   virtual ~AbstractParcelable();
-  uid_t GetUid();
+  uid_t GetUid() const;
   void SetUid(uid_t uid);
-  ParcelableType GetType();
-  int GetRequestResult();
+  ParcelableType GetType() const;
+  int GetRequestResult() const;
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
   void ReadFromParcel(tizen_base::Parcel* parcel) override;

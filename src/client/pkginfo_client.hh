@@ -27,17 +27,17 @@ class PkgInfoClient {
   };
 
   PkgInfoClient(
-      std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel,
+      std::unique_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel,
       uid_t uid, pkgmgr_common::ReqType req_type);
   ~PkgInfoClient() = default;
   bool SendRequest();
-  std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> GetResultParcel();
+  std::unique_ptr<pkgmgr_common::parcel::AbstractParcelable> GetResultParcel();
 
  private:
   bool RequestHandlerDirectAccess(tizen_base::Parcel* parcel);
 
-  std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel_;
-  std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> result_parcel_;
+  std::unique_ptr<pkgmgr_common::parcel::AbstractParcelable> parcel_;
+  std::unique_ptr<pkgmgr_common::parcel::AbstractParcelable> result_parcel_;
   std::unique_ptr<pkgmgr_common::socket::ClientSocket> socket_;
   uid_t uid_;
   pkgmgr_common::ReqType req_type_;

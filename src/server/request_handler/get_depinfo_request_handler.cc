@@ -26,7 +26,7 @@ bool GetDepinfoRequestHandler::HandleRequest(unsigned char* data, size_t size,
   if (abstract_parcel == nullptr ||
       abstract_parcel->GetType() != pcp::ParcelableType::DepInfo) {
     LOG(ERROR) << "Invalid parcel or type";
-    result_ = std::make_shared<pcp::DepInfoParcelable>(
+    result_ = std::make_unique<pcp::DepInfoParcelable>(
         PMINFO_R_ERROR, std::vector<dependency_x*>{});
     return false;
   }
@@ -34,7 +34,7 @@ bool GetDepinfoRequestHandler::HandleRequest(unsigned char* data, size_t size,
   auto* parcel = dynamic_cast<pcp::DepInfoParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
     LOG(ERROR) << "Parcel is empty";
-    result_ = std::make_shared<pcp::DepInfoParcelable>(
+    result_ = std::make_unique<pcp::DepInfoParcelable>(
         PMINFO_R_ERROR, std::vector<dependency_x*>{});
     return false;
   }
@@ -44,7 +44,7 @@ bool GetDepinfoRequestHandler::HandleRequest(unsigned char* data, size_t size,
   int ret = db.Execute();
 
   result_ =
-      std::make_shared<pcp::DepInfoParcelable>(ret, db.GetDependencyList());
+      std::make_unique<pcp::DepInfoParcelable>(ret, db.GetDependencyList());
   return true;
 }
 

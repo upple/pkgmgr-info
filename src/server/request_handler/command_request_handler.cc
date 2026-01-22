@@ -27,7 +27,7 @@ bool CommandRequestHandler::HandleRequest(unsigned char* data, size_t size,
   if (abstract_parcel == nullptr ||
       abstract_parcel->GetType() != pcp::ParcelableType::Command) {
     LOG(ERROR) << "Invalid parcel or type";
-    result_ = std::make_shared<pcp::ResultParcelable>(
+    result_ = std::make_unique<pcp::ResultParcelable>(
         PMINFO_R_ERROR, std::vector<pcp::StrArgs>{});
     return false;
   }
@@ -35,7 +35,7 @@ bool CommandRequestHandler::HandleRequest(unsigned char* data, size_t size,
   auto* parcel = dynamic_cast<pcp::CommandParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
     LOG(ERROR) << "Parcel is empty";
-    result_ = std::make_shared<pcp::ResultParcelable>(
+    result_ = std::make_unique<pcp::ResultParcelable>(
         PMINFO_R_ERROR, std::vector<pcp::StrArgs>{});
     return false;
   }
@@ -45,13 +45,13 @@ bool CommandRequestHandler::HandleRequest(unsigned char* data, size_t size,
                                            parcel->GetArgs());
     db.SetLocale(locale);
     int ret = db.Execute();
-    result_ = std::make_shared<pcp::ResultParcelable>(
+    result_ = std::make_unique<pcp::ResultParcelable>(
         ret, std::vector<pcp::StrArgs>{});
     return true;
   } else {
     LOG(ERROR) << "Invalid command type : "
                << static_cast<int>(parcel->GetCmd());
-    result_ = std::make_shared<pcp::ResultParcelable>(
+    result_ = std::make_unique<pcp::ResultParcelable>(
         PMINFO_R_ERROR, std::vector<pcp::StrArgs>{});
     return false;
   }

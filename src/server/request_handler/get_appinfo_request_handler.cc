@@ -27,7 +27,7 @@ bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data, size_t size,
   if (abstract_parcel == nullptr ||
       abstract_parcel->GetType() != pcp::ParcelableType::Filter) {
     LOG(ERROR) << "Invalid parcel or type";
-    result_ = std::make_shared<pcp::ROAppInfoParcelable>(
+    result_ = std::make_unique<pcp::ROAppInfoParcelable>(
         PMINFO_R_ERROR, std::vector<pc::AppInfoHandle>{});
     return false;
   }
@@ -35,7 +35,7 @@ bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data, size_t size,
   auto* parcel = dynamic_cast<pcp::FilterParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
     LOG(ERROR) << "Parcel is empty";
-    result_ = std::make_shared<pcp::ROAppInfoParcelable>(
+    result_ = std::make_unique<pcp::ROAppInfoParcelable>(
         PMINFO_R_ERROR, std::vector<pc::AppInfoHandle>{});
     return false;
   }
@@ -46,7 +46,7 @@ bool GetAppinfoRequestHandler::HandleRequest(unsigned char* data, size_t size,
   int ret = db.Execute();
 
   result_ =
-      std::make_shared<pcp::ROAppInfoParcelable>(ret, db.DetachAppHandle());
+      std::make_unique<pcp::ROAppInfoParcelable>(ret, db.DetachAppHandle());
 
   return true;
 }

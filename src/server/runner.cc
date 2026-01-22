@@ -64,7 +64,7 @@ Runner::Runner(unsigned int thread_num) {
   thread_pool_->SetLocale(pkgmgr_common::SystemLocale::GetInst().Get());
 
   if (CacheFlag::SetPreparing())
-    QueueRequest(std::make_shared<CreateCacheRequest>(default_uid_, this));
+    QueueRequest(std::make_unique<CreateCacheRequest>(default_uid_, this));
 
   LOGI("Start Runner");
 }
@@ -85,25 +85,23 @@ int Runner::OnReceiveRequest(int fd, GIOCondition cond, void* user_data) {
     return G_SOURCE_CONTINUE;
   }
 
-  auto req = std::make_shared<PkgRequest>(client_fd);
-
-  runner->QueueRequest(std::move(req));
+  runner->QueueRequest(std::make_unique<PkgRequest>(client_fd));
 
   return G_SOURCE_CONTINUE;
 }
 
 void Runner::OnChanged(const std::string& locale) {
   thread_pool_->SetLocale(locale);
-  QueueRequest(std::make_shared<RemoveAllCacheRequest>(default_uid_));
+  QueueRequest(std::make_unique<RemoveAllCacheRequest>(default_uid_));
   SetCreateCacheTimer();
 }
 
 void Runner::OnDbChanged() {
-  QueueRequest(std::make_shared<RemoveAllCacheRequest>(default_uid_));
+  QueueRequest(std::make_unique<RemoveAllCacheRequest>(default_uid_));
   SetCreateCacheTimer();
 }
 
-bool Runner::QueueRequest(std::shared_ptr<PkgRequest> req) {
+bool Runner::QueueRequest(std::unique_ptr<PkgRequest> req) {
   thread_pool_->PushQueue(std::move(req));
   return true;
 }
@@ -159,7 +157,7 @@ gboolean Runner::RetryCreateCache(void* data) {
 
   if (CacheFlag::SetPreparing()) {
     runner->QueueRequest(
-        std::make_shared<CreateCacheRequest>(runner->default_uid_, runner));
+        std::make_unique<CreateCacheRequest>(runner->default_uid_, runner));
   }
   return G_SOURCE_REMOVE;
 }

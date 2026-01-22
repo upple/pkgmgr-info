@@ -40,7 +40,7 @@ class EXPORT_API CynaraChecker {
   void Init();
   void Fini();
   bool CheckPrivilege(WorkerThread* worker_thread,
-                      const std::shared_ptr<PkgRequest>& req,
+                      std::unique_ptr<PkgRequest>& req,
                       const std::vector<std::string>& privileges);
 
  private:
@@ -55,7 +55,7 @@ class EXPORT_API CynaraChecker {
  private:
   cynara_async* cynara_ = nullptr;
   guint cynara_sid_ = 0;
-  std::unordered_map<cynara_check_id, std::shared_ptr<PkgRequest>>
+  std::unordered_map<cynara_check_id, std::unique_ptr<PkgRequest>>
       cynara_id_map_;
   std::mutex lock_;
 };

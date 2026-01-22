@@ -26,7 +26,7 @@ bool GetCertRequestHandler::HandleRequest(unsigned char* data, size_t size,
       abstract_parcel->GetType() != pcp::ParcelableType::CertInfo) {
     LOG(ERROR) << "Invalid parcel or type";
     result_ =
-        std::make_shared<pcp::CertInfoParcelable>(PMINFO_R_ERROR, nullptr);
+        std::make_unique<pcp::CertInfoParcelable>(PMINFO_R_ERROR, nullptr);
     return false;
   }
 
@@ -34,7 +34,7 @@ bool GetCertRequestHandler::HandleRequest(unsigned char* data, size_t size,
   if (parcel == nullptr) {
     LOG(ERROR) << "Parcel is empty";
     result_ =
-        std::make_shared<pcp::CertInfoParcelable>(PMINFO_R_ERROR, nullptr);
+        std::make_unique<pcp::CertInfoParcelable>(PMINFO_R_ERROR, nullptr);
     return false;
   }
 
@@ -44,7 +44,7 @@ bool GetCertRequestHandler::HandleRequest(unsigned char* data, size_t size,
 
   int ret = db.Execute();
 
-  result_ = std::make_shared<pcp::CertInfoParcelable>(ret, db.GetCertHandle());
+  result_ = std::make_unique<pcp::CertInfoParcelable>(ret, db.GetCertHandle());
 
   return true;
 }

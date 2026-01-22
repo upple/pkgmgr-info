@@ -28,7 +28,7 @@ bool CreateDBRequestHandler::HandleRequest(unsigned char* data, size_t size,
   if (abstract_parcel == nullptr ||
       abstract_parcel->GetType() != pcp::ParcelableType::CreateDB) {
     LOG(ERROR) << "Invalid parcel or type";
-    result_ = std::make_shared<pcp::ResultParcelable>(
+    result_ = std::make_unique<pcp::ResultParcelable>(
         PM_PARSER_R_ERROR, std::vector<pcp::StrArgs>{});
     return false;
   }
@@ -36,7 +36,7 @@ bool CreateDBRequestHandler::HandleRequest(unsigned char* data, size_t size,
   auto* parcel = dynamic_cast<pcp::CreateDBParcelable*>(abstract_parcel.get());
   if (parcel == nullptr) {
     LOG(ERROR) << "Parcel is empty";
-    result_ = std::make_shared<pcp::ResultParcelable>(
+    result_ = std::make_unique<pcp::ResultParcelable>(
         PM_PARSER_R_ERROR, std::vector<pcp::StrArgs>{});
     return false;
   }
@@ -49,7 +49,7 @@ bool CreateDBRequestHandler::HandleRequest(unsigned char* data, size_t size,
   ret = db.Execute();
 
   result_ =
-      std::make_shared<pcp::ResultParcelable>(ret, std::vector<pcp::StrArgs>{});
+      std::make_unique<pcp::ResultParcelable>(ret, std::vector<pcp::StrArgs>{});
 
   return true;
 }

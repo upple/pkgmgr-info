@@ -61,7 +61,7 @@ void CynaraChecker::ReplyCb(cynara_check_id id, cynara_async_call_cause cause,
 
       LOG(DEBUG) << "Allowed request";
       it->second->SetPrivilegeChecked(true);
-      worker_thread->PushQueue(it->second);
+      worker_thread->PushQueue(std::move(it->second));
       inst.cynara_id_map_.erase(it);
 
       break;
@@ -108,7 +108,7 @@ void CynaraChecker::StatusCb(int old_fd, int new_fd, cynara_async_status status,
 }
 
 bool CynaraChecker::CheckPrivilege(WorkerThread* worker_thread,
-                                   const std::shared_ptr<PkgRequest>& req,
+                                   std::unique_ptr<PkgRequest>& req,
                                    const std::vector<std::string>& privileges) {
   if (privileges.empty() || req->GetSenderUID() < REGULAR_USER) {
     LOG(DEBUG) << "Allowed request";
@@ -150,7 +150,7 @@ bool CynaraChecker::CheckPrivilege(WorkerThread* worker_thread,
                                     std::to_string(req->GetSenderUID()).c_str(),
                                     priv.c_str(), &id, ReplyCb, worker_thread);
     if (check == false) {
-      cynara_id_map_[id] = req;
+      cynara_id_map_[id] = std::move(req);
       check = true;
     }
   }

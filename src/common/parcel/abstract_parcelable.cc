@@ -145,13 +145,13 @@ void AbstractParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
   ret_ = ret;
 }
 
-uid_t AbstractParcelable::GetUid() { return uid_; }
+uid_t AbstractParcelable::GetUid() const { return uid_; }
 
 void AbstractParcelable::SetUid(uid_t uid) { uid_ = ConvertUID(uid); }
 
-ParcelableType AbstractParcelable::GetType() { return type_; }
+ParcelableType AbstractParcelable::GetType() const { return type_; }
 
-int AbstractParcelable::GetRequestResult() { return ret_; }
+int AbstractParcelable::GetRequestResult() const { return ret_; }
 
 }  // namespace parcel
 }  // namespace pkgmgr_common

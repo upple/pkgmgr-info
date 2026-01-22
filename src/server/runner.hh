@@ -42,7 +42,7 @@ class EXPORT_API Runner : public pkgmgr_common::SystemLocale::IEvent,
  public:
   explicit Runner(unsigned int thread_num);
   ~Runner();
-  bool QueueRequest(std::shared_ptr<PkgRequest> req);
+  bool QueueRequest(std::unique_ptr<PkgRequest> req);
 
   void OnChanged(const std::string& locale) override;
   void OnDbChanged() override;

@@ -89,22 +89,22 @@ WorkerThread::~WorkerThread() {
   }
 }
 
-bool WorkerThread::PushQueue(std::shared_ptr<PkgRequest> req) {
+bool WorkerThread::PushQueue(std::unique_ptr<PkgRequest> req) {
   {
     std::unique_lock<std::mutex> u(lock_);
-    queue_.push(req);
+    queue_.push(std::move(req));
     cv_.notify_one();
   }
   return true;
 }
 
-std::shared_ptr<PkgRequest> WorkerThread::PopQueue() {
+std::unique_ptr<PkgRequest> WorkerThread::PopQueue() {
   SetMemoryTrimTimer();
   std::unique_lock<std::mutex> u(lock_);
   cv_.wait(u, [this] { return !this->queue_.empty() || stop_all_; });
   if (stop_all_ && queue_.empty()) return nullptr;
 
-  auto req = queue_.front();
+  auto req = std::move(queue_.front());
   queue_.pop();
   return req;
 }
@@ -113,7 +113,7 @@ void WorkerThread::Run() {
   RequestHandlerFactory factory;
   LOG(DEBUG) << "Initialize request handlers";
   while (true) {
-    std::shared_ptr<PkgRequest> req = PopQueue();
+    std::unique_ptr<PkgRequest> req = PopQueue();
     if (req == nullptr) return;
 
     if (!req->GetPrivilegeChecked()) {
@@ -197,7 +197,7 @@ void WorkerThread::SetLocale(std::string locale) {
   locale_.SetObject(std::move(locale));
 }
 
-void WorkerThread::SendError(const std::shared_ptr<PkgRequest>& req) {
+void WorkerThread::SendError(const std::unique_ptr<PkgRequest>& req) {
   pkgmgr_common::parcel::AbstractParcelable parcelable(
       0, pkgmgr_common::parcel::ParcelableType::Unknown, PMINFO_R_ERROR);
   tizen_base::Parcel p;

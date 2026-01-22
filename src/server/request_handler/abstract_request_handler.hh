@@ -26,6 +26,7 @@ class EXPORT_API AbstractRequestHandler {
                              const std::string& locale) = 0;
 
   virtual tizen_base::Parcel ExtractResult();
+  pkgmgr_common::parcel::AbstractParcelable* ExtractRawReault();
 
   virtual void PreExec();
   virtual void PostExec();
@@ -33,7 +34,7 @@ class EXPORT_API AbstractRequestHandler {
   void SetUID(uid_t uid);
 
  protected:
-  std::shared_ptr<pkgmgr_common::parcel::AbstractParcelable> result_;
+  std::unique_ptr<pkgmgr_common::parcel::AbstractParcelable> result_;
   pid_t GetPID();
   uid_t GetUID();
 
