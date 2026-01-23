@@ -92,6 +92,7 @@ tizen_base::Database OpenReadDb(const std::string& path) {
   tizen_base::Database db(
       path.c_str(), SQLITE_OPEN_READONLY | SQLITE_OPEN_URI,
       [path = path](int count) -> bool { return DbBusyHandler(count, path); });
+  db.OneStepExec({"PRAGMA cache_size = -128;"});  // 128KB
 
   return db;
 }
@@ -100,6 +101,7 @@ tizen_base::Database OpenWriteDb(const std::string& path) {
   tizen_base::Database db(
       path.c_str(), SQLITE_OPEN_READWRITE,
       [path = path](int count) -> bool { return DbBusyHandler(count, path); });
+  db.OneStepExec({"PRAGMA cache_size = -128;"});  // 128KB
   db.OneStepExec({"PRAGMA foreign_keys=ON"});
   db.OneStepExec({"PRAGMA recursive_triggers=ON"});
 
