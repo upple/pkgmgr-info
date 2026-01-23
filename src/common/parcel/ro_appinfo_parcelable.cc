@@ -27,24 +27,26 @@ ROAppInfoParcelable::ROAppInfoParcelable()
     : AbstractParcelable(0, ParcelableType::ROAppInfo) {}
 
 ROAppInfoParcelable::ROAppInfoParcelable(int ret,
-                                         std::vector<AppInfoHandle> app_list)
+                                         AppInfoHandleContainer app_container)
     : AbstractParcelable(0, ParcelableType::ROAppInfo, ret),
-      app_list_(std::move(app_list)) {}
+      app_container_(std::move(app_container)) {}
 
-const std::vector<AppInfoHandle>& ROAppInfoParcelable::GetAppInfo() {
-  return app_list_;
+const std::vector<AppInfoHandleView>& ROAppInfoParcelable::GetAppInfo() const {
+  return app_container_.GetHandles();
 }
 
-std::vector<AppInfoHandle> ROAppInfoParcelable::ExtractAppInfo() {
-  return std::move(app_list_);
+AppInfoHandleContainer ROAppInfoParcelable::ExtractAppContainer() {
+  return std::move(app_container_);
 }
 
 void ROAppInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
 
-  WriteInt(parcel, app_list_.size());
+  const auto& app_list = app_container_.GetHandles();
 
-  for (const auto& app : app_list_)
+  WriteInt(parcel, app_list.size());
+
+  for (const auto& app : app_list)
     WriteBuffer(parcel, app.GetData(), app.GetDataSize());
 }
 
@@ -60,7 +62,7 @@ void ROAppInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
     void* buf;
     if (!ReadBuffer(parcel, &buf, &size)) continue;
 
-    app_list_.emplace_back(reinterpret_cast<uint8_t*>(buf), size);
+    app_container_.AddHandle(AppInfoHandle(static_cast<uint8_t*>(buf), size));
   }
 }
 

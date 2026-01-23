@@ -6,6 +6,7 @@
 #include "abstract_parcelable.hh"
 #include "pkg_write_type.hh"
 #include "pkgmgr_info_handle.hh"
+#include "pkgmgr_info_handle_container.hh"
 #include "pkgmgrinfo_basic.h"
 
 namespace pkgmgr_common {
@@ -18,15 +19,15 @@ namespace parcel {
 class EXPORT_API ROPkgInfoParcelable : public AbstractParcelable {
  public:
   ROPkgInfoParcelable();
-  ROPkgInfoParcelable(int ret, std::vector<PkgInfoHandle> pkg_list);
-  const std::vector<PkgInfoHandle>& GetPkgInfo();
-  std::vector<PkgInfoHandle> ExtractPkgInfo();
+  ROPkgInfoParcelable(int ret, PkgInfoHandleContainer pkg_container);
+  const std::vector<PkgInfoHandleView>& GetPkgInfo() const;
+  PkgInfoHandleContainer ExtractPkgContainer();
 
   void WriteToParcel(tizen_base::Parcel* parcel) const override;
   void ReadFromParcel(tizen_base::Parcel* parcel) override;
 
  private:
-  std::vector<PkgInfoHandle> pkg_list_;
+  PkgInfoHandleContainer pkg_container_;
 };
 
 }  // namespace parcel

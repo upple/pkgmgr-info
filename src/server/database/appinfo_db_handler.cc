@@ -16,6 +16,8 @@
 
 #include "appinfo_db_handler.hh"
 
+#include <malloc.h>
+
 #include <shared_mutex>
 #include <vector>
 
@@ -33,7 +35,7 @@ AppInfoDBHandler::AppInfoDBHandler(uid_t uid, int pid)
 
 AppInfoDBHandler::~AppInfoDBHandler() {}
 
-std::vector<pkgmgr_common::AppInfoHandle> AppInfoDBHandler::DetachAppHandle() {
+pkgmgr_common::AppInfoHandleContainer AppInfoDBHandler::DetachAppHandle() {
   return std::move(handle_list_);
 }
 
@@ -48,19 +50,21 @@ int AppInfoDBHandler::GetHandle() {
   }
 
   const auto& conn_list = GetConnection();
-  std::vector<pkgmgr_common::AppInfoHandle> list;
   int ret = PMINFO_R_OK;
   for (const auto& [db, uid] : conn_list) {
-    ret = internal::GetAppInfo(db, filter_, uid, uid_, GetLocale(), list);
+    ret =
+        internal::GetAppInfo(db, filter_, uid, uid_, GetLocale(), handle_list_);
     if (ret == PMINFO_R_ERROR) {
       LOG(DEBUG) << "Failed to GetAppInfo: " << ret;
       break;
     }
   }
 
-  if (list.empty()) ret = PMINFO_R_ENOENT;
+  ClearDBHandle();
+  sqlite3_release_memory(-1);
+  malloc_trim(0);
 
-  if (ret == PMINFO_R_OK) handle_list_ = std::move(list);
+  if (handle_list_.GetHandles().empty()) ret = PMINFO_R_ENOENT;
 
   return ret;
 }

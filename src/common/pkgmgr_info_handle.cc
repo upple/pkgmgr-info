@@ -305,14 +305,6 @@ bool PkgInfoHandle::operator<(const PkgInfoHandle& h) {
   return strcmp(GetPackage(), h.GetPackage()) < 0;
 }
 
-std::optional<PkgInfoHandle> PkgInfoHandle::Clone() const {
-  uint8_t* raw = (uint8_t*)malloc(data_size_);
-  if (!raw) return std::nullopt;
-
-  memcpy(raw, data_, data_size_);
-  return PkgInfoHandle(raw, data_size_);
-}
-
 std::optional<PkgInfoHandle> PkgInfoHandle::FromView(
     const PkgInfoHandleView& view) {
   uint8_t* raw = (uint8_t*)malloc(view.GetDataSize());
@@ -320,6 +312,14 @@ std::optional<PkgInfoHandle> PkgInfoHandle::FromView(
 
   memcpy(raw, view.GetData(), view.GetDataSize());
   return PkgInfoHandle(raw, view.GetDataSize());
+}
+
+uint8_t* PkgInfoHandle::Detach(size_t* data_size) {
+  *data_size = data_size_;
+  data_size_ = 0;
+  data_ = nullptr;
+
+  return ptr_.release();
 }
 
 AppInfoHandleView::AppInfoHandleView(uint8_t* data, size_t data_size)
@@ -448,14 +448,6 @@ bool AppInfoHandle::operator<(const AppInfoHandle& h) {
   return strcmp(GetAppId(), h.GetAppId()) < 0;
 }
 
-std::optional<AppInfoHandle> AppInfoHandle::Clone() const {
-  uint8_t* raw = (uint8_t*)malloc(data_size_);
-  if (!raw) return std::nullopt;
-
-  memcpy(raw, data_, data_size_);
-  return AppInfoHandle(raw, data_size_);
-}
-
 std::optional<AppInfoHandle> AppInfoHandle::FromView(
     const AppInfoHandleView& view) {
   uint8_t* raw = (uint8_t*)malloc(view.GetDataSize());
@@ -463,6 +455,14 @@ std::optional<AppInfoHandle> AppInfoHandle::FromView(
 
   memcpy(raw, view.GetData(), view.GetDataSize());
   return AppInfoHandle(raw, view.GetDataSize());
+}
+
+uint8_t* AppInfoHandle::Detach(size_t* data_size) {
+  *data_size = data_size_;
+  data_size_ = 0;
+  data_ = nullptr;
+
+  return ptr_.release();
 }
 
 }  // namespace pkgmgr_common

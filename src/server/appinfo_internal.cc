@@ -421,7 +421,7 @@ bool CheckAppDisableFilter(const pkgmgrinfo_filter_x* filter, const char* appid,
 int DoGetAppInfo(
     const tizen_base::Database& db, uid_t db_uid, uid_t uid, const char* locale,
     pkgmgrinfo_filter_x* filter, int flag,
-    std::vector<pkgmgr_common::AppInfoHandle>& appinfo_list,
+    pkgmgr_common::AppInfoHandleContainer& app_container,
     const std::map<std::string,
                    pkgmgr_common::shared_memory::HandleMappingData>* pkg_map) {
   static const char query_raw[] =
@@ -657,7 +657,7 @@ int DoGetAppInfo(
     if (is_disabled && !CheckAppDisableFilter(filter, appid, is_disabled))
       continue;
 
-    appinfo_list.emplace_back(writer.ExtractAppInfo());
+    app_container.AddHandle(writer.ExtractAppInfo());
   }
 
   return PMINFO_R_OK;
@@ -675,7 +675,7 @@ API bool CheckAppStorageStatus(pkgmgrinfo_filter_x* tmp_filter) {
 API int GetAppInfo(
     const tizen_base::Database& db, pkgmgrinfo_appinfo_filter_h filter,
     uid_t db_uid, uid_t uid, const std::string& locale,
-    std::vector<pkgmgr_common::AppInfoHandle>& appinfo_list,
+    pkgmgr_common::AppInfoHandleContainer& app_container,
     const std::map<std::string,
                    pkgmgr_common::shared_memory::HandleMappingData>* pkg_map) {
   if (!static_cast<bool>(db) || filter == nullptr) {
@@ -685,7 +685,7 @@ API int GetAppInfo(
 
   return ::DoGetAppInfo(db, db_uid, uid, locale.c_str(),
                         static_cast<pkgmgrinfo_filter_x*>(filter),
-                        PMINFO_APPINFO_GET_ALL, appinfo_list, pkg_map);
+                        PMINFO_APPINFO_GET_ALL, app_container, pkg_map);
 }
 
 }  // namespace internal

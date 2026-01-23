@@ -29,7 +29,7 @@ bool IsEqualApplicationsStructure(
     const std::vector<std::shared_ptr<application_x>>& applicationsB);
 
 bool IsEqualApplicationsInfo(
-    const std::vector<pkgmgr_common::AppInfoHandle>& applicationsA,
+    const std::vector<pkgmgr_common::AppInfoHandleView>& applicationsA,
     const std::vector<std::shared_ptr<application_x>>& applicationsB);
 
 package_x* GetTestPackage(std::string pkgid);
@@ -41,7 +41,7 @@ bool IsEqualPackagesStructure(
     const std::vector<std::shared_ptr<package_x>>& packagesB);
 
 bool IsEqualPackagesInfo(
-    const std::vector<pkgmgr_common::PkgInfoHandle>& packagesA,
+    const std::vector<pkgmgr_common::PkgInfoHandleView>& packagesA,
     const std::vector<std::shared_ptr<package_x>>& packagesB);
 
 pkgmgrinfo_filter_x* GetTestFilter();

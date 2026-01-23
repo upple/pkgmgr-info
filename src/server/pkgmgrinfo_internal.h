@@ -28,6 +28,7 @@
 
 #include "pkgmgr-info.h"
 #include "pkgmgr_info_handle.hh"
+#include "pkgmgr_info_handle_container.hh"
 #include "pkgmgr_parser.h"
 #include "pkgmgrinfo_private.h"
 #include "pkgmgrinfo_type.h"
@@ -57,14 +58,14 @@ bool CheckAppStorageStatus(pkgmgrinfo_filter_x* tmp_filter);
 int GetAppInfo(const tizen_base::Database& db,
                pkgmgrinfo_appinfo_filter_h filter, uid_t db_uid, uid_t uid,
                const std::string& locale,
-               std::vector<pkgmgr_common::AppInfoHandle>& appinfo_list,
+               pkgmgr_common::AppInfoHandleContainer& app_container,
                const std::map<std::string,
                               pkgmgr_common::shared_memory::HandleMappingData>*
                    pkg_map = nullptr);
 int GetPkgInfo(const tizen_base::Database& db,
                pkgmgrinfo_pkginfo_filter_h filter, uid_t uid,
                const std::string& locale,
-               std::vector<pkgmgr_common::PkgInfoHandle>& pkginfo_list);
+               pkgmgr_common::PkgInfoHandleContainer& pkg_container);
 int GetDependsOn(const tizen_base::Database& db, const std::string& pkgid,
                  std::vector<dependency_x*>& dep_list);
 

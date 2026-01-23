@@ -31,6 +31,7 @@
 #include "manager/pkginfo_manager.h"
 #include "pkgmgr-info.h"
 #include "pkgmgr_info_handle.hh"
+#include "pkgmgr_info_handle_container.hh"
 #include "pkgmgr_parser.h"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_extension.h"
@@ -46,7 +47,7 @@ struct pkgmgr_appinfo_x {
   const char* package;
   const char* locale;
   pkgmgrinfo_app_component app_component;
-  const pc::AppInfoHandle* app_info;
+  const pc::AppInfoHandleView* app_info;
 };
 
 static bool GetBoolValue(const char* str) {
@@ -94,30 +95,48 @@ static int PkgMgrInfoGetAppInfo(const char* appid, uid_t uid,
   }
 
   int ret;
-  std::list<pc::AppInfoHandle> list;
+  pc::AppInfoHandleContainer container;
   pc::socket::SocketActivator::ActivateServer();
   if (!_need_db_access()) {
     LOGI("Read from ShmAppReader start");
     ps::ShmAppReader reader(uid);
-    ret =
-        reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-    LOGI("Read from ShmAppReader end, list size(%zu)", list.size());
+    ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+                            container);
+    LOGI("Read from ShmAppReader end, list size(%zu)",
+         container.GetHandles().size());
     if (ret != PMINFO_R_OK) {
       ret = _appinfo_get_applications(
           uid, reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-          PMINFO_APPINFO_GET_ALL, &list);
+          PMINFO_APPINFO_GET_ALL, &container);
     }
   } else {
     ret = _appinfo_get_applications(
         uid, reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-        PMINFO_APPINFO_GET_ALL, &list);
+        PMINFO_APPINFO_GET_ALL, &container);
   }
 
   if (ret != PMINFO_R_OK) return ret;
 
-  if (list.empty()) {
+  if (container.GetHandles().empty()) {
     _LOGD("appinfo for [%s] is not existed for user [%d]", appid, uid);
     return PMINFO_R_ENOENT;
+  }
+
+  std::unique_ptr<pc::AppInfoHandle> app_info;
+  if (container.GetHandles().size() == 1) {
+    size_t pool_size;
+    size_t used_size;
+    uint8_t* ptr = container.Detach(&pool_size, &used_size);
+    app_info = std::make_unique<pc::AppInfoHandle>(ptr, used_size);
+  } else {
+    auto tmp_app_info = pc::AppInfoHandle::FromView(container.GetHandles()[0]);
+    if (tmp_app_info)
+      app_info = std::make_unique<pc::AppInfoHandle>(std::move(*tmp_app_info));
+  }
+
+  if (!app_info) {
+    _LOGE("Out of memory");
+    return PMINFO_R_ERROR;
   }
 
   auto* info =
@@ -127,7 +146,7 @@ static int PkgMgrInfoGetAppInfo(const char* appid, uid_t uid,
     return PMINFO_R_ERROR;
   }
 
-  info->app_info = new pc::AppInfoHandle(std::move(list.front()));
+  info->app_info = app_info.release();
   info->locale = info->app_info->GetLocale();
   info->package = info->app_info->GetPackage();
 
@@ -278,7 +297,7 @@ API int pkgmgrinfo_appinfo_clone_appinfo(pkgmgrinfo_appinfo_h handle,
   }
 
   auto* temp = reinterpret_cast<pkgmgr_appinfo_x*>(handle);
-  auto clone_handle = temp->app_info->Clone();
+  auto clone_handle = pc::AppInfoHandle::FromView(*(temp->app_info));
   if (!clone_handle) {
     LOGE("Out of memory");
     return PMINFO_R_ERROR;
@@ -304,29 +323,30 @@ static int _appinfo_get_filtered_foreach_appinfo(
     uid_t uid, pkgmgrinfo_filter_x* filter, int flag,
     pkgmgrinfo_app_list_cb app_list_cb, void* user_data) {
   int ret;
-  std::list<pc::AppInfoHandle> list;
+  pc::AppInfoHandleContainer container;
   pc::socket::SocketActivator::ActivateServer();
   if (!_need_db_access()) {
     LOGI("Read from ShmAppReader start");
     ps::ShmAppReader reader(uid);
-    ret =
-        reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-    LOGI("Read from ShmAppReader end, list size(%zu)", list.size());
+    ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+                            container);
+    LOGI("Read from ShmAppReader end, list size(%zu)",
+         container.GetHandles().size());
     if (ret != PMINFO_R_OK) {
       ret = _appinfo_get_applications(
           uid, reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-          PMINFO_APPINFO_GET_ALL, &list);
+          PMINFO_APPINFO_GET_ALL, &container);
     }
   } else {
     ret = _appinfo_get_applications(
         uid, reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-        PMINFO_APPINFO_GET_ALL, &list);
+        PMINFO_APPINFO_GET_ALL, &container);
   }
 
   if (ret == PMINFO_R_ERROR) return ret;
 
   pkgmgr_appinfo_x info;
-  for (const auto& app : list) {
+  for (const auto& app : container.GetHandles()) {
     info.app_info = &app;
     info.locale = info.app_info->GetLocale();
     info.package = info.app_info->GetPackage();
@@ -1937,29 +1957,31 @@ API int pkgmgrinfo_appinfo_usr_filter_count(pkgmgrinfo_appinfo_filter_h handle,
   }
 
   std::list<pc::AppInfoHandle> list;
+  pc::AppInfoHandleContainer container;
 
   int ret;
   pc::socket::SocketActivator::ActivateServer();
   if (!_need_db_access()) {
     LOGI("Read from ShmAppReader start");
     ps::ShmAppReader reader(uid);
-    ret =
-        reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-    LOGI("Read from ShmAppReader end, list size(%zu)", list.size());
+    ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+                            container);
+    LOGI("Read from ShmAppReader end, list size(%zu)",
+         container.GetHandles().size());
     if (ret != PMINFO_R_OK) {
       ret = _appinfo_get_applications(
           uid, reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-          PMINFO_APPINFO_GET_ALL, &list);
+          PMINFO_APPINFO_GET_ALL, &container);
     }
   } else {
     ret = _appinfo_get_applications(
         uid, reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-        PMINFO_APPINFO_GET_ALL, &list);
+        PMINFO_APPINFO_GET_ALL, &container);
   }
 
   if (ret == PMINFO_R_ERROR) return ret;
 
-  *count = list.size();
+  *count = container.GetHandles().size();
   return PMINFO_R_OK;
 }
 

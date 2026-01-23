@@ -469,6 +469,7 @@ class EXPORT_API PkgInfoHandleView : public Serialized<PkgInfoIndex> {
   using OwnType = PkgInfoHandle;
 
   PkgInfoHandleView(uint8_t* data, size_t data_size);
+  virtual ~PkgInfoHandleView() = default;
   PkgInfoHandleView(const PkgInfoHandleView& h) = delete;
   PkgInfoHandleView(PkgInfoHandleView&& h) noexcept = default;
   PkgInfoHandleView& operator=(PkgInfoHandleView&& h) noexcept;
@@ -536,7 +537,8 @@ class EXPORT_API PkgInfoHandle : public PkgInfoHandleView {
   PkgInfoHandle& operator=(PkgInfoHandle&& h) noexcept;
   bool operator<(const PkgInfoHandle& h);
 
-  std::optional<PkgInfoHandle> Clone() const;
+  uint8_t* Detach(size_t* data_size);
+
   static std::optional<PkgInfoHandle> FromView(const PkgInfoHandleView& view);
 
  private:
@@ -620,6 +622,7 @@ class EXPORT_API AppInfoHandleView : public Serialized<AppInfoIndex> {
   using OwnType = AppInfoHandle;
 
   AppInfoHandleView(uint8_t* data, size_t data_size);
+  virtual ~AppInfoHandleView() = default;
   AppInfoHandleView(const AppInfoHandleView& h) = delete;
   AppInfoHandleView(AppInfoHandleView&& h) noexcept = default;
   AppInfoHandleView& operator=(AppInfoHandleView&& h) noexcept;
@@ -703,7 +706,8 @@ class EXPORT_API AppInfoHandle : public AppInfoHandleView {
   AppInfoHandle& operator=(AppInfoHandle&& h) noexcept;
   bool operator<(const AppInfoHandle& h);
 
-  std::optional<AppInfoHandle> Clone() const;
+  uint8_t* Detach(size_t* data_size);
+
   static std::optional<AppInfoHandle> FromView(const AppInfoHandleView& view);
 
  private:

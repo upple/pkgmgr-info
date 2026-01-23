@@ -16,6 +16,8 @@
 
 #include "pkg_get_db_handler.hh"
 
+#include <malloc.h>
+
 #include <shared_mutex>
 #include <vector>
 
@@ -33,7 +35,7 @@ PkgGetDBHandler::PkgGetDBHandler(uid_t uid, int pid)
 
 PkgGetDBHandler::~PkgGetDBHandler() {}
 
-std::vector<pkgmgr_common::PkgInfoHandle> PkgGetDBHandler::GetPkgHandle() {
+pkgmgr_common::PkgInfoHandleContainer PkgGetDBHandler::GetPkgHandle() {
   return std::move(handle_list_);
 }
 
@@ -49,18 +51,19 @@ int PkgGetDBHandler::GetHandle() {
 
   const auto& conn_list = GetConnection();
   int ret = PMINFO_R_OK;
-  std::vector<pkgmgr_common::PkgInfoHandle> pkgs;
   for (const auto& [db, uid] : conn_list) {
-    ret = internal::GetPkgInfo(db, filter_, uid, GetLocale(), pkgs);
+    ret = internal::GetPkgInfo(db, filter_, uid, GetLocale(), handle_list_);
     if (ret == PMINFO_R_ERROR) {
       LOG(ERROR) << "Failed to pkginfo_internal_filter_get_list : " << ret;
       break;
     }
   }
 
-  if (pkgs.empty()) return PMINFO_R_ENOENT;
+  ClearDBHandle();
+  sqlite3_release_memory(-1);
+  malloc_trim(0);
 
-  handle_list_ = std::move(pkgs);
+  if (handle_list_.GetHandles().empty()) return PMINFO_R_ENOENT;
 
   return PMINFO_R_OK;
 }

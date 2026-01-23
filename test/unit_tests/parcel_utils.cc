@@ -414,7 +414,7 @@ bool IsEqualApplicationsStructure(
 }
 
 application_x* AppInfoHandleToApplicationX(
-    const pkgmgr_common::AppInfoHandle& handle) {
+    const pkgmgr_common::AppInfoHandleView& handle) {
   auto* application =
       reinterpret_cast<application_x*>(calloc(1, sizeof(application_x)));
   if (!application) return nullptr;
@@ -587,7 +587,7 @@ application_x* AppInfoHandleToApplicationX(
 }
 
 bool IsEqualApplicationsInfo(
-    const std::vector<pkgmgr_common::AppInfoHandle>& applicationsA,
+    const std::vector<pkgmgr_common::AppInfoHandleView>& applicationsA,
     const std::vector<std::shared_ptr<application_x>>& applicationsB) {
   for (unsigned int i = 0; i < applicationsA.size(); ++i) {
     std::unique_ptr<application_x, decltype(pkgmgrinfo_basic_free_application)*>
@@ -955,7 +955,8 @@ bool IsEqualPackagesStructure(
   return true;
 }
 
-package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
+package_x* PkgInfoHandleToPackageX(
+    const pkgmgr_common::PkgInfoHandleView& handle) {
   auto* package = reinterpret_cast<package_x*>(calloc(1, sizeof(package_x)));
   if (!package) return nullptr;
   std::unique_ptr<package_x, decltype(pkgmgrinfo_basic_free_package)*>
@@ -1115,7 +1116,7 @@ package_x* PkgInfoHandleToPackageX(const pkgmgr_common::PkgInfoHandle& handle) {
 }
 
 bool IsEqualPackagesInfo(
-    const std::vector<pkgmgr_common::PkgInfoHandle>& packagesA,
+    const std::vector<pkgmgr_common::PkgInfoHandleView>& packagesA,
     const std::vector<std::shared_ptr<package_x>>& packagesB) {
   if (packagesA.size() != packagesB.size()) return false;
 

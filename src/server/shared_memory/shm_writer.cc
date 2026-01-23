@@ -491,8 +491,8 @@ std::optional<ps::ShmLockGuard> ShmWriter<T>::GetLock() {
   return lock;
 }
 
-template class ShmWriter<pc::PkgInfoHandle>;
-template class ShmWriter<pc::AppInfoHandle>;
+template class ShmWriter<pc::PkgInfoHandleView>;
+template class ShmWriter<pc::AppInfoHandleView>;
 
 }  // namespace shared_memory
 }  // namespace pkgmgr_server

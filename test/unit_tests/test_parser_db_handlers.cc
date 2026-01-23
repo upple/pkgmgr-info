@@ -184,13 +184,14 @@ TEST_F(ParserDBHandlerTest, PkgGetDBHandlerTest) {
   ASSERT_EQ(pkg_get_db_handler.Execute(), 0);
 
   auto lpkginfo_list = pkg_get_db_handler.GetPkgHandle();
-  ASSERT_EQ(lpkginfo_list.size(), 1);
+  ASSERT_EQ(lpkginfo_list.GetHandles().size(), 1);
 
   auto test_pkginfo = GetTestPackage(pkgid);
   std::vector<std::shared_ptr<package_x>> rpkginfo_list;
   rpkginfo_list.emplace_back(test_pkginfo, pkgmgrinfo_basic_free_package);
 
-  ASSERT_EQ(IsEqualPackagesInfo(lpkginfo_list, rpkginfo_list), true);
+  ASSERT_EQ(IsEqualPackagesInfo(lpkginfo_list.GetHandles(), rpkginfo_list),
+            true);
 }
 
 TEST_F(ParserDBHandlerTest, AppInfoDBHandlerTest) {
@@ -230,13 +231,14 @@ TEST_F(ParserDBHandlerTest, AppInfoDBHandlerTest) {
   ASSERT_EQ(appinfo_db_handler.Execute(), 0);
 
   auto lappinfo_list = appinfo_db_handler.DetachAppHandle();
-  ASSERT_EQ(lappinfo_list.size(), 1);
+  ASSERT_EQ(lappinfo_list.GetHandles().size(), 1);
 
   auto test_appinfo = GetTestApplication(appid);
   std::vector<std::shared_ptr<application_x>> rappinfo_list;
   rappinfo_list.emplace_back(test_appinfo, pkgmgrinfo_basic_free_application);
 
-  ASSERT_EQ(IsEqualApplicationsInfo(lappinfo_list, rappinfo_list), true);
+  ASSERT_EQ(IsEqualApplicationsInfo(lappinfo_list.GetHandles(), rappinfo_list),
+            true);
 }
 
 TEST_F(ParserDBHandlerTest, DepInfoDBHandlerTest) {

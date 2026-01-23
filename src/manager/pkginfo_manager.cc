@@ -40,6 +40,7 @@
 #include "common/parcel/ro_appinfo_parcelable.hh"
 #include "common/parcel/ro_pkginfo_parcelable.hh"
 #include "common/pkgmgr_info_handle.hh"
+#include "common/pkgmgr_info_handle_container.hh"
 #include "common/ready_checker.hh"
 #include "common/shared_memory/shm_pkg_reader.hh"
 #include "db_type.hh"
@@ -91,7 +92,7 @@ int ValidateParcelable(const std::unique_ptr<pcp::AbstractParcelable>& parcel,
 extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
                                                 pkgmgrinfo_filter_x* filter,
                                                 int flag, void* packages) {
-  auto list = reinterpret_cast<std::list<pc::PkgInfoHandle>*>(packages);
+  auto container = reinterpret_cast<pc::PkgInfoHandleContainer*>(packages);
   pkgmgr_client::PkgInfoClient client(
       std::make_unique<pcp::FilterParcelable>(
           uid, static_cast<pkgmgrinfo_filter_x*>(filter), flag, false),
@@ -115,12 +116,12 @@ extern "C" EXPORT_API int _pkginfo_get_packages(uid_t uid,
   }
 
   auto* return_parcel = static_cast<pcp::ROPkgInfoParcelable*>(ptr.get());
-  auto result_list = return_parcel->ExtractPkgInfo();
-  if (result_list.size() == 0) {
+  if (return_parcel->GetPkgInfo().size() == 0) {
     LOG(DEBUG) << "No packages meets given condition for user " << uid;
     return PMINFO_R_ENOENT;
   }
-  for (auto& pkginfo : result_list) list->emplace_back(std::move(pkginfo));
+
+  *container = return_parcel->ExtractPkgContainer();
 
   return PMINFO_R_OK;
 }
@@ -145,7 +146,7 @@ extern "C" EXPORT_API int _pkginfo_get_depends_on(uid_t uid, const char* pkgid,
 
 int _appinfo_get_applications(uid_t uid, pkgmgrinfo_filter_x* filter, int flag,
                               void* applications) {
-  auto list = reinterpret_cast<std::list<pc::AppInfoHandle>*>(applications);
+  auto* container = static_cast<pc::AppInfoHandleContainer*>(applications);
   pkgmgr_client::PkgInfoClient client(
       std::make_unique<pcp::FilterParcelable>(
           uid, static_cast<pkgmgrinfo_filter_x*>(filter), flag, false),
@@ -173,8 +174,8 @@ int _appinfo_get_applications(uid_t uid, pkgmgrinfo_filter_x* filter, int flag,
   }
 
   auto* return_parcel = static_cast<pcp::ROAppInfoParcelable*>(ptr.get());
-  auto result_list = return_parcel->ExtractAppInfo();
-  for (auto& app : result_list) list->emplace_back(std::move(app));
+
+  *container = return_parcel->ExtractAppContainer();
 
   return PMINFO_R_OK;
 }

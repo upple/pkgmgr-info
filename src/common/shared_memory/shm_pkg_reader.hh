@@ -6,6 +6,7 @@
 
 #include "pkg_filter_checker_base.hh"
 #include "pkgmgr_info_handle.hh"
+#include "pkgmgr_info_handle_container.hh"
 #include "pkgmgrinfo_private.h"
 #include "shm_config.hh"
 #include "shm_reader.hh"
@@ -32,7 +33,8 @@ class EXPORT_API ShmPkgReader {
 
   ShmPkgReader(uid_t uid);
 
-  int GetHandles(pkgmgrinfo_filter_x* filter, std::list<PkgInfoHandle>& list);
+  int GetHandles(pkgmgrinfo_filter_x* filter,
+                 PkgInfoHandleContainer& container);
 
  private:
   class EXPORT_API FilterChecker {

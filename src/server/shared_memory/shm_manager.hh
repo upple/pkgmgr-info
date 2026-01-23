@@ -71,8 +71,8 @@ class EXPORT_API ShmManager {
   bool EraseWriterPID(pid_t pid);
   bool ErasePkg(const std::string& pkgid);
   bool EraseApp(const std::string& appid);
-  bool AddPkg(const pkgmgr_common::PkgInfoHandle& handle);
-  bool AddApp(const pkgmgr_common::AppInfoHandle& handle);
+  bool AddPkg(const pkgmgr_common::PkgInfoHandleView& handle);
+  bool AddApp(const pkgmgr_common::AppInfoHandleView& handle);
 
   static std::unordered_map<uid_t, std::unique_ptr<ShmManager>>
       shm_manager_map_;
@@ -80,8 +80,8 @@ class EXPORT_API ShmManager {
   static std::shared_mutex pid_list_lock_;
 
   uid_t uid_;
-  ShmWriter<pc::PkgInfoHandle> pkg_writer_;
-  ShmWriter<pc::AppInfoHandle> app_writer_;
+  ShmWriter<pc::PkgInfoHandleView> pkg_writer_;
+  ShmWriter<pc::AppInfoHandleView> app_writer_;
   bool released_ = true;
 
   std::unordered_map<std::string, std::unordered_set<std::string>> pkg_app_map_;

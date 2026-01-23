@@ -24,6 +24,7 @@
 
 #include "abstract_db_handler.hh"
 #include "pkgmgr_info_handle.hh"
+#include "pkgmgr_info_handle_container.hh"
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_private.h"
 
@@ -38,14 +39,14 @@ class EXPORT_API AppInfoDBHandler : public AbstractDBHandler {
  public:
   AppInfoDBHandler(uid_t uid, int pid);
   virtual ~AppInfoDBHandler();
-  std::vector<pkgmgr_common::AppInfoHandle> DetachAppHandle();
+  pkgmgr_common::AppInfoHandleContainer DetachAppHandle();
   void SetFilter(pkgmgrinfo_filter_x* filter);
   int Execute() override;
 
  protected:
   int GetHandle();
   pkgmgrinfo_filter_x* filter_;
-  std::vector<pkgmgr_common::AppInfoHandle> handle_list_;
+  pkgmgr_common::AppInfoHandleContainer handle_list_;
   uid_t uid_;
 };
 

@@ -33,6 +33,7 @@
 #include "manager/pkginfo_manager.h"
 #include "pkgmgr-info.h"
 #include "pkgmgr_info_handle.hh"
+#include "pkgmgr_info_handle_container.hh"
 #include "pkgmgrinfo_basic.h"
 #include "pkgmgrinfo_debug.h"
 #include "pkgmgrinfo_extension.h"
@@ -45,7 +46,7 @@ namespace ps = pkgmgr_common::shared_memory;
 
 struct pkgmgr_pkginfo_x {
   uid_t uid;
-  const pc::PkgInfoHandle* pkg_info;
+  const pc::PkgInfoHandleView* pkg_info;
   char* locale;
 };
 
@@ -103,7 +104,7 @@ static int PkgInfoGetFilteredForeachPkgInfo(uid_t uid,
                                             pkgmgrinfo_pkg_list_cb pkg_list_cb,
                                             void* user_data) {
   int ret;
-  std::list<pc::PkgInfoHandle> list;
+  pc::PkgInfoHandleContainer container;
   pkgmgr_pkginfo_x info;
 
   if (CheckDisableFilterExist(filter) == false) {
@@ -119,22 +120,23 @@ static int PkgInfoGetFilteredForeachPkgInfo(uid_t uid,
   if (!_need_db_access()) {
     LOGI("Read from ShmPkgReader start");
     ps::ShmPkgReader reader(uid);
-    ret =
-        reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-    LOGI("Read from ShmPkgReader end, list size(%zu)", list.size());
+    ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+                            container);
+    LOGI("Read from ShmPkgReader end, handle size(%zu)",
+         container.GetHandles().size());
     if (ret != PMINFO_R_OK) {
       ret = _pkginfo_get_packages(
           uid, reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-          PMINFO_PKGINFO_GET_ALL, &list);
+          PMINFO_PKGINFO_GET_ALL, &container);
     }
   } else {
     ret = _pkginfo_get_packages(uid,
                                 reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-                                PMINFO_PKGINFO_GET_ALL, &list);
+                                PMINFO_PKGINFO_GET_ALL, &container);
   }
   if (ret == PMINFO_R_ERROR) return ret;
 
-  for (const auto& pkg : list) {
+  for (const auto& pkg : container.GetHandles()) {
     info.uid = uid;
     info.pkg_info = &pkg;
     info.locale = const_cast<char*>(pkg.GetLocale());
@@ -153,31 +155,48 @@ static int PkgMgrInfoGetPkgInfo(const char* pkgid, uid_t uid,
   }
 
   int ret;
-  std::list<pc::PkgInfoHandle> list;
+  pc::PkgInfoHandleContainer container;
   pc::socket::SocketActivator::ActivateServer();
   if (!_need_db_access()) {
     LOGI("Read from ShmPkgReader start");
     ps::ShmPkgReader reader(uid);
-    LOGI("Read from ShmPkgReader end, list size(%zu)", list.size());
-    ret =
-        reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-    LOGI("Read from ShmPkgReader end, list size(%zu)", list.size());
+    ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+                            container);
+    LOGI("Read from ShmPkgReader end, list size(%zu)",
+         container.GetHandles().size());
     if (ret != PMINFO_R_OK) {
       ret = _pkginfo_get_packages(
           uid, reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-          PMINFO_PKGINFO_GET_ALL, &list);
+          PMINFO_PKGINFO_GET_ALL, &container);
     }
   } else {
     ret = _pkginfo_get_packages(uid,
                                 reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-                                PMINFO_PKGINFO_GET_ALL, &list);
+                                PMINFO_PKGINFO_GET_ALL, &container);
   }
 
   if (ret != PMINFO_R_OK) return ret;
 
-  if (list.empty()) {
+  if (container.GetHandles().empty()) {
     _LOGD("pkginfo for [%s] is not existed for user [%d]", pkgid, uid);
     return PMINFO_R_ENOENT;
+  }
+
+  std::unique_ptr<pc::PkgInfoHandle> pkg_info;
+  if (container.GetHandles().size() == 1) {
+    size_t pool_size;
+    size_t used_size;
+    uint8_t* ptr = container.Detach(&pool_size, &used_size);
+    pkg_info = std::make_unique<pc::PkgInfoHandle>(ptr, used_size);
+  } else {
+    auto tmp_pkg_info = pc::PkgInfoHandle::FromView(container.GetHandles()[0]);
+    if (tmp_pkg_info)
+      pkg_info = std::make_unique<pc::PkgInfoHandle>(std::move(*tmp_pkg_info));
+  }
+
+  if (!pkg_info) {
+    _LOGE("Out of memory");
+    return PMINFO_R_ERROR;
   }
 
   auto* info =
@@ -188,7 +207,7 @@ static int PkgMgrInfoGetPkgInfo(const char* pkgid, uid_t uid,
   }
 
   info->uid = uid;
-  info->pkg_info = new pc::PkgInfoHandle(std::move(list.front()));
+  info->pkg_info = pkg_info.release();
   info->locale = const_cast<char*>(info->pkg_info->GetLocale());
   *handle = info;
   return ret;
@@ -1314,26 +1333,27 @@ API int pkgmgrinfo_pkginfo_usr_filter_count(pkgmgrinfo_pkginfo_filter_h filter,
   }
 
   pc::socket::SocketActivator::ActivateServer();
-  std::list<pc::PkgInfoHandle> list;
+  pc::PkgInfoHandleContainer container;
   if (!_need_db_access()) {
     LOGI("Read from ShmPkgReader start");
     ps::ShmPkgReader reader(uid);
-    ret =
-        reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter), list);
-    LOGI("Read from ShmPkgReader end, list size(%zu)", list.size());
+    ret = reader.GetHandles(reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
+                            container);
+    LOGI("Read from ShmPkgReader end, list size(%zu)",
+         container.GetHandles().size());
     if (ret != PMINFO_R_OK) {
       ret = _pkginfo_get_packages(
           uid, reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-          PMINFO_PKGINFO_GET_ALL, &list);
+          PMINFO_PKGINFO_GET_ALL, &container);
     }
   } else {
     ret = _pkginfo_get_packages(uid,
                                 reinterpret_cast<pkgmgrinfo_filter_x*>(filter),
-                                PMINFO_PKGINFO_GET_ALL, &list);
+                                PMINFO_PKGINFO_GET_ALL, &container);
   }
   if (ret == PMINFO_R_ERROR) return ret;
 
-  *count = list.size();
+  *count = container.GetHandles().size();
   return PMINFO_R_OK;
 }
 

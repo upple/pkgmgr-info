@@ -29,7 +29,7 @@ bool GetPkginfoRequestHandler::HandleRequest(unsigned char* data, size_t size,
       abstract_parcel->GetType() != pcp::ParcelableType::Filter) {
     LOG(ERROR) << "Invalid parcel or type";
     result_ = std::make_unique<pcp::ROPkgInfoParcelable>(
-        PMINFO_R_ERROR, std::vector<pc::PkgInfoHandle>{});
+        PMINFO_R_ERROR, pc::PkgInfoHandleContainer{});
     return false;
   }
 
@@ -37,7 +37,7 @@ bool GetPkginfoRequestHandler::HandleRequest(unsigned char* data, size_t size,
   if (parcel == nullptr) {
     LOG(ERROR) << "Parcel is empty";
     result_ = std::make_unique<pcp::ROPkgInfoParcelable>(
-        PMINFO_R_ERROR, std::vector<pc::PkgInfoHandle>{});
+        PMINFO_R_ERROR, pc::PkgInfoHandleContainer{});
     return false;
   }
 

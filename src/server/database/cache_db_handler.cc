@@ -16,6 +16,8 @@
 
 #include "cache_db_handler.hh"
 
+#include <malloc.h>
+
 #include <shared_mutex>
 #include <vector>
 
@@ -64,6 +66,9 @@ int CacheDBHandler::Execute() {
   const auto& conn_list = GetConnection();
   auto lock = CacheFlag::GetWriterLock();
   int ret = PMINFO_R_OK;
+  for (const auto& [db, uid] : conn_list)
+    shared_memory::ShmManager::GetInst(uid);
+
   for (const auto& [db, uid] : conn_list) {
     ret = shared_memory::ShmManager::GetInst(uid).CreateSharedMemory(
         db, uid_, GetLocale());
@@ -72,6 +77,10 @@ int CacheDBHandler::Execute() {
       break;
     }
   }
+
+  ClearDBHandle();
+  sqlite3_release_memory(-1);
+  malloc_trim(0);
 
   CacheFlag::SetStatus(ret == PMINFO_R_OK ? CacheFlag::Status::PREPARED
                                           : CacheFlag::Status::UNPREPARED);

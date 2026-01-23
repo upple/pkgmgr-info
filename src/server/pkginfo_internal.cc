@@ -379,7 +379,7 @@ bool CheckPackageDisableFilter(const pkgmgrinfo_filter_x* filter,
 int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
                  const std::string& locale, pkgmgrinfo_filter_x* filter,
                  int flag,
-                 std::vector<pkgmgr_common::PkgInfoHandle>& pkginfo_list) {
+                 pkgmgr_common::PkgInfoHandleContainer& pkg_container) {
   static const char query_raw[] =
       "SELECT DISTINCT pi.package, pi.installed_storage, pi.external_path, "
       "pi.package_disable";
@@ -575,7 +575,7 @@ int DoGetPkgInfo(const tizen_base::Database& db, uid_t uid,
     if (!CheckPackageDisableFilter(filter, package, is_disabled)) continue;
 
     pkgmgr_common::PkgInfoHandle handle = writer.ExtractPkgInfo();
-    pkginfo_list.emplace_back(std::move(handle));
+    pkg_container.AddHandle(handle);
   }
 
   return PMINFO_R_OK;
@@ -2039,14 +2039,14 @@ int GetQueryResult(
 int GetPkgInfo(const tizen_base::Database& db,
                pkgmgrinfo_pkginfo_filter_h filter, uid_t uid,
                const std::string& locale,
-               std::vector<pkgmgr_common::PkgInfoHandle>& pkginfo_list) {
+               pkgmgr_common::PkgInfoHandleContainer& pkg_container) {
   if (!static_cast<bool>(db) || filter == nullptr) {
     LOGE("Invalid argument");
     return PMINFO_R_EINVAL;
   }
 
   int ret = DoGetPkgInfo(db, uid, locale, (pkgmgrinfo_filter_x*)filter,
-                         PMINFO_PKGINFO_GET_ALL, pkginfo_list);
+                         PMINFO_PKGINFO_GET_ALL, pkg_container);
   return ret;
 }
 

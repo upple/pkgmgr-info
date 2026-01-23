@@ -96,10 +96,10 @@ inline bool CheckPkgFilters(
 }
 
 int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
-                             std::list<PkgInfoHandle>& list) {
+                             PkgInfoHandleContainer& container) {
   FilterChecker filter_checker;
   if (!filter_checker.Init(filter)) {
-    LOG(ERROR) << "Failted to initialize filter checker";
+    LOG(ERROR) << "Failed to initialize filter checker";
     return PMINFO_R_ERROR;
   }
 
@@ -108,15 +108,23 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
       ShmError result;
       auto handle =
           reader->GetHandle(filter_checker.PkgIdFilterValue(), &result);
-
       if (!handle) {
         if (result == ShmError::NO_DATA)
           continue;
         else if (result != ShmError::NONE)
           return PMINFO_R_ERROR;
       } else {
-        if (filter_checker.Check(*handle))
-          list.emplace_back(std::move(*handle));
+        if (filter_checker.Check(*handle)) {
+          size_t data_size;
+          uint8_t* data = handle->Detach(&data_size);
+          if (!container.FromRaw(data, data_size)) {
+            LOGE("Failed to initialze container");
+            free(data);
+            return PMINFO_R_ERROR;
+          }
+
+          return PMINFO_R_OK;
+        }
         break;
       }
     }
@@ -131,17 +139,22 @@ int ShmPkgReader::GetHandles(pkgmgrinfo_filter_x* filter,
       ShmError result;
       auto handles = reader->GetHandlesWithoutLock(&result);
       if (!handles && result != ShmError::NONE) return PMINFO_R_ERROR;
-
       if (!handles) continue;
 
+      size_t total_handle_size = 0;
+      std::vector<const PkgInfoHandleView*> valid_handles;
       for (const auto& handle : handles->GetHandles()) {
         if (filter_checker.Check(handle)) {
-          auto own_handle = PkgInfoHandle::FromView(handle);
-          if (!own_handle) {
-            LOGE("out of memory");
-            return PMINFO_R_ERROR;
-          }
-          list.emplace_back(std::move(*own_handle));
+          valid_handles.push_back(&handle);
+          total_handle_size += handle.GetDataSize();
+        }
+      }
+
+      container.ResizePool(container.PoolSize() + total_handle_size);
+      for (const auto* handle : valid_handles) {
+        if (!container.AddHandle(*handle)) {
+          LOGE("Failed to add handle to container");
+          return PMINFO_R_ERROR;
         }
       }
     }

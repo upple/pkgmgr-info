@@ -7,6 +7,7 @@
 
 #include "app_filter_checker_base.hh"
 #include "pkgmgr_info_handle.hh"
+#include "pkgmgr_info_handle_container.hh"
 #include "pkgmgrinfo_private.h"
 #include "shm_config.hh"
 #include "shm_reader.hh"
@@ -22,7 +23,8 @@ class EXPORT_API ShmAppReader {
  public:
   ShmAppReader(uid_t uid);
 
-  int GetHandles(pkgmgrinfo_filter_x* filter, std::list<AppInfoHandle>& list);
+  int GetHandles(pkgmgrinfo_filter_x* filter,
+                 AppInfoHandleContainer& container);
 
  private:
   class EXPORT_API FilterChecker {

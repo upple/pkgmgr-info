@@ -28,24 +28,26 @@ ROPkgInfoParcelable::ROPkgInfoParcelable()
     : AbstractParcelable(0, ParcelableType::ROPkgInfo) {}
 
 ROPkgInfoParcelable::ROPkgInfoParcelable(int ret,
-                                         std::vector<PkgInfoHandle> pkg_list)
+                                         PkgInfoHandleContainer pkg_container)
     : AbstractParcelable(0, ParcelableType::ROPkgInfo, ret),
-      pkg_list_(std::move(pkg_list)) {}
+      pkg_container_(std::move(pkg_container)) {}
 
-const std::vector<PkgInfoHandle>& ROPkgInfoParcelable::GetPkgInfo() {
-  return pkg_list_;
+const std::vector<PkgInfoHandleView>& ROPkgInfoParcelable::GetPkgInfo() const {
+  return pkg_container_.GetHandles();
 }
 
-std::vector<PkgInfoHandle> ROPkgInfoParcelable::ExtractPkgInfo() {
-  return std::move(pkg_list_);
+PkgInfoHandleContainer ROPkgInfoParcelable::ExtractPkgContainer() {
+  return std::move(pkg_container_);
 }
 
 void ROPkgInfoParcelable::WriteToParcel(tizen_base::Parcel* parcel) const {
   AbstractParcelable::WriteToParcel(parcel);
 
-  WriteInt(parcel, pkg_list_.size());
+  const auto& pkg_list = pkg_container_.GetHandles();
 
-  for (const auto& pkg : pkg_list_)
+  WriteInt(parcel, pkg_list.size());
+
+  for (const auto& pkg : pkg_list)
     WriteBuffer(parcel, pkg.GetData(), pkg.GetDataSize());
 }
 
@@ -60,8 +62,7 @@ void ROPkgInfoParcelable::ReadFromParcel(tizen_base::Parcel* parcel) {
     uint32_t size;
     void* buf;
     if (!ReadBuffer(parcel, &buf, &size)) continue;
-
-    pkg_list_.emplace_back(reinterpret_cast<uint8_t*>(buf), size);
+    pkg_container_.AddHandle(PkgInfoHandle(static_cast<uint8_t*>(buf), size));
   }
 }
 
