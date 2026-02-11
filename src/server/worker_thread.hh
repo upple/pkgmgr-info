@@ -18,6 +18,7 @@
 #define SERVER_WORKER_THREAD_HH_
 
 #include <glib-2.0/glib.h>
+#include <pthread.h>
 #include <sched.h>
 #include <sys/types.h>
 
@@ -26,7 +27,6 @@
 #include <mutex>
 #include <queue>
 #include <string>
-#include <thread>
 #include <vector>
 
 #include "pkg_request.hh"
@@ -51,13 +51,14 @@ class EXPORT_API WorkerThread {
   void SetMemoryTrimTimer();
   void StopDbChangeListening();
   static gboolean TrimMemory(void* data);
+  static void* ThreadFunc(void* arg);
   std::unique_ptr<PkgRequest> PopQueue();
 
  private:
   bool stop_all_;
   utils::SharedObject<std::string> locale_;
   std::queue<std::unique_ptr<PkgRequest>> queue_;
-  std::vector<std::thread> threads_;
+  std::vector<pthread_t> threads_;
   std::mutex lock_;
   std::condition_variable cv_;
   std::recursive_mutex mutex_;

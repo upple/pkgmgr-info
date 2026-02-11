@@ -70,22 +70,43 @@ std::vector<std::string> GetPrivileges(pkgmgr_common::ReqType type) {
 
 namespace pkgmgr_server {
 
+namespace {
+constexpr size_t WORKER_THREAD_STACK_SIZE = 1 * 1024 * 1024;  // 1MB
+}  // namespace
+
+void* WorkerThread::ThreadFunc(void* arg) {
+  static_cast<WorkerThread*>(arg)->Run();
+  return nullptr;
+}
+
 WorkerThread::WorkerThread(unsigned int num) : stop_all_(false) {
   threads_.reserve(num);
-  for (unsigned int i = 0; i < num; ++i)
-    threads_.emplace_back([this]() -> void { this->Run(); });
+  for (unsigned int i = 0; i < num; ++i) {
+    pthread_t tid;
+    pthread_attr_t attr;
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, WORKER_THREAD_STACK_SIZE);
+    int ret = pthread_create(&tid, &attr, ThreadFunc, this);
+    pthread_attr_destroy(&attr);
+    if (ret != 0) {
+      LOG(ERROR) << "Failed to create worker thread: " << ret;
+      continue;
+    }
+    threads_.emplace_back(tid);
+  }
 
-  LOG(DEBUG) << num << " Worker threads are created";
+  LOG(DEBUG) << num << " Worker threads are created"
+             << " (stack size: " << WORKER_THREAD_STACK_SIZE / 1024 << "KB)";
 }
 
 WorkerThread::~WorkerThread() {
   stop_all_ = true;
   cv_.notify_all();
 
-  try {
-    for (auto& t : threads_) t.join();
-  } catch (const std::system_error& e) {
-    LOG(ERROR) << "Exception occurred: " << e.what();
+  for (auto& tid : threads_) {
+    int ret = pthread_join(tid, nullptr);
+    if (ret != 0)
+      LOG(ERROR) << "Failed to join worker thread: " << ret;
   }
 }
 
