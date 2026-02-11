@@ -184,11 +184,13 @@ void WorkerThread::Run() {
 }
 
 void WorkerThread::SetMemoryTrimTimer() {
+  constexpr unsigned int MEMORY_TRIM_INTERVAL_SEC = 5;
+
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   if (timer_ > 0) g_source_remove(timer_);
 
-  timer_ =
-      g_timeout_add_seconds_full(G_PRIORITY_LOW, 10, TrimMemory, this, nullptr);
+  timer_ = g_timeout_add_seconds_full(G_PRIORITY_LOW,
+      MEMORY_TRIM_INTERVAL_SEC, TrimMemory, this, nullptr);
 }
 
 gboolean WorkerThread::TrimMemory(void* data) {

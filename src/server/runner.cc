@@ -141,10 +141,12 @@ void Runner::SetCPUInheritance() {
 }
 
 void Runner::SetCreateCacheTimer() {
+  constexpr unsigned int CREATE_CACHE_RETRY_INTERVAL_SEC = 5;
+
   if (timer_ > 0) g_source_remove(timer_);
 
-  timer_ = g_timeout_add_seconds_full(G_PRIORITY_LOW, 10, RetryCreateCache,
-                                      this, nullptr);
+  timer_ = g_timeout_add_seconds_full(G_PRIORITY_LOW,
+      CREATE_CACHE_RETRY_INTERVAL_SEC, RetryCreateCache, this, nullptr);
 }
 
 gboolean Runner::RetryCreateCache(void* data) {
